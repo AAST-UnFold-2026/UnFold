@@ -1,401 +1,262 @@
-"use client";
+'use client';
 
-/**
- * FluidPixelsEffect
- * Drop-in for Next.js + Tailwind + shadcn projects.
- *
- * Usage:
- *   <div className="w-full h-48">
- *     <FluidPixelsEffect text="Hello World" />
- *   </div>
- *
- *   <div className="w-full h-48">
- *     <FluidPixelsEffect text="Hello" fontSize={120} textColor="#ff4500" fontFamily="Georgia" />
- *   </div>
- *
- *   <div className="w-full h-48">
- *     <FluidPixelsEffect image="/logo.svg" />
- *   </div>
- */
+import React, { useEffect, useState, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import ShatterEffect from '@/app/_components/common/shatter-effect';
+import FluidPixelsEffect from '@/app/_components/common/fluid-pixels-effect';
 
-import { useEffect, useRef, useState } from "react";
+export default function StudentsSection() {
+  const [hasAnimated, setHasAnimated] = useState(false);
+  const [showInitialShatter, setShowInitialShatter] = useState(false);
+  const [showFinal, setShowFinal] = useState(false);
+  const [hoveredElement, setHoveredElement] = useState<'title' | 'subtitle' | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
-// ─── Props ────────────────────────────────────────────────────────────────────
-
-export interface FluidPixelsEffectProps {
-  /** Text to pixelate. Takes priority over `image`. */
-  text?: string;
-  /** CSS font-family for text. Default: "sans-serif" */
-  fontFamily?: string;
-  /** Font size in px for text. Default: 140 */
-  fontSize?: number;
-  /** Text color. Default: "#000000" */
-  textColor?: string;
-  /** Image URL (same-origin or CORS-enabled). Used when no `text`. */
-  image?: string;
-  /** Particle block size px — smaller = denser. Default: 7 */
-  particleSize?: number;
-  /** Mouse radius px. Default: 65 */
-  dispersionRadius?: number;
-  /** Snap-back speed 0.01–0.3. Default: 0.02 */
-  returnSpeed?: number;
-  /** Damping 0.8–0.99. Default: 0.85 */
-  friction?: number;
-  /** Push strength. Default: 4 */
-  repulsionStrength?: number;
-  /** Swirl 0–1. Default: 0.05 */
-  swirl?: number;
-  /** Fade in on mount. Default: true */
-  fadeIn?: boolean;
-  /** Fade duration seconds. Default: 0.6 */
-  fadeInDuration?: number;
-  className?: string;
-}
-
-// ─── Particle type ────────────────────────────────────────────────────────────
-
-interface P {
-  x: number; y: number;
-  ox: number; oy: number;
-  vx: number; vy: number;
-  color: string; size: number;
-}
-
-// ─── Pure helpers (no React) ──────────────────────────────────────────────────
-
-/** Render text onto a canvas and return it. */
-function makeTextCanvas(
-  text: string,
-  fontSize: number,
-  fontFamily: string,
-  color: string
-): HTMLCanvasElement | null {
-  try {
-    const PAD = Math.ceil(fontSize * 0.15);
-    const font = `bold ${fontSize}px ${fontFamily}, sans-serif`;
-
-    // Measure
-    const m = document.createElement("canvas");
-    m.width = 1; m.height = 1;
-    const mc = m.getContext("2d")!;
-    mc.font = font;
-    const met = mc.measureText(text);
-
-    const w = Math.ceil(met.width) + PAD * 2;
-    const h = Math.ceil(fontSize * 1.5);
-    if (w < 1 || h < 1) return null;
-
-    // Draw
-    const c = document.createElement("canvas");
-    c.width = w; c.height = h;
-    const cx = c.getContext("2d")!;
-    cx.font = font;
-    cx.fillStyle = color;
-    cx.textBaseline = "alphabetic";
-    cx.fillText(text, PAD, Math.ceil(fontSize * 1.1));
-    return c;
-  } catch {
-    return null;
-  }
-}
-
-/** Load an image URL → canvas via fetch (avoids CORS taint). */
-function loadImageCanvas(url: string): Promise<HTMLCanvasElement> {
-  return new Promise((resolve, reject) => {
-    // data URIs go straight to Image element
-    if (url.startsWith("data:") || url.startsWith("blob:")) {
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement("canvas");
-        c.width = img.naturalWidth; c.height = img.naturalHeight;
-        c.getContext("2d")!.drawImage(img, 0, 0);
-        resolve(c);
-      };
-      img.onerror = reject;
-      img.src = url;
-      return;
-    }
-
-    // Use fetch → createImageBitmap so canvas is never tainted
-    fetch(url)
-      .then(r => r.blob())
-      .then(b => createImageBitmap(b))
-      .then(bmp => {
-        const c = document.createElement("canvas");
-        c.width = bmp.width; c.height = bmp.height;
-        c.getContext("2d")!.drawImage(bmp, 0, 0);
-        bmp.close();
-        resolve(c);
-      })
-      .catch(reject);
-  });
-}
-
-/** Sample pixels from a source canvas → particle array + scaled clean canvas. */
-function sample(
-  src: HTMLCanvasElement,
-  containerW: number,
-  containerH: number,
-  particleSize: number,
-  dispersionRadius: number
-) {
-  const MAX = 20_000;
-  const dpr = window.devicePixelRatio || 1;
-
-  if (!src.width || !src.height) return null;
-
-  const cw = containerW || 800;
-  const ch = containerH > 50 ? containerH : (cw * src.height) / src.width;
-  const scale = Math.min(cw / src.width, ch / src.height);
-
-  const cssW = Math.floor(src.width * scale);
-  const cssH = Math.floor(src.height * scale);
-  const imgW = Math.floor(cssW * dpr);
-  const imgH = Math.floor(cssH * dpr);
-  if (!imgW || !imgH) return null;
-
-  const pad    = Math.ceil(dispersionRadius * 2.5 * dpr);
-  const cssPad = Math.ceil(dispersionRadius * 2.5);
-
-  const oc = document.createElement("canvas");
-  oc.width = imgW; oc.height = imgH;
-  const octx = oc.getContext("2d")!;
-  octx.drawImage(src, 0, 0, imgW, imgH);
-
-  let id: ImageData;
-  try { id = octx.getImageData(0, 0, imgW, imgH); }
-  catch { return null; } // tainted canvas
-
-  const d = id.data;
-  const ps: P[] = [];
-  let step = Math.max(1, Math.round(particleSize * dpr));
-  if (Math.ceil(imgW / step) * Math.ceil(imgH / step) > MAX)
-    step = Math.ceil(Math.sqrt((imgW * imgH) / MAX));
-
-  for (let y = 0; y < imgH; y += step) {
-    for (let x = 0; x < imgW; x += step) {
-      let maxA = 0, bi = (y * imgW + x) * 4;
-      for (let sy = y; sy < Math.min(y + step, imgH); sy++)
-        for (let sx = x; sx < Math.min(x + step, imgW); sx++) {
-          const si = (sy * imgW + sx) * 4;
-          if (d[si + 3] > maxA) { maxA = d[si + 3]; bi = si; }
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        // When section becomes visible and hasn't animated yet
+        if (entry.isIntersecting && !hasAnimated) {
+          setHasAnimated(true);
+          setShowInitialShatter(true);
+          
+          // Sequence:
+          // 1. Shatter effect plays for 2 seconds (text falls and shatters)
+          // 2. Final text appears
+          
+          setTimeout(() => {
+            setShowInitialShatter(false);
+            setShowFinal(true);
+          }, 2000);
         }
-      if (maxA > 10)
-        ps.push({ x: x+pad, y: y+pad, ox: x+pad, oy: y+pad, vx: 0, vy: 0,
-          color: `rgb(${d[bi]},${d[bi+1]},${d[bi+2]})`, size: step });
-    }
-  }
-
-  if (!ps.length) return null;
-
-  return {
-    particles: ps, clean: oc, pad,
-    dims: { w: imgW+pad*2, h: imgH+pad*2, cW: cssW+cssPad*2, cH: cssH+cssPad*2, cssPad },
-  };
-}
-
-// ─── Component ────────────────────────────────────────────────────────────────
-
-export default function FluidPixelsEffect({
-  text,
-  fontFamily  = "sans-serif",
-  fontSize    = 140,
-  textColor   = "#000000",
-  image,
-  particleSize       = 7,
-  dispersionRadius   = 65,
-  returnSpeed        = 0.02,
-  friction           = 0.85,
-  repulsionStrength  = 4,
-  swirl              = 0.05,
-  fadeIn             = true,
-  fadeInDuration     = 0.6,
-  className,
-}: FluidPixelsEffectProps) {
-
-  const wrapRef    = useRef<HTMLDivElement>(null);
-  const canvasRef  = useRef<HTMLCanvasElement>(null);
-  const ctxRef     = useRef<CanvasRenderingContext2D | null>(null);
-  const psRef      = useRef<P[]>([]);
-  const cleanRef   = useRef<HTMLCanvasElement | null>(null);
-  const padRef     = useRef(0);
-  const mouseRef   = useRef({ x: -9999, y: -9999, vx: 0, vy: 0 });
-  const rafRef     = useRef<number>();
-  const srcRef     = useRef<HTMLCanvasElement | null>(null);   // for resize
-  const resizeRef  = useRef<ReturnType<typeof setTimeout>>();
-
-  const [ready, setReady]   = useState(false);
-  const [err,   setErr]     = useState("");
-  const [dims,  setDims]    = useState({ w:0, h:0, cW:0, cH:0, cssPad:0 });
-
-  // ── apply source canvas ────────────────────────────────────────────────────
-  const apply = (src: HTMLCanvasElement) => {
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-
-    const result = sample(src, wrap.clientWidth, wrap.clientHeight, particleSize, dispersionRadius);
-    if (!result) { setErr("Could not sample pixels (check CORS or text visibility)."); return; }
-
-    cleanRef.current = result.clean;
-    padRef.current   = result.pad;
-    psRef.current    = result.particles;
-    setDims(result.dims);
-    setErr("");
-    setReady(true);
-  };
-
-  // ── load source on prop change ─────────────────────────────────────────────
-  useEffect(() => {
-    setReady(false);
-    setErr("");
-    let cancelled = false;
-
-    if (text) {
-      // synchronous — draw text to offscreen canvas directly
-      const c = makeTextCanvas(text, fontSize, fontFamily, textColor);
-      if (!c) { setErr("Failed to render text."); return; }
-      srcRef.current = c;
-      apply(c);
-      return;
-    }
-
-    if (image) {
-      loadImageCanvas(image)
-        .then(c => { if (!cancelled) { srcRef.current = c; apply(c); } })
-        .catch(e => { if (!cancelled) { console.error(e); setErr("Failed to load image."); } });
-      return () => { cancelled = true; };
-    }
-
-    setErr("Provide a `text` or `image` prop.");
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, fontSize, fontFamily, textColor, image]);
-
-  // ── re-sample on particleSize / dispersionRadius change ───────────────────
-  useEffect(() => {
-    if (srcRef.current && ready) apply(srcRef.current);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [particleSize, dispersionRadius]);
-
-  // ── resize observer ────────────────────────────────────────────────────────
-  useEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => {
-      clearTimeout(resizeRef.current);
-      resizeRef.current = setTimeout(() => {
-        if (srcRef.current) apply(srcRef.current);
-      }, 150);
-    });
-    ro.observe(el);
-    return () => { ro.disconnect(); clearTimeout(resizeRef.current); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // ── animation loop ─────────────────────────────────────────────────────────
-  useEffect(() => {
-    if (!ready) return;
-    ctxRef.current = canvasRef.current?.getContext("2d") ?? null;
-
-    const tick = () => {
-      const c   = canvasRef.current;
-      const base = cleanRef.current;
-      const ctx  = ctxRef.current;
-      if (!c || !base || !ctx) return;
-
-      const dpr = window.devicePixelRatio || 1;
-      const pad = padRef.current;
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.drawImage(base, pad, pad);
-
-      const { x:mx, y:my, vx:mvx, vy:mvy } = mouseRef.current;
-      const mspd = Math.sqrt(mvx*mvx + mvy*mvy);
-      const sr   = dispersionRadius * dpr;
-      const ss   = repulsionStrength * dpr;
-      const maxV = sr * 0.5;
-
-      for (const p of psRef.current) {
-        const dx = mx - p.x, dy = my - p.y;
-        const dist = Math.sqrt(dx*dx + dy*dy);
-        if (dist < sr && dist > 0 && mspd > 0.3) {
-          const f = (1 - dist/sr) ** 2;
-          const a = Math.atan2(dy, dx);
-          p.vx += mvx * f * ss * 0.2;
-          p.vy += mvy * f * ss * 0.2;
-          p.vx -= Math.cos(a) * f * ss * 0.08;
-          p.vy -= Math.sin(a) * f * ss * 0.08;
-          p.vx += Math.sin(a) * f * ss * swirl * 0.2;
-          p.vy -= Math.cos(a) * f * ss * swirl * 0.2;
-        }
-        p.vx += (p.ox - p.x) * returnSpeed;
-        p.vy += (p.oy - p.y) * returnSpeed;
-        p.vx = Math.max(-maxV, Math.min(maxV, p.vx * friction));
-        p.vy = Math.max(-maxV, Math.min(maxV, p.vy * friction));
-        p.x += p.vx; p.y += p.vy;
-        if (Math.abs(p.x-p.ox) + Math.abs(p.y-p.oy) > p.size)
-          ctx.clearRect(p.ox, p.oy, p.size, p.size);
+      },
+      {
+        threshold: 0.3,
+        rootMargin: '0px',
       }
+    );
 
-      for (const p of psRef.current) {
-        if (Math.abs(p.x-p.ox) + Math.abs(p.y-p.oy) > 0.3) {
-          ctx.fillStyle = p.color;
-          ctx.fillRect(p.x, p.y, p.size, p.size);
-          const spd = Math.sqrt(p.vx*p.vx + p.vy*p.vy);
-          if (spd > 1.5) {
-            const tl = Math.min(spd*0.7, p.size*5);
-            const nx = -p.vx/spd, ny = -p.vy/spd;
-            const steps = Math.min(Math.ceil(tl/p.size), 4);
-            for (let s = 1; s <= steps; s++)
-              ctx.fillRect(p.x + nx*(tl/steps)*s, p.y + ny*(tl/steps)*s, p.size, p.size);
-          }
-        }
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => {
+      if (sectionRef.current) {
+        observer.unobserve(sectionRef.current);
       }
-
-      rafRef.current = requestAnimationFrame(tick);
     };
+  }, [hasAnimated]);
 
-    rafRef.current = requestAnimationFrame(tick);
-    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-  }, [ready, dispersionRadius, returnSpeed, friction, repulsionStrength, swirl]);
-
-  // ── pointer ────────────────────────────────────────────────────────────────
-  const onMove = (e: React.PointerEvent) => {
-    const c = canvasRef.current; if (!c) return;
-    const r = c.getBoundingClientRect();
-    const nx = (e.clientX - r.left) * (c.width / r.width);
-    const ny = (e.clientY - r.top)  * (c.height / r.height);
-    const prev = mouseRef.current, fresh = prev.x < -9e3;
-    mouseRef.current = {
-      x: nx, y: ny,
-      vx: prev.vx*0.5 + (fresh ? 0 : nx-prev.x)*0.5,
-      vy: prev.vy*0.5 + (fresh ? 0 : ny-prev.y)*0.5,
-    };
-  };
-  const onLeave = () => { mouseRef.current = { x:-9999, y:-9999, vx:0, vy:0 }; };
-
-  // ── render ─────────────────────────────────────────────────────────────────
   return (
-    <div
-      ref={wrapRef}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      className={`relative flex items-center justify-center w-full h-full overflow-visible touch-none${className ? ` ${className}` : ""}`}
-      style={{ minHeight: 50 }}
+    <section 
+      ref={sectionRef}
+      className="relative w-full min-h-[500px] bg-gradient-to-br from-[#F5F0FF] to-[#E9E0FF] overflow-hidden"
     >
-      <canvas
-        ref={canvasRef}
-        width={dims.w}
-        height={dims.h}
-        style={{
-          width:   dims.cW || "100%",
-          height:  dims.cH || "100%",
-          margin:  dims.cssPad ? -dims.cssPad : 0,
-          opacity: ready ? 1 : 0,
-          transition: fadeIn ? `opacity ${fadeInDuration}s ease` : undefined,
-        }}
-      />
-      {err && (
-        <p className="absolute text-red-500 text-sm text-center px-4">⚠ {err}</p>
+      {/* Background pattern */}
+      <div className="absolute inset-0 opacity-5">
+        <div className="absolute inset-0" style={{
+          backgroundImage: 'radial-gradient(circle at 2px 2px, #4F1B99 1px, transparent 0)',
+          backgroundSize: '30px 30px',
+        }} />
+      </div>
+
+      {/* Initial Shatter Effect - Plays once */}
+      <AnimatePresence>
+        {showInitialShatter && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+            className="absolute inset-0"
+          >
+            {/* Main Title Shatter */}
+            <div className="absolute inset-0 flex items-center justify-center" style={{ top: '-30px' }}>
+              <ShatterEffect 
+                text="For Students"
+                color="#4F1B99"
+                fontSize={120}
+              />
+            </div>
+            
+            {/* Subtitle Shatter */}
+            <div className="absolute inset-0 flex items-center justify-center" style={{ top: '50px' }}>
+              <ShatterEffect 
+                text="Gain real-world experience and build your professional portfolio"
+                color="#4F1B99"
+                fontSize={36}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Final Static Text - Appears after shatter with hover effects */}
+      <AnimatePresence>
+        {showFinal && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ 
+              duration: 0.8,
+              type: "spring",
+              bounce: 0.4
+            }}
+            className="relative z-10 w-full h-full flex flex-col items-center justify-center px-4 py-16"
+          >
+            <div className="flex flex-col items-center gap-4 max-w-[1095px] mx-auto">
+              
+              {/* Title with Icon - Hover triggers fluid effect */}
+              <motion.div 
+                initial={{ y: 20 }}
+                animate={{ y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="relative"
+                onHoverStart={() => setHoveredElement('title')}
+                onHoverEnd={() => setHoveredElement(null)}
+              >
+                {/* Static Title */}
+                <motion.div
+                  className="flex flex-row justify-center items-center gap-4"
+                  style={{ width: '405px', height: '84.94px' }}
+                  animate={{
+                    opacity: hoveredElement === 'title' ? 0 : 1,
+                  }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <h1 className="font-['Inter'] font-bold text-5xl leading-[58px] text-[#4F1B99]">
+                    For Students
+                  </h1>
+
+                  {/* Student Icon */}
+                  <motion.div
+                    animate={{ 
+                      rotate: [0, 10, -5, 0],
+                    }}
+                    transition={{ 
+                      duration: 1.5,
+                      repeat: Infinity,
+                      ease: "easeInOut"
+                    }}
+                    className="flex flex-col items-start"
+                    style={{ width: '67px', height: '64.94px' }}
+                  >
+                    <svg 
+                      width="56.53" 
+                      height="54.47" 
+                      viewBox="0 0 57 55" 
+                      fill="none" 
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="w-[56.53px] h-[54.47px]"
+                    >
+                      <path d="M28.265 0L0 13.6175L28.265 27.235L51.37 16.2975V37.235H56.53V13.6175L28.265 0Z" fill="#4F1B99"/>
+                      <path d="M7.9275 30.4025V41.34L28.265 51.705L48.6025 41.34V30.4025L28.265 40.7675L7.9275 30.4025Z" fill="#4F1B99" fillOpacity="0.8"/>
+                      <circle cx="28.265" cy="44.5" r="3.5" fill="#4F1B99" fillOpacity="0.6"/>
+                    </svg>
+                  </motion.div>
+                </motion.div>
+
+                {/* Fluid Effect on Hover - Title */}
+                <AnimatePresence>
+                  {hoveredElement === 'title' && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="absolute inset-0"
+                      style={{ width: '405px', height: '84.94px' }}
+                    >
+                      <FluidPixelsEffect
+                        text="For Students"
+                        fontSize={48}
+                        fontFamily="Inter"
+                        textColor="#4F1B99"
+                        particleSize={5}
+                        dispersionRadius={70}
+                        returnSpeed={0.06}
+                        friction={0.9}
+                        repulsionStrength={3}
+                        swirl={0.02}
+                        fadeIn={true}
+                        fadeInDuration={0.3}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+
+              {/* Subtitle - Hover triggers fluid effect */}
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="relative"
+                onHoverStart={() => setHoveredElement('subtitle')}
+                onHoverEnd={() => setHoveredElement(null)}
+              >
+                {/* Static Subtitle */}
+                <motion.p 
+                  className="font-['Inter'] font-medium text-4xl leading-[44px] text-[rgba(46,16,89,0.6)] text-center max-w-[1095px]"
+                  animate={{
+                    opacity: hoveredElement === 'subtitle' ? 0 : 1,
+                  }}
+                  transition={{ duration: 0.3 }}
+                >
+                  Gain real-world experience and build your professional portfolio
+                </motion.p>
+
+                {/* Fluid Effect on Hover - Subtitle */}
+                <AnimatePresence>
+                  {hoveredElement === 'subtitle' && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="absolute inset-0"
+                      style={{ width: '100%', height: '44px' }}
+                    >
+                      <FluidPixelsEffect
+                        text="Gain real-world experience and build your professional portfolio"
+                        fontSize={36}
+                        fontFamily="Inter"
+                        textColor="rgba(46,16,89,0.6)"
+                        particleSize={4}
+                        dispersionRadius={60}
+                        returnSpeed={0.05}
+                        friction={0.92}
+                        repulsionStrength={2.5}
+                        swirl={0.01}
+                        fadeIn={true}
+                        fadeInDuration={0.3}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+
+              {/* Decorative line */}
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: '180px' }}
+                transition={{ delay: 0.6, duration: 0.8 }}
+                className="h-1 bg-gradient-to-r from-[#4F1B99] to-[#B179FF] rounded-full mt-2"
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Placeholder when not visible */}
+      {!hasAnimated && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <h1 className="font-['Inter'] font-bold text-5xl text-[#4F1B99] opacity-20">
+            For Students
+          </h1>
+        </div>
       )}
-    </div>
+    </section>
   );
 }
