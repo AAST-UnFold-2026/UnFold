@@ -9,7 +9,7 @@ export async function middleware(req: NextRequest) {
   // Pages only for non-logged-in users
   const authPages = ["/login", "/register"];
   // Pages that require login
-  const protectedPages = ["/products", "/cart", "/checkout", "/profile", "/orders"];
+  const protectedPages = ["/products", "/checkout", "/profile", "/orders"];
 
   // Redirect logged-in users away from auth pages
   if (authPages.includes(pathname) && token) {
@@ -29,7 +29,6 @@ export async function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     "/products/:path*",
-    "/cart/:path*",
     "/checkout/:path*",
     "/profile/:path*",
     "/orders/:path*",

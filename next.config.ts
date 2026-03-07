@@ -5,20 +5,15 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "ecommerce.routemisr.com",
+        hostname: "images.unsplash.com",
       },
+      {
+        protocol: "https",
+        hostname: "framerusercontent.com",
+      },
+      // Add other external image hosts here as needed
     ],
   },
-  async redirects() {
-    return [
-      {
-        source: "/categories",
-        destination: "/categories/men",
-        permanent: true,
-      },
-    ];
-  },
-  reactCompiler: true,
 };
 
 export default nextConfig;

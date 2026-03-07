@@ -6,6 +6,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* ==========================
    Custom Dark Variant
@@ -54,9 +57,36 @@
    Base Styles
 ========================== */
 @layer base {
-  * { @apply border-border outline-ring/50 box-border; }
-  body { @apply bg-background text-foreground; }
+  * { 
+    @apply border-border outline-ring/50 box-border; 
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body { 
+    @apply bg-background text-foreground;
+    background-color: #000;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
   ul, li { list-style: none; }
+}
+
+/* Smooth animations */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* ==========================
@@ -173,50 +203,39 @@
 .skel { animation: skelPulse 1.8s ease-in-out infinite; background: #f4f4f5; }
 
 /* ==========================
-   Hover Effects
+   Hover Effects (Base)
 ========================== */
-.lift {
-  transition: transform .2s ease, box-shadow .2s ease;
+.lift, .card-hover, .cat-hover, .stat-card, .menu-item,
+.pc-root, .wish-card, .brand-card, .order-card, .pay-card,
+.cart-item, .img-wrap {
+  transition: all .25s cubic-bezier(.16,1,.3,1);
 }
+
 .lift:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 28px rgba(0,0,0,.13);
 }
 .lift:active { transform: translateY(0); }
 
-.card-hover {
-  transition: all .25s cubic-bezier(.16,1,.3,1);
-}
 .card-hover:hover {
   transform: translateY(-6px);
   box-shadow: 0 24px 60px rgba(0,0,0,.12);
 }
 
-.cat-hover {
-  transition: all .2s ease;
-}
 .cat-hover:hover {
   transform: scale(1.03);
   box-shadow: 0 12px 32px rgba(0,0,0,.1);
 }
 
-.stat-card {
-  transition: all .25s cubic-bezier(.16,1,.3,1);
-}
 .stat-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 16px 40px rgba(0,0,0,.08);
   border-color: #d4d4d8;
 }
 
-.menu-item { transition: all .18s ease; }
-
 /* ==========================
    Product Card
 ========================== */
-.pc-root {
-  transition: all .28s cubic-bezier(.16,1,.3,1);
-}
 .pc-root:hover {
   transform: translateY(-6px);
   box-shadow: 0 24px 56px rgba(0,0,0,.13);
@@ -242,9 +261,6 @@
 /* ==========================
    Wishlist Card
 ========================== */
-.wish-card {
-  transition: all .28s cubic-bezier(.16,1,.3,1);
-}
 .wish-card:hover {
   transform: translateY(-6px);
   box-shadow: 0 20px 50px rgba(0,0,0,.09);
@@ -286,9 +302,6 @@
 /* ==========================
    Cart Styles
 ========================== */
-.cart-item {
-  transition: all .25s cubic-bezier(.16,1,.3,1);
-}
 .cart-item:hover {
   background: #fafafa;
 }
@@ -336,7 +349,6 @@
 ========================== */
 .order-card {
   border: 1.5px solid #f4f4f5;
-  transition: all .25s cubic-bezier(.16,1,.3,1);
 }
 .order-card:hover {
   border-color: #e4e4e7;
@@ -352,7 +364,6 @@
    Payment Card
 ========================== */
 .pay-card {
-  transition: all .2s cubic-bezier(.16,1,.3,1);
   cursor: pointer;
 }
 .pay-card:hover { border-color: #09090b; }
@@ -365,10 +376,9 @@
 .pay-card.selected .pay-icon { color: white; }
 
 /* ==========================
-   Brand Card (Consolidated)
+   Brand Card
 ========================== */
 .brand-card {
-  transition: all .28s cubic-bezier(.16,1,.3,1);
   cursor: pointer;
 }
 .brand-card:hover {
@@ -394,7 +404,7 @@
   transform: translateX(0);
 }
 
-/* Brand shine effect (position-based) */
+/* Brand shine effect */
 .brand-shine {
   background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,.5) 50%, transparent 60%);
   background-size: 200% 200%;
