@@ -42,7 +42,11 @@ export default function CartContextProvider({
   }
 
   useEffect(() => {
-    getNumberOfBoughtItems();
+    const timer = setTimeout(() => {
+      void getNumberOfBoughtItems();
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, []);
 
   return (

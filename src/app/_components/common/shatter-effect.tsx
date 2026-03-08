@@ -9,6 +9,16 @@ interface ShatterEffectProps {
   onComplete?: () => void;
 }
 
+interface ShatterParticle {
+  x: number;
+  y: number;
+  originX: number;
+  originY: number;
+  vx: number;
+  vy: number;
+  color: string;
+}
+
 export default function ShatterEffect({ 
   text, 
   color = "#4F1B99", 
@@ -16,8 +26,8 @@ export default function ShatterEffect({
   onComplete 
 }: ShatterEffectProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const particlesRef = useRef<any[]>([]);
-  const animationRef = useRef<number>();
+  const particlesRef = useRef<ShatterParticle[]>([]);
+  const animationRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -73,7 +83,7 @@ export default function ShatterEffect({
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     
     // Animation
-    let startTime = Date.now();
+    const startTime = Date.now();
     const duration = 2000; // 2 seconds
     
     const animate = () => {

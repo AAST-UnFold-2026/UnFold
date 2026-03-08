@@ -1,8 +1,8 @@
 "use client"
 
 import { useState, useEffect, useContext } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { useSession } from 'next-auth/react'
 import {
   ArrowLeft, ShoppingBag, MapPin, Phone, Building2,
   CreditCard, Banknote, ShieldCheck, Truck, CheckCircle2,
@@ -21,7 +21,6 @@ type PaymentMethod = 'cash' | 'card'
 
 export default function CheckoutPage() {
   const router = useRouter()
-  const { data: session } = useSession()
   const { getNumberOfBoughtItems } = useContext(cartContext)
 
   const [cart, setCart] = useState<Cart | null>(null)
@@ -218,7 +217,7 @@ export default function CheckoutPage() {
                     </div>
                     <div>
                       <p className="text-[13px] font-bold text-zinc-900">Payment Method</p>
-                      <p className="text-[11px] text-zinc-400">Choose how you'd like to pay</p>
+                      <p className="text-[11px] text-zinc-400">Choose how you&apos;d like to pay</p>
                     </div>
                   </div>
 
@@ -292,7 +291,7 @@ export default function CheckoutPage() {
                         <div key={item._id} className="flex items-center gap-3">
                           <div className="w-10 h-10 bg-zinc-100 rounded-xl overflow-hidden shrink-0 relative">
                             {item.product?.imageCover && (
-                              <img src={item.product.imageCover} alt="" className="w-full h-full object-cover" />
+                              <Image src={item.product.imageCover} alt={item.product?.title ?? 'Product'} fill unoptimized className="object-cover" />
                             )}
                           </div>
                           <div className="flex-1 min-w-0">

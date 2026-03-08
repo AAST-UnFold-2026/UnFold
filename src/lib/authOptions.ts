@@ -1,12 +1,11 @@
 ﻿import { jwtDecode } from "jwt-decode";
 import { signInUser } from "@/services/auth.services";
-import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { decodedTokenType } from "@/interfaces/decodedTokenTypei";
 
 // DO NOT redeclare modules here - they're imported from types
 
-const authOptions: NextAuthOptions = {
+const authOptions = {
   pages: {
     signIn: "/login",
   },

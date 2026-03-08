@@ -1,8 +1,6 @@
 /* ==========================
    Imports (MUST be first)
 ========================== */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600&display=swap');
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -92,8 +90,8 @@
 /* ==========================
    Fonts
 ========================== */
-.cg, .font-playfair { font-family: 'Cormorant Garamond', serif; }
-.dm, .font-dm { font-family: 'DM Sans', sans-serif; }
+.cg, .font-playfair { font-family: var(--font-cormorant-garamond), serif; }
+.dm, .font-dm { font-family: var(--font-dm-sans), sans-serif; }
 
 /* ==========================
    Animations
@@ -425,7 +423,7 @@
   height: 44px;
   padding: 0 14px;
   font-size: 14px;
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   transition: all .15s ease;
   outline: none;
   width: 100%;

@@ -61,133 +61,27 @@
 //           onMouseLeave={handleMouseLeave}
 //           initial={{ opacity: 0, scale: 0.95 }}
 //           animate={{ opacity: 1, scale: 1 }}
-//           transition={{ duration: 0.6, ease: 'easeOut' }}
-//         >
-//           {/* Base Image Container */}
-//           <motion.div
-//             className="absolute inset-0 w-full h-full"
-//             animate={{
-//               scale: isHovering ? 1.05 : 1,
-//             }}
-//             transition={{ duration: 0.4, ease: 'easeOut' }}
-//           >
-//             <img
-//               src={image}
-//               alt="Hover reveal"
-//               className="w-full h-full object-cover"
-//             />
-//           </motion.div>
+'use client';
 
-//           {/* Reveal Overlay with Radial Mask */}
-//           <motion.div
-//             className="absolute inset-0 w-full h-full"
-//             style={{
-//               backgroundImage: `url('${image}')`,
-//               backgroundPosition: 'center',
-//               backgroundSize: 'cover',
-//               WebkitMaskImage: isHovering
-//                 ? `radial-gradient(circle at ${gradientX}% ${gradientY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 8%, rgba(0,0,0,0) 25%)`
-//                 : 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)',
-//               maskImage: isHovering
-//                 ? `radial-gradient(circle at ${gradientX}% ${gradientY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 8%, rgba(0,0,0,0) 25%)`
-//                 : 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)',
-//             }}
-//             animate={{
-//               WebkitMaskImage: isHovering
-//                 ? `radial-gradient(circle at ${gradientX}% ${gradientY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 8%, rgba(0,0,0,0) 25%)`
-//                 : 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)',
-//               maskImage: isHovering
-//                 ? `radial-gradient(circle at ${gradientX}% ${gradientY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 8%, rgba(0,0,0,0) 25%)`
-//                 : 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)',
-//             }}
-//             transition={{ duration: 0.1 }}
-//           />
+import React from 'react';
 
-//           {/* Glow Effect */}
-//           <motion.div
-//             className="absolute pointer-events-none"
-//             style={{
-//               width: '120px',
-//               height: '120px',
-//               left: `${gradientX}%`,
-//               top: `${gradientY}%`,
-//               transform: 'translate(-50%, -50%)',
-//               background: 'radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%)',
-//               filter: 'blur(40px)',
-//             }}
-//             animate={{
-//               opacity: isHovering ? 1 : 0,
-//             }}
-//             transition={{ duration: 0.2 }}
-//           />
+type ImageHoverRevealProps = {
+	title?: string;
+	description?: string;
+};
 
-//           {/* Brightness Boost on Hover */}
-//           <motion.div
-//             className="absolute inset-0 pointer-events-none"
-//             style={{
-//               background: 'radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,0.15) 0%, transparent 60%)',
-//               //@ts-ignore
-//               '--x': `${gradientX}%`,
-//               '--y': `${gradientY}%`,
-//             } as React.CSSProperties}
-//             animate={{
-//               opacity: isHovering ? 0.6 : 0,
-//             }}
-//             transition={{ duration: 0.2 }}
-//           />
-
-//           {/* Border Highlight on Hover */}
-//           <motion.div
-//             className="absolute inset-0 rounded-2xl pointer-events-none border-2"
-//             animate={{
-//               borderColor: isHovering ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0)',
-//               boxShadow: isHovering
-//                 ? '0 0 30px rgba(255,255,255,0.1), inset 0 0 30px rgba(255,255,255,0.05)'
-//                 : '0 0 0px rgba(255,255,255,0)',
-//             }}
-//             transition={{ duration: 0.3 }}
-//           />
-
-//           {/* Custom Cursor Dot */}
-//           <motion.div
-//             className="absolute w-2 h-2 bg-white rounded-full pointer-events-none z-50"
-//             animate={{
-//               left: `${gradientX}%`,
-//               top: `${gradientY}%`,
-//               opacity: isHovering ? 1 : 0,
-//               scale: isHovering ? 1 : 0.5,
-//             }}
-//             transition={{ duration: 0.1 }}
-//             style={{
-//               transform: 'translate(-50%, -50%)',
-//             }}
-//           />
-//         </motion.div>
-
-//         {/* Info Section */}
-//         <motion.div
-//           className="text-center"
-//           initial={{ opacity: 0, y: 20 }}
-//           animate={{ opacity: 1, y: 0 }}
-//           transition={{ duration: 0.6, delay: 0.2 }}
-//         >
-//           <h1 className="text-3xl font-bold text-white mb-2">{title}</h1>
-//           <p className="text-slate-400 text-sm tracking-widest uppercase">
-//             {description}
-//           </p>
-//         </motion.div>
-
-//         {/* Interaction Hint */}
-//         <motion.div
-//           className="text-center"
-//           animate={{ opacity: isHovering ? 0 : 0.6 }}
-//           transition={{ duration: 0.3 }}
-//         >
-//           <p className="text-slate-500 text-xs tracking-widest uppercase">
-//             Move your cursor over the image
-//           </p>
-//         </motion.div>
-//       </div>
-//     </div>
-//   );
-// }
+export default function ImageHoverReveal({
+	title = 'Explore Categories',
+	description = 'Discover curated collections built around how people actually shop.',
+}: ImageHoverRevealProps) {
+	return (
+		<section className="relative flex min-h-[60vh] items-center justify-center overflow-hidden bg-black px-6 py-20">
+			<div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.18),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(249,115,22,0.14),transparent_32%),linear-gradient(180deg,rgba(15,23,42,0.35),rgba(0,0,0,0.94))]" />
+			<div className="relative mx-auto max-w-3xl text-center">
+				<p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-white/45">Categories</p>
+				<h1 className="text-5xl font-black tracking-tight text-white md:text-7xl">{title}</h1>
+				<p className="mx-auto mt-6 max-w-2xl text-base text-slate-300 md:text-lg">{description}</p>
+			</div>
+		</section>
+	);
+}

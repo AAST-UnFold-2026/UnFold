@@ -36,7 +36,16 @@ export interface Order {
   createdAt: string;
 }
 
-function extractArray(data: any): Order[] {
+type OrdersPayload =
+  | Order[]
+  | {
+      data?: Order[] | Order;
+      orders?: Order[];
+    }
+  | null
+  | undefined;
+
+function extractArray(data: OrdersPayload): Order[] {
   if (!data) return []
   if (Array.isArray(data)) return data              // bare array
   if (Array.isArray(data.data)) return data.data    // { data: [...] }

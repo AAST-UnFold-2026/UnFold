@@ -1,6 +1,7 @@
 "use client";
 import React, { ReactNode } from "react";
 import { useForm, Controller } from "react-hook-form";
+import { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -33,6 +34,9 @@ type FormFieldProps = {
   children: ReactNode;
   label: string;
 };
+
+type RegisterFormData = z.infer<typeof registerSchema>;
+
 function FormField({ icon: Icon, error, optional, children, label }: FormFieldProps) {
   return (
     <div className="space-y-1.5">
@@ -62,7 +66,7 @@ const {
   control,
   handleSubmit,
   formState: { errors, isSubmitting },
-} = useForm({
+} = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     mode:"all",
     defaultValues: { name: "", email: "", password: "", rePassword: "", phone: "" },
@@ -74,7 +78,7 @@ const {
     setShowPassword((prev) => !prev);
   };
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: RegisterFormData) => {
     console.log("Form Submitted", data);
     const response = await signUpUser(data);
     console.log("API Response:", response);

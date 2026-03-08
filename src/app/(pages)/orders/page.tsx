@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
@@ -12,6 +13,13 @@ import {
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { getUserOrders, getAllOrders, Order } from '@/actions/order.action'
+
+type SessionUser = {
+  _id?: string;
+  id?: string;
+  userId?: string;
+  sub?: string;
+}
 
 export default function OrdersPage() {
   const router = useRouter()
@@ -35,7 +43,7 @@ export default function OrdersPage() {
         console.log('[Orders] session.user:', JSON.stringify(session?.user))
 
         // Try every common field name for the user id
-        const user = session?.user as any
+        const user = session?.user as SessionUser | undefined
         const userId: string | undefined =
           user?._id ?? user?.id ?? user?.userId ?? user?.sub
 
@@ -66,7 +74,7 @@ export default function OrdersPage() {
     }
 
     fetchOrders()
-  }, [status, session])
+  }, [router, session, status])
 
   function toggleExpand(id: string) {
     setExpanded(prev => prev === id ? null : id)
@@ -136,7 +144,7 @@ export default function OrdersPage() {
             <div className="w-16 h-16 bg-red-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
               <Package size={24} className="text-red-300" />
             </div>
-            <h2 className="cg text-2xl font-bold text-zinc-900 mb-2">Couldn't load orders</h2>
+            <h2 className="cg text-2xl font-bold text-zinc-900 mb-2">Couldn&apos;t load orders</h2>
             <p className="text-zinc-400 text-sm mb-6">{error}</p>
             <Button onClick={() => window.location.reload()}
               className="h-10 px-6 bg-zinc-950 text-white font-bold text-sm rounded-2xl border-0">
@@ -153,7 +161,7 @@ export default function OrdersPage() {
             </div>
             <h2 className="cg text-3xl font-bold text-zinc-900 mb-2">No orders yet</h2>
             <p className="text-zinc-400 text-sm font-light max-w-xs mb-8">
-              You haven't placed any orders. Start shopping to see your history here.
+              You haven&apos;t placed any orders. Start shopping to see your history here.
             </p>
             <Button onClick={() => router.push('/products')}
               className="lift h-11 px-8 bg-zinc-950 hover:bg-zinc-800 text-white font-bold text-sm rounded-2xl gap-2 border-0">
@@ -240,8 +248,9 @@ export default function OrdersPage() {
                               <div key={item._id} className="flex items-center gap-3">
                                 <div className="w-12 h-12 bg-zinc-100 rounded-xl overflow-hidden shrink-0 border border-zinc-100">
                                   {item.product?.imageCover && (
-                                    <img src={item.product.imageCover} alt=""
-                                      className="w-full h-full object-cover" />
+                                    <div className="relative h-full w-full">
+                                      <Image src={item.product.imageCover} alt={item.product?.title ?? 'Product'} fill unoptimized className="object-cover" />
+                                    </div>
                                   )}
                                 </div>
                                 <div className="flex-1 min-w-0">

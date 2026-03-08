@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -29,7 +29,7 @@ const FacebookIcon = () => (
   </svg>
 );
 
-// ── Link column ───────────────────────────────────────────────────────────────
+// Link column
 function NavColumn({
   title,
   links,
@@ -67,9 +67,9 @@ function NavColumn({
   );
 }
 
-// ── Footer ────────────────────────────────────────────────────────────────────
+// Footer
 export default function UnfoldFooter() {
-  const [email, setEmail]       = useState('');
+  const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = () => {
@@ -100,7 +100,6 @@ export default function UnfoldFooter() {
 
       <div className="relative z-10 w-full max-w-[1728px] mx-auto px-16 xl:px-32 flex flex-col">
 
-        {/* ── TOP BRAND ── */}
         <motion.div
           className="flex flex-col items-center gap-[22px] pt-[59px] pb-0 mx-auto"
           style={{ width: '738px', maxWidth: '100%' }}
@@ -117,7 +116,6 @@ export default function UnfoldFooter() {
           </p>
         </motion.div>
 
-        {/* ── DIVIDER ── mt maps to top:218px (218 - 59 - ~115 brand height = ~44px) */}
         <motion.div
           className="mx-auto mt-10"
           style={{ width: '973px', maxWidth: '100%' }}
@@ -173,7 +171,7 @@ export default function UnfoldFooter() {
                   key={label}
                   href="#"
                   aria-label={label}
-                  className="cursor-pointer"
+                  className="cursor-pointer transition-transform duration-200 hover:scale-110 active:scale-95"
                   whileHover={{ scale: 1.15, rotate: 5 }}
                   whileTap={{ scale: 0.95 }}
                   transition={{ duration: 0.2 }}
@@ -193,7 +191,6 @@ export default function UnfoldFooter() {
               Be the first to know when new tasks and internships are available on Unfold.
             </p>
 
-            {/* Email input row — shadcn Input + Button */}
             <div
               className="flex flex-row items-stretch overflow-hidden"
               style={{
@@ -218,14 +215,13 @@ export default function UnfoldFooter() {
                   className="h-full w-[110px] rounded-none rounded-r-[12px] border-0 text-white font-normal text-[20px] leading-[25px] cursor-pointer"
                   style={{ background: '#4F1B99' }}
                 >
-                  {submitted ? '✓' : 'Submit'}
+                  {submitted ? 'Done' : 'Submit'}
                 </Button>
               </motion.div>
             </div>
           </motion.div>
         </div>
 
-        {/* ── BOTTOM COPYRIGHT ── */}
         <motion.div
           className="pb-8 flex justify-end"
           initial={{ opacity: 0 }}

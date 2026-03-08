@@ -5,10 +5,10 @@ import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
-  User, Mail, Phone, ShoppingBag, Heart, Package,
+  Mail, Phone, ShoppingBag, Heart, Package,
   Settings, LogOut, ChevronRight, Shield, Bell,
-  Star, CreditCard, MapPin, Edit3, Camera, ArrowLeft,
-  Sparkles, Clock, CheckCircle2, Truck, TrendingUp
+  Star, CreditCard, MapPin, Edit3, ArrowLeft,
+  Clock, CheckCircle2, Truck, LucideIcon
 } from 'lucide-react'
 import { cartContext } from '@/providers/cart-Provider'
 
@@ -16,7 +16,7 @@ import { cartContext } from '@/providers/cart-Provider'
 function StatCard({
   icon: Icon, label, value, color, href
 }: {
-  icon: any; label: string; value: string | number; color: string; href: string
+  icon: LucideIcon; label: string; value: string | number; color: string; href: string
 }) {
   return (
     <Link href={href} className="stat-card group flex flex-col gap-3 bg-white border border-zinc-100 rounded-3xl p-5 cursor-pointer">
@@ -38,7 +38,7 @@ function StatCard({
 function MenuItem({
   icon: Icon, label, sub, href, onClick, danger = false, badge
 }: {
-  icon: any; label: string; sub?: string; href?: string; onClick?: () => void;
+  icon: LucideIcon; label: string; sub?: string; href?: string; onClick?: () => void;
   danger?: boolean; badge?: string
 }) {
   const cls = `menu-item group flex items-center gap-4 p-4 rounded-2xl transition-all cursor-pointer ${
@@ -75,7 +75,7 @@ export default function ProfilePage() {
   const { numberOfBoughtItems } = useContext(cartContext)
   const [loggingOut, setLoggingOut] = useState(false)
 
-  const user = session?.user as any
+  const user = session?.user as { name?: string; email?: string; phone?: string } | undefined
   const userName: string = user?.name ?? 'Guest User'
   const userEmail: string = user?.email ?? ''
   const userPhone: string = user?.phone ?? ''

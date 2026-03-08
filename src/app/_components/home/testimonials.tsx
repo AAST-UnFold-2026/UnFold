@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Star, Globe, Zap, TrendingUp, Award, Users, Sparkles, ArrowRight } from 'lucide-react';
 
 interface TestimonialMetrics {
@@ -34,17 +34,20 @@ interface Testimonial {
   industry?: string;
 }
 
+const buildUnsplashImage = (photoId: string, width: number, height: number) =>
+  `https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=${width}&h=${height}&q=70`;
+
 const testimonials: Testimonial[] = [
   {
     id: 1,
     name: 'Mostafa M.',
     role: 'Computer Science Student',
     company: 'Unfold',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop',
+    avatar: buildUnsplashImage('photo-1507003211169-0a1dd7228f2d', 240, 240),
     quote:
       'Unfold helped me get real experience before graduation. Working on real company tasks with mentor feedback gave me confidence and skills I couldn\'t get from classes alone. I finally understand how real projects work.',
     quote_accent: 'confidence and skills',
-    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=832&h=1040&fit=crop',
+    image: buildUnsplashImage('photo-1507003211169-0a1dd7228f2d', 720, 900),
     miniImages: [],
     metrics: {
       satisfaction: 95,
@@ -66,11 +69,11 @@ const testimonials: Testimonial[] = [
     name: 'Farah A.',
     role: 'Frontend Developer',
     company: 'Unfold',
-    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop',
+    avatar: buildUnsplashImage('photo-1494790108377-be9c29b29330', 240, 240),
     quote:
       'This platform solved the experience problem. I had the skills, but no internships. Unfold gave me the chance to prove myself and build a strong portfolio.',
     quote_accent: 'prove myself and build a strong portfolio',
-    image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=832&h=1040&fit=crop',
+    image: buildUnsplashImage('photo-1494790108377-be9c29b29330', 720, 900),
     miniImages: [],
     metrics: {
       satisfaction: 97,
@@ -92,11 +95,11 @@ const testimonials: Testimonial[] = [
     name: 'Mounir A.',
     role: 'Backend Development Student',
     company: 'Unfold',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop',
+    avatar: buildUnsplashImage('photo-1500648767791-00dcc994a43e', 240, 240),
     quote:
       'Unfold felt like my first real job experience. The tasks were realistic, the mentor feedback was clear, and I learned how to work like a professional. This experience helped me feel ready for real internships and interviews.',
     quote_accent: 'learned how to work like a professional',
-    image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=832&h=1040&fit=crop',
+    image: buildUnsplashImage('photo-1500648767791-00dcc994a43e', 720, 900),
     miniImages: [],
     metrics: {
       satisfaction: 96,
@@ -118,11 +121,11 @@ const testimonials: Testimonial[] = [
     name: 'Rana R.',
     role: 'Software Team Lead',
     company: 'Unfold',
-    avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop',
+    avatar: buildUnsplashImage('photo-1438761681033-6461ffad8d80', 240, 240),
     quote:
       'A smart way to discover student talent. Unfold allowed us to delegate small tasks efficiently while mentoring motivated students. Some of them are now part of our internship program.',
     quote_accent: 'discover student talent',
-    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=832&h=1040&fit=crop',
+    image: buildUnsplashImage('photo-1438761681033-6461ffad8d80', 720, 900),
     miniImages: [],
     metrics: {
       satisfaction: 99,
@@ -179,15 +182,9 @@ const MetricsDisplay = ({ metrics }: { metrics: TestimonialMetrics }) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: idx * 0.15 }}
           >
-            <motion.div
+            <div
               className="absolute -inset-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition duration-500"
-              animate={{
-                background: [
-                  'linear-gradient(0deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05))',
-                  'linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1))',
-                ],
-              }}
-              transition={{ duration: 3, repeat: Infinity }}
+              style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.04))' }}
             />
 
             <div className="relative p-4 bg-black/40 backdrop-blur-xl border border-white/10 rounded-lg group-hover:border-white/30 transition duration-300">
@@ -196,13 +193,11 @@ const MetricsDisplay = ({ metrics }: { metrics: TestimonialMetrics }) => {
                 whileHover={{ scale: 1.05 }}
               >
                 <Icon className={`w-5 h-5 ${metric.color}`} />
-                <motion.span
+                <span
                   className={`text-2xl font-black bg-linear-to-r ${metric.gradient} bg-clip-text text-transparent`}
-                  animate={{ scale: [1, 1.1, 1] }}
-                  transition={{ duration: 2, repeat: Infinity, delay: idx * 0.2 }}
                 >
                   {metric.value}%
-                </motion.span>
+                </span>
               </motion.div>
 
               <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -226,7 +221,7 @@ const MetricsDisplay = ({ metrics }: { metrics: TestimonialMetrics }) => {
 // Generate stable particles with fixed positions
 const generateStableParticles = () => {
   const particles = [];
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 18; i++) {
     particles.push({
       id: i,
       x: Math.random() * 100,
@@ -239,8 +234,8 @@ const generateStableParticles = () => {
   return particles;
 };
 
-// Advanced background system with stable stars
-const StableBackground = ({ mousePosition }: { mousePosition: { x: number; y: number } }) => {
+// Lightweight static background
+const StableBackground = () => {
   const particles = useMemo(() => generateStableParticles(), []);
 
   return (
@@ -248,7 +243,7 @@ const StableBackground = ({ mousePosition }: { mousePosition: { x: number; y: nu
       {/* Starfield Background */}
       <div className="absolute inset-0">
         {particles.map((particle) => (
-          <motion.div
+          <div
             key={`star-${particle.id}`}
             className="absolute rounded-full bg-white"
             style={{
@@ -256,15 +251,7 @@ const StableBackground = ({ mousePosition }: { mousePosition: { x: number; y: nu
               height: `${particle.size}px`,
               left: `${particle.x}%`,
               top: `${particle.y}%`,
-            }}
-            animate={{
-              opacity: [0.3, 1, 0.3],
-            }}
-            transition={{
-              duration: particle.duration,
-              delay: particle.delay,
-              repeat: Infinity,
-              ease: 'easeInOut',
+              opacity: 0.5,
             }}
           />
         ))}
@@ -329,7 +316,7 @@ const StableBackground = ({ mousePosition }: { mousePosition: { x: number; y: nu
           secondary: 'to-red-500',
         },
       ].map((blob, i) => (
-        <motion.div
+        <div
           key={`blob-${i}`}
           className={`absolute rounded-full blur-3xl bg-linear-to-br ${blob.color} ${blob.secondary}`}
           style={{
@@ -339,52 +326,26 @@ const StableBackground = ({ mousePosition }: { mousePosition: { x: number; y: nu
             top: `${blob.y}%`,
             opacity: 0.12,
           }}
-          animate={{
-            scale: [1, 1.2, 0.9, 1],
-          }}
-          transition={{
-            duration: blob.duration,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: blob.delay,
-          }}
         />
       ))}
 
-      {/* Mouse Tracking Radial Gradient - WORKING */}
-      <motion.div
+      {/* Static radial glow */}
+      <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: `radial-gradient(circle at ${mousePosition.x}% ${mousePosition.y}%, rgba(6, 182, 212, 0.15) 0%, rgba(139, 92, 246, 0.08) 25%, transparent 50%)`,
+          background: 'radial-gradient(circle at 50% 32%, rgba(6, 182, 212, 0.12) 0%, rgba(139, 92, 246, 0.06) 24%, transparent 48%)',
         }}
       />
 
       {/* Performance Circles - STABLE */}
-      <motion.div
+      <div
         className="absolute -top-40 -right-40 w-96 h-96 rounded-full border border-white/5"
-        animate={{
-          scale: [1, 1.15, 0.9, 1],
-          opacity: [0.2, 0.35, 0.15, 0.2],
-        }}
-        transition={{
-          duration: 30,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
+        style={{ opacity: 0.2 }}
       />
 
-      <motion.div
+      <div
         className="absolute -top-24 -right-24 w-72 h-72 rounded-full border border-white/3"
-        animate={{
-          scale: [1, 0.95, 1.05, 1],
-          opacity: [0.15, 0.25, 0.1, 0.15],
-        }}
-        transition={{
-          duration: 35,
-          repeat: Infinity,
-          ease: 'easeInOut',
-          delay: 2,
-        }}
+        style={{ opacity: 0.15 }}
       />
     </>
   );
@@ -393,28 +354,9 @@ const StableBackground = ({ mousePosition }: { mousePosition: { x: number; y: nu
 export default function TestimonialStable() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
-  const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 });
   const [isAutoPlay, setIsAutoPlay] = useState(true);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollY } = useScroll();
-  const parallaxY = useTransform(scrollY, [0, 500], [0, 80]);
 
   const current = testimonials[currentIndex];
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        setMousePosition({
-          x: ((e.clientX - rect.left) / rect.width) * 100,
-          y: ((e.clientY - rect.top) / rect.height) * 100,
-        });
-      }
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
 
   // Auto-play functionality
   useEffect(() => {
@@ -452,13 +394,11 @@ export default function TestimonialStable() {
   };
 
   return (
-    <div ref={containerRef} className="relative w-full min-h-screen overflow-hidden bg-black">
-      {/* Stable Background with Mouse Effect */}
-      <StableBackground mousePosition={mousePosition} />
+    <div className="relative w-full min-h-screen overflow-hidden bg-black">
+      <StableBackground />
 
       {/* Main Content */}
       <motion.div
-        style={{ y: parallaxY }}
         className="relative z-10 flex items-center justify-center min-h-screen px-4 md:px-8 py-20"
       >
         <div className="w-full max-w-7xl">
@@ -470,30 +410,20 @@ export default function TestimonialStable() {
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
           >
-            <motion.div
+            <div
               className="inline-flex items-center gap-3 mb-8 px-5 py-3 rounded-full border border-white/20 bg-white/5 backdrop-blur-xl"
-              animate={{
-                borderColor: ['rgba(255,255,255,0.2)', 'rgba(255,255,255,0.4)', 'rgba(255,255,255,0.2)'],
-              }}
-              transition={{ duration: 4, repeat: Infinity }}
             >
               <Globe className="w-5 h-5 text-cyan-400" />
               <span className="text-xs md:text-sm tracking-[2px] text-white/70 uppercase font-semibold">
                 Trusted by Industry Leaders
               </span>
               <Award className="w-5 h-5 text-emerald-400" />
-            </motion.div>
+            </div>
 
             <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-white mb-6 tracking-tighter leading-tight">
-              <motion.span
-                className="bg-linear-to-r from-cyan-400 via-white to-emerald-400 bg-clip-text text-transparent"
-                animate={{
-                  backgroundPosition: ['0% center', '100% center'],
-                }}
-                transition={{ duration: 6, repeat: Infinity }}
-              >
+              <span className="bg-linear-to-r from-cyan-400 via-white to-emerald-400 bg-clip-text text-transparent">
                 Exceptional Results
-              </motion.span>
+              </span>
             </h1>
 
             <motion.p
@@ -528,16 +458,9 @@ export default function TestimonialStable() {
                   <div className="absolute -inset-3 bg-linear-to-r from-cyan-500/30 via-purple-500/20 to-emerald-500/30 rounded-3xl blur-3xl opacity-0 group-hover:opacity-100 transition duration-700" />
 
                   {/* Animated gradient border */}
-                  <motion.div
+                  <div
                     className="absolute -inset-1 rounded-3xl opacity-0 group-hover:opacity-100 transition duration-700"
-                    animate={{
-                      background: [
-                        'linear-gradient(0deg, rgba(6, 182, 212, 0.4), rgba(139, 92, 246, 0.4))',
-                        'linear-gradient(90deg, rgba(139, 92, 246, 0.4), rgba(16, 185, 129, 0.4))',
-                        'linear-gradient(180deg, rgba(16, 185, 129, 0.4), rgba(6, 182, 212, 0.4))',
-                      ],
-                    }}
-                    transition={{ duration: 5, repeat: Infinity }}
+                    style={{ background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.35), rgba(139, 92, 246, 0.28), rgba(16, 185, 129, 0.35))' }}
                   />
 
                   {/* Image card */}
@@ -553,52 +476,28 @@ export default function TestimonialStable() {
                         alt={current.name}
                         fill
                         priority={currentIndex === 0}
-                        sizes="(max-width: 768px) 100vw, 50vw"
+                        quality={68}
+                        sizes="(max-width: 768px) 92vw, (max-width: 1280px) 44vw, 640px"
                         className="object-cover"
                       />
 
                       <div className="absolute inset-0 bg-linear-to-t from-black via-black/60 to-transparent" />
                       <div className="absolute inset-0 bg-linear-to-b from-black/50 via-transparent to-transparent" />
 
-                      <motion.div
+                      <div
                         className={`absolute inset-0 bg-linear-to-r ${current.color_accent || 'from-cyan-500/0 to-emerald-500/0'}`}
-                        animate={{
-                          opacity: [0.15, 0.25, 0.15],
-                        }}
-                        transition={{
-                          duration: 5,
-                          repeat: Infinity,
-                        }}
-                      />
-
-                      <motion.div
-                        className="absolute inset-0 bg-linear-to-r from-transparent via-white/15 to-transparent"
-                        animate={{
-                          x: ['200%', '-200%'],
-                        }}
-                        transition={{
-                          duration: 5,
-                          repeat: Infinity,
-                          ease: 'easeInOut',
-                        }}
+                        style={{ opacity: 0.18 }}
                       />
                     </motion.div>
 
                     {/* Verified badge */}
                     {current.verified && (
-                      <motion.div
+                      <div
                         className="absolute top-6 right-6 z-20 flex items-center gap-2 px-5 py-2.5 rounded-full bg-linear-to-r from-emerald-500/25 to-cyan-500/25 backdrop-blur-xl border border-white/30"
-                        animate={{
-                          scale: [1, 1.08, 1],
-                        }}
-                        transition={{
-                          duration: 2.5,
-                          repeat: Infinity,
-                        }}
                       >
                         <Sparkles className="w-4 h-4 text-emerald-300" />
                         <span className="text-xs font-bold text-white">Premium Client</span>
-                      </motion.div>
+                      </div>
                     )}
 
                     {/* Industry badge */}
@@ -641,17 +540,9 @@ export default function TestimonialStable() {
                           {current.rating && (
                             <div className="flex items-center gap-2 mt-3">
                               {[...Array(current.rating)].map((_, i) => (
-                                <motion.div
-                                  key={i}
-                                  animate={{ scale: [1, 1.2, 1] }}
-                                  transition={{
-                                    duration: 2,
-                                    repeat: Infinity,
-                                    delay: i * 0.1,
-                                  }}
-                                >
+                                <div key={i}>
                                   <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                                </motion.div>
+                                </div>
                               ))}
                             </div>
                           )}
@@ -659,20 +550,9 @@ export default function TestimonialStable() {
 
                         <motion.div
                           className="shrink-0 w-24 h-24 rounded-full border-3 border-white/40 flex flex-col items-center justify-center backdrop-blur-xl bg-white/8 hover:bg-white/15 transition duration-300 relative group/counter"
-                          animate={{
-                            scale: [1, 1.08, 0.98, 1],
-                            borderColor: [
-                              'rgba(255,255,255,0.4)',
-                              'rgba(6,182,212,0.8)',
-                              'rgba(255,255,255,0.4)',
-                            ],
-                          }}
-                          transition={{
-                            duration: 3,
-                            repeat: Infinity,
-                          }}
                           whileHover={{
                             boxShadow: '0 0 40px rgba(6,182,212,0.4)',
+                            borderColor: 'rgba(6,182,212,0.8)',
                           }}
                         >
                           <span className="text-xl font-black text-white relative">
@@ -705,26 +585,18 @@ export default function TestimonialStable() {
                 transition={{ duration: 0.6 }}
               >
                 <div className="flex gap-6 items-start">
-                  <motion.span
-                    className="text-8xl md:text-8xl text-white/10 font-serif shrink-0 mt-2"
-                    animate={{ scale: [1, 1.15, 1] }}
-                    transition={{ duration: 3, repeat: Infinity }}
-                  >
+                  <span className="text-8xl md:text-8xl text-white/10 font-serif shrink-0 mt-2">
                     &quot;
-                  </motion.span>
+                  </span>
                   <div>
                     <p className="text-sm md:text-base lg:text-2xl font-light text-white leading-relaxed tracking-tight">
                       {current.quote.split(current.quote_accent || '').map((part, idx) => (
                         <span key={idx}>
                           {part}
                           {idx === 0 && current.quote_accent && (
-                            <motion.span
-                              className={`bg-linear-to-r ${current.color_accent || 'from-cyan-400 to-emerald-400'} bg-clip-text text-transparent font-semibold`}
-                              animate={{ opacity: [0.7, 1, 0.7] }}
-                              transition={{ duration: 2.5, repeat: Infinity }}
-                            >
+                            <span className={`bg-linear-to-r ${current.color_accent || 'from-cyan-400 to-emerald-400'} bg-clip-text text-transparent font-semibold`}>
                               {current.quote_accent}
-                            </motion.span>
+                            </span>
                           )}
                         </span>
                       ))}
@@ -802,14 +674,7 @@ export default function TestimonialStable() {
                         <motion.div
                           className="absolute inset-0 rounded-full bg-linear-to-r from-cyan-400 to-emerald-400"
                           layoutId="indicator"
-                          animate={{
-                            boxShadow: [
-                              '0 0 20px rgba(6,182,212,0.5)',
-                              '0 0 40px rgba(6,182,212,0.8)',
-                              '0 0 20px rgba(6,182,212,0.5)',
-                            ],
-                          }}
-                          transition={{ duration: 2, repeat: Infinity }}
+                          style={{ boxShadow: '0 0 24px rgba(6,182,212,0.45)' }}
                         />
                       )}
                     </motion.button>
@@ -827,18 +692,16 @@ export default function TestimonialStable() {
               </motion.div>
 
               {/* Footer */}
-              <motion.div
+              <div
                 className="pt-8 border-t border-white/10"
-                animate={{ opacity: [0.4, 0.9, 0.4] }}
-                transition={{ duration: 6, repeat: Infinity }}
               >
                 <p className="text-xs text-white/40 uppercase tracking-[3px] font-semibold flex items-center gap-2">
-                  <motion.div animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity }}>
+                  <span>
                     <ArrowRight className="w-3 h-3" />
-                  </motion.div>
+                  </span>
                   Trusted by Fortune 500 Companies • Proven Track Record
                 </p>
-              </motion.div>
+              </div>
             </motion.div>
           </div>
 

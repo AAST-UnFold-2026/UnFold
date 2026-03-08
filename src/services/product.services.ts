@@ -1,4 +1,4 @@
-const API_URL = (process as any).env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000';
+const API_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000';
 
 export async function fetchProducts() {
   try {

@@ -126,7 +126,7 @@ export default function WishlistPage() {
             </div>
             <h2 className="cg text-3xl font-bold text-zinc-900 mb-2">Nothing saved yet</h2>
             <p className="text-zinc-400 text-sm font-light max-w-xs mb-8">
-              Heart items you love and they'll appear here for easy access later.
+              Heart items you love and they&apos;ll appear here for easy access later.
             </p>
             <Button
               onClick={() => router.push('/products')}

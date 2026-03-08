@@ -9,7 +9,7 @@ import MazenImage from '@/assets/person1.jpeg';
 // Generate stable particles with fixed positions
 const generateStableParticles = () => {
   const particles = [];
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 18; i++) {
     particles.push({
       id: i,
       x: Math.random() * 100,
@@ -22,8 +22,8 @@ const generateStableParticles = () => {
   return particles;
 };
 
-// Advanced background system with stable stars
-const StableBackground = ({ mousePosition }: { mousePosition: { x: number; y: number } }) => {
+// Lightweight static background
+const StableBackground = () => {
   const particles = useMemo(() => generateStableParticles(), []);
 
   return (
@@ -31,7 +31,7 @@ const StableBackground = ({ mousePosition }: { mousePosition: { x: number; y: nu
       {/* Starfield Background */}
       <div className="absolute inset-0">
         {particles.map((particle) => (
-          <motion.div
+          <div
             key={`star-${particle.id}`}
             className="absolute rounded-full bg-white"
             style={{
@@ -39,15 +39,7 @@ const StableBackground = ({ mousePosition }: { mousePosition: { x: number; y: nu
               height: `${particle.size}px`,
               left: `${particle.x}%`,
               top: `${particle.y}%`,
-            }}
-            animate={{
-              opacity: [0.3, 1, 0.3],
-            }}
-            transition={{
-              duration: particle.duration,
-              delay: particle.delay,
-              repeat: Infinity,
-              ease: 'easeInOut',
+              opacity: 0.5,
             }}
           />
         ))}
@@ -112,7 +104,7 @@ const StableBackground = ({ mousePosition }: { mousePosition: { x: number; y: nu
           secondary: 'to-red-500',
         },
       ].map((blob, i) => (
-        <motion.div
+        <div
           key={`blob-${i}`}
           className={`absolute rounded-full blur-3xl bg-linear-to-br ${blob.color} ${blob.secondary}`}
           style={{
@@ -122,52 +114,26 @@ const StableBackground = ({ mousePosition }: { mousePosition: { x: number; y: nu
             top: `${blob.y}%`,
             opacity: 0.12,
           }}
-          animate={{
-            scale: [1, 1.2, 0.9, 1],
-          }}
-          transition={{
-            duration: blob.duration,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: blob.delay,
-          }}
         />
       ))}
 
-      {/* Mouse Tracking Radial Gradient */}
-      <motion.div
+      {/* Static radial glow */}
+      <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: `radial-gradient(circle at ${mousePosition.x}% ${mousePosition.y}%, rgba(6, 182, 212, 0.15) 0%, rgba(139, 92, 246, 0.08) 25%, transparent 50%)`,
+          background: 'radial-gradient(circle at 52% 36%, rgba(6, 182, 212, 0.14) 0%, rgba(139, 92, 246, 0.07) 25%, transparent 48%)',
         }}
       />
 
       {/* Performance Circles - STABLE */}
-      <motion.div
+      <div
         className="absolute -top-40 -right-40 w-96 h-96 rounded-full border border-white/5"
-        animate={{
-          scale: [1, 1.15, 0.9, 1],
-          opacity: [0.2, 0.35, 0.15, 0.2],
-        }}
-        transition={{
-          duration: 30,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
+        style={{ opacity: 0.2 }}
       />
 
-      <motion.div
+      <div
         className="absolute -top-24 -right-24 w-72 h-72 rounded-full border border-white/3"
-        animate={{
-          scale: [1, 0.95, 1.05, 1],
-          opacity: [0.15, 0.25, 0.1, 0.15],
-        }}
-        transition={{
-          duration: 35,
-          repeat: Infinity,
-          ease: 'easeInOut',
-          delay: 2,
-        }}
+        style={{ opacity: 0.15 }}
       />
     </>
   );
@@ -175,11 +141,8 @@ const StableBackground = ({ mousePosition }: { mousePosition: { x: number; y: nu
 
 export default function UnfoldHero() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const bgContainerRef = useRef<HTMLDivElement>(null);
   const [mousePos, setMousePos] = useState({ x: 400, y: 300 });
-  const [bgMousePos, setBgMousePos] = useState({ x: 50, y: 50 });
   const [isHovering, setIsHovering] = useState(false);
-  const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (!containerRef.current) return;
@@ -187,52 +150,33 @@ export default function UnfoldHero() {
     setMousePos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
   }, []);
 
-  const handleBgMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!bgContainerRef.current) return;
-    const rect = bgContainerRef.current.getBoundingClientRect();
-    setBgMousePos({
-      x: ((e.clientX - rect.left) / rect.width) * 100,
-      y: ((e.clientY - rect.top) / rect.height) * 100,
-    });
-  }, []);
-
   const handleMouseEnter = useCallback(() => {
     setIsHovering(true);
-    if (hideTimeoutRef.current) {
-      clearTimeout(hideTimeoutRef.current);
-      hideTimeoutRef.current = null;
-    }
   }, []);
 
   const handleMouseLeave = useCallback(() => {
     setIsHovering(false);
-    hideTimeoutRef.current = setTimeout(() => {}, 1500);
   }, []);
 
   const width = 500;
   const height = 680;
   const baseRevealRadius = 150;
 
-  const revealPercentX = (mousePos.x / width) * 100;
-  const revealPercentY = (mousePos.y / height) * 100;
+  const revealX = isHovering ? (mousePos.x / width) * 100 : 50;
+  const revealY = isHovering ? (mousePos.y / height) * 100 : 42;
 
   return (
     <div
-      ref={bgContainerRef}
-      onMouseMove={handleBgMouseMove}
       className="w-full min-h-screen bg-black flex flex-col items-center justify-center overflow-hidden relative"
     >
       {/* ══════════════ ADVANCED BACKGROUND ══════════════ */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <StableBackground mousePosition={bgMousePos} />
+        <StableBackground />
       </div>
 
       {/* ══════════════ THREE-COLUMN LAYOUT ══════════════ */}
-      <motion.div
-        className="relative z-10 w-full max-w-[1400px] mx-auto flex items-center justify-center gap-12 xl:gap-20 px-8"
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
+      <div
+        className="relative z-10 w-full max-w-350 mx-auto flex items-center justify-center gap-12 xl:gap-20 px-8"
       >
         {/* ── LEFT TEXT PANEL ── */}
         <motion.div
@@ -267,7 +211,7 @@ export default function UnfoldHero() {
                 Career
               </span>
             </h1>
-            <p className="text-white/80 text-base xl:text-lg font-semibold leading-relaxed max-w-[260px] ml-auto">
+            <p className="text-white/80 text-base xl:text-lg font-semibold leading-relaxed max-w-65 ml-auto">
               Real‑world micro‑internships guided by expert mentors — built for students ready to grow.
             </p>
           </div>
@@ -305,9 +249,9 @@ export default function UnfoldHero() {
         </motion.div>
 
         {/* ── CENTER: BORDERLESS FLOATING WAVE REVEAL ── */}
-        <motion.div
+        <div
           ref={containerRef}
-          className="relative flex-shrink-0"
+          className="relative shrink-0"
           style={{
             width: `${width}px`,
             height: `${height}px`,
@@ -319,166 +263,82 @@ export default function UnfoldHero() {
           onMouseMove={handleMouseMove}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
-          initial={{ opacity: 0, scale: 0.92, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.9, ease: [0.23, 1, 0.32, 1] }}
         >
           {/* BASE — Student PNG floating on hero bg */}
-          <motion.div
+          <div
             className="absolute inset-0"
-            animate={{ scale: isHovering ? 1.02 : 1 }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
+            style={{ transform: isHovering ? 'scale(1.02)' : 'scale(1)', transition: 'transform 0.6s ease-out' }}
           >
             <Image
               src={MazenImage}
               alt="Student"
               fill
               className="object-contain object-bottom"
-              sizes="500px"
+              quality={72}
+              sizes="(max-width: 768px) 78vw, (max-width: 1280px) 420px, 500px"
               priority
+              fetchPriority="high"
             />
-          </motion.div>
+          </div>
 
-          {/* WAVE 1 — tight / fastest */}
-          <motion.div
-            className="absolute inset-0"
-            style={{
-              mask: isHovering
-                ? `radial-gradient(circle ${baseRevealRadius}px at ${revealPercentX}% ${revealPercentY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 70%, rgba(0,0,0,0) 100%)`
-                : `radial-gradient(circle 0px at ${revealPercentX}% ${revealPercentY}%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`,
-              WebkitMask: isHovering
-                ? `radial-gradient(circle ${baseRevealRadius}px at ${revealPercentX}% ${revealPercentY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 70%, rgba(0,0,0,0) 100%)`
-                : `radial-gradient(circle 0px at ${revealPercentX}% ${revealPercentY}%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`,
-            }}
-            animate={{ opacity: isHovering ? 1 : 0 }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
-          >
-            <Image
-              src={helmetImage}
-              alt="Professional"
-              fill
-              className="object-contain object-bottom"
-              sizes="500px"
-              priority
-            />
-          </motion.div>
+          {isHovering && (
+            <>
+              <motion.div
+                className="absolute inset-0"
+                style={{
+                  mask: `radial-gradient(circle ${baseRevealRadius}px at ${revealX}% ${revealY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 70%, rgba(0,0,0,0) 100%)`,
+                  WebkitMask: `radial-gradient(circle ${baseRevealRadius}px at ${revealX}% ${revealY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 70%, rgba(0,0,0,0) 100%)`,
+                }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+              >
+                <Image
+                  src={helmetImage}
+                  alt="Professional"
+                  fill
+                  className="object-contain object-bottom"
+                  quality={68}
+                  sizes="(max-width: 768px) 78vw, (max-width: 1280px) 420px, 500px"
+                />
+              </motion.div>
 
-          {/* WAVE 2 — medium */}
-          <motion.div
-            className="absolute inset-0"
-            style={{
-              mask: isHovering
-                ? `radial-gradient(circle ${baseRevealRadius * 1.5}px at ${revealPercentX}% ${revealPercentY}%, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 70%, rgba(0,0,0,0) 100%)`
-                : `radial-gradient(circle 0px at ${revealPercentX}% ${revealPercentY}%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`,
-              WebkitMask: isHovering
-                ? `radial-gradient(circle ${baseRevealRadius * 1.5}px at ${revealPercentX}% ${revealPercentY}%, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 70%, rgba(0,0,0,0) 100%)`
-                : `radial-gradient(circle 0px at ${revealPercentX}% ${revealPercentY}%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`,
-            }}
-            animate={{ opacity: isHovering ? 0.9 : 0 }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-          >
-            <Image
-              src={helmetImage}
-              alt="Professional Wave 2"
-              fill
-              className="object-contain object-bottom"
-              sizes="500px"
-              priority
-            />
-          </motion.div>
+              <motion.div
+                className="absolute inset-0"
+                style={{
+                  mask: `radial-gradient(circle ${baseRevealRadius * 1.65}px at ${revealX}% ${revealY}%, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 70%, rgba(0,0,0,0) 100%)`,
+                  WebkitMask: `radial-gradient(circle ${baseRevealRadius * 1.65}px at ${revealX}% ${revealY}%, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 70%, rgba(0,0,0,0) 100%)`,
+                }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.75 }}
+                transition={{ duration: 0.35, ease: 'easeOut' }}
+              >
+                <Image
+                  src={helmetImage}
+                  alt="Professional Wave"
+                  fill
+                  className="object-contain object-bottom"
+                  quality={68}
+                  sizes="(max-width: 768px) 78vw, (max-width: 1280px) 420px, 500px"
+                />
+              </motion.div>
 
-          {/* WAVE 3 — wide / slowest */}
-          <motion.div
-            className="absolute inset-0"
-            style={{
-              mask: isHovering
-                ? `radial-gradient(circle ${baseRevealRadius * 2.2}px at ${revealPercentX}% ${revealPercentY}%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.1) 70%, rgba(0,0,0,0) 100%)`
-                : `radial-gradient(circle 0px at ${revealPercentX}% ${revealPercentY}%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`,
-              WebkitMask: isHovering
-                ? `radial-gradient(circle ${baseRevealRadius * 2.2}px at ${revealPercentX}% ${revealPercentY}%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.1) 70%, rgba(0,0,0,0) 100%)`
-                : `radial-gradient(circle 0px at ${revealPercentX}% ${revealPercentY}%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`,
-            }}
-            animate={{ opacity: isHovering ? 0.8 : 0 }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
-          >
-            <Image
-              src={helmetImage}
-              alt="Professional Wave 3"
-              fill
-              className="object-contain object-bottom"
-              sizes="500px"
-              priority
-            />
-          </motion.div>
-
-          {/* GLOW — follows cursor */}
-          <motion.div
-            className="absolute pointer-events-none"
-            style={{
-              width: `${baseRevealRadius * 2.5}px`,
-              height: `${baseRevealRadius * 2.5}px`,
-              left: `${revealPercentX}%`,
-              top: `${revealPercentY}%`,
-              transform: 'translate(-50%,-50%)',
-              background: `radial-gradient(circle, rgba(132,204,22,0.45) 0%, rgba(132,204,22,0.12) 40%, transparent 100%)`,
-              filter: 'blur(40px)',
-              zIndex: 10,
-            }}
-            animate={{ opacity: isHovering ? 1 : 0, scale: isHovering ? [1, 1.1, 1] : 1 }}
-            transition={{ opacity: { duration: 0.4 }, scale: { duration: 2.5, repeat: Infinity, ease: 'easeInOut' } }}
-          />
-
-          {/* BRIGHTNESS BOOST */}
-          <motion.div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background: isHovering
-                ? `radial-gradient(circle ${baseRevealRadius}px at ${revealPercentX}% ${revealPercentY}%, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 50%, transparent 100%)`
-                : 'transparent',
-              zIndex: 11,
-            }}
-            animate={{ opacity: isHovering ? 1 : 0 }}
-            transition={{ duration: 0.5 }}
-          />
-
-          {/* CUSTOM CURSOR */}
-          <motion.div
-            className="absolute pointer-events-none z-50"
-            style={{ left: `${revealPercentX}%`, top: `${revealPercentY}%`, transform: 'translate(-50%,-50%)' }}
-            animate={{ opacity: isHovering ? 1 : 0, scale: isHovering ? 1 : 0.5 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-          >
-            <motion.div
-              className="absolute border border-white/35 rounded-full"
-              style={{ width: '34px', height: '34px', left: '-17px', top: '-17px' }}
-              animate={{ scale: [1, 1.08, 1] }}
-              transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <motion.div
-              className="absolute border border-white/20 rounded-full"
-              style={{ width: '22px', height: '22px', left: '-11px', top: '-11px' }}
-              animate={{ scale: [1.08, 1, 1.08] }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
-            />
-            <motion.div
-              className="absolute w-1 h-1 bg-white/70 rounded-full"
-              style={{ left: '-2px', top: '-2px' }}
-              animate={{ scale: [1, 1.15, 1], opacity: [0.6, 0.9, 0.6] }}
-              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </motion.div>
-
-          {/* SCAN LINES */}
-          <motion.div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              backgroundImage: `repeating-linear-gradient(0deg,rgba(132,204,22,0.015) 0px,rgba(132,204,22,0.015) 1px,transparent 1px,transparent 2px)`,
-              zIndex: 12,
-            }}
-            animate={{ y: [0, 4] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
-          />
-        </motion.div>
+              <div
+                className="absolute pointer-events-none"
+                style={{
+                  width: `${baseRevealRadius * 2.2}px`,
+                  height: `${baseRevealRadius * 2.2}px`,
+                  left: `${revealX}%`,
+                  top: `${revealY}%`,
+                  transform: 'translate(-50%,-50%)',
+                  background: 'radial-gradient(circle, rgba(132,204,22,0.32) 0%, rgba(132,204,22,0.08) 45%, transparent 100%)',
+                  filter: 'blur(32px)',
+                  zIndex: 10,
+                }}
+              />
+            </>
+          )}
+        </div>
 
         {/* ── RIGHT TEXT PANEL ── */}
         <motion.div
@@ -496,7 +356,7 @@ export default function UnfoldHero() {
             with real‑world experience
           </motion.p>
 
-          <p className="text-white/75 text-base xl:text-lg font-semibold leading-relaxed max-w-[260px]">
+          <p className="text-white/75 text-base xl:text-lg font-semibold leading-relaxed max-w-65">
             Unfold connects university students with real companies — micro‑internships guided by mentors, designed to prepare you for the professional world.
           </p>
 
@@ -511,12 +371,9 @@ export default function UnfoldHero() {
             whileTap={{ scale: 0.97 }}
           >
             Get Started
-            <motion.span
-              animate={{ x: [0, 5, 0] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-            >
+            <span>
               →
-            </motion.span>
+            </span>
           </motion.button>
 
           <div className="flex flex-col gap-5">
@@ -550,7 +407,7 @@ export default function UnfoldHero() {
             transition={{ duration: 0.9, delay: 0.8 }}
           />
         </motion.div>
-      </motion.div>
+      </div>
 
       {/* ══════════════ BOTTOM STATUS ══════════════ */}
       <motion.div
@@ -559,13 +416,11 @@ export default function UnfoldHero() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.6, duration: 0.6 }}
       >
-        <motion.p
+        <p
           className="text-slate-400 font-medium text-xs tracking-widest uppercase mb-4"
-          animate={{ opacity: isHovering ? 1 : 0.6 }}
-          transition={{ duration: 0.5 }}
         >
           {isHovering ? '✓ Wave Expanding' : '→ Hover to reveal'}
-        </motion.p>
+        </p>
 
         <div className="grid grid-cols-4 gap-4 max-w-xl mx-auto">
           {[

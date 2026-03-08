@@ -12,7 +12,7 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { loginSchema } from "@/lib/validationSchema/auth.schema";
 import {
-  Mail, Lock, AlertCircle, LogIn, ArrowRight, Eye, EyeOff, Shield,
+  AlertCircle, LogIn, ArrowRight, Eye, EyeOff,
 } from "lucide-react";
 
 type LoginFormData = z.infer<typeof loginSchema>;

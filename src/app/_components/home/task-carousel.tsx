@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Clock, MapPin, Star, TrendingUp, Award, Zap } from 'lucide-react';
 
 interface CardItem {
@@ -179,7 +180,7 @@ function Card({ card, index, currentIndex, totalCards }: CardProps) {
 
   return (
     <motion.div
-      className="absolute w-[483px] h-[265px] rounded-[24px] bg-white cursor-pointer overflow-hidden"
+      className="absolute h-66.25 w-120.75 rounded-[24px] bg-white cursor-pointer overflow-hidden"
       style={{
         backfaceVisibility: 'hidden',
         transformOrigin: 'center center',
@@ -208,12 +209,14 @@ function Card({ card, index, currentIndex, totalCards }: CardProps) {
     >
       {/* Card Background with Image */}
       <div className="absolute inset-0">
-        <img
-          src={card.image}
-          alt=""
-          className="w-full h-full object-cover"
+        <Image
+          src={card.image ?? ''}
+          alt={card.title}
+          fill
+          sizes="483px"
+          className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/20 to-transparent" />
       </div>
 
       {/* Content */}
@@ -221,14 +224,14 @@ function Card({ card, index, currentIndex, totalCards }: CardProps) {
         {/* Top Row - Time and Match */}
         <div className="flex justify-between items-center">
           {/* Time */}
-          <div className="flex items-center gap-1 bg-black/30 backdrop-blur-[4px] px-2 py-1 rounded-full text-xs">
+          <div className="flex items-center gap-1 bg-black/30 backdrop-blur-xs px-2 py-1 rounded-full text-xs">
             <Clock size={12} />
             <span>{card.timeAgo}</span>
           </div>
 
           {/* Match Percentage */}
           <div 
-            className="px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 bg-black/30 backdrop-blur-[4px]"
+            className="px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 bg-black/30 backdrop-blur-xs"
             style={{ color: matchColor }}
           >
             <Star size={12} fill={matchColor} stroke="none" />
@@ -244,10 +247,12 @@ function Card({ card, index, currentIndex, totalCards }: CardProps) {
 
           {/* Company and Location */}
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-6 h-6 rounded-lg overflow-hidden bg-white/20 backdrop-blur-[4px] flex-shrink-0">
-              <img
+            <div className="w-6 h-6 rounded-lg overflow-hidden bg-white/20 backdrop-blur-xs shrink-0">
+              <Image
                 src={card.companyLogo}
                 alt={card.company}
+                width={24}
+                height={24}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -266,7 +271,7 @@ function Card({ card, index, currentIndex, totalCards }: CardProps) {
             {card.skills.map((skill, i) => (
               <span
                 key={i}
-                className="px-2 py-0.5 bg-white/20 backdrop-blur-[4px] rounded-full text-xs"
+                className="px-2 py-0.5 bg-white/20 backdrop-blur-xs rounded-full text-xs"
               >
                 {skill}
               </span>
@@ -310,7 +315,7 @@ function Card({ card, index, currentIndex, totalCards }: CardProps) {
 
         {/* Status Badge for Closed */}
         {card.status === 'closed' && (
-          <div className="absolute top-4 left-4 px-2 py-1 bg-red-500/90 backdrop-blur-[4px] rounded-full text-xs font-medium">
+          <div className="absolute top-4 left-4 px-2 py-1 bg-red-500/90 backdrop-blur-xs rounded-full text-xs font-medium">
             Closed
           </div>
         )}
@@ -366,11 +371,11 @@ export default function ProjectCarousel() {
       backgroundImage: 'url(https://framerusercontent.com/images/NhHWO9QyY67woQlSSpQWp35FZs.png)',
     }}>
       {/* Dark overlay */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-xs" />
 
       {/* Carousel container */}
       <div
-        className="relative w-full min-h-[650px] flex items-center justify-center overflow-visible px-20"
+        className="relative flex w-full min-h-162.5 items-center justify-center overflow-visible px-20"
         style={{
           perspective: '1500px',
           transformStyle: 'preserve-3d',
@@ -392,10 +397,10 @@ export default function ProjectCarousel() {
       </div>
 
       {/* Controls */}
-      <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex items-center gap-6 z-[1000]">
+      <div className="absolute bottom-10 left-1/2 z-1000 flex -translate-x-1/2 transform items-center gap-6">
         <motion.button
           onClick={handlePrev}
-          className="p-3 rounded-full bg-white/20 backdrop-blur-[10px] border border-white/30 text-white cursor-pointer hover:bg-white/30"
+          className="p-3 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white cursor-pointer hover:bg-white/30"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
         >
@@ -422,7 +427,7 @@ export default function ProjectCarousel() {
 
         <motion.button
           onClick={handleNext}
-          className="p-3 rounded-full bg-white/20 backdrop-blur-[10px] border border-white/30 text-white cursor-pointer hover:bg-white/30"
+          className="p-3 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white cursor-pointer hover:bg-white/30"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
         >
@@ -431,7 +436,7 @@ export default function ProjectCarousel() {
       </div>
 
       {/* Auto-play indicator */}
-      <div className="absolute top-6 right-6 px-3 py-1.5 bg-white/10 backdrop-blur-[10px] rounded-full text-xs text-white/80 border border-white/20">
+      <div className="absolute top-6 right-6 px-3 py-1.5 bg-white/10 backdrop-blur-sm rounded-full text-xs text-white/80 border border-white/20">
         Auto • 3s
       </div>
     </div>

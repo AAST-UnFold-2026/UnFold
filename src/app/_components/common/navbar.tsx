@@ -1,22 +1,36 @@
-﻿"use client";
+"use client";
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent,
-  DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import {
-  User, Heart, Package, Settings, LogOut,
-  UserCircle, ChevronDown, ShoppingCart,
-  LogIn, UserPlus, Menu, X, Grid3x3, Tag
+  User,
+  Heart,
+  Package,
+  Settings,
+  LogOut,
+  UserCircle,
+  ChevronDown,
+  ShoppingCart,
+  LogIn,
+  UserPlus,
+  Menu,
+  X,
+  Grid3x3,
+  Tag,
 } from 'lucide-react';
 import { useSession, signOut } from "next-auth/react";
 import React, { useState, useContext, useEffect, useRef, useMemo } from 'react';
 import { cartContext } from '@/providers/cart-Provider';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 
-// ── Generate stable particles with fixed positions ─────────────────────────
 const generateStableParticles = () => {
   const particles = [];
   for (let i = 0; i < 50; i++) {
@@ -32,13 +46,11 @@ const generateStableParticles = () => {
   return particles;
 };
 
-// ── Advanced background system with stable stars ─────────────────────────────
 const StableNavBackground = ({ mousePosition }: { mousePosition: { x: number; y: number } }) => {
   const particles = useMemo(() => generateStableParticles(), []);
 
   return (
     <>
-      {/* Starfield Background */}
       <div className="absolute inset-0 pointer-events-none">
         {particles.map((particle) => (
           <motion.div
@@ -63,7 +75,6 @@ const StableNavBackground = ({ mousePosition }: { mousePosition: { x: number; y:
         ))}
       </div>
 
-      {/* Multi-layer grid - STABLE */}
       <div className="absolute inset-0 opacity-[0.02] pointer-events-none">
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -83,7 +94,6 @@ const StableNavBackground = ({ mousePosition }: { mousePosition: { x: number; y:
         </svg>
       </div>
 
-      {/* Stable Blob System */}
       {[
         {
           x: -32,
@@ -135,7 +145,6 @@ const StableNavBackground = ({ mousePosition }: { mousePosition: { x: number; y:
         />
       ))}
 
-      {/* Mouse Tracking Radial Gradient */}
       <motion.div
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -143,7 +152,6 @@ const StableNavBackground = ({ mousePosition }: { mousePosition: { x: number; y:
         }}
       />
 
-      {/* Subtle Performance Circles */}
       <motion.div
         className="absolute -top-40 -right-40 w-96 h-96 rounded-full border border-white/3 pointer-events-none"
         animate={{
@@ -160,7 +168,6 @@ const StableNavBackground = ({ mousePosition }: { mousePosition: { x: number; y:
   );
 };
 
-// ── Slide-In Button with magnetic + particle effects ─────────────────────────
 function AccountButton({
   children,
   onClick,
@@ -171,12 +178,12 @@ function AccountButton({
   const [hovered, setHovered] = useState(false);
 
   const PARTICLES = [
-    { x: -18, y: -22, delay: 0,    size: 3 },
-    { x:  22, y: -18, delay: 0.06, size: 2 },
-    { x: -24, y:  10, delay: 0.10, size: 2.5 },
-    { x:  20, y:  16, delay: 0.04, size: 2 },
-    { x:   0, y: -26, delay: 0.08, size: 2 },
-    { x:  26, y:  -4, delay: 0.12, size: 1.5 },
+    { x: -18, y: -22, delay: 0, size: 3 },
+    { x: 22, y: -18, delay: 0.06, size: 2 },
+    { x: -24, y: 10, delay: 0.10, size: 2.5 },
+    { x: 20, y: 16, delay: 0.04, size: 2 },
+    { x: 0, y: -26, delay: 0.08, size: 2 },
+    { x: 26, y: -4, delay: 0.12, size: 1.5 },
   ];
 
   return (
@@ -189,7 +196,6 @@ function AccountButton({
       whileTap={{ scale: 0.93 }}
       transition={{ type: 'spring', bounce: 0.25, duration: 0.35 }}
     >
-      {/* ── Outer glow ring that pulses on hover ── */}
       <motion.div
         className="absolute inset-[-3px] rounded-full pointer-events-none"
         style={{ border: '1.5px solid rgba(132,45,255,0.5)' }}
@@ -200,7 +206,6 @@ function AccountButton({
         transition={{ duration: 1.6, repeat: hovered ? Infinity : 0, ease: 'easeInOut' }}
       />
 
-      {/* ── Second pulsing ring ── */}
       <AnimatePresence>
         {hovered && (
           <motion.div
@@ -214,7 +219,6 @@ function AccountButton({
         )}
       </AnimatePresence>
 
-      {/* ── Background pill with slide-in fill ── */}
       <motion.div
         className="absolute inset-0 rounded-full overflow-hidden"
         animate={{
@@ -228,7 +232,6 @@ function AccountButton({
         transition={{ duration: 0.35, ease: 'easeOut' }}
         style={{ border: '1px solid rgba(132,45,255,0.2)' }}
       >
-        {/* The Framer slide-in circle fill */}
         <motion.div
           className="absolute rounded-full pointer-events-none"
           style={{
@@ -247,7 +250,6 @@ function AccountButton({
           transition={{ type: 'spring', bounce: 0.1, duration: 0.55 }}
         />
 
-        {/* Shimmer sweep on hover */}
         <AnimatePresence>
           {hovered && (
             <motion.div
@@ -262,18 +264,17 @@ function AccountButton({
         </AnimatePresence>
       </motion.div>
 
-      {/* ── Particles burst on hover ── */}
       <AnimatePresence>
         {hovered && PARTICLES.map((p, i) => (
           <motion.div
             key={i}
             className="absolute rounded-full pointer-events-none"
             style={{
-              width:      p.size,
-              height:     p.size,
+              width: p.size,
+              height: p.size,
               background: i % 2 === 0 ? '#C79FFF' : '#842DFF',
               left: '50%',
-              top:  '50%',
+              top: '50%',
               boxShadow: `0 0 4px ${i % 2 === 0 ? '#C79FFF' : '#842DFF'}`,
             }}
             initial={{ x: 0, y: 0, opacity: 0, scale: 0 }}
@@ -284,7 +285,6 @@ function AccountButton({
         ))}
       </AnimatePresence>
 
-      {/* ── Content ── */}
       <motion.span
         className="relative z-10 flex items-center gap-2"
         animate={{ color: hovered ? '#ffffff' : 'rgba(255,255,255,0.72)' }}
@@ -296,7 +296,6 @@ function AccountButton({
   );
 }
 
-// ── Main Navbar ──────────────────────────────────────────────────────────────
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
@@ -315,7 +314,6 @@ export default function Navbar() {
   const userName = session?.user?.name ?? null;
   const { numberOfBoughtItems } = useContext(cartContext);
 
-  // ── Handle scroll visibility ──
   useMotionValueEvent(scrollY, "change", (latest) => {
     const current = latest;
     const delta = current - lastScrollY.current;
@@ -329,7 +327,6 @@ export default function Navbar() {
     lastScrollY.current = current;
   });
 
-  // ── Handle background mouse tracking ──
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (navContainerRef.current) {
@@ -345,7 +342,6 @@ export default function Navbar() {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
-  // ── Handle scroll styling ──
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 12);
     window.addEventListener('scroll', fn, { passive: true });
@@ -361,28 +357,28 @@ export default function Navbar() {
   const isActive = (href: string) => pathname === href;
 
   const navLinks = [
-    { href: '/',          label: 'Home'        },
-    { href: '/tasks',     label: 'Browse Tasks' },
-    { href: '/companies', label: 'Companies'   },
-    { href: '/interns',   label: 'Interns'     },
-    { href: '/about',     label: 'About Us'    },
-    { href: '/contact',   label: 'Contact Us'  },
+    { href: '/', label: 'Home' },
+    { href: '/tasks', label: 'Browse Tasks' },
+    { href: '/companies', label: 'Companies' },
+    { href: '/interns', label: 'Interns' },
+    { href: '/about', label: 'About Us' },
+    { href: '/contact', label: 'Contact Us' },
   ];
 
   const categoryLinks = [
-    { href: '/categories/tech',     label: 'Tech'     },
-    { href: '/categories/design',   label: 'Design'   },
+    { href: '/categories/tech', label: 'Tech' },
+    { href: '/categories/design', label: 'Design' },
     { href: '/categories/business', label: 'Business' },
   ];
 
   const authMenuItems = [
-    { href: '/profile',  label: 'Profile',  sub: 'View your details',   icon: UserCircle, bg: 'bg-violet-50', hbg: 'hover:bg-violet-100', color: 'text-violet-500' },
-    { href: '/orders',   label: 'Orders',   sub: 'Track your orders',   icon: Package,    bg: 'bg-blue-50',   hbg: 'hover:bg-blue-100',   color: 'text-blue-500'   },
-    { href: '/settings', label: 'Settings', sub: 'Preferences & more',  icon: Settings,   bg: 'bg-amber-50',  hbg: 'hover:bg-amber-100',  color: 'text-amber-500'  },
+    { href: '/profile', label: 'Profile', sub: 'View your details', icon: UserCircle, bg: 'bg-violet-50', hbg: 'hover:bg-violet-100', color: 'text-violet-500' },
+    { href: '/orders', label: 'Orders', sub: 'Track your orders', icon: Package, bg: 'bg-blue-50', hbg: 'hover:bg-blue-100', color: 'text-blue-500' },
+    { href: '/settings', label: 'Settings', sub: 'Preferences & more', icon: Settings, bg: 'bg-amber-50', hbg: 'hover:bg-amber-100', color: 'text-amber-500' },
   ];
 
   const guestMenuItems = [
-    { href: '/login',    label: 'Sign In',  sub: 'Access your account',  icon: LogIn,    bg: 'bg-blue-50',   hbg: 'hover:bg-blue-100',   color: 'text-blue-500'   },
+    { href: '/login', label: 'Sign In', sub: 'Access your account', icon: LogIn, bg: 'bg-blue-50', hbg: 'hover:bg-blue-100', color: 'text-blue-500' },
     { href: '/register', label: 'Register', sub: 'Create a new account', icon: UserPlus, bg: 'bg-violet-50', hbg: 'hover:bg-violet-100', color: 'text-violet-500' },
   ];
 
@@ -425,7 +421,6 @@ export default function Navbar() {
         .sr-2 { animation: slideRight .5s cubic-bezier(.16,1,.3,1) .48s both; }
         .sr-3 { animation: slideRight .5s cubic-bezier(.16,1,.3,1) .55s both; }
 
-        /* ── Pill nav link ── */
         .pill-link {
           position: relative;
           display: inline-flex;
@@ -452,7 +447,6 @@ export default function Navbar() {
           box-shadow: inset 0 1px 0 rgba(199,159,255,0.18), 0 0 12px rgba(132,45,255,0.18);
         }
 
-        /* ── Dropdown ── */
         @keyframes dropIn {
           0%   { opacity:0; transform:translateY(-14px) scale(0.92); filter:blur(4px); }
           65%  { opacity:1; transform:translateY(2px)   scale(1.01); filter:blur(0);   }
@@ -489,7 +483,6 @@ export default function Navbar() {
         .badge-pop { animation: badgePop .4s cubic-bezier(.16,1,.3,1) .6s both; }
       `}</style>
 
-      {/* ── STICKY WRAPPER - FULLY TRANSPARENT ── */}
       <motion.div
         ref={navContainerRef}
         className="sticky top-0 z-50 w-full overflow-visible"
@@ -497,18 +490,10 @@ export default function Navbar() {
         animate={{ y: navVisible ? 0 : -120 }}
         transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
       >
-
-        {/*
-          3-column layout:
-          [LOGO]   [GLASS PILL NAV]   [ACCOUNT]
-          Each floats independently — no shared pill background
-        */}
         <div
           className="nav-drop mx-auto flex items-center justify-between relative"
           style={{ maxWidth: '1490px', pointerEvents: 'auto', padding: '18px 32px 0' }}
         >
-
-          {/* ══ LEFT: LOGO ══ */}
           <Link
             href="/"
             className="logo-bounce flex items-center shrink-0"
@@ -547,7 +532,6 @@ export default function Navbar() {
             </motion.span>
           </Link>
 
-          {/* ══ CENTER: GLASS PILL ══ */}
           <motion.div
             className="hidden md:flex items-center relative"
             style={{
@@ -556,18 +540,11 @@ export default function Navbar() {
               padding: '5px 6px',
             }}
             animate={{
-              background: scrolled
-                ? 'transparent'
-                : 'transparent',
-              boxShadow: scrolled
-                ? 'none'
-                : 'none',
+              background: scrolled ? 'transparent' : 'transparent',
+              boxShadow: scrolled ? 'none' : 'none',
             }}
             transition={{ duration: 0.4, ease: 'easeOut' }}
           >
-            {/* Frosted glass layer - removed */}
-
-            {/* Top inner highlight */}
             <motion.div
               className="absolute top-0 left-[8%] right-[8%] h-[1px] rounded-full pointer-events-none"
               style={{ background: 'linear-gradient(90deg, transparent, rgba(199,159,255,0.6), rgba(255,255,255,0.35), rgba(199,159,255,0.6), transparent)' }}
@@ -576,7 +553,6 @@ export default function Navbar() {
               transition={{ duration: 1.2, delay: 0.7 }}
             />
 
-            {/* Slow ambient sweep */}
             <div className="absolute inset-0 rounded-full overflow-hidden pointer-events-none">
               <motion.div
                 className="absolute inset-0"
@@ -586,7 +562,6 @@ export default function Navbar() {
               />
             </div>
 
-            {/* Links */}
             {navLinks.map(({ href, label }, i) => (
               <Link
                 key={href}
@@ -598,10 +573,7 @@ export default function Navbar() {
             ))}
           </motion.div>
 
-          {/* ══ RIGHT: ACCOUNT + UTILS ══ */}
           <div className="flex items-center shrink-0" style={{ gap: '8px' }}>
-
-            {/* Mobile toggle */}
             <motion.button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden w-10 h-10 rounded-full flex items-center justify-center text-white overflow-hidden"
@@ -611,13 +583,12 @@ export default function Navbar() {
             >
               <AnimatePresence mode="wait">
                 {mobileMenuOpen
-                  ? <motion.div key="x"    initial={{ rotate:-90,opacity:0,scale:0.6 }} animate={{ rotate:0,opacity:1,scale:1 }} exit={{ rotate:90,opacity:0,scale:0.6  }} transition={{ duration: 0.16 }}><X    size={17}/></motion.div>
-                  : <motion.div key="menu" initial={{ rotate: 90,opacity:0,scale:0.6 }} animate={{ rotate:0,opacity:1,scale:1 }} exit={{ rotate:-90,opacity:0,scale:0.6 }} transition={{ duration: 0.16 }}><Menu size={17}/></motion.div>
+                  ? <motion.div key="x" initial={{ rotate: -90, opacity: 0, scale: 0.6 }} animate={{ rotate: 0, opacity: 1, scale: 1 }} exit={{ rotate: 90, opacity: 0, scale: 0.6 }} transition={{ duration: 0.16 }}><X size={17} /></motion.div>
+                  : <motion.div key="menu" initial={{ rotate: 90, opacity: 0, scale: 0.6 }} animate={{ rotate: 0, opacity: 1, scale: 1 }} exit={{ rotate: -90, opacity: 0, scale: 0.6 }} transition={{ duration: 0.16 }}><Menu size={17} /></motion.div>
                 }
               </AnimatePresence>
             </motion.button>
 
-            {/* Wishlist */}
             {isLoggedIn && (
               <motion.a
                 href="/wishList"
@@ -631,7 +602,6 @@ export default function Navbar() {
               </motion.a>
             )}
 
-            {/* Cart */}
             {isLoggedIn && (
               <motion.a
                 href="/cart"
@@ -643,21 +613,21 @@ export default function Navbar() {
               >
                 <ShoppingCart size={15} />
                 {numberOfBoughtItems > 0 && (
-                  <span className="badge-pop absolute -top-0.5 -right-0.5 min-w-4 h-4 text-white text-[9px] font-bold rounded-full flex items-center justify-center leading-none px-1"
-                    style={{ background: '#842DFF', boxShadow: '0 0 10px rgba(132,45,255,0.8)' }}>
+                  <span
+                    className="badge-pop absolute -top-0.5 -right-0.5 min-w-4 h-4 text-white text-[9px] font-bold rounded-full flex items-center justify-center leading-none px-1"
+                    style={{ background: '#842DFF', boxShadow: '0 0 10px rgba(132,45,255,0.8)' }}
+                  >
                     {numberOfBoughtItems > 99 ? '99+' : numberOfBoughtItems}
                   </span>
                 )}
               </motion.a>
             )}
 
-            {/* ══ ACCOUNT BUTTON + DROPDOWN ══ */}
             <div className="sr-3">
               <DropdownMenu open={open} onOpenChange={setOpen}>
                 <DropdownMenuTrigger asChild>
                   <div>
-                    <AccountButton onClick={() => setOpen(o => !o)}>
-                      {/* Avatar */}
+                    <AccountButton onClick={() => setOpen((o) => !o)}>
                       <motion.div
                         className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
                         style={{ background: 'rgba(132,45,255,0.35)', border: '1px solid rgba(199,159,255,0.3)' }}
@@ -676,7 +646,7 @@ export default function Navbar() {
 
                       <motion.div
                         animate={{ rotate: open ? 180 : 0 }}
-                        transition={{ duration: 0.3, ease: [0.23,1,0.32,1] }}
+                        transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
                       >
                         <ChevronDown size={12} className="opacity-55" />
                       </motion.div>
@@ -684,7 +654,6 @@ export default function Navbar() {
                   </div>
                 </DropdownMenuTrigger>
 
-                {/* Dropdown */}
                 <DropdownMenuContent
                   className="w-64 rounded-3xl border border-zinc-200/60 shadow-xl shadow-zinc-200/60 p-2 mt-2 bg-white/95 backdrop-blur-xl"
                   align="end"
@@ -699,7 +668,7 @@ export default function Navbar() {
                     </div>
                     <div>
                       <p className="text-[13px] font-bold text-zinc-800 leading-none">{isLoggedIn && userName ? userName : 'My Account'}</p>
-                      <p className="text-[11px] text-zinc-400 mt-0.5 font-light">{isLoggedIn ? 'Welcome back 👋' : 'Sign in to continue'}</p>
+                      <p className="text-[11px] text-zinc-400 mt-0.5 font-light">{isLoggedIn ? 'Welcome back' : 'Sign in to continue'}</p>
                     </div>
                   </div>
 
@@ -756,33 +725,38 @@ export default function Navbar() {
               </DropdownMenu>
             </div>
           </div>
+
+          <div className="absolute inset-0 -z-10 overflow-hidden rounded-[32px] pointer-events-none">
+            <StableNavBackground mousePosition={mousePosition} />
+          </div>
         </div>
       </motion.div>
 
-      {/* ══ MOBILE MENU ══ */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <>
             <motion.div
               className="fixed inset-0 z-40 md:hidden"
               style={{ background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(7px)' }}
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               transition={{ duration: 0.22 }}
               onClick={() => setMobileMenuOpen(false)}
             />
             <motion.div
               className="fixed top-[90px] left-3 right-3 z-50 md:hidden overflow-hidden rounded-2xl"
               style={{
-                background:           'rgba(4,1,14,0.84)',
-                border:               '1px solid rgba(132,45,255,0.2)',
-                backdropFilter:       'blur(36px) saturate(200%)',
+                background: 'rgba(4,1,14,0.84)',
+                border: '1px solid rgba(132,45,255,0.2)',
+                backdropFilter: 'blur(36px) saturate(200%)',
                 WebkitBackdropFilter: 'blur(36px) saturate(200%)',
-                boxShadow:            '0 24px 70px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06)',
+                boxShadow: '0 24px 70px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06)',
               }}
               initial={{ opacity: 0, y: -14, scale: 0.96, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0,   scale: 1,    filter: 'blur(0px)' }}
-              exit={{   opacity: 0, y: -8,   scale: 0.95, filter: 'blur(4px)' }}
-              transition={{ duration: 0.28, ease: [0.23,1,0.32,1] }}
+              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -8, scale: 0.95, filter: 'blur(4px)' }}
+              transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
             >
               <div className="h-[1px]" style={{ background: 'linear-gradient(90deg, transparent 5%, #842DFF 35%, #C79FFF 50%, #842DFF 65%, transparent 95%)' }} />
               <div className="max-h-[calc(100vh-110px)] overflow-y-auto py-3">
@@ -795,10 +769,18 @@ export default function Navbar() {
                 <div className="px-3 py-1">
                   <p className="text-[10px] font-semibold uppercase tracking-widest px-3 py-2" style={{ color: 'rgba(255,255,255,0.18)' }}>Menu</p>
                   {navLinks.map(({ href, label }, idx) => (
-                    <motion.div key={href} initial={{ opacity:0, x:-10 }} animate={{ opacity:1, x:0 }} transition={{ delay: idx*0.04, duration:0.28 }}>
-                      <Link href={href} onClick={() => setMobileMenuOpen(false)}
+                    <motion.div key={href} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.04, duration: 0.28 }}>
+                      <Link
+                        href={href}
+                        onClick={() => setMobileMenuOpen(false)}
                         className="flex items-center px-4 py-2.5 rounded-xl text-sm font-medium mb-0.5"
-                        style={{ color: isActive(href) ? '#fff' : 'rgba(255,255,255,0.58)', background: isActive(href) ? 'rgba(132,45,255,0.32)' : 'transparent', border: isActive(href) ? '1px solid rgba(132,45,255,0.35)' : '1px solid transparent', textDecoration: 'none' }}>
+                        style={{
+                          color: isActive(href) ? '#fff' : 'rgba(255,255,255,0.58)',
+                          background: isActive(href) ? 'rgba(132,45,255,0.32)' : 'transparent',
+                          border: isActive(href) ? '1px solid rgba(132,45,255,0.35)' : '1px solid transparent',
+                          textDecoration: 'none',
+                        }}
+                      >
                         {label}
                       </Link>
                     </motion.div>
@@ -812,9 +794,13 @@ export default function Navbar() {
                   </div>
                   <div className="grid grid-cols-3 gap-2 px-3">
                     {categoryLinks.map(({ href, label }) => (
-                      <Link key={href} href={href} onClick={() => setMobileMenuOpen(false)}
+                      <Link
+                        key={href}
+                        href={href}
+                        onClick={() => setMobileMenuOpen(false)}
                         className="rounded-xl py-2.5 text-center"
-                        style={{ background: 'rgba(132,45,255,0.1)', border: '1px solid rgba(132,45,255,0.15)', color: 'rgba(255,255,255,0.62)', fontSize: '11px', fontWeight: 500, textDecoration: 'none' }}>
+                        style={{ background: 'rgba(132,45,255,0.1)', border: '1px solid rgba(132,45,255,0.15)', color: 'rgba(255,255,255,0.62)', fontSize: '11px', fontWeight: 500, textDecoration: 'none' }}
+                      >
                         {label}
                       </Link>
                     ))}
@@ -825,9 +811,12 @@ export default function Navbar() {
                     <Tag size={12} style={{ color: 'rgba(199,159,255,0.38)' }} />
                     <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.18)' }}>Brands</p>
                   </div>
-                  <Link href="/brands" onClick={() => setMobileMenuOpen(false)}
+                  <Link
+                    href="/brands"
+                    onClick={() => setMobileMenuOpen(false)}
                     className="block mx-3 rounded-xl py-3 text-center"
-                    style={{ background: 'rgba(132,45,255,0.1)', border: '1px solid rgba(132,45,255,0.15)', color: 'rgba(255,255,255,0.62)', fontSize: '13px', fontWeight: 500, textDecoration: 'none' }}>
+                    style={{ background: 'rgba(132,45,255,0.1)', border: '1px solid rgba(132,45,255,0.15)', color: 'rgba(255,255,255,0.62)', fontSize: '13px', fontWeight: 500, textDecoration: 'none' }}
+                  >
                     Browse All Brands
                   </Link>
                 </div>
@@ -837,9 +826,13 @@ export default function Navbar() {
                     <div className="px-3 py-1">
                       <p className="text-[10px] font-semibold uppercase tracking-widest px-3 py-2" style={{ color: 'rgba(255,255,255,0.18)' }}>Account</p>
                       {guestMenuItems.map(({ href, label, icon: Icon }) => (
-                        <Link key={href} href={href} onClick={() => setMobileMenuOpen(false)}
+                        <Link
+                          key={href}
+                          href={href}
+                          onClick={() => setMobileMenuOpen(false)}
                           className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium mb-0.5"
-                          style={{ color: 'rgba(255,255,255,0.58)', textDecoration: 'none' }}>
+                          style={{ color: 'rgba(255,255,255,0.58)', textDecoration: 'none' }}
+                        >
                           <Icon size={14} style={{ color: 'rgba(199,159,255,0.5)' }} />
                           {label}
                         </Link>

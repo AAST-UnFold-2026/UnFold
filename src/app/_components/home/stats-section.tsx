@@ -38,7 +38,7 @@ function Counter({ target, suffix, inView }: { target: number; suffix: string; i
 function Divider({ delay }: { delay: number }) {
   return (
     <motion.div
-      className="flex-shrink-0 self-center"
+      className="shrink-0 self-center"
       style={{ width: '1px', height: '90px', background: 'rgba(255,255,255,0.22)' }}
       initial={{ scaleY: 0, opacity: 0 }}
       whileInView={{ scaleY: 1, opacity: 1 }}
@@ -104,7 +104,7 @@ export default function StatsSection() {
 
       {/* Top highlight line */}
       <motion.div
-        className="absolute top-0 left-0 right-0 h-[2px] pointer-events-none"
+        className="absolute top-0 left-0 right-0 h-0.5 pointer-events-none"
         style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent)' }}
         initial={{ scaleX: 0 }}
         animate={inView ? { scaleX: 1 } : {}}
@@ -113,7 +113,7 @@ export default function StatsSection() {
 
       {/* Bottom highlight line */}
       <motion.div
-        className="absolute bottom-0 left-0 right-0 h-[1px] pointer-events-none"
+        className="absolute bottom-0 left-0 right-0 h-px pointer-events-none"
         style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent)' }}
         initial={{ scaleX: 0 }}
         animate={inView ? { scaleX: 1 } : {}}

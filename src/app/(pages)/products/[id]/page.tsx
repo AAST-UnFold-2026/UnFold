@@ -21,7 +21,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
         </div>
         <h2 className="cg text-3xl font-bold text-zinc-900">Product Not Found</h2>
         <p className="text-zinc-400 text-sm font-light">
-          The product you're looking for doesn't exist or has been removed.
+          The product you&apos;re looking for doesn&apos;t exist or has been removed.
         </p>
         <Button className="mt-2 h-11 px-7 bg-zinc-950 text-white font-bold rounded-xl gap-2">
           <ChevronRight size={14} className="rotate-180" /> Back to Products
