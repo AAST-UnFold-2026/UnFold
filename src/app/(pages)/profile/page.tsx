@@ -53,7 +53,7 @@ import {
 import graduatePerson from "@/assets/graduatePerson.jpg";
 
 /* ─── Magnet button with electric effect ─── */
-function MagnetButton({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function MagnetButton({ children, className = "", onClick }: { children: React.ReactNode; className?: string; onClick?: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [hovering, setHovering] = useState(false);
@@ -77,6 +77,7 @@ function MagnetButton({ children, className = "" }: { children: React.ReactNode;
     <button
       ref={ref}
       type="button"
+      onClick={onClick}
       onMouseMove={handleMove}
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
@@ -714,7 +715,10 @@ export default function ProfilePage() {
                     )}
 
                     {/* ── Magnet ATS button ── */}
-                    <MagnetButton className="group relative inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-2xl border border-violet-400/30 bg-gradient-to-r from-[#7c3aed] via-[#842DFF] to-[#6d28d9] px-7 py-3.5 text-sm font-bold text-white">
+                    <MagnetButton
+                      className="group relative inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-2xl border border-violet-400/30 bg-gradient-to-r from-[#7c3aed] via-[#842DFF] to-[#6d28d9] px-7 py-3.5 text-sm font-bold text-white"
+                      onClick={() => router.push("/profile/ats")}
+                    >
                     {/* Electric sweep */}
                     <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
                       <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.18),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
