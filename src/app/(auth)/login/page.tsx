@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signIn, getSession } from "next-auth/react";
 import { loginSchema } from "@/lib/validationSchema/auth.schema";
+import { setTokenCookie } from "@/lib/cookie-token";
 import {
   AlertCircle, LogIn, ArrowRight, Eye, EyeOff,
 } from "lucide-react";
@@ -483,11 +484,11 @@ export default function Login() {
       callbackUrl: "/",
     });
     if (result?.ok) {
-      // Sync the JWT token from the next-auth session into localStorage
+      // Sync the JWT token from the next-auth session into a cookie
       // so API service helpers can attach it as a Bearer header.
       const session: any = await getSession();
       if (session?.accessToken) {
-        localStorage.setItem("token", session.accessToken);
+        setTokenCookie(session.accessToken);
       }
       toast.success("Welcome back!");
       router.push("/");

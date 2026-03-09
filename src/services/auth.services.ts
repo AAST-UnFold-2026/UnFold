@@ -5,6 +5,7 @@ import {
   registerSchema,
   loginSchema,
 } from "@/lib/validationSchema/auth.schema";
+import { setTokenCookie, getTokenCookie, removeTokenCookie } from "@/lib/cookie-token";
 
 export type RegisterPayload = z.infer<typeof registerSchema>;
 export type LoginPayload = z.infer<typeof loginSchema>;
@@ -42,7 +43,7 @@ export async function signUpUser(formdata: RegisterPayload) {
     }
 
     if (typeof window !== "undefined" && data.token) {
-      localStorage.setItem("token", data.token);
+      setTokenCookie(data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
     }
 
@@ -74,7 +75,7 @@ export async function signInUser(formdata: LoginPayload) {
     const data = await response.json();
 
     if (typeof window !== "undefined" && response.ok && data.token) {
-      localStorage.setItem("token", data.token);
+      setTokenCookie(data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
     }
 
@@ -111,7 +112,7 @@ export async function getCurrentUser() {
       };
     }
 
-    const token = localStorage.getItem("token");
+    const token = getTokenCookie();
 
     if (!token) {
       return {
@@ -162,7 +163,7 @@ export async function logoutUser() {
     console.error("Error logging out user:", error);
   } finally {
     if (typeof window !== "undefined") {
-      localStorage.removeItem("token");
+      removeTokenCookie();
       localStorage.removeItem("user");
     }
   }
@@ -170,10 +171,7 @@ export async function logoutUser() {
 
 // Get stored token
 export function getStoredToken(): string | null {
-  if (typeof window !== "undefined") {
-    return localStorage.getItem("token");
-  }
-  return null;
+  return getTokenCookie();
 }
 
 // Get stored user

@@ -1,3 +1,5 @@
+import { getTokenCookie } from "@/lib/cookie-token";
+
 const API_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5000";
 
 function getUrl(path: string) {
@@ -5,10 +7,7 @@ function getUrl(path: string) {
 }
 
 function getToken(): string | null {
-  if (typeof window !== "undefined") {
-    return localStorage.getItem("token");
-  }
-  return null;
+  return getTokenCookie();
 }
 
 function authHeaders(extra?: Record<string, string>): Record<string, string> {
