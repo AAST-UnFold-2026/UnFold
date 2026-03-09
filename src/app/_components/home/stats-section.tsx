@@ -38,7 +38,7 @@ function Counter({ target, suffix, inView }: { target: number; suffix: string; i
 function Divider({ delay }: { delay: number }) {
   return (
     <motion.div
-      className="shrink-0 self-center"
+      className="self-center shrink-0"
       style={{ width: '1px', height: '90px', background: 'rgba(255,255,255,0.22)' }}
       initial={{ scaleY: 0, opacity: 0 }}
       whileInView={{ scaleY: 1, opacity: 1 }}

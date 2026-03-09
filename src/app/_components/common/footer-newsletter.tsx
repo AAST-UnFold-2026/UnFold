@@ -37,7 +37,7 @@ export default function FooterNewsletter() {
       <div className="transition duration-200 hover:brightness-90 active:scale-[0.97]">
         <Button
           onClick={handleSubmit}
-          className="h-full w-[110px] rounded-none rounded-r-[12px] border-0 text-white font-normal text-[20px] leading-[25px] cursor-pointer"
+          className="h-full w-27.5 rounded-none rounded-r-2xl border-0 text-white font-normal text-[20px] leading-6.25 cursor-pointer"
           style={{ background: '#4F1B99' }}
         >
           {submitted ? '✓' : 'Submit'}

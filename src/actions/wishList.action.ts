@@ -2,6 +2,11 @@
 
 import { getToken } from "@/lib/auth";
 
+function getApiUrl(path: string): string {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "";
+  return `${baseUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
+}
+
 export interface WishlistProduct {
   _id: string;
   title: string;
@@ -18,7 +23,7 @@ export async function getWishlist(): Promise<WishlistProduct[]> {
   const token = await getToken();
   if (!token) return [];
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}wishlist`, {
+  const res = await fetch(getApiUrl("wishlist"), {
     method: "GET",
     headers: { token },
     cache: "no-store",
@@ -33,7 +38,7 @@ export async function addToWishlist(productId: string): Promise<boolean> {
   const token = await getToken();
   if (!token) return false;
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}wishlist`, {
+  const res = await fetch(getApiUrl("wishlist"), {
     method: "POST",
     headers: { token, "Content-Type": "application/json" },
     body: JSON.stringify({ productId }),
@@ -48,7 +53,7 @@ export async function removeFromWishlist(productId: string): Promise<boolean> {
   const token = await getToken();
   if (!token) return false;
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}wishlist/${productId}`, {
+  const res = await fetch(getApiUrl(`wishlist/${productId}`), {
     method: "DELETE",
     headers: { token },
   });

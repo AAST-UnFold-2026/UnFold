@@ -80,7 +80,7 @@ export default function UnfoldFooter() {
   };
 
   return (
-    <footer className="relative w-full overflow-hidden bg-[#842DFF] min-h-[666px]">
+    <footer className="relative w-full overflow-hidden bg-[#842DFF] min-h-166.5">
 
       {/* Subtle grid texture */}
       <div
@@ -98,10 +98,10 @@ export default function UnfoldFooter() {
         style={{ background: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(255,255,255,0.09) 0%, transparent 70%)' }}
       />
 
-      <div className="relative z-10 w-full max-w-[1728px] mx-auto px-16 xl:px-32 flex flex-col">
+      <div className="relative z-10 mx-auto flex w-full max-w-432 flex-col px-16 xl:px-32">
 
         <motion.div
-          className="flex flex-col items-center gap-[22px] pt-[59px] pb-0 mx-auto"
+          className="mx-auto flex flex-col items-center gap-5.5 pt-14.75 pb-0"
           style={{ width: '738px', maxWidth: '100%' }}
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -124,14 +124,14 @@ export default function UnfoldFooter() {
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.2 }}
         >
-          <Separator className="h-[3px] bg-[#D9BEFF] rounded-full border-none" />
+          <Separator className="h-0.75 rounded-full border-none bg-[#D9BEFF]" />
         </motion.div>
 
         {/* ── MAIN CONTENT ROW ── */}
-        <div className="flex flex-row items-start justify-between mt-[46px] pb-12 gap-8">
+        <div className="mt-11.5 flex flex-row items-start justify-between gap-8 pb-12">
 
           {/* Left: Nav columns */}
-          <div className="flex flex-row items-start gap-[100px]">
+          <div className="flex flex-row items-start gap-25">
             <NavColumn
               title="For Students"
               links={['Dashboard', 'Career Roadmap', 'Browse Tasks', 'Create CV']}
@@ -154,14 +154,14 @@ export default function UnfoldFooter() {
 
           {/* Right: Social + Newsletter */}
           <motion.div
-            className="flex flex-col items-center gap-7 min-w-[420px]"
+            className="flex min-w-105 flex-col items-center gap-7"
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, delay: 0.25 }}
           >
             {/* Social icons */}
-            <div className="flex flex-row items-center gap-[49px]">
+            <div className="flex flex-row items-center gap-12.25">
               {[
                 { icon: <InstagramIcon />, label: 'Instagram' },
                 { icon: <YoutubeIcon />,   label: 'YouTube'   },
@@ -182,12 +182,12 @@ export default function UnfoldFooter() {
             </div>
 
             {/* Newsletter heading */}
-            <p className="text-white font-semibold text-[25px] leading-[130%] text-center w-[331px]">
+            <p className="w-82.75 text-center text-[25px] font-semibold leading-[130%] text-white">
               Never Miss an Opportunity!
             </p>
 
             {/* Sub text */}
-            <p className="text-white/80 font-normal text-[16px] leading-[130%] text-center w-[417px]">
+            <p className="w-104.25 text-center text-[16px] font-normal leading-[130%] text-white/80">
               Be the first to know when new tasks and internships are available on Unfold.
             </p>
 
@@ -212,7 +212,7 @@ export default function UnfoldFooter() {
               <motion.div whileHover={{ filter: 'brightness(0.85)' }} whileTap={{ scale: 0.97 }}>
                 <Button
                   onClick={handleSubmit}
-                  className="h-full w-[110px] rounded-none rounded-r-[12px] border-0 text-white font-normal text-[20px] leading-[25px] cursor-pointer"
+                  className="h-full w-27.5 cursor-pointer rounded-none rounded-r-2xl border-0 text-[20px] font-normal leading-6.25 text-white"
                   style={{ background: '#4F1B99' }}
                 >
                   {submitted ? 'Done' : 'Submit'}
@@ -229,7 +229,7 @@ export default function UnfoldFooter() {
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          <p className="text-white/80 font-normal text-[15px] leading-[130%] text-center w-[594px]">
+          <p className="w-148.5 text-center text-[15px] font-normal leading-[130%] text-white/80">
             2026 UNFOLD. All Right Reserved&nbsp;
             <a href="#" className="underline text-white/80 hover:text-white transition-colors">Privacy Policy</a>
             {' | '}

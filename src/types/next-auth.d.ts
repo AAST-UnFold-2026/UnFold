@@ -1,5 +1,7 @@
 ﻿import "next-auth";
-import { UserInfoI } from "@/interfaces/userInfo";
+import type { User as UserInfoI } from "@/interfaces/user";
+
+export {};
 
 declare module "next-auth" {
   interface User {

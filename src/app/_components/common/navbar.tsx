@@ -25,11 +25,17 @@ import {
   X,
   Grid3x3,
   Tag,
+  Home,
+  Building2,
+  Route,
+  Calendar,
 } from 'lucide-react';
 import { useSession, signOut } from "next-auth/react";
 import React, { useState, useContext, useEffect, useRef, useMemo } from 'react';
 import { cartContext } from '@/providers/cart-Provider';
+import { logoutUser } from '@/services/auth.services';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
+import type { HTMLMotionProps } from 'framer-motion';
 
 const generateStableParticles = () => {
   const particles = [];
@@ -168,13 +174,10 @@ const StableNavBackground = ({ mousePosition }: { mousePosition: { x: number; y:
   );
 };
 
-function AccountButton({
-  children,
-  onClick,
-}: {
-  children: React.ReactNode;
-  onClick?: () => void;
-}) {
+const AccountButton = React.forwardRef<
+  HTMLButtonElement,
+  HTMLMotionProps<'button'>
+>(function AccountButton({ children, type = 'button', ...props }, ref) {
   const [hovered, setHovered] = useState(false);
 
   const PARTICLES = [
@@ -188,7 +191,9 @@ function AccountButton({
 
   return (
     <motion.button
-      onClick={onClick}
+      {...props}
+      ref={ref}
+      type={type}
       onHoverStart={() => setHovered(true)}
       onHoverEnd={() => setHovered(false)}
       className="relative flex items-center justify-center gap-2 px-4 py-2 rounded-full cursor-pointer outline-none select-none overflow-visible"
@@ -197,7 +202,7 @@ function AccountButton({
       transition={{ type: 'spring', bounce: 0.25, duration: 0.35 }}
     >
       <motion.div
-        className="absolute inset-[-3px] rounded-full pointer-events-none"
+        className="absolute -inset-0.75 rounded-full pointer-events-none"
         style={{ border: '1.5px solid rgba(132,45,255,0.5)' }}
         animate={hovered
           ? { opacity: [0.5, 1, 0.5], scale: [1, 1.04, 1], borderColor: ['rgba(132,45,255,0.5)', 'rgba(199,159,255,0.9)', 'rgba(132,45,255,0.5)'] }
@@ -294,7 +299,7 @@ function AccountButton({
       </motion.span>
     </motion.button>
   );
-}
+});
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -313,6 +318,7 @@ export default function Navbar() {
   const isLoggedIn = status === "authenticated" && !!session?.user;
   const userName = session?.user?.name ?? null;
   const { numberOfBoughtItems } = useContext(cartContext);
+  const isProfilePage = pathname?.startsWith('/profile');
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     const current = latest;
@@ -349,8 +355,9 @@ export default function Navbar() {
   }, []);
 
   async function handleLogout() {
-    await signOut({ redirect: false });
-    router.push('/login');
+    await logoutUser();
+    const result = await signOut({ redirect: false, callbackUrl: '/login' });
+    router.replace(result?.url || '/login');
     router.refresh();
   }
 
@@ -532,46 +539,110 @@ export default function Navbar() {
             </motion.span>
           </Link>
 
-          <motion.div
-            className="hidden md:flex items-center relative"
-            style={{
-              gap: '2px',
-              borderRadius: '999px',
-              padding: '5px 6px',
-            }}
-            animate={{
-              background: scrolled ? 'transparent' : 'transparent',
-              boxShadow: scrolled ? 'none' : 'none',
-            }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
-          >
+          {isProfilePage ? (
+            /* ── Profile-specific nav pills ── */
             <motion.div
-              className="absolute top-0 left-[8%] right-[8%] h-[1px] rounded-full pointer-events-none"
-              style={{ background: 'linear-gradient(90deg, transparent, rgba(199,159,255,0.6), rgba(255,255,255,0.35), rgba(199,159,255,0.6), transparent)' }}
-              initial={{ scaleX: 0, opacity: 0 }}
-              animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ duration: 1.2, delay: 0.7 }}
-            />
-
-            <div className="absolute inset-0 rounded-full overflow-hidden pointer-events-none">
+              className="hidden md:flex items-center relative"
+              style={{ gap: '13px' }}
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {[
+                { href: '/', icon: Home, label: 'Home', active: false, wide: false },
+                { href: '/profile', icon: Building2, label: 'Profile', active: false, wide: true, hasArrow: true },
+                { href: '/profile', icon: Route, label: 'Roadmap', active: true, wide: false },
+                { href: '/profile/courses', icon: Calendar, label: 'Schedule', active: false, wide: false },
+              ].map((item, i) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={`lf-${i + 1} group relative flex items-center justify-center transition-all duration-300`}
+                  style={{
+                    width: item.wide ? '108px' : '56px',
+                    height: '46px',
+                    borderRadius: '20px',
+                    background: item.active ? '#FFFFFF' : 'transparent',
+                    border: item.active ? 'none' : '2px solid rgba(255,255,255,0.85)',
+                    boxShadow: item.active ? '0 4px 20px rgba(132,45,255,0.2)' : 'none',
+                  }}
+                  title={item.label}
+                >
+                  <item.icon
+                    size={22}
+                    strokeWidth={1.8}
+                    style={{ color: item.active ? '#842DFF' : '#FFFEFE' }}
+                    className="transition-colors duration-200"
+                  />
+                  {item.hasArrow && (
+                    <>
+                      <div
+                        className="absolute"
+                        style={{
+                          width: '1px',
+                          height: '28px',
+                          background: 'rgba(255,255,255,0.6)',
+                          right: '36px',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                        }}
+                      />
+                      <ChevronDown
+                        size={14}
+                        style={{ color: '#FFFEFE', marginLeft: '8px' }}
+                        className="transition-transform duration-200 group-hover:rotate-180"
+                      />
+                    </>
+                  )}
+                  {/* Hover glow */}
+                  {!item.active && (
+                    <div className="absolute inset-0 rounded-[20px] bg-white/[0.06] opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+                  )}
+                </Link>
+              ))}
+            </motion.div>
+          ) : (
+            <motion.div
+              className="hidden md:flex items-center relative"
+              style={{
+                gap: '2px',
+                borderRadius: '999px',
+                padding: '5px 6px',
+              }}
+              animate={{
+                background: scrolled ? 'transparent' : 'transparent',
+                boxShadow: scrolled ? 'none' : 'none',
+              }}
+              transition={{ duration: 0.4, ease: 'easeOut' }}
+            >
               <motion.div
-                className="absolute inset-0"
-                style={{ background: 'linear-gradient(105deg, transparent 20%, rgba(132,45,255,0.06) 50%, transparent 80%)' }}
-                animate={{ x: ['-100%', '200%'] }}
-                transition={{ duration: 5, delay: 2, repeat: Infinity, repeatDelay: 10, ease: 'easeInOut' }}
+                className="absolute top-0 left-[8%] right-[8%] h-px rounded-full pointer-events-none"
+                style={{ background: 'linear-gradient(90deg, transparent, rgba(199,159,255,0.6), rgba(255,255,255,0.35), rgba(199,159,255,0.6), transparent)' }}
+                initial={{ scaleX: 0, opacity: 0 }}
+                animate={{ scaleX: 1, opacity: 1 }}
+                transition={{ duration: 1.2, delay: 0.7 }}
               />
-            </div>
 
-            {navLinks.map(({ href, label }, i) => (
-              <Link
-                key={href}
-                href={href}
-                className={`lf-${i + 1} pill-link relative z-10 ${isActive(href) ? 'active' : ''}`}
-              >
-                {label}
-              </Link>
-            ))}
-          </motion.div>
+              <div className="absolute inset-0 rounded-full overflow-hidden pointer-events-none">
+                <motion.div
+                  className="absolute inset-0"
+                  style={{ background: 'linear-gradient(105deg, transparent 20%, rgba(132,45,255,0.06) 50%, transparent 80%)' }}
+                  animate={{ x: ['-100%', '200%'] }}
+                  transition={{ duration: 5, delay: 2, repeat: Infinity, repeatDelay: 10, ease: 'easeInOut' }}
+                />
+              </div>
+
+              {navLinks.map(({ href, label }, i) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`lf-${i + 1} pill-link relative z-10 ${isActive(href) ? 'active' : ''}`}
+                >
+                  {label}
+                </Link>
+              ))}
+            </motion.div>
+          )}
 
           <div className="flex items-center shrink-0" style={{ gap: '8px' }}>
             <motion.button
@@ -589,7 +660,7 @@ export default function Navbar() {
               </AnimatePresence>
             </motion.button>
 
-            {isLoggedIn && (
+            {isLoggedIn && !isProfilePage && (
               <motion.a
                 href="/wishList"
                 className="sr-1 hidden md:flex w-9 h-9 rounded-full items-center justify-center"
@@ -602,7 +673,7 @@ export default function Navbar() {
               </motion.a>
             )}
 
-            {isLoggedIn && (
+            {isLoggedIn && !isProfilePage && (
               <motion.a
                 href="/cart"
                 className="sr-2 hidden md:flex relative w-9 h-9 rounded-full items-center justify-center"
@@ -626,32 +697,30 @@ export default function Navbar() {
             <div className="sr-3">
               <DropdownMenu open={open} onOpenChange={setOpen}>
                 <DropdownMenuTrigger asChild>
-                  <div>
-                    <AccountButton onClick={() => setOpen((o) => !o)}>
-                      <motion.div
-                        className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
-                        style={{ background: 'rgba(132,45,255,0.35)', border: '1px solid rgba(199,159,255,0.3)' }}
-                        animate={{ boxShadow: open ? '0 0 12px rgba(132,45,255,0.7)' : '0 0 0px rgba(132,45,255,0)' }}
-                        transition={{ duration: 0.25 }}
-                      >
-                        {isLoggedIn && getInitial(userName)
-                          ? <span className="text-[10px] font-bold text-white leading-none">{getInitial(userName)}</span>
-                          : <User size={11} className="text-white" />
-                        }
-                      </motion.div>
+                  <AccountButton aria-expanded={open} aria-label="Open account menu">
+                    <motion.div
+                      className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
+                      style={{ background: 'rgba(132,45,255,0.35)', border: '1px solid rgba(199,159,255,0.3)' }}
+                      animate={{ boxShadow: open ? '0 0 12px rgba(132,45,255,0.7)' : '0 0 0px rgba(132,45,255,0)' }}
+                      transition={{ duration: 0.25 }}
+                    >
+                      {isLoggedIn && getInitial(userName)
+                        ? <span className="text-[10px] font-bold text-white leading-none">{getInitial(userName)}</span>
+                        : <User size={11} className="text-white" />
+                      }
+                    </motion.div>
 
-                      <span className="text-[12.5px] font-semibold max-w-[70px] truncate hidden sm:block">
-                        {isLoggedIn && userName ? userName.split(' ')[0] : 'Account'}
-                      </span>
+                    <span className="hidden max-w-17.5 truncate text-[12.5px] font-semibold sm:block">
+                      {isLoggedIn && userName ? userName.split(' ')[0] : 'Account'}
+                    </span>
 
-                      <motion.div
-                        animate={{ rotate: open ? 180 : 0 }}
-                        transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-                      >
-                        <ChevronDown size={12} className="opacity-55" />
-                      </motion.div>
-                    </AccountButton>
-                  </div>
+                    <motion.div
+                      animate={{ rotate: open ? 180 : 0 }}
+                      transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+                    >
+                      <ChevronDown size={12} className="opacity-55" />
+                    </motion.div>
+                  </AccountButton>
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent
@@ -659,7 +728,7 @@ export default function Navbar() {
                   align="end"
                   sideOffset={10}
                 >
-                  <div className="item-1 bg-gradient-to-br from-zinc-50 to-zinc-100 border border-zinc-200/70 rounded-2xl px-4 py-3.5 mb-1.5 flex items-center gap-3">
+                  <div className="item-1 mb-1.5 flex items-center gap-3 rounded-2xl border border-zinc-200/70 bg-linear-to-br from-zinc-50 to-zinc-100 px-4 py-3.5">
                     <div className="w-10 h-10 rounded-full bg-white border border-zinc-200 shadow-sm flex items-center justify-center shrink-0">
                       {isLoggedIn && getInitial(userName)
                         ? <span className="text-lg font-bold text-zinc-700 leading-none">{getInitial(userName)}</span>
@@ -726,9 +795,11 @@ export default function Navbar() {
             </div>
           </div>
 
-          <div className="absolute inset-0 -z-10 overflow-hidden rounded-[32px] pointer-events-none">
-            <StableNavBackground mousePosition={mousePosition} />
-          </div>
+          {!isProfilePage && (
+            <div className="absolute inset-0 -z-10 overflow-hidden rounded-[32px] pointer-events-none">
+              <StableNavBackground mousePosition={mousePosition} />
+            </div>
+          )}
         </div>
       </motion.div>
 
@@ -745,7 +816,7 @@ export default function Navbar() {
               onClick={() => setMobileMenuOpen(false)}
             />
             <motion.div
-              className="fixed top-[90px] left-3 right-3 z-50 md:hidden overflow-hidden rounded-2xl"
+              className="fixed top-22.5 left-3 right-3 z-50 overflow-hidden rounded-2xl md:hidden"
               style={{
                 background: 'rgba(4,1,14,0.84)',
                 border: '1px solid rgba(132,45,255,0.2)',
@@ -758,7 +829,7 @@ export default function Navbar() {
               exit={{ opacity: 0, y: -8, scale: 0.95, filter: 'blur(4px)' }}
               transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
             >
-              <div className="h-[1px]" style={{ background: 'linear-gradient(90deg, transparent 5%, #842DFF 35%, #C79FFF 50%, #842DFF 65%, transparent 95%)' }} />
+              <div className="h-px" style={{ background: 'linear-gradient(90deg, transparent 5%, #842DFF 35%, #C79FFF 50%, #842DFF 65%, transparent 95%)' }} />
               <div className="max-h-[calc(100vh-110px)] overflow-y-auto py-3">
                 {isLoggedIn && (
                   <div className="px-4 py-3 mx-3 mb-2 rounded-xl" style={{ background: 'rgba(132,45,255,0.1)', border: '1px solid rgba(132,45,255,0.18)' }}>

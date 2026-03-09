@@ -495,6 +495,15 @@ export default function ProjectCarousel({ variant = 'section' }: ProjectCarousel
     setCurrentIndex(index);
   };
 
+  const stopEmbeddedInteraction = (event: React.SyntheticEvent) => {
+    if (!isEmbedded) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
   // Auto-play at 3 seconds
   useEffect(() => {
     if (isEmbedded) {
@@ -569,7 +578,10 @@ export default function ProjectCarousel({ variant = 'section' }: ProjectCarousel
         ? 'absolute bottom-4 left-1/2 z-1000 flex -translate-x-1/2 transform items-center gap-3 sm:bottom-6 sm:gap-4'
         : 'absolute bottom-10 left-1/2 z-1000 flex -translate-x-1/2 transform items-center gap-6'}>
         <motion.button
+          type="button"
           onClick={handlePrev}
+          onClickCapture={stopEmbeddedInteraction}
+          onPointerDownCapture={stopEmbeddedInteraction}
           className="cursor-pointer rounded-full border border-white/30 bg-white/20 p-2 text-white backdrop-blur-sm hover:bg-white/30 sm:p-3"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
@@ -580,8 +592,13 @@ export default function ProjectCarousel({ variant = 'section' }: ProjectCarousel
         <div className="flex gap-2">
           {cards.map((_, index) => (
             <motion.button
+              type="button"
               key={index}
-              onClick={() => handleDotClick(index)}
+              onClick={(event) => {
+                stopEmbeddedInteraction(event);
+                handleDotClick(index);
+              }}
+              onPointerDownCapture={stopEmbeddedInteraction}
               className="rounded-full border-none cursor-pointer"
               style={{
                 width: index === currentIndex ? '24px' : '8px',
@@ -596,7 +613,10 @@ export default function ProjectCarousel({ variant = 'section' }: ProjectCarousel
         </div>
 
         <motion.button
+          type="button"
           onClick={handleNext}
+          onClickCapture={stopEmbeddedInteraction}
+          onPointerDownCapture={stopEmbeddedInteraction}
           className="cursor-pointer rounded-full border border-white/30 bg-white/20 p-2 text-white backdrop-blur-sm hover:bg-white/30 sm:p-3"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}

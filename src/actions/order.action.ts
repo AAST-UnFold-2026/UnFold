@@ -2,6 +2,11 @@
 
 import { getToken } from "@/lib/auth";
 
+function getApiUrl(path: string): string {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "";
+  return `${baseUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
+}
+
 export interface OrderItem {
   count: number;
   _id: string;
@@ -88,7 +93,7 @@ export async function createCheckoutSession(
   if (!token) return null;
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL}orders/checkout-session/${cartId}`,
+    getApiUrl(`orders/checkout-session/${cartId}`),
     {
       method: "POST",
       headers: { token, "Content-Type": "application/json" },
@@ -106,7 +111,7 @@ export async function getAllOrders(): Promise<Order[]> {
   const token = await getToken();
   if (!token) return [];
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}orders`, {
+  const res = await fetch(getApiUrl("orders"), {
     headers: { token },
     cache: "no-store",
   });
@@ -122,7 +127,7 @@ export async function getUserOrders(userId: string): Promise<Order[]> {
   if (!token) return [];
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL}orders/user/${userId}`,
+    getApiUrl(`orders/user/${userId}`),
     {
       headers: { token },
       cache: "no-store",
@@ -140,7 +145,7 @@ export async function getOrderById(orderId: string): Promise<Order | null> {
   if (!token) return null;
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL}orders/${orderId}`,
+    getApiUrl(`orders/${orderId}`),
     {
       headers: { token },
       cache: "no-store",

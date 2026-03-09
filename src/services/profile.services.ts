@@ -1,0 +1,309 @@
+const API_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5000";
+
+function getUrl(path: string) {
+  return `${API_URL.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
+}
+
+function getToken(): string | null {
+  if (typeof window !== "undefined") {
+    return localStorage.getItem("token");
+  }
+  return null;
+}
+
+function authHeaders(extra?: Record<string, string>): Record<string, string> {
+  const token = getToken();
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extra,
+  };
+}
+
+/* ── Profile (contact / bio) ── */
+
+export async function getProfile() {
+  const res = await fetch(getUrl("profile"), { headers: authHeaders() });
+  if (!res.ok) throw new Error(`GET /profile failed: ${res.status}`);
+  return res.json();
+}
+
+export async function updateProfile(data: {
+  username?: string;
+  bio?: string;
+  location?: string;
+  phone?: string;
+  email?: string;
+  linkedin?: string;
+  github?: string;
+}) {
+  const res = await fetch(getUrl("profile"), {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error(`PUT /profile failed: ${res.status}`);
+  return res.json();
+}
+
+/* ── Avatar ── */
+
+export async function uploadAvatar(file: File) {
+  const token = getToken();
+  const formData = new FormData();
+  formData.append("avatar", file);
+  const res = await fetch(getUrl("profile/avatar"), {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: formData,
+  });
+  if (!res.ok) throw new Error(`POST /profile/avatar failed: ${res.status}`);
+  return res.json() as Promise<{ avatarUrl: string }>;
+}
+
+export async function deleteAvatar() {
+  const res = await fetch(getUrl("profile/avatar"), {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  if (!res.ok && res.status !== 204) throw new Error(`DELETE /profile/avatar failed: ${res.status}`);
+}
+
+/* ── Skills ── */
+
+export async function getSkills() {
+  const res = await fetch(getUrl("profile/skills"), { headers: authHeaders() });
+  if (!res.ok) throw new Error(`GET /profile/skills failed: ${res.status}`);
+  return res.json() as Promise<{ skills: string[] }>;
+}
+
+export async function updateSkills(skills: string[]) {
+  const res = await fetch(getUrl("profile/skills"), {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify({ skills }),
+  });
+  if (!res.ok) throw new Error(`PUT /profile/skills failed: ${res.status}`);
+  return res.json() as Promise<{ skills: string[] }>;
+}
+
+/* ── Education ── */
+
+export type EducationPayload = {
+  id?: string | null;
+  school: string;
+  degree: string;
+  fieldOfStudy: string;
+  startMonth: string;
+  startYear: string;
+  endMonth: string;
+  endYear: string;
+  grade: string;
+  activities: string;
+  description: string;
+  skills: string[];
+};
+
+export async function getEducation() {
+  const res = await fetch(getUrl("profile/education"), { headers: authHeaders() });
+  if (!res.ok) throw new Error(`GET /profile/education failed: ${res.status}`);
+  return res.json() as Promise<{ education: EducationPayload[] }>;
+}
+
+export async function updateEducation(education: EducationPayload[]) {
+  const res = await fetch(getUrl("profile/education"), {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify({ education }),
+  });
+  if (!res.ok) throw new Error(`PUT /profile/education failed: ${res.status}`);
+  return res.json() as Promise<{ education: EducationPayload[] }>;
+}
+
+export async function deleteEducationEntry(id: string) {
+  const res = await fetch(getUrl(`profile/education/${id}`), {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  if (!res.ok && res.status !== 204) throw new Error(`DELETE /profile/education/${id} failed: ${res.status}`);
+}
+
+/* ── Experience ── */
+
+export type ExperiencePayload = {
+  id?: string | null;
+  company: string;
+  role: string;
+  employmentType: string;
+  location: string;
+  startMonth: string;
+  startYear: string;
+  endMonth: string;
+  endYear: string;
+  description: string;
+  skills: string[];
+};
+
+export async function getExperience() {
+  const res = await fetch(getUrl("profile/experience"), { headers: authHeaders() });
+  if (!res.ok) throw new Error(`GET /profile/experience failed: ${res.status}`);
+  return res.json() as Promise<{ experience: ExperiencePayload[] }>;
+}
+
+export async function updateExperience(experience: ExperiencePayload[]) {
+  const res = await fetch(getUrl("profile/experience"), {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify({ experience }),
+  });
+  if (!res.ok) throw new Error(`PUT /profile/experience failed: ${res.status}`);
+  return res.json() as Promise<{ experience: ExperiencePayload[] }>;
+}
+
+export async function deleteExperienceEntry(id: string) {
+  const res = await fetch(getUrl(`profile/experience/${id}`), {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  if (!res.ok && res.status !== 204) throw new Error(`DELETE /profile/experience/${id} failed: ${res.status}`);
+}
+
+/* ── Courses ── */
+
+export type CoursePayload = {
+  id?: string | null;
+  title: string;
+  provider: string;
+  completionDate: string;
+  certificateUrl: string;
+};
+
+export async function getCourses() {
+  const res = await fetch(getUrl("profile/courses"), { headers: authHeaders() });
+  if (!res.ok) throw new Error(`GET /profile/courses failed: ${res.status}`);
+  return res.json() as Promise<{ courses: CoursePayload[] }>;
+}
+
+export async function updateCourses(courses: CoursePayload[]) {
+  const res = await fetch(getUrl("profile/courses"), {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify({ courses }),
+  });
+  if (!res.ok) throw new Error(`PUT /profile/courses failed: ${res.status}`);
+  return res.json() as Promise<{ courses: CoursePayload[] }>;
+}
+
+export async function deleteCourseEntry(id: string) {
+  const res = await fetch(getUrl(`profile/courses/${id}`), {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  if (!res.ok && res.status !== 204) throw new Error(`DELETE /profile/courses/${id} failed: ${res.status}`);
+}
+
+/* ── Volunteering ── */
+
+export type VolunteeringPayload = {
+  id?: string | null;
+  organization: string;
+  role: string;
+  period: string;
+  description: string;
+};
+
+export async function getVolunteering() {
+  const res = await fetch(getUrl("profile/volunteering"), { headers: authHeaders() });
+  if (!res.ok) throw new Error(`GET /profile/volunteering failed: ${res.status}`);
+  return res.json() as Promise<{ volunteering: VolunteeringPayload[] }>;
+}
+
+export async function updateVolunteering(volunteering: VolunteeringPayload[]) {
+  const res = await fetch(getUrl("profile/volunteering"), {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify({ volunteering }),
+  });
+  if (!res.ok) throw new Error(`PUT /profile/volunteering failed: ${res.status}`);
+  return res.json() as Promise<{ volunteering: VolunteeringPayload[] }>;
+}
+
+export async function deleteVolunteeringEntry(id: string) {
+  const res = await fetch(getUrl(`profile/volunteering/${id}`), {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  if (!res.ok && res.status !== 204) throw new Error(`DELETE /profile/volunteering/${id} failed: ${res.status}`);
+}
+
+/* ── Certifications ── */
+
+export type CertificationPayload = {
+  id?: string | null;
+  name: string;
+  organization: string;
+  issueMonth: string;
+  issueYear: string;
+  expirationMonth: string;
+  expirationYear: string;
+  credentialId: string;
+  credentialUrl: string;
+  skills: string[];
+};
+
+export async function getCertifications() {
+  const res = await fetch(getUrl("profile/certifications"), { headers: authHeaders() });
+  if (!res.ok) throw new Error(`GET /profile/certifications failed: ${res.status}`);
+  return res.json() as Promise<{ certifications: CertificationPayload[] }>;
+}
+
+export async function updateCertifications(certifications: CertificationPayload[]) {
+  const res = await fetch(getUrl("profile/certifications"), {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify({ certifications }),
+  });
+  if (!res.ok) throw new Error(`PUT /profile/certifications failed: ${res.status}`);
+  return res.json() as Promise<{ certifications: CertificationPayload[] }>;
+}
+
+export async function deleteCertificationEntry(id: string) {
+  const res = await fetch(getUrl(`profile/certifications/${id}`), {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  if (!res.ok && res.status !== 204) throw new Error(`DELETE /profile/certifications/${id} failed: ${res.status}`);
+}
+
+/* ── Rank ── */
+
+export type RankResponse = {
+  completedTasks: number;
+  currentRank: { name: string; tasksRequired: number; tier: number };
+  nextRank: { name: string; tasksRequired: number; tier: number } | null;
+  progress: number;
+};
+
+export async function getRank() {
+  const res = await fetch(getUrl("profile/rank"), { headers: authHeaders() });
+  if (!res.ok) throw new Error(`GET /profile/rank failed: ${res.status}`);
+  return res.json() as Promise<RankResponse>;
+}
+
+export async function incrementRank() {
+  const res = await fetch(getUrl("profile/rank/increment"), {
+    method: "POST",
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(`POST /profile/rank/increment failed: ${res.status}`);
+  return res.json() as Promise<RankResponse>;
+}
+
+export async function resetRank() {
+  const res = await fetch(getUrl("profile/rank/reset"), {
+    method: "POST",
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(`POST /profile/rank/reset failed: ${res.status}`);
+  return res.json() as Promise<RankResponse>;
+}

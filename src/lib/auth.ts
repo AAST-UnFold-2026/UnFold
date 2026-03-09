@@ -1,57 +1,138 @@
-import { cookies } from 'next/headers'
-import { jwtDecrypt } from 'jose'
-import hkdf from '@panva/hkdf'
+// src/lib/auth.ts
 
-async function getDerivedEncryptionKey(keyMaterial: string, salt: string) {
-        return hkdf(
-                'sha256',
-                keyMaterial,
-                salt,
-                `NextAuth.js Generated Encryption Key${salt ? ` (${salt})` : ''}`,
-                32,
-        )
+import type { NextAuthOptions } from "next-auth";
+import { getServerSession } from "next-auth";
+import CredentialsProvider from "next-auth/providers/credentials";
+import { signInUser } from "@/services/auth.services";
+import { jwtDecode } from "jwt-decode";
+
+export type UserRole = "student" | "admin" | "company" | "hr" | "mentor" | "employee";
+
+export interface DecodedToken {
+  id: string;
+  iat?: number;
+  exp?: number;
 }
+
+export interface User {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: UserRole;
+  status: "active" | "inactive" | "suspended";
+}
+
+interface AuthenticatedUser extends User {
+  token: string;
+}
+
+const authOptions: NextAuthOptions = {
+  providers: [
+    CredentialsProvider({
+      name: "Credentials",
+      credentials: {
+        email: {
+          label: "Email",
+          type: "email",
+          placeholder: "Enter your email",
+        },
+        password: {
+          label: "Password",
+          type: "password",
+          placeholder: "Enter your password",
+        },
+      },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) {
+          throw new Error("Email and password required");
+        }
+
+        try {
+          const response = await signInUser({
+            email: credentials.email,
+            password: credentials.password,
+          });
+
+          if (response.status === 200 && response.data?.token) {
+            try {
+              const decodedToken: DecodedToken = jwtDecode(
+                response.data.token
+              );
+
+              const user = {
+                id: decodedToken.id,
+                ...response.data.user,
+                name: `${response.data.user.firstName ?? ""} ${response.data.user.lastName ?? ""}`.trim(),
+                token: response.data.token,
+              } satisfies AuthenticatedUser;
+              return user;
+            } catch (error) {
+              console.error("Token decode error:", error);
+              return null;
+            }
+          }
+
+          return null;
+        } catch (error) {
+          console.error("NextAuth authorize error:", error);
+          return null;
+        }
+      },
+    }),
+  ],
+  pages: {
+    signIn: "/login",
+    error: "/login",
+  },
+  session: {
+    strategy: "jwt",
+    maxAge: 30 * 24 * 60 * 60, // 30 days
+  },
+  jwt: {
+    maxAge: 30 * 24 * 60 * 60, // 30 days
+  },
+  secret: process.env.NEXTAUTH_SECRET,
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        const authenticatedUser = user as unknown as AuthenticatedUser;
+        token.id = authenticatedUser.id;
+        token.email = authenticatedUser.email;
+        token.name = `${authenticatedUser.firstName} ${authenticatedUser.lastName}`.trim();
+        token.firstName = authenticatedUser.firstName;
+        token.lastName = authenticatedUser.lastName;
+        token.role = authenticatedUser.role;
+        token.status = authenticatedUser.status;
+        token.accessToken = authenticatedUser.token;
+      }
+
+      return token;
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id || "";
+        session.user.name = token.name || "";
+        session.user.firstName = token.firstName || "";
+        session.user.lastName = token.lastName || "";
+        session.user.email = token.email || "";
+        session.user.role = (token.role as UserRole) || "student";
+        session.user.status = token.status || "active";
+      }
+
+      session.accessToken = token.accessToken as string;
+      return session;
+    },
+  },
+  events: {
+    async signIn() {},
+    async signOut() {},
+  },
+};
 
 export async function getToken() {
-                const cookieStore = await cookies()
-                const sessionToken =
-                        cookieStore.get('__Secure-next-auth.session-token')?.value ??
-                        cookieStore.get('next-auth.session-token')?.value
-
-                if (!sessionToken) return null
-
-                try {
-                        const encryptionSecret = await getDerivedEncryptionKey(process.env.NEXTAUTH_SECRET!, '')
-                        const { payload } = await jwtDecrypt(sessionToken, encryptionSecret, {
-                                clockTolerance: 15,
-                        })
-
-                        const accessToken = typeof payload.accessToken === 'string' ? payload.accessToken : null
-                        console.log('Decoded Token:', accessToken)
-                        return accessToken
-                } catch (error) {
-                        console.error('Failed to decode session token:', error)
-                        return null
-                }
+  const session = await getServerSession(authOptions);
+  return session?.accessToken ?? null;
 }
 
-// // src/lib/auth.ts
-// import { cookies } from "next/headers"; // built-in Next.js
-// import { decode } from "next-auth/jwt";
-
-// export async function getToken() {
-//   // read cookies from the request
-//   const cookieStore = cookies(); 
-//   const sessionToken = cookieStore.get("__Secure-next-auth.session-token")?.value;
-
-//   if (!sessionToken) return null;
-
-//   // decode JWT token
-//   const token = await decode({
-//     token: sessionToken,
-//     secret: process.env.NEXTAUTH_SECRET!,
-//   });
-
-//   console.log("Decoded Token:", token?.accessToken);
-//   return token?.accessToken || null;
-// }
+export default authOptions;

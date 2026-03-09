@@ -175,7 +175,7 @@ function TickerRow({ reverse = false }: { reverse?: boolean }) {
         {items.map((company, i) => (
           <li
             key={`${company.name}-${i}`}
-            className="flex items-center justify-center flex-shrink-0"
+            className="flex items-center justify-center shrink-0"
             style={{ width: '268px', height: '90px' }}
           >
             <div className="flex items-center justify-center w-full h-full relative">

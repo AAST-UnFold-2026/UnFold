@@ -9,7 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
+import { signIn, getSession } from "next-auth/react";
 import { loginSchema } from "@/lib/validationSchema/auth.schema";
 import {
   AlertCircle, LogIn, ArrowRight, Eye, EyeOff,
@@ -483,6 +483,12 @@ export default function Login() {
       callbackUrl: "/",
     });
     if (result?.ok) {
+      // Sync the JWT token from the next-auth session into localStorage
+      // so API service helpers can attach it as a Bearer header.
+      const session: any = await getSession();
+      if (session?.accessToken) {
+        localStorage.setItem("token", session.accessToken);
+      }
       toast.success("Welcome back!");
       router.push("/");
     } else {

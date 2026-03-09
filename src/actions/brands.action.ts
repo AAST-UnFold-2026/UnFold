@@ -26,12 +26,17 @@ export interface Product {
   category: { _id: string; name: string }
 }
 
+function getApiUrl(path: string): string {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? ""
+  return `${baseUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`
+}
+
 /* ── Get all brands (fetches page 1 + 2 in parallel) ── */
 export async function getAllBrands(): Promise<Brand[]> {
   try {
     const [res1, res2] = await Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_BASE_URL}brands?page=1`, { next: { revalidate: 3600 } }),
-      fetch(`${process.env.NEXT_PUBLIC_BASE_URL}brands?page=2`, { next: { revalidate: 3600 } }),
+      fetch(getApiUrl("brands?page=1"), { next: { revalidate: 3600 } }),
+      fetch(getApiUrl("brands?page=2"), { next: { revalidate: 3600 } }),
     ])
     const [data1, data2] = await Promise.all([res1.json(), res2.json()])
     return [...(data1.data || []), ...(data2.data || [])]
@@ -44,7 +49,7 @@ export async function getAllBrands(): Promise<Brand[]> {
 export async function getBrandById(id: string): Promise<Brand | null> {
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}brands/${id}`,
+      getApiUrl(`brands/${id}`),
       { next: { revalidate: 3600 } }
     )
     const data = await res.json()
@@ -58,7 +63,7 @@ export async function getBrandById(id: string): Promise<Brand | null> {
 export async function getProductsByBrand(brandId: string): Promise<Product[]> {
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}products?brand=${brandId}&limit=50`,
+      getApiUrl(`products?brand=${brandId}&limit=50`),
       { next: { revalidate: 1800 } }
     )
     const data = await res.json()
