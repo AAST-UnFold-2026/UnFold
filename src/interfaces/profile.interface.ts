@@ -5,26 +5,37 @@ export interface User {
   firstName: string;
   lastName: string;
   email: string;
-  role: "student" | "admin" | "company" | "hr" | "mentor" | "employee";
+  role: "student" | "professor" | "admin";
   status: "active" | "inactive" | "suspended";
   profileImage?: string;
+  avatarUrl?: string;
   bio?: string;
-  phone?: string;
+  title?: string;
   location?: string;
+  phone?: string;
   linkedin?: string;
+  github?: string;
+  skills?: string[];
+  completedTasks?: number;
   createdAt?: string;
   updatedAt?: string;
 }
 
 export interface ProfileData {
-  firstName: string;
-  lastName: string;
-  email: string;
+  username?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
   bio?: string;
+  title?: string;
   profileImage?: string;
+  avatarUrl?: string;
   phone?: string;
   location?: string;
   linkedin?: string;
+  github?: string;
+  skills?: string[];
+  completedTasks?: number;
 }
 
 export interface Education {

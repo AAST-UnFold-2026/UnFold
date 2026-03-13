@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useRef, useState, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';

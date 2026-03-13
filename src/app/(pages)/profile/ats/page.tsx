@@ -11,11 +11,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   Lightbulb,
-  Mail,
-  Phone,
-  MapPin,
-  Github,
-  Linkedin,
   Briefcase,
   GraduationCap,
   Award,
@@ -29,6 +24,10 @@ import {
   BarChart3,
   Shield,
   Clock,
+  Github,
+  Linkedin,
+  Mail,
+  Phone,
 } from "lucide-react";
 import {
   getProfile,
@@ -36,15 +35,25 @@ import {
   getEducation as apiGetEducation,
   getExperience as apiGetExperience,
   getCertifications as apiGetCertifications,
+  getLanguages as apiGetLanguages,
+  getMilitary as apiGetMilitary,
+  getVolunteering as apiGetVolunteering,
+  VolunteeringPayload,
 } from "@/services/profile.services";
 
 /* ────────────────────── Types ────────────────────── */
 type EducationEntry = { school: string; degree: string; fieldOfStudy: string; startMonth: string; startYear: string; endMonth: string; endYear: string; grade: string; activities: string; description: string; skills: string[] };
 type ExperienceEntry = { company: string; role: string; employmentType: string; location: string; startMonth: string; startYear: string; endMonth: string; endYear: string; description: string; skills: string[] };
 type CertificationEntry = { name: string; organization: string; issueMonth: string; issueYear: string; expirationMonth: string; expirationYear: string; credentialId: string; credentialUrl: string; skills: string[] };
+type MilitaryEntry = { branch: string; rank: string; role?: string; startMonth: string; startYear: string; endMonth?: string; endYear?: string; description?: string };
+type LanguageEntry = { language: string; proficiency: "native" | "fluent" | "intermediate" | "basic" };
+type VolunteeringEntry = VolunteeringPayload;
 
 interface ProfileData {
   username: string;
+  firstName: string;
+  lastName: string;
+  title: string;
   bio: string;
   location: string;
   phone: string;
@@ -52,9 +61,12 @@ interface ProfileData {
   linkedin: string;
   github: string;
   skills: string[];
+  languages: LanguageEntry[];
+  military: MilitaryEntry[];
   education: EducationEntry[];
   experience: ExperienceEntry[];
   certifications: CertificationEntry[];
+  volunteering: VolunteeringEntry[];
 }
 
 /* ────────────────────── Helpers ────────────────────── */
@@ -65,11 +77,6 @@ function toBullets(desc: string): string[] {
     .split(/\n|(?:^|\n)\s*[-•]\s*/g)
     .map((s) => s.trim())
     .filter(Boolean);
-}
-
-/** Format credential URL for display (strip protocol) */
-function displayUrl(url: string): string {
-  return url.replace(/^https?:\/\//, "").replace(/\/+$/, "");
 }
 
 /** Check if cert is expired */
@@ -164,6 +171,10 @@ function getAtsTips(data: ProfileData): { type: "success" | "warning" | "tip"; t
   const certsWithSkills = data.certifications.filter((c) => c.skills.length > 0).length;
   if (certsWithSkills > 0) tips.push({ type: "success", text: `${certsWithSkills} cert(s) have associated skills — reinforces keyword density.`, category: "Certifications" });
 
+  /* ── Volunteering ── */
+  if (data.volunteering.length >= 1) tips.push({ type: "success", text: `${data.volunteering.length} volunteering entry(ies) — demonstrates community engagement & social impact.`, category: "Volunteering" });
+  if (data.volunteering.length > 0 && data.experience.length < 2) tips.push({ type: "success", text: "Volunteering entries strengthen your profile when work experience is limited.", category: "Volunteering" });
+
   /* ── Pro Tips ── */
   tips.push({ type: "tip", text: "Use action verbs: Built, Led, Developed, Improved, Delivered, Designed, Architected.", category: "Formatting" });
   tips.push({ type: "tip", text: "Quantify achievements: \"Improved load time by 40%\" beats \"Improved performance\".", category: "Formatting" });
@@ -176,19 +187,21 @@ function getAtsTips(data: ProfileData): { type: "success" | "warning" | "tip"; t
   return tips;
 }
 
-/* ────────────────────── Template 1: Classic ────────────────────── */
+/* ────────────────────── Template 1: FAANG/Google Style (Industry Standard) ────────────────────── */
 function ClassicTemplate({ data }: { data: ProfileData }) {
   return (
-    <div className="w-full bg-white text-gray-900" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
-      {/* Header */}
-      <div className="border-b-2 border-gray-900 pb-4 mb-5">
-        <h1 className="text-[28px] font-bold tracking-wide uppercase text-center">{data.username || "Your Name"}</h1>
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mt-2 text-[11px] text-gray-600">
-          {data.email && <span className="flex items-center gap-1"><Mail className="h-3 w-3" />{data.email}</span>}
-          {data.phone && <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{data.phone}</span>}
-          {data.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{data.location}</span>}
-          {data.linkedin && <span className="flex items-center gap-1"><Linkedin className="h-3 w-3" /><a href={data.linkedin.startsWith("http") ? data.linkedin : `https://${data.linkedin}`} className="underline text-blue-700 hover:text-blue-900">{displayUrl(data.linkedin)}</a></span>}
-          {data.github && <span className="flex items-center gap-1"><Github className="h-3 w-3" /><a href={data.github.startsWith("http") ? data.github : `https://${data.github}`} className="underline text-blue-700 hover:text-blue-900">{displayUrl(data.github)}</a></span>}
+    <div className="w-full bg-white text-gray-900" style={{ fontFamily: "'Calibri', 'Arial', sans-serif" }}>
+      {/* Header - Clean, simple, professional */}
+      <div className="border-b border-black pb-2 mb-4">
+        <h1 className="text-[28px] font-bold tracking-wide uppercase text-center">{(data.firstName + " " + data.lastName).trim() || "Your Name"}</h1>
+        {(data.title || data.experience[0]?.role) && (
+          <p className="text-center text-[13px] text-gray-600 font-normal tracking-[0.06em] mt-1">{data.title || data.experience[0].role}</p>
+        )}
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mt-2 text-[11px] text-gray-600">
+          {data.email && <span className="flex items-center gap-1"><Mail size={10} className="inline-block" />{data.email}</span>}
+          {data.phone && <><span className="text-gray-400">|</span><span className="flex items-center gap-1"><Phone size={10} className="inline-block" />{data.phone}</span></> }
+          {data.linkedin && <><span className="text-gray-400">|</span><a href={data.linkedin.startsWith("http") ? data.linkedin : `https://${data.linkedin}`} className="flex items-center gap-1 underline text-blue-700 hover:text-blue-900"><Linkedin size={10} className="inline-block" />linkedin.com/{data.linkedin.split("/").pop()}</a></> }
+          {data.github && <><span className="text-gray-400">|</span><a href={data.github.startsWith("http") ? data.github : `https://${data.github}`} className="flex items-center gap-1 underline text-blue-700 hover:text-blue-900"><Github size={10} className="inline-block" />github.com/{data.github.split("/").pop()}</a></> }
         </div>
       </div>
 
@@ -219,8 +232,8 @@ function ClassicTemplate({ data }: { data: ProfileData }) {
               {exp.description && (
                 <ul className="mt-1.5 space-y-0.5">
                   {toBullets(exp.description).map((bullet, j) => (
-                    <li key={j} className="text-[11px] leading-[1.5] text-gray-700 flex gap-1.5">
-                      <span className="shrink-0 mt-[5px] h-1 w-1 rounded-full bg-gray-400" />
+                    <li key={j} className="text-[11px] leading-normal text-gray-700 flex gap-1.5">
+                      <span className="shrink-0 mt-1.25 h-1 w-1 rounded-full bg-gray-400" />
                       <span>{bullet}</span>
                     </li>
                   ))}
@@ -264,9 +277,30 @@ function ClassicTemplate({ data }: { data: ProfileData }) {
         </div>
       )}
 
+      {/* Military */}
+      {data.military.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-[13px] font-bold uppercase tracking-[0.15em] border-b border-gray-300 pb-1 mb-3">Military Service</h2>
+          {data.military.map((mil, i) => (
+            <div key={i} className="mb-3">
+              <div className="flex justify-between items-baseline">
+                <div>
+                  <span className="font-bold text-[12px]">{mil.rank}{mil.role ? ` — ${mil.role}` : ""}</span>
+                </div>
+                <span className="text-[10.5px] text-gray-500 shrink-0 ml-4">
+                  {mil.startMonth} {mil.startYear} – {mil.endMonth ? `${mil.endMonth} ${mil.endYear}` : "Present"}
+                </span>
+              </div>
+              <p className="text-[11px] text-gray-600">{mil.branch}</p>
+              {mil.description && <p className="text-[10.5px] text-gray-600 mt-1">{mil.description}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Certifications */}
       {data.certifications.length > 0 && (
-        <div>
+        <div className="mb-5">
           <h2 className="text-[13px] font-bold uppercase tracking-[0.15em] border-b border-gray-300 pb-1 mb-3">Licenses & Certifications</h2>
           {data.certifications.map((cert, i) => (
             <div key={i} className="mb-2.5">
@@ -293,6 +327,33 @@ function ClassicTemplate({ data }: { data: ProfileData }) {
           ))}
         </div>
       )}
+
+      {/* Volunteering */}
+      {data.volunteering.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-[13px] font-bold uppercase tracking-[0.15em] border-b border-gray-300 pb-1 mb-3">Volunteering</h2>
+          {data.volunteering.map((vol, i) => (
+            <div key={i} className="mb-3">
+              <div className="flex justify-between items-baseline">
+                <div>
+                  <span className="font-bold text-[12px]">{vol.role}</span>
+                  {vol.organization && <span className="text-[11.5px] text-gray-600"> — {vol.organization}</span>}
+                </div>
+                <span className="text-[10.5px] text-gray-500 shrink-0 ml-4">{vol.period}</span>
+              </div>
+              {vol.description && <p className="text-[10.5px] text-gray-600 mt-1">{vol.description}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Languages */}
+      {data.languages.length > 0 && (
+        <div>
+          <h2 className="text-[13px] font-bold uppercase tracking-[0.15em] border-b border-gray-300 pb-1 mb-2">Languages</h2>
+          <p className="text-[11px] leading-[1.7] text-gray-700">{data.languages.map(l => `${l.language} (${l.proficiency})`).join("  ·  ")}</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -303,15 +364,17 @@ function ModernTemplate({ data }: { data: ProfileData }) {
     <div className="w-full bg-white text-gray-900" style={{ fontFamily: "'Inter', 'Helvetica Neue', sans-serif" }}>
       {/* Header */}
       <div className="mb-5">
-        <h1 className="text-[26px] font-extrabold text-[#2d2d7f]">{data.username || "Your Name"}</h1>
+        <h1 className="text-[26px] font-extrabold text-[#2d2d7f]">{(data.firstName + " " + data.lastName).trim() || "Your Name"}</h1>
+        {(data.title || data.experience[0]?.role) && (
+          <p className="text-[13px] font-semibold text-[#6366f1] mt-0.5 tracking-wide">{data.title || data.experience[0].role}</p>
+        )}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[11px] text-gray-500">
-          {data.email && <span>{data.email}</span>}
-          {data.phone && <><span className="text-gray-300">|</span><span>{data.phone}</span></>}
-          {data.location && <><span className="text-gray-300">|</span><span>{data.location}</span></>}
-          {data.linkedin && <><span className="text-gray-300">|</span><a href={data.linkedin.startsWith("http") ? data.linkedin : `https://${data.linkedin}`} className="underline text-[#6366f1] hover:text-[#4f46e5]">{displayUrl(data.linkedin)}</a></>}
-          {data.github && <><span className="text-gray-300">|</span><a href={data.github.startsWith("http") ? data.github : `https://${data.github}`} className="underline text-[#6366f1] hover:text-[#4f46e5]">{displayUrl(data.github)}</a></>}
+          {data.email && <span className="flex items-center gap-1"><Mail size={10} className="inline-block" />{data.email}</span>}
+          {data.phone && <><span className="text-gray-300">|</span><span className="flex items-center gap-1"><Phone size={10} className="inline-block" />{data.phone}</span></>}
+          {data.linkedin && <><span className="text-gray-300">|</span><a href={data.linkedin.startsWith("http") ? data.linkedin : `https://${data.linkedin}`} className="flex items-center gap-1 underline text-[#6366f1] hover:text-[#4f46e5]"><Linkedin size={10} className="inline-block" />linkedin.com/{data.linkedin.split("/").pop()}</a></>}
+          {data.github && <><span className="text-gray-300">|</span><a href={data.github.startsWith("http") ? data.github : `https://${data.github}`} className="flex items-center gap-1 underline text-[#6366f1] hover:text-[#4f46e5]"><Github size={10} className="inline-block" />github.com/{data.github.split("/").pop()}</a></>}
         </div>
-        <div className="h-[3px] w-full bg-gradient-to-r from-[#6366f1] to-[#a855f7] rounded-full mt-3" />
+        <div className="h-0.75 w-full bg-linear-to-r from-[#6366f1] to-[#a855f7] rounded-full mt-3" />
       </div>
 
       {/* Summary */}
@@ -342,7 +405,7 @@ function ModernTemplate({ data }: { data: ProfileData }) {
                 <ul className="mt-1.5 space-y-0.5">
                   {toBullets(exp.description).map((bullet, j) => (
                     <li key={j} className="text-[11px] leading-[1.55] text-gray-700 flex gap-1.5">
-                      <span className="shrink-0 mt-[5px] h-1 w-1 rounded-full bg-[#6366f1]" />
+                      <span className="shrink-0 mt-1.25 h-1 w-1 rounded-full bg-[#6366f1]" />
                       <span>{bullet}</span>
                     </li>
                   ))}
@@ -389,15 +452,37 @@ function ModernTemplate({ data }: { data: ProfileData }) {
           <h2 className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#6366f1] mb-2">Technical Skills</h2>
           <div className="flex flex-wrap gap-1.5">
             {data.skills.map((s) => (
-              <span key={s} className="rounded-full border border-[#ddd5ff] bg-[#faf8ff] px-2.5 py-[3px] text-[10px] font-medium text-gray-700">{s}</span>
+              <span key={s} className="rounded-full border border-[#ddd5ff] bg-[#faf8ff] px-2.5 py-0.75 text-[10px] font-medium text-gray-700">{s}</span>
             ))}
           </div>
         </div>
       )}
 
+      {/* Military */}
+      {data.military.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#6366f1] mb-2.5">Military Service</h2>
+          {data.military.map((mil, i) => (
+            <div key={i} className="mb-3 pl-3 border-l-2 border-[#e0e0ff]">
+              <div className="flex justify-between items-baseline">
+                <div>
+                  <span className="font-bold text-[12px] text-gray-900">{mil.rank}</span>
+                  {mil.role && <span className="text-[11.5px] text-[#6366f1]"> — {mil.role}</span>}
+                </div>
+                <span className="text-[10px] text-gray-400 shrink-0 ml-3 font-medium">
+                  {mil.startMonth} {mil.startYear} – {mil.endMonth ? `${mil.endMonth} ${mil.endYear}` : "Present"}
+                </span>
+              </div>
+              <p className="text-[10px] text-gray-500 mt-0.5">{mil.branch}</p>
+              {mil.description && <p className="text-[10.5px] text-gray-600 mt-1">{mil.description}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Certifications */}
       {data.certifications.length > 0 && (
-        <div>
+        <div className="mb-5">
           <h2 className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#6366f1] mb-2.5">Licenses & Certifications</h2>
           {data.certifications.map((cert, i) => (
             <div key={i} className="mb-3 pl-3 border-l-2 border-[#e0e0ff]">
@@ -430,6 +515,37 @@ function ModernTemplate({ data }: { data: ProfileData }) {
           ))}
         </div>
       )}
+
+      {/* Volunteering */}
+      {data.volunteering.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#6366f1] mb-2.5">Volunteering</h2>
+          {data.volunteering.map((vol, i) => (
+            <div key={i} className="mb-3 pl-3 border-l-2 border-[#e0e0ff]">
+              <div className="flex justify-between items-baseline">
+                <div>
+                  <span className="font-bold text-[12px] text-gray-900">{vol.role}</span>
+                  {vol.organization && <span className="text-[11.5px] text-[#6366f1]"> — {vol.organization}</span>}
+                </div>
+                <span className="text-[10px] text-gray-400 shrink-0 ml-3 font-medium">{vol.period}</span>
+              </div>
+              {vol.description && <p className="text-[10.5px] text-gray-600 mt-1">{vol.description}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Languages */}
+      {data.languages.length > 0 && (
+        <div>
+          <h2 className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#6366f1] mb-2">Languages</h2>
+          <div className="flex flex-wrap gap-1.5">
+            {data.languages.map((l) => (
+              <span key={l.language} className="rounded-full border border-[#ddd5ff] bg-[#faf8ff] px-2.5 py-0.75 text-[10px] font-medium text-gray-700">{l.language} — {l.proficiency}</span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -440,13 +556,15 @@ function MinimalTemplate({ data }: { data: ProfileData }) {
     <div className="w-full bg-white text-gray-900" style={{ fontFamily: "'Helvetica Neue', 'Arial', sans-serif" }}>
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-[24px] font-light tracking-[0.05em] text-gray-900">{data.username || "Your Name"}</h1>
+        <h1 className="text-[24px] font-light tracking-[0.05em] text-gray-900">{(data.firstName + " " + data.lastName).trim() || "Your Name"}</h1>
+        {(data.title || data.experience[0]?.role) && (
+          <p className="text-[11.5px] text-gray-500 mt-0.5 tracking-[0.08em]">{data.title || data.experience[0].role}</p>
+        )}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[10.5px] text-gray-500">
-          {data.email && <span>{data.email}</span>}
-          {data.phone && <><span className="mx-1 text-gray-300">·</span><span>{data.phone}</span></>}
-          {data.location && <><span className="mx-1 text-gray-300">·</span><span>{data.location}</span></>}
-          {data.linkedin && <><span className="mx-1 text-gray-300">·</span><a href={data.linkedin.startsWith("http") ? data.linkedin : `https://${data.linkedin}`} className="underline text-gray-600 hover:text-gray-900">{displayUrl(data.linkedin)}</a></>}
-          {data.github && <><span className="mx-1 text-gray-300">·</span><a href={data.github.startsWith("http") ? data.github : `https://${data.github}`} className="underline text-gray-600 hover:text-gray-900">{displayUrl(data.github)}</a></>}
+          {data.email && <span className="flex items-center gap-1"><Mail size={9} className="inline-block" />{data.email}</span>}
+          {data.phone && <><span className="mx-1 text-gray-300">·</span><span className="flex items-center gap-1"><Phone size={9} className="inline-block" />{data.phone}</span></>}
+          {data.linkedin && <><span className="mx-1 text-gray-300">·</span><a href={data.linkedin.startsWith("http") ? data.linkedin : `https://${data.linkedin}`} className="flex items-center gap-1 underline text-gray-600 hover:text-gray-900"><Linkedin size={9} className="inline-block" />linkedin.com/{data.linkedin.split("/").pop()}</a></>}
+          {data.github && <><span className="mx-1 text-gray-300">·</span><a href={data.github.startsWith("http") ? data.github : `https://${data.github}`} className="flex items-center gap-1 underline text-gray-600 hover:text-gray-900"><Github size={9} className="inline-block" />github.com/{data.github.split("/").pop()}</a></>}
         </div>
         <div className="h-px w-full bg-gray-200 mt-3" />
       </div>
@@ -512,9 +630,26 @@ function MinimalTemplate({ data }: { data: ProfileData }) {
         </div>
       )}
 
+      {/* Military */}
+      {data.military.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400 mb-2.5">Military Service</h2>
+          {data.military.map((mil, i) => (
+            <div key={i} className="mb-2.5">
+              <div className="flex justify-between items-baseline">
+                <span className="text-[11px] font-medium text-gray-700">{mil.rank}{mil.role ? ` — ${mil.role}` : ""}</span>
+                <span className="text-[9px] text-gray-400 shrink-0 ml-3">{mil.startMonth} {mil.startYear}–{mil.endMonth ? `${mil.endMonth} ${mil.endYear}` : "Present"}</span>
+              </div>
+              <p className="text-[10px] text-gray-500">{mil.branch}</p>
+              {mil.description && <p className="text-[9.5px] text-gray-400 mt-0.5">{mil.description}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Certifications */}
       {data.certifications.length > 0 && (
-        <div>
+        <div className="mb-5">
           <h2 className="text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400 mb-2.5">Certifications</h2>
           {data.certifications.map((cert, i) => (
             <div key={i} className="mb-2.5">
@@ -541,16 +676,27 @@ function MinimalTemplate({ data }: { data: ProfileData }) {
           ))}
         </div>
       )}
+
+      {/* Languages */}
+      {data.languages.length > 0 && (
+        <div>
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400 mb-2">Languages</h2>
+          <p className="text-[10.5px] text-gray-600 leading-[1.8]">{data.languages.map(l => `${l.language} (${l.proficiency})`).join("  ·  ")}</p>
+        </div>
+      )}
     </div>
   );
 }
+
+
+
 
 /* ────────────────────── Template config ────────────────────── */
 const templates = [
   {
     id: "classic",
     name: "Classic",
-    description: "Traditional serif layout — trusted by Fortune 500 recruiters.",
+    description: "FAANG Standard — Used by Google, Apple, Microsoft. Most trusted format globally.",
     preview: "border-b-2 border-gray-900",
     accent: "from-gray-700 to-gray-900",
     icon: <FileText className="h-5 w-5" />,
@@ -558,7 +704,7 @@ const templates = [
   {
     id: "modern",
     name: "Modern",
-    description: "Clean lines with subtle color accents — stands out while staying ATS-safe.",
+    description: "Clean Professional — Indigo accents, contemporary yet refined.",
     preview: "border-b-[3px] border-indigo-500",
     accent: "from-indigo-500 to-purple-500",
     icon: <Sparkles className="h-5 w-5" />,
@@ -566,7 +712,7 @@ const templates = [
   {
     id: "minimal",
     name: "Minimal",
-    description: "Ultra-clean whitespace-driven layout — lets your content breathe.",
+    description: "Ultra Professional — Minimal design, maximum clarity and impact.",
     preview: "border-b border-gray-200",
     accent: "from-gray-400 to-gray-600",
     icon: <Eye className="h-5 w-5" />,
@@ -580,11 +726,14 @@ export default function ATSResumePage() {
   const router = useRouter();
   const { data: session } = useSession();
   const printRef = useRef<HTMLDivElement>(null);
-  const [selectedTemplate, setSelectedTemplate] = useState<TemplateId>("modern");
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateId>("classic");
   const [loading, setLoading] = useState(true);
   const [tipsOpen, setTipsOpen] = useState(true);
   const [profileData, setProfileData] = useState<ProfileData>({
     username: "",
+    firstName: "",
+    lastName: "",
+    title: "",
     bio: "",
     location: "",
     phone: "",
@@ -592,9 +741,12 @@ export default function ATSResumePage() {
     linkedin: "",
     github: "",
     skills: [],
+    languages: [],
+    military: [],
     education: [],
     experience: [],
     certifications: [],
+    volunteering: [],
   });
 
   /* Load profile data from API */
@@ -602,12 +754,15 @@ export default function ATSResumePage() {
     let cancelled = false;
     async function load() {
       try {
-        const [profileRes, skillsRes, eduRes, expRes, certsRes] = await Promise.allSettled([
+        const [profileRes, skillsRes, eduRes, expRes, certsRes, langRes, milRes, volRes] = await Promise.allSettled([
           getProfile(),
           apiGetSkills(),
           apiGetEducation(),
           apiGetExperience(),
           apiGetCertifications(),
+          apiGetLanguages(),
+          apiGetMilitary(),
+          apiGetVolunteering(),
         ]);
         if (cancelled) return;
 
@@ -616,9 +771,15 @@ export default function ATSResumePage() {
         const ed = eduRes.status === "fulfilled" ? eduRes.value?.education ?? [] : [];
         const ex = expRes.status === "fulfilled" ? expRes.value?.experience ?? [] : [];
         const ce = certsRes.status === "fulfilled" ? certsRes.value?.certifications ?? [] : [];
+        const lg = langRes.status === "fulfilled" ? langRes.value?.languages ?? [] : [];
+        const mi = milRes.status === "fulfilled" ? milRes.value?.military ?? [] : [];
+        const vo = volRes.status === "fulfilled" ? volRes.value?.volunteering ?? [] : [];
 
         setProfileData({
           username: p?.username ?? session?.user?.name ?? "",
+          firstName: p?.firstName ?? session?.user?.name?.split(" ")[0] ?? "",
+          lastName: p?.lastName ?? session?.user?.name?.split(" ").slice(1).join(" ") ?? "",
+          title: p?.title ?? "",
           bio: p?.bio ?? "",
           location: p?.location ?? "",
           phone: p?.phone ?? "",
@@ -626,9 +787,12 @@ export default function ATSResumePage() {
           linkedin: p?.linkedin ?? "",
           github: p?.github ?? "",
           skills: sk,
+          languages: lg,
+          military: mi,
           education: ed,
           experience: ex,
           certifications: ce,
+          volunteering: vo,
         });
       } catch {
         /* fall back to defaults */
@@ -668,7 +832,6 @@ export default function ATSResumePage() {
   const tips = getAtsTips(profileData);
   const successCount = tips.filter((t) => t.type === "success").length;
   const warningCount = tips.filter((t) => t.type === "warning").length;
-  const tipCount = tips.filter((t) => t.type === "tip").length;
   const score = Math.min(100, Math.round((successCount / (successCount + warningCount || 1)) * 100));
   const keywords = analyzeKeywords(profileData);
 
@@ -689,10 +852,10 @@ export default function ATSResumePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50/30">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-violet-50/30">
       {/* ── Top bar ── */}
       <div className="sticky top-0 z-50 border-b border-gray-200/60 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-6 py-3">
+        <div className="mx-auto flex max-w-350 items-center justify-between px-6 py-3">
           <button
             onClick={() => router.push("/profile")}
             className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
@@ -716,7 +879,7 @@ export default function ATSResumePage() {
 
           <button
             onClick={handleExportPDF}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#6d28d9] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-500/30"
+            className="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-[#7c3aed] to-[#6d28d9] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-500/30"
           >
             <Download className="h-4 w-4" />
             Save as PDF
@@ -732,10 +895,10 @@ export default function ATSResumePage() {
           </div>
         </div>
       ) : (
-        <div className="mx-auto max-w-[1400px] px-6 py-8">
+        <div className="mx-auto max-w-350 px-6 py-8">
           <div className="flex gap-8">
             {/* ──────── Left panel: Template selector + Tips ──────── */}
-            <div className="w-[340px] shrink-0 space-y-6">
+            <div className="w-85 shrink-0 space-y-6">
               {/* Template selector */}
               <div className="rounded-2xl border border-gray-200/60 bg-white p-5 shadow-sm">
                 <h3 className="mb-4 text-sm font-bold text-gray-900">Choose Template</h3>
@@ -751,7 +914,7 @@ export default function ATSResumePage() {
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className={`flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br ${t.accent} text-white`}>
+                        <div className={`flex h-9 w-9 items-center justify-center rounded-lg bg-linear-to-br ${t.accent} text-white`}>
                           {t.icon}
                         </div>
                         <div>
@@ -794,17 +957,17 @@ export default function ATSResumePage() {
                       </div>
                       <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-700 ${score >= 70 ? "bg-gradient-to-r from-emerald-400 to-emerald-500" : score >= 40 ? "bg-gradient-to-r from-amber-400 to-amber-500" : "bg-gradient-to-r from-red-400 to-red-500"}`}
+                          className={`h-full rounded-full transition-all duration-700 ${score >= 70 ? "bg-linear-to-r from-emerald-400 to-emerald-500" : score >= 40 ? "bg-linear-to-r from-amber-400 to-amber-500" : "bg-linear-to-r from-red-400 to-red-500"}`}
                           style={{ width: `${score}%` }}
                         />
                       </div>
                     </div>
 
-                    <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
+                    <div className="space-y-2 max-h-100 overflow-y-auto pr-1">
                       {tips.map((tip, i) => (
                         <div
                           key={i}
-                          className={`flex gap-2.5 rounded-lg p-2.5 text-[11px] leading-[1.5] ${
+                          className={`flex gap-2.5 rounded-lg p-2.5 text-[11px] leading-normal ${
                             tip.type === "success" ? "bg-emerald-50/70 text-emerald-700" :
                             tip.type === "warning" ? "bg-amber-50/70 text-amber-700" :
                             "bg-blue-50/50 text-blue-700"

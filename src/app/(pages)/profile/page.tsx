@@ -4,21 +4,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import {
-  BookOpen,
   Briefcase,
   ChevronRight,
   Edit3,
   GraduationCap,
-  LogOut,
   Linkedin,
   Mail,
   MapPin,
   Phone,
   Sparkles,
   HeartHandshake,
-  ArrowLeft,
   ExternalLink,
   FileText,
   Zap,
@@ -38,16 +35,19 @@ import {
   Target,
   Flame,
   Lock,
+  Globe,
+  Sword,
 } from "lucide-react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { logoutUser } from "@/services/auth.services";
 import {
   getProfile, updateProfile as apiUpdateProfile, uploadAvatar as apiUploadAvatar,
   getSkills as apiGetSkills, updateSkills as apiUpdateSkills,
   getEducation as apiGetEducation, updateEducation as apiUpdateEducation,
   getExperience as apiGetExperience, updateExperience as apiUpdateExperience,
   getCertifications as apiGetCertifications, updateCertifications as apiUpdateCertifications,
-  getCourses as apiGetCourses, getVolunteering as apiGetVolunteering,
+  getVolunteering as apiGetVolunteering, updateVolunteering as apiUpdateVolunteering,
+  getLanguages as apiGetLanguages, updateLanguages as apiUpdateLanguages,
+  getMilitary as apiGetMilitary, updateMilitary as apiUpdateMilitary,
   getRank as apiGetRank, incrementRank as apiIncrementRank, resetRank as apiResetRank,
 } from "@/services/profile.services";
 import graduatePerson from "@/assets/graduatePerson.jpg";
@@ -116,7 +116,7 @@ function ProfileModal({ open, onClose, title, children }: { open: boolean; onClo
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/50 backdrop-blur-sm p-4 pt-[5vh]" onClick={onClose}>
+    <div className="fixed inset-0 z-100 flex items-start justify-center overflow-y-auto bg-black/50 backdrop-blur-sm p-4 pt-5vh" onClick={onClose}>
       <div className="relative w-full max-w-2xl rounded-[24px] border border-white/80 bg-white shadow-[0_32px_80px_rgba(76,29,149,0.2)] animate-in fade-in slide-in-from-bottom-4 duration-200" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-violet-100/60 px-7 py-5">
           <h2 className="text-[20px] font-bold text-[#3B1473]">{title}</h2>
@@ -136,6 +136,7 @@ type SectionSummary = {
   storageKey: string;
   icon: React.ReactNode;
   hint: string;
+  optional?: boolean;
 };
 
 const sections: SectionSummary[] = [
@@ -156,14 +157,6 @@ const sections: SectionSummary[] = [
     hint: "Keep your degree, GPA, and timeline updated.",
   },
   {
-    id: "courses",
-    title: "Courses",
-    href: "/profile/courses",
-    storageKey: "profile.courses",
-    icon: <BookOpen className="h-5 w-5" />,
-    hint: "Show learning progress from bootcamps and online programs.",
-  },
-  {
     id: "volunteering",
     title: "Volunteering",
     href: "/profile/volunteering",
@@ -179,6 +172,23 @@ const sections: SectionSummary[] = [
     icon: <Award className="h-5 w-5" />,
     hint: "Show your professional certifications.",
   },
+  {
+    id: "languages",
+    title: "Languages",
+    href: "#languages",
+    storageKey: "profile.languages",
+    icon: <Globe className="h-5 w-5" />,
+    hint: "List languages you speak and proficiency levels.",
+  },
+  {
+    id: "military",
+    title: "Military Service",
+    href: "#military",
+    storageKey: "profile.military",
+    icon: <Sword className="h-5 w-5" />,
+    hint: "Document your military experience and rank.",
+    optional: true,
+  },
 ];
 
 const profileTabs = ["Resume", "Career", "Rank", "More"] as const;
@@ -192,6 +202,9 @@ const defaultSkills = [
 type EducationEntry = { school: string; degree: string; fieldOfStudy: string; startMonth: string; startYear: string; endMonth: string; endYear: string; grade: string; activities: string; description: string; skills: string[] };
 type ExperienceEntry = { company: string; role: string; employmentType: string; location: string; startMonth: string; startYear: string; endMonth: string; endYear: string; description: string; skills: string[] };
 type CertificationEntry = { name: string; organization: string; issueMonth: string; issueYear: string; expirationMonth: string; expirationYear: string; credentialId: string; credentialUrl: string; skills: string[] };
+type LanguageEntry = { language: string; proficiency: "native" | "fluent" | "intermediate" | "basic" };
+type MilitaryEntry = { branch: string; rank: string; role?: string; startMonth: string; startYear: string; endMonth?: string; endYear?: string; description?: string };
+type VolunteeringEntry = { id?: string | null; organization: string; role: string; period: string; description: string };
 
 const months = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const years = Array.from({ length: 30 }, (_, i) => String(new Date().getFullYear() - i));
@@ -266,6 +279,9 @@ const defaultExperience: ExperienceEntry[] = [
 ];
 
 const defaultCertifications: CertificationEntry[] = [];
+const defaultLanguages: LanguageEntry[] = [];
+const defaultMilitary: MilitaryEntry[] = [];
+const defaultVolunteering: VolunteeringEntry[] = [];
 
 /* ─── Page ─── */
 export default function ProfilePage() {
@@ -279,30 +295,36 @@ export default function ProfilePage() {
 
   /* ── Card-level editable state ── */
   const [skills, setSkills] = useState(defaultSkills);
-  const [editingSkills, setEditingSkills] = useState(false);
   const [draftSkills, setDraftSkills] = useState(defaultSkills);
   const [newSkill, setNewSkill] = useState("");
 
   const [education, setEducation] = useState(defaultEducation);
-  const [editingEducation, setEditingEducation] = useState(false);
   const [draftEducation, setDraftEducation] = useState(defaultEducation);
 
   const [experience, setExperience] = useState(defaultExperience);
-  const [editingExperience, setEditingExperience] = useState(false);
   const [draftExperience, setDraftExperience] = useState(defaultExperience);
 
   const [certifications, setCertifications] = useState(defaultCertifications);
-  const [editingCertifications, setEditingCertifications] = useState(false);
   const [draftCertifications, setDraftCertifications] = useState(defaultCertifications);
 
+  const [languages, setLanguages] = useState(defaultLanguages);
+  const [draftLanguages, setDraftLanguages] = useState(defaultLanguages);
+
+  const [military, setMilitary] = useState(defaultMilitary);
+  const [draftMilitary, setDraftMilitary] = useState(defaultMilitary);
+
+  const [volunteering, setVolunteering] = useState(defaultVolunteering);
+  const [draftVolunteering, setDraftVolunteering] = useState(defaultVolunteering);
+
   /* Modal state — which section modal is open */
-  const [modalOpen, setModalOpen] = useState<"experience" | "skills" | "education" | "certifications" | null>(null);
+  const [modalOpen, setModalOpen] = useState<"experience" | "skills" | "education" | "certifications" | "volunteering" | "languages" | "military" | null>(null);
 
   /* Rank state */
   const [completedTasks, setCompletedTasks] = useState(0);
 
   const [editableContact, setEditableContact] = useState({
     username: "mounir@gmail.com",
+    title: "",
     bio: "Full Stack Software Engineer experienced in building scalable web applications across frontend and backend with a focus on clean, efficient code.",
     location: "Cairo",
     phone: "01246934462",
@@ -317,22 +339,25 @@ export default function ProfilePage() {
     let cancelled = false;
     async function fetchAll() {
       try {
-        const [profileRes, skillsRes, eduRes, expRes, certsRes, coursesRes, volRes, rankRes] = await Promise.allSettled([
+        const [profileRes, skillsRes, eduRes, expRes, certsRes, volRes, langRes, milRes, rankRes] = await Promise.allSettled([
           getProfile(),
           apiGetSkills(),
           apiGetEducation(),
           apiGetExperience(),
           apiGetCertifications(),
-          apiGetCourses(),
           apiGetVolunteering(),
+          apiGetLanguages(),
+          apiGetMilitary(),
           apiGetRank(),
         ]);
         if (cancelled) return;
 
         if (profileRes.status === "fulfilled" && profileRes.value) {
           const p = profileRes.value;
+          console.log('📥 Loaded profile from backend:', p);
           const contact = {
             username: p.username ?? editableContact.username,
+            title: p.title ?? editableContact.title,
             bio: p.bio ?? editableContact.bio,
             location: p.location ?? editableContact.location,
             phone: p.phone ?? editableContact.phone,
@@ -340,9 +365,12 @@ export default function ProfilePage() {
             linkedin: p.linkedin ?? editableContact.linkedin,
             github: p.github ?? editableContact.github,
           };
+          console.log('📍 Contact state after load:', contact);
           setEditableContact(contact);
           setDraftContact(contact);
           if (p.avatarUrl) setAvatarUrl(p.avatarUrl);
+        } else if (profileRes.status === "rejected") {
+          console.error('❌ Failed to load profile:', profileRes.reason);
         }
 
         if (skillsRes.status === "fulfilled" && skillsRes.value?.skills) {
@@ -365,20 +393,37 @@ export default function ProfilePage() {
           setDraftCertifications(certsRes.value.certifications);
         }
 
+        if (langRes.status === "fulfilled" && langRes.value?.languages) {
+          setLanguages(langRes.value.languages);
+          setDraftLanguages(langRes.value.languages);
+        }
+
+        if (milRes.status === "fulfilled" && milRes.value?.military) {
+          setMilitary(milRes.value.military);
+          setDraftMilitary(milRes.value.military);
+        }
+
+        if (volRes.status === "fulfilled" && volRes.value?.volunteering) {
+          setVolunteering(volRes.value.volunteering);
+          setDraftVolunteering(volRes.value.volunteering);
+        }
+
         /* Compute section counts */
         const counts: Record<string, number> = {};
         if (expRes.status === "fulfilled" && expRes.value?.experience) counts.experience = expRes.value.experience.length;
         if (eduRes.status === "fulfilled" && eduRes.value?.education) counts.education = eduRes.value.education.length;
-        if (coursesRes.status === "fulfilled" && coursesRes.value?.courses) counts.courses = coursesRes.value.courses.length;
         if (volRes.status === "fulfilled" && volRes.value?.volunteering) counts.volunteering = volRes.value.volunteering.length;
         if (certsRes.status === "fulfilled" && certsRes.value?.certifications) counts.certifications = certsRes.value.certifications.length;
+        if (langRes.status === "fulfilled" && langRes.value?.languages) counts.languages = langRes.value.languages.length;
+        if (milRes.status === "fulfilled" && milRes.value?.military) counts.military = milRes.value.military.length;
         setItemCounts(counts);
 
         if (rankRes.status === "fulfilled" && rankRes.value) {
           setCompletedTasks(rankRes.value.completedTasks ?? 0);
         }
-      } catch {
-        /* silently fall back to defaults on network error */
+      } catch (error) {
+        console.error('❌ Error loading profile data:', error);
+        /* fall back to defaults on network error */
       }
     }
     fetchAll();
@@ -397,11 +442,12 @@ export default function ProfilePage() {
   }, [experience, education, certifications]);
 
   const completedSections = useMemo(
-    () => sections.filter((s) => (itemCounts[s.id] ?? 0) > 0).length,
+    () => sections.filter((s) => !s.optional && (itemCounts[s.id] ?? 0) > 0).length,
     [itemCounts]
   );
 
-  const completion = Math.round((completedSections / sections.length) * 100);
+  const requiredSectionsCount = sections.filter((s) => !s.optional).length;
+  const completion = Math.round((completedSections / requiredSectionsCount) * 100);
   const fullName =
     [session?.user?.firstName, session?.user?.lastName].filter(Boolean).join(" ") ||
     session?.user?.name ||
@@ -422,7 +468,15 @@ export default function ProfilePage() {
   function saveEditing() {
     setEditableContact({ ...draftContact });
     setIsEditing(false);
-    apiUpdateProfile(draftContact).catch(() => {});
+    console.log('📤 Saving profile:', draftContact);
+    apiUpdateProfile(draftContact)
+      .then(res => {
+        console.log('✅ Profile saved successfully:', res);
+      })
+      .catch(err => {
+        console.error('❌ Failed to save profile:', err);
+        alert(`Error saving profile: ${err.message}`);
+      });
   }
 
   function updateDraft(field: keyof typeof draftContact, value: string) {
@@ -433,25 +487,45 @@ export default function ProfilePage() {
   function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      alert('Please select an image file');
+      return;
+    }
+
+    // Validate file size (5MB max)
+    const maxSize = 5 * 1024 * 1024;
+    if (file.size > maxSize) {
+      alert('File size must be less than 5MB');
+      return;
+    }
+
     // Show optimistic preview
     const previewUrl = URL.createObjectURL(file);
     setAvatarUrl(previewUrl);
+    
     // Upload to backend
+    console.log('📤 Uploading avatar:', file.name, file.type, file.size);
     apiUploadAvatar(file)
       .then((res) => {
+        console.log('✅ Avatar uploaded successfully:', res);
         if (res.avatarUrl) setAvatarUrl(res.avatarUrl);
       })
-      .catch(() => {
-        // keep the preview on error
+      .catch((err) => {
+        console.error('❌ Avatar upload failed:', err);
+        alert(`Upload failed: ${err.message}`);
       });
   }
 
   /* Skills helpers */
   function saveSkills() {
     setSkills([...draftSkills]);
-    setEditingSkills(false);
     setModalOpen(null);
-    apiUpdateSkills(draftSkills).catch(() => {});
+    console.log('💾 Saving skills:', draftSkills);
+    apiUpdateSkills(draftSkills)
+      .then(res => console.log('✅ Skills saved:', res))
+      .catch(err => console.error('❌ Failed to save skills:', err));
   }
   function addSkill() {
     const trimmed = newSkill.trim();
@@ -464,9 +538,11 @@ export default function ProfilePage() {
   /* Education helpers */
   function saveEducation() {
     setEducation([...draftEducation]);
-    setEditingEducation(false);
     setModalOpen(null);
-    apiUpdateEducation(draftEducation).catch(() => {});
+    console.log('💾 Saving education:', draftEducation);
+    apiUpdateEducation(draftEducation)
+      .then(res => console.log('✅ Education saved:', res))
+      .catch(err => console.error('❌ Failed to save education:', err));
   }
   function updateEdu(idx: number, field: keyof EducationEntry, value: string | string[]) {
     setDraftEducation((prev) => prev.map((e, i) => (i === idx ? { ...e, [field]: value } : e)));
@@ -478,9 +554,11 @@ export default function ProfilePage() {
   /* Experience helpers */
   function saveExperience() {
     setExperience([...draftExperience]);
-    setEditingExperience(false);
     setModalOpen(null);
-    apiUpdateExperience(draftExperience).catch(() => {});
+    console.log('💾 Saving experience:', draftExperience);
+    apiUpdateExperience(draftExperience)
+      .then(res => console.log('✅ Experience saved:', res))
+      .catch(err => console.error('❌ Failed to save experience:', err));
   }
   function updateExp(idx: number, field: keyof ExperienceEntry, value: string | string[]) {
     setDraftExperience((prev) => prev.map((e, i) => (i === idx ? { ...e, [field]: value } : e)));
@@ -492,9 +570,11 @@ export default function ProfilePage() {
   /* Certification helpers */
   function saveCertifications() {
     setCertifications([...draftCertifications]);
-    setEditingCertifications(false);
     setModalOpen(null);
-    apiUpdateCertifications(draftCertifications).catch(() => {});
+    console.log('💾 Saving certifications:', draftCertifications);
+    apiUpdateCertifications(draftCertifications)
+      .then(res => console.log('✅ Certifications saved:', res))
+      .catch(err => console.error('❌ Failed to save certifications:', err));
   }
   function updateCert(idx: number, field: keyof CertificationEntry, value: string | string[]) {
     setDraftCertifications((prev) => prev.map((e, i) => (i === idx ? { ...e, [field]: value } : e)));
@@ -504,19 +584,102 @@ export default function ProfilePage() {
   }
 
   /* Open a section modal */
-  function openModal(section: "experience" | "skills" | "education" | "certifications") {
-    if (section === "experience") { setDraftExperience([...experience]); setEditingExperience(true); }
-    if (section === "skills") { setDraftSkills([...skills]); setEditingSkills(true); }
-    if (section === "education") { setDraftEducation([...education]); setEditingEducation(true); }
-    if (section === "certifications") { setDraftCertifications([...certifications]); setEditingCertifications(true); }
+  function openModal(section: "experience" | "skills" | "education" | "certifications" | "volunteering" | "languages" | "military") {
+    if (section === "experience") { setDraftExperience([...experience]); }
+    if (section === "skills") { setDraftSkills([...skills]); }
+    if (section === "education") { setDraftEducation([...education]); }
+    if (section === "certifications") { setDraftCertifications([...certifications]); }
+    if (section === "volunteering") { setDraftVolunteering([...volunteering]); }
+    if (section === "languages") { setDraftLanguages([...languages]); }
+    if (section === "military") { setDraftMilitary([...military]); }
     setModalOpen(section);
   }
   function closeModal() {
-    setEditingExperience(false);
-    setEditingSkills(false);
-    setEditingEducation(false);
-    setEditingCertifications(false);
     setModalOpen(null);
+  }
+
+  /* Languages helpers */
+  function saveLanguages() {
+    setLanguages([...draftLanguages]);
+    setModalOpen(null);
+    console.log('💾 Saving languages:', draftLanguages);
+    apiUpdateLanguages(draftLanguages)
+      .then(res => {
+        if (res?.success) {
+          console.log('✅ Languages saved successfully');
+          setLanguages(res.languages || draftLanguages);
+        } else {
+          console.error('❌ Failed to save languages:', res);
+        }
+      })
+      .catch(err => {
+        console.error('❌ Error saving languages:', err);
+      });
+  }
+  function updateLanguage(idx: number, field: keyof LanguageEntry, value: string) {
+    setDraftLanguages((prev) => prev.map((e, i) => (i === idx ? { ...e, [field]: value } : e)));
+  }
+  function addLanguage() {
+    setDraftLanguages([...draftLanguages, { language: "", proficiency: "basic" }]);
+  }
+  function deleteLanguage(idx: number) {
+    setDraftLanguages((prev) => prev.filter((_, i) => i !== idx));
+  }
+
+  /* Military helpers */
+  function saveMilitary() {
+    setMilitary([...draftMilitary]);
+    setModalOpen(null);
+    console.log('💾 Saving military:', draftMilitary);
+    apiUpdateMilitary(draftMilitary)
+      .then(res => {
+        if (res?.success) {
+          console.log('✅ Military saved successfully');
+          setMilitary(res.military || draftMilitary);
+        } else {
+          console.error('❌ Failed to save military:', res);
+        }
+      })
+      .catch(err => {
+        console.error('❌ Error saving military:', err);
+      });
+  }
+  function updateMilitary(idx: number, field: keyof MilitaryEntry, value: string) {
+    setDraftMilitary((prev) => prev.map((e, i) => (i === idx ? { ...e, [field]: value } : e)));
+  }
+  function addMilitary() {
+    setDraftMilitary([...draftMilitary, { branch: "", rank: "", role: "", startMonth: "", startYear: "", endMonth: "", endYear: "", description: "" }]);
+  }
+  function deleteMilitary(idx: number) {
+    setDraftMilitary((prev) => prev.filter((_, i) => i !== idx));
+  }
+
+  /* Volunteering helpers */
+  function saveVolunteering() {
+    setVolunteering([...draftVolunteering]);
+    setModalOpen(null);
+    console.log('💾 Saving volunteering:', draftVolunteering);
+    apiUpdateVolunteering(draftVolunteering)
+      .then(res => {
+        if (res?.volunteering) {
+          console.log('✅ Volunteering saved successfully');
+          setVolunteering(res.volunteering);
+        } else {
+          console.error('❌ Failed to save volunteering:', res);
+        }
+      })
+      .catch(err => {
+        console.error('❌ Error saving volunteering:', err);
+      });
+  }
+  function updateVolunteeringEntry(idx: number, field: keyof VolunteeringEntry, value: string) {
+    setDraftVolunteering((prev) => prev.map((e, i) => (i === idx ? { ...e, [field]: value } : e)));
+  }
+  function addVolunteeringEntry() {
+    setDraftVolunteering([...draftVolunteering, { organization: "", role: "", period: "", description: "" }]);
+  }
+  function deleteVolunteeringEntry(idx: number) {
+    setDraftVolunteering((prev) => prev.filter((_, i) => i !== idx));
   }
 
   /* Rank helpers */
@@ -532,19 +695,12 @@ export default function ProfilePage() {
   }
   const rankInfo = getCurrentRank(completedTasks);
 
-  async function handleLogout() {
-    await logoutUser();
-    const result = await signOut({ redirect: false, callbackUrl: "/login" });
-    router.replace(result?.url || "/login");
-    router.refresh();
-  }
-
   return (
     <ProtectedRoute requiredRoles={["student"]}>
-      <div className="min-h-screen bg-gradient-to-b from-slate-50/80 via-white to-violet-50/30 text-slate-900 -mt-[80px]">
+      <div className="min-h-screen bg-linear-to-b from-slate-50/80 via-white to-violet-50/30 text-slate-900 -mt-20">
         {/* ── Cover banner ── */}
-        <div className="relative h-[340px] w-full overflow-hidden sm:h-[380px] lg:h-[420px] pt-[80px]">
-          <div className="absolute inset-0 bg-gradient-to-br from-[#060012] via-[#120633] to-[#2a0a6e]" />
+        <div className="relative h-85 w-full overflow-hidden sm:h-95 lg:h-105 pt-20">
+          <div className="absolute inset-0 bg-linear-to-br from-[#060012] via-[#120633] to-[#2a0a6e]" />
           {/* Animated mesh gradient */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_20%_60%,rgba(139,92,246,0.5),transparent),radial-gradient(ellipse_60%_40%_at_80%_20%,rgba(236,72,153,0.35),transparent),radial-gradient(ellipse_70%_50%_at_50%_90%,rgba(56,189,248,0.2),transparent),radial-gradient(ellipse_40%_30%_at_60%_40%,rgba(168,85,247,0.25),transparent)]" />
           {/* Animated grid */}
@@ -554,15 +710,15 @@ export default function ProfilePage() {
           <div className="profile-orb absolute -bottom-16 -left-8 h-72 w-72 rounded-full bg-violet-500/30 blur-[90px]" style={{ animationDelay: "-3s" }} />
           <div className="profile-orb absolute bottom-16 right-1/4 h-48 w-48 rounded-full bg-cyan-400/20 blur-[70px]" style={{ animationDelay: "-5s" }} />
           <div className="profile-glow absolute left-1/3 top-10 h-32 w-32 rounded-full bg-pink-400/15 blur-[50px]" />
-          <div className="profile-glow absolute right-[15%] top-[30%] h-24 w-24 rounded-full bg-amber-400/10 blur-[40px]" style={{ animationDelay: "-2s" }} />
+          <div className="profile-glow absolute right-[15%] top-[30%] h-24 w-24 rounded-full bg-amber-400/10 blur-2xl" style={{ animationDelay: "-2s" }} />
           {/* Meteor streaks */}
-          <div className="absolute left-[10%] top-[20%] h-px w-32 -rotate-[35deg] bg-gradient-to-r from-transparent via-white/20 to-transparent" style={{ animation: "shimmer 4s linear infinite" }} />
-          <div className="absolute right-[20%] top-[40%] h-px w-24 -rotate-[35deg] bg-gradient-to-r from-transparent via-white/15 to-transparent" style={{ animation: "shimmer 5s linear infinite", animationDelay: "2s" }} />
-          <div className="absolute left-[50%] top-[15%] h-px w-20 -rotate-[35deg] bg-gradient-to-r from-transparent via-white/10 to-transparent" style={{ animation: "shimmer 6s linear infinite", animationDelay: "1s" }} />
+          <div className="absolute left-[10%] top-[20%] h-px w-32 -rotate-35 bg-linear-to-r from-transparent via-white/20 to-transparent" style={{ animation: "shimmer 4s linear infinite" }} />
+          <div className="absolute right-[20%] top-[40%] h-px w-24 -rotate-35 bg-linear-to-r from-transparent via-white/15 to-transparent" style={{ animation: "shimmer 5s linear infinite", animationDelay: "2s" }} />
+          <div className="absolute left-[50%] top-[15%] h-px w-20 -rotate-35 bg-linear-to-r from-transparent via-white/10 to-transparent" style={{ animation: "shimmer 6s linear infinite", animationDelay: "1s" }} />
           {/* Noise overlay */}
           <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")" }} />
           {/* Bottom fade */}
-          <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-slate-50/80 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 h-24 bg-linear-to-t from-slate-50/80 to-transparent" />
 
 
         </div>
@@ -571,20 +727,20 @@ export default function ProfilePage() {
         <div className="relative z-10 mx-auto -mt-28 max-w-7xl px-4 sm:px-6 lg:px-8 profile-card-reveal">
           <section className="group/card relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 shadow-[0_24px_80px_rgba(76,29,149,0.12),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_32px_100px_rgba(76,29,149,0.16),0_0_0_1px_rgba(132,45,255,0.1)]">
             {/* Subtle animated border glow */}
-            <div className="absolute -inset-px rounded-[28px] bg-gradient-to-r from-violet-500/20 via-fuchsia-500/10 to-cyan-400/20 opacity-0 transition-opacity duration-500 group-hover/card:opacity-100" style={{ zIndex: -1 }} />
+            <div className="absolute -inset-px rounded-[28px] bg-linear-to-r from-violet-500/20 via-fuchsia-500/10 to-cyan-400/20 opacity-0 transition-opacity duration-500 group-hover/card:opacity-100" style={{ zIndex: -1 }} />
             {/* Gradient accent line */}
-            <div className="h-[3px] w-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-400" />
+            <div className="h-0.75 w-full bg-linear-to-r from-violet-600 via-fuchsia-500 to-cyan-400" />
             {/* Decorative corner accent */}
-            <div className="absolute -right-20 -top-20 h-40 w-40 rounded-full bg-gradient-to-br from-violet-500/[0.04] to-fuchsia-500/[0.04] blur-[1px]" />
-            <div className="px-6 pb-8 pt-6 sm:px-8 lg:px-[28px]">
-              {/* Avatar row */}
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
-                <div className="group relative -mt-24 h-[130px] w-[130px] shrink-0 rounded-full sm:-mt-28 sm:h-[150px] sm:w-[150px]">
-                  <div className="absolute -inset-1.5 rounded-full bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 opacity-50 blur-md transition-all duration-500 group-hover:opacity-80 group-hover:blur-lg" />
+            <div className="absolute -right-20 -top-20 h-40 w-40 rounded-full bg-linear-to-br from-violet-500/4 to-fuchsia-500/4 blur" />
+            <div className="px-6 pb-8 pt-6 sm:px-8 lg:px-7">
+              {/* Avatar row - horizontal with buttons on right */}
+              <div className="flex flex-row gap-6 items-start justify-between">
+                <div className="group relative h-40 w-40 shrink-0 rounded-full sm:h-44 sm:w-44">
+                  <div className="absolute -inset-1.5 rounded-full bg-linear-to-br from-violet-500 via-fuchsia-500 to-cyan-400 opacity-50 blur-md transition-all duration-500 group-hover:opacity-80 group-hover:blur-lg" />
                   <div className="absolute -inset-3 rounded-full opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ background: "radial-gradient(circle, rgba(139,92,246,0.15), transparent 70%)", animation: "profileRingPulse 2s infinite" }} />
-                  <div className="relative h-full w-full overflow-hidden rounded-full border-[4px] border-white shadow-[0_8px_40px_rgba(76,29,149,0.15)] transition-shadow duration-500 group-hover:shadow-[0_12px_50px_rgba(76,29,149,0.25)]">
+                  <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-white shadow-[0_8px_40px_rgba(76,29,149,0.15)] transition-shadow duration-500 group-hover:shadow-[0_12px_50px_rgba(76,29,149,0.25)]">
                     {avatarUrl ? (
-                      <img src={avatarUrl} alt={fullName} className="h-full w-full object-cover" />
+                      <Image src={avatarUrl} alt={fullName} fill className="object-cover" sizes="140px" loading="eager" unoptimized />
                     ) : (
                       <Image
                         src={graduatePerson}
@@ -600,13 +756,13 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => avatarInputRef.current?.click()}
-                    className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#842DFF] text-white shadow-lg transition hover:scale-110 hover:bg-[#6d28d9]"
+                    className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-purple-primary text-white shadow-lg transition hover:scale-110 hover:bg-purple-dark"
                     aria-label="Change photo"
                   >
                     <Camera className="h-4 w-4" />
                   </button>
                   {/* Rank badge on avatar */}
-                  <div className={`absolute -left-1 -top-1 flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br ${rankInfo.current.gradient} border-2 border-white text-white shadow-lg`} title={`${rankInfo.current.name} — ${completedTasks} tasks`}>
+                  <div className={`absolute -left-1 -top-1 flex h-9 w-9 items-center justify-center rounded-full bg-linear-to-br ${rankInfo.current.gradient} border-2 border-white text-white shadow-lg`} title={`${rankInfo.current.name} — ${completedTasks} tasks`}>
                     <span className="scale-[0.65]">{rankInfo.current.icon}</span>
                   </div>
                   <input
@@ -618,78 +774,107 @@ export default function ProfilePage() {
                   />
                 </div>
 
-                <div className="flex flex-1 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
+                <div className="flex flex-1 flex-col gap-4 sm:gap-6">
+                  <div className="flex flex-col gap-4">
                     <div className="flex items-center gap-3">
-                      <h1 className="text-[26px] font-extrabold leading-[31px] tracking-tight text-[#4F1B99]">
+                      <h1 className="text-[26px] font-extrabold leading-7.75 tracking-tight text-[#4F1B99]">
                         {fullName}
                       </h1>
                       <button
                         type="button"
                         onClick={() => setActiveTab("Rank")}
-                        className={`group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r ${rankInfo.current.gradient} px-3 py-1 text-[12px] font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg`}
+                        className={`group inline-flex items-center gap-1.5 rounded-full bg-linear-to-r ${rankInfo.current.gradient} px-3 py-1 text-[12px] font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg`}
                         title="View rank details"
                       >
                         <span className="scale-[0.7]">{rankInfo.current.icon}</span>
                         {rankInfo.current.name}
                       </button>
                     </div>
-                    {isEditing ? (
-                      <input
-                        type="text"
-                        value={draftContact.username}
-                        onChange={(e) => updateDraft("username", e.target.value)}
-                        className="mt-2 w-full rounded-xl border border-violet-200 bg-gradient-to-r from-violet-50/80 to-white px-3 py-2 text-[18px] font-bold leading-6 text-[#842DFF] outline-none shadow-sm transition-all focus:border-[#842DFF] focus:shadow-md focus:shadow-violet-200/40 focus:ring-1 focus:ring-[#842DFF]/20"
-                      />
-                    ) : (
-                      <p className="mt-2 text-[18px] font-bold leading-6 tracking-wide text-[#842DFF]">
-                        {contactDetails.username}
-                      </p>
-                    )}
+                    <input
+                      type="text"
+                      value={isEditing ? draftContact.title : editableContact.title}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setEditableContact((prev) => ({ ...prev, title: val }));
+                        setDraftContact((prev) => ({ ...prev, title: val }));
+                        console.log('📝 Job title changed to:', val);
+                        apiUpdateProfile({ title: val })
+                          .then(res => console.log('✅ Job title saved:', res))
+                          .catch(err => console.error('❌ Failed to save job title:', err));
+                      }}
+                      className="mt-2 w-full border-0 border-b border-transparent bg-transparent px-0 py-0.5 text-[14px] font-semibold text-slate-500 outline-none transition-colors placeholder:text-slate-300 hover:border-violet-200 focus:border-purple-primary focus:text-slate-700"
+                      placeholder="Add your job title, e.g. Full Stack MERN Developer"
+                    />
                     {isEditing ? (
                       <textarea
                         value={draftContact.bio}
                         onChange={(e) => updateDraft("bio", e.target.value)}
                         rows={3}
-                        className="mt-3 w-full max-w-xl resize-none rounded-xl border border-violet-200 bg-gradient-to-r from-violet-50/80 to-white px-3 py-2.5 text-[15px] font-medium leading-[160%] text-slate-700 outline-none shadow-sm transition-all focus:border-[#842DFF] focus:shadow-md focus:shadow-violet-200/40 focus:ring-1 focus:ring-[#842DFF]/20"
+                        className="mt-3 w-full resize-none rounded-xl border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-3 py-2.5 text-[15px] font-medium leading-[160%] text-slate-700 outline-none shadow-sm transition-all focus:border-purple-primary focus:shadow-md focus:shadow-violet-200/40 focus:ring-1 focus:ring-purple-primary/20"
                       />
                     ) : (
-                      <p className="mt-3 max-w-xl text-[15px] font-medium leading-[165%] text-slate-600">
+                      <p className="mt-3 max-w-none text-[15px] font-medium leading-[165%] text-slate-600">
                         {contactDetails.bio}
                       </p>
                     )}
+                  </div>
 
-                    {/* Stat badges */}
-                    {!isEditing && (
-                      <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-violet-100/80 bg-gradient-to-r from-violet-50 to-violet-50/40 px-3.5 py-2 text-xs font-bold text-violet-600 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-violet-100/50">
+                  {!isEditing ? (
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                      {/* Stat badges */}
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-violet-100/80 bg-linear-to-r from-violet-50 to-violet-50/40 px-3.5 py-2 text-xs font-bold text-violet-600 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-violet-100/50">
                           <Briefcase className="h-3.5 w-3.5" />
                           {experience.length} Experience{experience.length !== 1 && "s"}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-100/80 bg-gradient-to-r from-cyan-50 to-cyan-50/40 px-3.5 py-2 text-xs font-bold text-cyan-600 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-cyan-100/50">
+                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-100/80 bg-linear-to-r from-cyan-50 to-cyan-50/40 px-3.5 py-2 text-xs font-bold text-cyan-600 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-cyan-100/50">
                           <Sparkles className="h-3.5 w-3.5" />
                           {skills.length} Skills
                         </span>
-                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-amber-100/80 bg-gradient-to-r from-amber-50 to-amber-50/40 px-3.5 py-2 text-xs font-bold text-amber-600 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-amber-100/50">
+                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-amber-100/80 bg-linear-to-r from-amber-50 to-amber-50/40 px-3.5 py-2 text-xs font-bold text-amber-600 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-amber-100/50">
                           <GraduationCap className="h-3.5 w-3.5" />
                           {education.length} Education
                         </span>
-                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-100/80 bg-gradient-to-r from-emerald-50 to-emerald-50/40 px-3.5 py-2 text-xs font-bold text-emerald-600 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-emerald-100/50">
+                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-100/80 bg-linear-to-r from-emerald-50 to-emerald-50/40 px-3.5 py-2 text-xs font-bold text-emerald-600 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-emerald-100/50">
                           <Award className="h-3.5 w-3.5" />
                           {certifications.length} Cert{certifications.length !== 1 && "s"}
                         </span>
                       </div>
-                    )}
-                  </div>
 
-                  {/* Edit + ATS buttons */}
-                  <div className="flex shrink-0 flex-col items-end gap-3">
-                    {isEditing ? (
-                      <div className="flex items-center gap-2">
+                      {/* Buttons section - right side, same row as badges */}
+                      <div className="flex flex-wrap items-center justify-start gap-3 lg:justify-end">
+                        <button
+                          type="button"
+                          onClick={startEditing}
+                          className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-linear-to-r from-white to-violet-50/50 px-5 py-2.5 text-sm font-bold text-purple-primary shadow-sm transition-all hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md hover:shadow-violet-100/50"
+                        >
+                          <Pencil className="h-4 w-4" />
+                          Edit Info
+                        </button>
+
+                        {/* ── Magnet ATS button ── */}
+                        <MagnetButton
+                          className="group relative inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-2xl border border-violet-400/30 bg-linear-to-r from-violet-600 via-purple-primary to-purple-dark px-7 py-3.5 text-sm font-bold text-white"
+                          onClick={() => router.push("/profile/ats")}
+                        >
+                          {/* Electric sweep */}
+                          <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+                            <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.18),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                            <span className="absolute -left-full top-0 h-full w-1/2 bg-linear-to-r from-transparent via-white/25 to-transparent opacity-0 group-hover:opacity-100 group-hover:animate-[electricSweep_0.8s_ease-out_forwards]" />
+                          </span>
+                          <Zap className="relative h-5 w-5 text-yellow-300 drop-shadow-[0_0_6px_rgba(250,204,21,0.8)] transition group-hover:scale-125 group-hover:drop-shadow-[0_0_12px_rgba(250,204,21,1)]" />
+                          <span className="relative tracking-wide">Generate ATS Resume</span>
+                          <FileText className="relative h-4 w-4 text-violet-200 transition group-hover:text-white" />
+                        </MagnetButton>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-end gap-3 sm:flex-row sm:items-center sm:gap-4 sm:self-end">
+                      <div className="flex flex-col items-end gap-2">
                         <button
                           type="button"
                           onClick={saveEditing}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-500 to-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-emerald-500/30"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-emerald-500 to-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-emerald-500/30"
                         >
                           <Check className="h-4 w-4" />
                           Save
@@ -703,128 +888,227 @@ export default function ProfilePage() {
                           Cancel
                         </button>
                       </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={startEditing}
-                        className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-gradient-to-r from-white to-violet-50/50 px-5 py-2.5 text-sm font-bold text-[#842DFF] shadow-sm transition-all hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md hover:shadow-violet-100/50"
-                      >
-                        <Pencil className="h-4 w-4" />
-                        Edit Info
-                      </button>
-                    )}
 
-                    {/* ── Magnet ATS button ── */}
-                    <MagnetButton
-                      className="group relative inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-2xl border border-violet-400/30 bg-gradient-to-r from-[#7c3aed] via-[#842DFF] to-[#6d28d9] px-7 py-3.5 text-sm font-bold text-white"
-                      onClick={() => router.push("/profile/ats")}
-                    >
-                    {/* Electric sweep */}
-                    <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
-                      <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.18),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                      <span className="absolute -left-full top-0 h-full w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 group-hover:opacity-100 group-hover:animate-[electricSweep_0.8s_ease-out_forwards]" />
-                    </span>
-                    <Zap className="relative h-5 w-5 text-yellow-300 drop-shadow-[0_0_6px_rgba(250,204,21,0.8)] transition group-hover:scale-125 group-hover:drop-shadow-[0_0_12px_rgba(250,204,21,1)]" />
-                    <span className="relative tracking-wide">Generate ATS Resume</span>
-                    <FileText className="relative h-4 w-4 text-violet-200 transition group-hover:text-white" />
-                  </MagnetButton>
-                  </div>
+                      <MagnetButton
+                        className="group relative inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-2xl border border-violet-400/30 bg-linear-to-r from-violet-600 via-purple-primary to-purple-dark px-7 py-3.5 text-sm font-bold text-white"
+                        onClick={() => router.push("/profile/ats")}
+                      >
+                        {/* Electric sweep */}
+                        <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+                          <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.18),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                          <span className="absolute -left-full top-0 h-full w-1/2 bg-linear-to-r from-transparent via-white/25 to-transparent opacity-0 group-hover:opacity-100 group-hover:animate-[electricSweep_0.8s_ease-out_forwards]" />
+                        </span>
+                        <Zap className="relative h-5 w-5 text-yellow-300 drop-shadow-[0_0_6px_rgba(250,204,21,0.8)] transition group-hover:scale-125 group-hover:drop-shadow-[0_0_12px_rgba(250,204,21,1)]" />
+                        <span className="relative tracking-wide">Generate ATS Resume</span>
+                        <FileText className="relative h-4 w-4 text-violet-200 transition group-hover:text-white" />
+                      </MagnetButton>
+                    </div>
+                  )}
                 </div>
               </div>
+            </div>
 
-              {/* ── Contact chips (editable) ── */}
-              <div className="mt-6 flex flex-wrap gap-2.5">
+              {/* ── Modern Animated Contact Section ── */}
+              <div className="mt-8 rounded-[28px] border border-white/60 bg-white/90 shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl overflow-hidden">
+                {/* Header with animated underline */}
+                <div className="relative border-b border-violet-100/60 px-6 py-4">
+                  <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-violet-500">Connect & Collaborate</h3>
+                  <div className="absolute bottom-0 left-0 h-0.5 w-12 bg-linear-to-r from-violet-500 to-fuchsia-500 animate-[shimmer_3s_ease-in-out_infinite]" />
+                </div>
+
                 {isEditing ? (
-                  <>
-                    <label className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-gradient-to-r from-violet-50/80 to-white px-4 py-2 shadow-sm transition-all focus-within:border-[#842DFF] focus-within:shadow-md focus-within:shadow-violet-200/40">
-                      <MapPin className="h-4 w-4 text-violet-500" />
-                      <input
-                        type="text"
-                        value={draftContact.location}
-                        onChange={(e) => updateDraft("location", e.target.value)}
-                        className="w-24 bg-transparent text-sm font-semibold text-violet-700 outline-none placeholder:text-violet-400"
-                        placeholder="City"
-                      />
+                  <div className="space-y-3 bg-linear-to-b from-white/50 to-violet-50/30 p-6">
+                    {/* Location */}
+                    <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.1s" }}>
+                      <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Location</span>
+                      <div className="flex items-center gap-3 rounded-lg border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-4 py-3 transition-all duration-300 focus-within:border-purple-primary focus-within:shadow-lg focus-within:shadow-violet-200/40 focus-within:scale-[1.02]">
+                        <MapPin className="h-5 w-5 text-violet-500 shrink-0" />
+                        <input
+                          type="text"
+                          value={draftContact.location}
+                          onChange={(e) => updateDraft("location", e.target.value)}
+                          className="flex-1 bg-transparent text-sm font-semibold text-violet-700 outline-none placeholder:text-violet-400"
+                          placeholder="City, Country"
+                        />
+                      </div>
                     </label>
-                    <label className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-gradient-to-r from-violet-50/80 to-white px-4 py-2 shadow-sm transition-all focus-within:border-[#842DFF] focus-within:shadow-md focus-within:shadow-violet-200/40">
-                      <Phone className="h-4 w-4 text-violet-500" />
-                      <input
-                        type="tel"
-                        value={draftContact.phone}
-                        onChange={(e) => updateDraft("phone", e.target.value)}
-                        className="w-32 bg-transparent text-sm font-semibold text-violet-700 outline-none placeholder:text-violet-400"
-                        placeholder="Phone"
-                      />
+
+                    {/* Phone */}
+                    <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.15s" }}>
+                      <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Phone</span>
+                      <div className="flex items-center gap-3 rounded-lg border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-4 py-3 transition-all duration-300 focus-within:border-purple-primary focus-within:shadow-lg focus-within:shadow-violet-200/40 focus-within:scale-[1.02]">
+                        <Phone className="h-5 w-5 text-violet-500 shrink-0" />
+                        <input
+                          type="tel"
+                          value={draftContact.phone}
+                          onChange={(e) => updateDraft("phone", e.target.value)}
+                          className="flex-1 bg-transparent text-sm font-semibold text-violet-700 outline-none placeholder:text-violet-400"
+                          placeholder="+1 (555) 000-0000"
+                        />
+                      </div>
                     </label>
-                    <label className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-gradient-to-r from-violet-50/80 to-white px-4 py-2 shadow-sm transition-all focus-within:border-[#842DFF] focus-within:shadow-md focus-within:shadow-violet-200/40">
-                      <Mail className="h-4 w-4 text-violet-500" />
-                      <input
-                        type="email"
-                        value={draftContact.email}
-                        onChange={(e) => updateDraft("email", e.target.value)}
-                        className="w-48 bg-transparent text-sm font-semibold text-violet-700 outline-none placeholder:text-violet-400"
-                        placeholder="Email"
-                      />
+
+                    {/* Email */}
+                    <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.2s" }}>
+                      <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Email</span>
+                      <div className="flex items-center gap-3 rounded-lg border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-4 py-3 transition-all duration-300 focus-within:border-purple-primary focus-within:shadow-lg focus-within:shadow-violet-200/40 focus-within:scale-[1.02]">
+                        <Mail className="h-5 w-5 text-violet-500 shrink-0" />
+                        <input
+                          type="email"
+                          value={draftContact.email}
+                          onChange={(e) => updateDraft("email", e.target.value)}
+                          className="flex-1 bg-transparent text-sm font-semibold text-violet-700 outline-none placeholder:text-violet-400"
+                          placeholder="your@email.com"
+                        />
+                      </div>
                     </label>
-                    <label className="inline-flex items-center gap-2 rounded-full border border-[#0A66C2]/20 bg-gradient-to-r from-[#0A66C2]/10 to-[#0A66C2]/5 px-4 py-2 shadow-sm transition-all focus-within:border-[#0A66C2] focus-within:shadow-md focus-within:shadow-[#0A66C2]/15">
-                      <Linkedin className="h-4 w-4 text-[#0A66C2]" />
-                      <input
-                        type="text"
-                        value={draftContact.linkedin}
-                        onChange={(e) => updateDraft("linkedin", e.target.value)}
-                        className="w-56 bg-transparent text-sm font-semibold text-[#0A66C2] outline-none placeholder:text-[#0A66C2]/40"
-                        placeholder="LinkedIn URL"
-                      />
+
+                    {/* LinkedIn */}
+                    <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.25s" }}>
+                      <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">LinkedIn</span>
+                      <div className="flex items-center gap-3 rounded-lg border border-[#0A66C2]/20 bg-linear-to-r from-[#0A66C2]/10 to-[#0A66C2]/5 px-4 py-3 transition-all duration-300 focus-within:border-[#0A66C2] focus-within:shadow-lg focus-within:shadow-[#0A66C2]/20 focus-within:scale-[1.02]">
+                        <Linkedin className="h-5 w-5 text-[#0A66C2] shrink-0" />
+                        <input
+                          type="text"
+                          value={draftContact.linkedin}
+                          onChange={(e) => updateDraft("linkedin", e.target.value)}
+                          className="flex-1 bg-transparent text-sm font-semibold text-[#0A66C2] outline-none placeholder:text-[#0A66C2]/40"
+                          placeholder="linkedin.com/in/yourprofile"
+                        />
+                      </div>
                     </label>
-                    <label className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-gradient-to-r from-slate-50 to-white px-4 py-2 shadow-sm transition-all focus-within:border-slate-800 focus-within:shadow-md focus-within:shadow-slate-200/40">
-                      <Github className="h-4 w-4 text-slate-800" />
-                      <input
-                        type="text"
-                        value={draftContact.github}
-                        onChange={(e) => updateDraft("github", e.target.value)}
-                        className="w-48 bg-transparent text-sm font-semibold text-slate-800 outline-none placeholder:text-slate-400"
-                        placeholder="GitHub URL"
-                      />
+
+                    {/* GitHub */}
+                    <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.3s" }}>
+                      <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">GitHub</span>
+                      <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-linear-to-r from-slate-50 to-white px-4 py-3 transition-all duration-300 focus-within:border-slate-800 focus-within:shadow-lg focus-within:shadow-slate-200/40 focus-within:scale-[1.02]">
+                        <Github className="h-5 w-5 text-slate-800 shrink-0" />
+                        <input
+                          type="text"
+                          value={draftContact.github}
+                          onChange={(e) => updateDraft("github", e.target.value)}
+                          className="flex-1 bg-transparent text-sm font-semibold text-slate-800 outline-none placeholder:text-slate-400"
+                          placeholder="github.com/yourprofile"
+                        />
+                      </div>
                     </label>
-                  </>
+                  </div>
                 ) : (
-                  <>
-                    <span className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-gradient-to-r from-violet-50/80 to-white px-4 py-2 text-sm font-semibold text-violet-700 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-violet-100/50">
-                      <MapPin className="h-4 w-4 text-violet-500" />
-                      {contactDetails.location}
-                    </span>
-                    <span className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-gradient-to-r from-violet-50/80 to-white px-4 py-2 text-sm font-semibold text-violet-700 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-violet-100/50">
-                      <Phone className="h-4 w-4 text-violet-500" />
-                      {contactDetails.phone}
-                    </span>
-                    <span className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-gradient-to-r from-violet-50/80 to-white px-4 py-2 text-sm font-semibold text-violet-700 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-violet-100/50">
-                      <Mail className="h-4 w-4 text-violet-500" />
-                      {contactDetails.email}
-                    </span>
-                    <a
-                      href={`https://${contactDetails.linkedin}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-[#0A66C2]/15 bg-gradient-to-r from-[#0A66C2]/10 to-[#0A66C2]/5 px-4 py-2 text-sm font-semibold text-[#0A66C2] shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#0A66C2]/10"
-                    >
-                      <Linkedin className="h-4 w-4" />
-                      LinkedIn
-                      <ExternalLink className="h-3 w-3 opacity-60" />
-                    </a>
-                    <a
-                      href={`https://${contactDetails.github}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-gradient-to-r from-slate-50 to-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-200/50"
-                    >
-                      <Github className="h-4 w-4" />
-                      GitHub
-                      <ExternalLink className="h-3 w-3 opacity-60" />
-                    </a>
-                  </>
+                  <div className="bg-linear-to-b from-white/50 to-violet-50/30 p-6">
+                    {/* Contact items with staggered animation */}
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 auto-rows-max">
+                        {/* Location */}
+                        {contactDetails.location && (
+                          <div 
+                            className="group relative animate-[slideInLeft_0.6s_ease-out_forwards] opacity-0 overflow-hidden rounded-xl border border-violet-100/60 bg-linear-to-br from-violet-500/5 via-white to-violet-400/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-violet-200/30 hover:-translate-y-1 hover:border-violet-200 cursor-default"
+                            style={{ animationDelay: "0.1s" }}
+                          >
+                            <div className="absolute inset-0 bg-linear-to-br from-violet-400/0 to-violet-500/0 group-hover:from-violet-400/10 group-hover:to-violet-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                            <div className="relative flex flex-col gap-2.5">
+                              <div className="relative flex items-center justify-center h-9 w-9 rounded-lg bg-linear-to-br from-violet-500/20 to-violet-600/10 group-hover:from-violet-500/30 group-hover:to-violet-600/20 transition-all duration-300">
+                                <MapPin className="h-4.5 w-4.5 text-violet-600" />
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-violet-600/70 uppercase tracking-[0.08em]">Location</p>
+                                <p className="mt-1 text-[13px] font-semibold text-violet-900 line-clamp-2">{contactDetails.location}</p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Phone */}
+                        {contactDetails.phone && (
+                          <div 
+                            className="group relative animate-[slideInLeft_0.6s_ease-out_forwards] opacity-0 overflow-hidden rounded-xl border border-violet-100/60 bg-linear-to-br from-cyan-500/5 via-white to-cyan-400/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-200/30 hover:-translate-y-1 hover:border-cyan-200 cursor-default"
+                            style={{ animationDelay: "0.15s" }}
+                          >
+                            <div className="absolute inset-0 bg-linear-to-br from-cyan-400/0 to-cyan-500/0 group-hover:from-cyan-400/10 group-hover:to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                            <div className="relative flex flex-col gap-2.5">
+                              <div className="relative flex items-center justify-center h-9 w-9 rounded-lg bg-linear-to-br from-cyan-500/20 to-cyan-600/10 group-hover:from-cyan-500/30 group-hover:to-cyan-600/20 transition-all duration-300">
+                                <Phone className="h-4.5 w-4.5 text-cyan-600" />
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-cyan-600/70 uppercase tracking-[0.08em]">Phone</p>
+                                <p className="mt-1 text-[13px] font-semibold text-cyan-900 truncate">{contactDetails.phone}</p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Email */}
+                        {contactDetails.email && (
+                          <div 
+                            className="group relative animate-[slideInLeft_0.6s_ease-out_forwards] opacity-0 overflow-hidden rounded-xl border border-violet-100/60 bg-linear-to-br from-amber-500/5 via-white to-amber-400/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-amber-200/30 hover:-translate-y-1 hover:border-amber-200 cursor-default"
+                            style={{ animationDelay: "0.2s" }}
+                          >
+                            <div className="absolute inset-0 bg-linear-to-br from-amber-400/0 to-amber-500/0 group-hover:from-amber-400/10 group-hover:to-amber-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                            <div className="relative flex flex-col gap-2.5">
+                              <div className="relative flex items-center justify-center h-9 w-9 rounded-lg bg-linear-to-br from-amber-500/20 to-amber-600/10 group-hover:from-amber-500/30 group-hover:to-amber-600/20 transition-all duration-300">
+                                <Mail className="h-4.5 w-4.5 text-amber-600" />
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-amber-600/70 uppercase tracking-[0.08em]">Email</p>
+                                <p className="mt-1 text-[13px] font-semibold text-amber-900 truncate text-ellipsis">{contactDetails.email}</p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* LinkedIn */}
+                        {contactDetails.linkedin && (
+                          <div 
+                            className="group relative animate-[slideInLeft_0.6s_ease-out_forwards] opacity-0 overflow-hidden rounded-xl border border-[#0A66C2]/20 bg-linear-to-br from-[#0A66C2]/5 via-white to-[#0A66C2]/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-[#0A66C2]/20 hover:-translate-y-1 hover:border-[#0A66C2]/40 cursor-pointer"
+                            style={{ animationDelay: "0.25s" }}
+                            onClick={() => {
+                              const url = `https://${contactDetails.linkedin}`;
+                              window.open(url, '_blank');
+                            }}
+                          >
+                            <div className="absolute inset-0 bg-linear-to-br from-[#0A66C2]/0 to-[#0A66C2]/0 group-hover:from-[#0A66C2]/10 group-hover:to-[#0A66C2]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                            <div className="relative flex flex-col gap-2.5">
+                              <div className="relative flex items-center justify-center h-9 w-9 rounded-lg bg-linear-to-br from-[#0A66C2]/20 to-[#0A66C2]/10 group-hover:from-[#0A66C2]/30 group-hover:to-[#0A66C2]/20 transition-all duration-300">
+                                <Linkedin className="h-4.5 w-4.5 text-[#0A66C2]" />
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-[#0A66C2]/70 uppercase tracking-[0.08em]">LinkedIn</p>
+                                <div className="mt-1 flex items-center gap-1">
+                                  <p className="text-[13px] font-semibold text-[#0A66C2] line-clamp-1 flex-1">Profile</p>
+                                  <ExternalLink className="h-3 w-3 text-[#0A66C2]/50 group-hover:text-[#0A66C2] transition-colors" />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* GitHub */}
+                        {contactDetails.github && (
+                          <div 
+                            className="group relative animate-[slideInLeft_0.6s_ease-out_forwards] opacity-0 overflow-hidden rounded-xl border border-slate-200/60 bg-linear-to-br from-slate-500/5 via-white to-slate-400/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-slate-200/30 hover:-translate-y-1 hover:border-slate-300 cursor-pointer"
+                            style={{ animationDelay: "0.3s" }}
+                            onClick={() => {
+                              const url = `https://${contactDetails.github}`;
+                              window.open(url, '_blank');
+                            }}
+                          >
+                            <div className="absolute inset-0 bg-linear-to-br from-slate-400/0 to-slate-500/0 group-hover:from-slate-400/10 group-hover:to-slate-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                            <div className="relative flex flex-col gap-2.5">
+                              <div className="relative flex items-center justify-center h-9 w-9 rounded-lg bg-linear-to-br from-slate-500/20 to-slate-600/10 group-hover:from-slate-500/30 group-hover:to-slate-600/20 transition-all duration-300">
+                                <Github className="h-4.5 w-4.5 text-slate-700" />
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-slate-600/70 uppercase tracking-[0.08em]">GitHub</p>
+                                <div className="mt-1 flex items-center gap-1">
+                                  <p className="text-[13px] font-semibold text-slate-700 line-clamp-1 flex-1">Profile</p>
+                                  <ExternalLink className="h-3 w-3 text-slate-400 group-hover:text-slate-700 transition-colors" />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                  </div>
                 )}
               </div>
-            </div>
           </section>
         </div>
 
@@ -836,7 +1120,7 @@ export default function ProfilePage() {
               {/* Completion card */}
               <div className="group/comp relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 p-6 shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_24px_80px_rgba(76,29,149,0.14)] profile-card-reveal">
                 {/* Decorative glow */}
-                <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-gradient-to-br from-violet-400/10 to-fuchsia-500/10 blur-2xl transition-all duration-500 group-hover/comp:scale-150 group-hover/comp:from-violet-400/15" />
+                <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-linear-to-br from-violet-400/10 to-fuchsia-500/10 blur-2xl transition-all duration-500 group-hover/comp:scale-150 group-hover/comp:from-violet-400/15" />
                 <div className="relative flex items-center justify-between">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-500">Completion</p>
@@ -861,12 +1145,12 @@ export default function ProfilePage() {
 
                 <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-violet-100/80">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-400 shadow-[inset_0_1px_2px_rgba(255,255,255,0.3),0_2px_8px_rgba(139,92,246,0.3)] transition-all duration-1000 ease-out"
+                    className="h-full rounded-full bg-linear-to-r from-violet-600 via-fuchsia-500 to-cyan-400 shadow-[inset_0_1px_2px_rgba(255,255,255,0.3),0_2px_8px_rgba(139,92,246,0.3)] transition-all duration-1000 ease-out"
                     style={{ width: `${completion}%` }}
                   />
                 </div>
                 <p className="mt-3 text-sm font-medium text-slate-500">
-                  <span className="font-bold text-violet-600">{completedSections}</span> of {sections.length} sections filled
+                  <span className="font-bold text-violet-600">{completedSections}</span> of {requiredSectionsCount} sections filled
                 </p>
               </div>
 
@@ -879,13 +1163,13 @@ export default function ProfilePage() {
                   {sections.map((section) => {
                     const count = itemCounts[section.id] ?? 0;
                     const filled = count > 0;
-                    const hasModal = ["experience", "education", "certifications"].includes(section.id);
+                    const hasModal = ["experience", "education", "certifications", "languages", "military"].includes(section.id);
                     const inner = (
                       <>
                         <div
                           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${
                             filled
-                              ? "bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/25"
+                              ? "bg-linear-to-br from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/25"
                               : "bg-violet-50 text-violet-500 group-hover:bg-violet-100 group-hover:shadow-md"
                           }`}
                         >
@@ -912,7 +1196,7 @@ export default function ProfilePage() {
                         key={section.id}
                         type="button"
                         onClick={() => openModal(section.id as "experience" | "education" | "certifications")}
-                        className="group flex w-full items-center gap-4 px-6 py-4 text-left transition-all hover:bg-gradient-to-r hover:from-violet-50/80 hover:to-transparent"
+                        className="group flex w-full items-center gap-4 px-6 py-4 text-left transition-all hover:bg-linear-to-r hover:from-violet-50/80 hover:to-transparent"
                       >
                         {inner}
                       </button>
@@ -920,7 +1204,7 @@ export default function ProfilePage() {
                       <Link
                         key={section.id}
                         href={section.href}
-                        className="group flex items-center gap-4 px-6 py-4 transition-all hover:bg-gradient-to-r hover:from-violet-50/80 hover:to-transparent"
+                        className="group flex items-center gap-4 px-6 py-4 transition-all hover:bg-linear-to-r hover:from-violet-50/80 hover:to-transparent"
                       >
                         {inner}
                       </Link>
@@ -948,7 +1232,7 @@ export default function ProfilePage() {
                       onClick={() => setActiveTab(tab)}
                       className={`relative flex items-center gap-2 rounded-2xl px-5 py-3 text-[15px] font-bold tracking-wide transition-all duration-300 ${
                         activeTab === tab
-                          ? "bg-gradient-to-r from-[#842DFF] to-[#6d28d9] text-white shadow-[0_8px_24px_rgba(132,45,255,0.3)]"
+                          ? "bg-linear-to-r from-purple-primary to-purple-dark text-white shadow-[0_8px_24px_rgba(132,45,255,0.3)]"
                           : "text-slate-400 hover:bg-violet-50/80 hover:text-violet-600"
                       }`}
                     >
@@ -966,12 +1250,12 @@ export default function ProfilePage() {
               {activeTab === "Rank" && (
                 <>
                   {/* ── Current rank hero ── */}
-                  <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-br from-[#080215] via-[#1a0840] to-[#2d0f6e] p-0 shadow-[0_24px_80px_rgba(76,29,149,0.35)]">
+                  <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-linear-to-br from-[#080215] via-[#1a0840] to-[#2d0f6e] p-0 shadow-[0_24px_80px_rgba(76,29,149,0.35)]">
                     {/* Animated background effects */}
                     <div className="absolute inset-0">
                       <div className="absolute -right-20 -top-20 h-80 w-80 rounded-full blur-[100px]" style={{ background: `radial-gradient(circle, ${rankInfo.current.glowColor}, transparent 70%)`, animation: "pulse 3s ease-in-out infinite" }} />
                       <div className="absolute -bottom-16 -left-16 h-64 w-64 rounded-full blur-[80px]" style={{ background: `radial-gradient(circle, ${rankInfo.current.glowColor}, transparent 70%)`, animation: "pulse 4s ease-in-out infinite", animationDelay: "1.5s" }} />
-                      <div className="absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/[0.02] blur-[60px]" />
+                      <div className="absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/2 blur-[60px]" />
                     </div>
                     {/* Noise overlay */}
                     <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")" }} />
@@ -983,7 +1267,7 @@ export default function ProfilePage() {
                           {/* Outer ring glow */}
                           <div className="absolute -inset-4 rounded-full opacity-60 blur-xl" style={{ background: `radial-gradient(circle, ${rankInfo.current.glowColor}, transparent 70%)` }} />
                           {/* Ring */}
-                          <div className={`relative flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br ${rankInfo.current.gradient} p-[3px] shadow-2xl`}>
+                          <div className={`relative flex h-28 w-28 items-center justify-center rounded-full bg-linear-to-br ${rankInfo.current.gradient} p-0.75 shadow-2xl`}>
                             <div className="flex h-full w-full items-center justify-center rounded-full bg-[#0f0520]/90 backdrop-blur-sm">
                               <span className="text-white">{rankInfo.current.icon}</span>
                             </div>
@@ -995,7 +1279,7 @@ export default function ProfilePage() {
 
                         <div className="text-center">
                           <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-300/70">Current Phase</p>
-                          <h2 className={`mt-2 bg-gradient-to-r ${rankInfo.current.gradient} bg-clip-text text-4xl font-black tracking-tight text-transparent`}>
+                          <h2 className={`mt-2 bg-linear-to-r ${rankInfo.current.gradient} bg-clip-text text-4xl font-black tracking-tight text-transparent`}>
                             {rankInfo.current.name}
                           </h2>
                           <p className="mt-2 max-w-xs text-sm leading-relaxed text-violet-200/70">{rankInfo.current.description}</p>
@@ -1009,7 +1293,7 @@ export default function ProfilePage() {
                           </div>
                           {rankInfo.next && (
                             <>
-                              <div className="h-10 w-px bg-gradient-to-b from-transparent via-violet-400/30 to-transparent" />
+                              <div className="h-10 w-px bg-linear-to-b from-transparent via-violet-400/30 to-transparent" />
                               <div className="text-center">
                                 <p className="text-3xl font-black tabular-nums text-white/50">{rankInfo.next.tasksRequired - completedTasks}</p>
                                 <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-300/60">To Next Phase</p>
@@ -1025,9 +1309,9 @@ export default function ProfilePage() {
                               <span>{rankInfo.current.name}</span>
                               <span>{rankInfo.next.name}</span>
                             </div>
-                            <div className="relative mt-2 h-3 overflow-hidden rounded-full bg-white/[0.08]">
+                            <div className="relative mt-2 h-3 overflow-hidden rounded-full bg-white/8">
                               <div
-                                className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${rankInfo.current.gradient} transition-all duration-700 ease-out`}
+                                className={`absolute inset-y-0 left-0 rounded-full bg-linear-to-r ${rankInfo.current.gradient} transition-all duration-700 ease-out`}
                                 style={{ width: `${rankInfo.progress}%` }}
                               />
                               <div className="absolute inset-0 rounded-full" style={{ background: "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%)", animation: "shimmer 2s infinite" }} />
@@ -1044,7 +1328,7 @@ export default function ProfilePage() {
                           <button
                             type="button"
                             onClick={addTask}
-                            className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r ${rankInfo.current.gradient} px-8 py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-2xl`}
+                            className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-linear-to-r ${rankInfo.current.gradient} px-8 py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-2xl`}
                           >
                             <div className="absolute inset-0 bg-white/0 transition-all group-hover:bg-white/10" />
                             <Plus className="relative h-4 w-4" />
@@ -1054,7 +1338,7 @@ export default function ProfilePage() {
                             <button
                               type="button"
                               onClick={resetTasks}
-                              className="rounded-full border border-white/10 bg-white/[0.05] px-5 py-3.5 text-sm font-semibold text-white/50 transition-all hover:border-white/20 hover:bg-white/[0.08] hover:text-white/70"
+                              className="rounded-full border border-white/10 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white/50 transition-all hover:border-white/20 hover:bg-white/8 hover:text-white/70"
                             >
                               Reset
                             </button>
@@ -1065,9 +1349,9 @@ export default function ProfilePage() {
                   </div>
 
                   {/* ── Rank ladder / Timeline ── */}
-                  <div className="relative overflow-hidden rounded-[24px] border border-white/80 bg-white/95 px-[28px] py-[26px] shadow-[0_8px_40px_rgba(76,29,149,0.08),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-xl">
+                  <div className="relative overflow-hidden rounded-[24px] border border-white/80 bg-white/95 px-7 py-6.5 shadow-[0_8px_40px_rgba(76,29,149,0.08),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-xl">
                     <div className="flex items-center gap-3 mb-8">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-md shadow-violet-500/20">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-violet-500 to-fuchsia-500 text-white shadow-md shadow-violet-500/20">
                         <Trophy className="h-4.5 w-4.5" />
                       </div>
                       <h2 className="text-[20px] font-bold leading-6 text-[#3B1473]">Phase Progression</h2>
@@ -1075,7 +1359,7 @@ export default function ProfilePage() {
 
                     <div className="relative">
                       {/* Vertical line */}
-                      <div className="absolute left-[23px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-violet-200 via-violet-100 to-slate-100" />
+                      <div className="absolute left-5.75 top-0 bottom-0 w-0.5 bg-linear-to-b from-violet-200 via-violet-100 to-slate-100" />
 
                       <div className="space-y-1">
                         {rankTiers.map((tier, idx) => {
@@ -1088,7 +1372,7 @@ export default function ProfilePage() {
                               key={tier.name}
                               className={`group relative flex items-start gap-5 rounded-2xl px-3 py-4 transition-all duration-300 ${
                                 isCurrent
-                                  ? "bg-gradient-to-r from-violet-50/80 to-transparent"
+                                  ? "bg-linear-to-r from-violet-50/80 to-transparent"
                                   : unlocked
                                     ? "hover:bg-violet-50/40"
                                     : "opacity-50"
@@ -1099,16 +1383,16 @@ export default function ProfilePage() {
                                 {isCurrent ? (
                                   <div className="relative">
                                     <div className="absolute -inset-2 animate-pulse rounded-full opacity-50 blur-md" style={{ background: `radial-gradient(circle, ${tier.glowColor}, transparent)` }} />
-                                    <div className={`relative flex h-[46px] w-[46px] items-center justify-center rounded-full bg-gradient-to-br ${tier.gradient} text-white shadow-lg`}>
+                                    <div className={`relative flex h-11.5 w-11.5 items-center justify-center rounded-full bg-linear-to-br ${tier.gradient} text-white shadow-lg`}>
                                       {tier.icon}
                                     </div>
                                   </div>
                                 ) : unlocked ? (
-                                  <div className={`flex h-[46px] w-[46px] items-center justify-center rounded-full bg-gradient-to-br ${tier.gradient} text-white shadow-md`}>
+                                  <div className={`flex h-11.5 w-11.5 items-center justify-center rounded-full bg-linear-to-br ${tier.gradient} text-white shadow-md`}>
                                     {tier.icon}
                                   </div>
                                 ) : (
-                                  <div className="flex h-[46px] w-[46px] items-center justify-center rounded-full border-2 border-dashed border-slate-200 bg-slate-50 text-slate-300">
+                                  <div className="flex h-11.5 w-11.5 items-center justify-center rounded-full border-2 border-dashed border-slate-200 bg-slate-50 text-slate-300">
                                     <Lock className="h-5 w-5" />
                                   </div>
                                 )}
@@ -1121,7 +1405,7 @@ export default function ProfilePage() {
                                     {tier.name}
                                   </h3>
                                   {isCurrent && (
-                                    <span className={`inline-flex items-center gap-1 rounded-full bg-gradient-to-r ${tier.gradient} px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm`}>
+                                    <span className={`inline-flex items-center gap-1 rounded-full bg-linear-to-r ${tier.gradient} px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm`}>
                                       Current
                                     </span>
                                   )}
@@ -1139,10 +1423,10 @@ export default function ProfilePage() {
                                 </p>
                                 {/* Mini progress for next tier */}
                                 {isNext && (
-                                  <div className="mt-2.5 max-w-[200px]">
+                                  <div className="mt-2.5 max-w-50">
                                     <div className="h-1.5 overflow-hidden rounded-full bg-violet-100">
                                       <div
-                                        className={`h-full rounded-full bg-gradient-to-r ${tier.gradient} transition-all duration-500`}
+                                        className={`h-full rounded-full bg-linear-to-r ${tier.gradient} transition-all duration-500`}
                                         style={{ width: `${rankInfo.progress}%` }}
                                       />
                                     </div>
@@ -1156,7 +1440,7 @@ export default function ProfilePage() {
                               {/* Tasks badge */}
                               <div className={`shrink-0 rounded-xl px-3 py-1.5 text-center ${
                                 unlocked
-                                  ? "bg-gradient-to-r from-violet-50 to-fuchsia-50 text-violet-700"
+                                  ? "bg-linear-to-r from-violet-50 to-fuchsia-50 text-violet-700"
                                   : "bg-slate-50 text-slate-300"
                               }`}>
                                 <p className="text-[15px] font-bold tabular-nums">{tier.tasksRequired}</p>
@@ -1177,8 +1461,8 @@ export default function ProfilePage() {
                       { label: "Phase Progress", value: `${Math.round(rankInfo.progress)}%`, gradient: "from-fuchsia-500 to-pink-500" },
                     ].map((stat) => (
                       <div key={stat.label} className="group/stat relative overflow-hidden rounded-[24px] border border-white/60 bg-white/90 p-5 text-center shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_80px_rgba(76,29,149,0.15)]">
-                        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-300/30 to-transparent transition-opacity duration-300 group-hover/stat:via-violet-400/50" />
-                        <p className={`bg-gradient-to-r ${stat.gradient} bg-clip-text text-2xl font-black tabular-nums text-transparent`}>{stat.value}</p>
+                        <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-violet-300/30 to-transparent transition-opacity duration-300 group-hover/stat:via-violet-400/50" />
+                        <p className={`bg-linear-to-r ${stat.gradient} bg-clip-text text-2xl font-black tabular-nums text-transparent`}>{stat.value}</p>
                         <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{stat.label}</p>
                       </div>
                     ))}
@@ -1191,30 +1475,30 @@ export default function ProfilePage() {
                 <div className="profile-tab-in space-y-6">
 
               {/* ── Experience card ── */}
-              <section id="experience" className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 px-[28px] py-[26px] shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_24px_80px_rgba(76,29,149,0.14)] profile-reveal-1">
-                <div className="absolute -right-12 -top-12 h-28 w-28 rounded-full bg-violet-500/[0.03] blur-xl" />
+              <section id="experience" className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 px-7 py-6.5 shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_24px_80px_rgba(76,29,149,0.14)] profile-reveal-1">
+                <div className="absolute -right-12 -top-12 h-28 w-28 rounded-full bg-violet-500/3 blur-xl" />
                 <div className="relative flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/25">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-linear-to-br from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/25">
                       <Briefcase className="h-4.5 w-4.5" />
                     </div>
                     <h2 className="text-[20px] font-bold leading-6 text-[#3B1473]">Experience</h2>
                   </div>
-                  <button type="button" onClick={() => openModal("experience")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit experience"><Edit3 className="h-[18px] w-[18px]" strokeWidth={2.5} /></button>
+                  <button type="button" onClick={() => openModal("experience")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-purple-primary hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit experience"><Edit3 className="h-4.5 w-4.5" strokeWidth={2.5} /></button>
                 </div>
                 <div className="mt-6 space-y-3">
                   {experience.length === 0 && <p className="text-sm text-slate-400">No experience added yet.</p>}
                   {experience.map((entry, idx) => (
-                    <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-gradient-to-r from-violet-50/40 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
+                    <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-violet-50/40 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
                       <div className="flex">
-                        <div className="w-1.5 shrink-0 bg-gradient-to-b from-violet-500 to-fuchsia-500 transition-all duration-300 group-hover/entry:w-2" />
+                        <div className="w-1.5 shrink-0 bg-linear-to-b from-violet-500 to-fuchsia-500 transition-all duration-300 group-hover/entry:w-2" />
                         <div className="flex-1 px-6 py-4">
                           <div className="flex flex-col gap-1.5">
-                            <p className="text-[17px] font-bold leading-[22px] text-slate-800">{entry.role}</p>
-                            <p className="text-[15px] font-semibold leading-[19px] text-violet-600">
+                            <p className="text-[17px] font-bold leading-5.5 text-slate-800">{entry.role}</p>
+                            <p className="text-[15px] font-semibold leading-4.75 text-violet-600">
                               {entry.company}{entry.employmentType ? ` · ${entry.employmentType}` : ""}
                             </p>
-                            <p className="text-[14px] font-medium leading-[18px] text-slate-400">
+                            <p className="text-[14px] font-medium leading-4.5 text-slate-400">
                               {entry.startMonth && entry.startYear ? `${entry.startMonth.slice(0, 3)} ${entry.startYear}` : ""}{entry.startYear && entry.endYear ? " – " : ""}{entry.endMonth && entry.endYear ? `${entry.endMonth.slice(0, 3)} ${entry.endYear}` : entry.endYear ? entry.endYear : "Present"}
                             </p>
                             {entry.location && <p className="text-[13px] font-medium text-slate-400">{entry.location}</p>}
@@ -1233,21 +1517,21 @@ export default function ProfilePage() {
               </section>
 
               {/* ── Skills card ── */}
-              <section id="skills" className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 px-[28px] py-[26px] shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_24px_80px_rgba(76,29,149,0.14)] profile-reveal-2">
-                <div className="absolute -left-12 -top-12 h-28 w-28 rounded-full bg-cyan-400/[0.03] blur-xl" />
+              <section id="skills" className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 px-7 py-6.5 shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_24px_80px_rgba(76,29,149,0.14)] profile-reveal-2">
+                <div className="absolute -left-12 -top-12 h-28 w-28 rounded-full bg-cyan-400/3 blur-xl" />
                 <div className="relative flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/25">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-linear-to-br from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/25">
                       <Sparkles className="h-4.5 w-4.5" />
                     </div>
                     <h2 className="text-[20px] font-bold leading-6 text-[#3B1473]">Skills</h2>
                   </div>
-                  <button type="button" onClick={() => openModal("skills")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit skills"><Edit3 className="h-[18px] w-[18px]" strokeWidth={2.5} /></button>
+                  <button type="button" onClick={() => openModal("skills")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit skills"><Edit3 className="h-4.5 w-4.5" strokeWidth={2.5} /></button>
                 </div>
-                <div className="mt-6 flex flex-wrap gap-[10px]">
+                <div className="mt-6 flex flex-wrap gap-2.5">
                   {skills.length === 0 && <p className="text-sm text-slate-400">No skills added yet.</p>}
                   {skills.map((skill) => (
-                    <span key={skill} className="inline-flex items-center justify-center rounded-xl border-[1.5px] border-violet-200/80 bg-gradient-to-r from-violet-50/80 to-fuchsia-50/40 px-4 py-[7px] text-[14px] font-semibold leading-[18px] text-[#6322BF] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#842DFF] hover:shadow-lg hover:shadow-violet-200/40">
+                    <span key={skill} className="inline-flex items-center justify-center rounded-xl border-[1.5px] border-violet-200/80 bg-linear-to-r from-violet-50/80 to-fuchsia-50/40 px-4 py-1.75 text-[14px] font-semibold leading-4.5 text-[#6322BF] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#842DFF] hover:shadow-lg hover:shadow-violet-200/40">
                       {skill}
                     </span>
                   ))}
@@ -1255,30 +1539,30 @@ export default function ProfilePage() {
               </section>
 
               {/* ── Education card ── */}
-              <section id="education" className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 px-[28px] py-[26px] shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_24px_80px_rgba(76,29,149,0.14)] profile-reveal-3">
-                <div className="absolute -right-8 -bottom-8 h-24 w-24 rounded-full bg-amber-400/[0.03] blur-xl" />
+              <section id="education" className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 px-7 py-6.5 shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_24px_80px_rgba(76,29,149,0.14)] profile-reveal-3">
+                <div className="absolute -right-8 -bottom-8 h-24 w-24 rounded-full bg-amber-400/3 blur-xl" />
                 <div className="relative flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-amber-500/25">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-linear-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-amber-500/25">
                       <GraduationCap className="h-4.5 w-4.5" />
                     </div>
                     <h2 className="text-[20px] font-bold leading-6 text-[#3B1473]">Education</h2>
                   </div>
-                  <button type="button" onClick={() => openModal("education")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit education"><Edit3 className="h-[18px] w-[18px]" strokeWidth={2.5} /></button>
+                  <button type="button" onClick={() => openModal("education")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit education"><Edit3 className="h-4.5 w-4.5" strokeWidth={2.5} /></button>
                 </div>
                 <div className="mt-6 space-y-3">
                   {education.length === 0 && <p className="text-sm text-slate-400">No education added yet.</p>}
                   {education.map((entry, idx) => (
-                    <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-gradient-to-r from-amber-50/30 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
+                    <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-amber-50/30 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
                       <div className="flex">
-                        <div className="w-1.5 shrink-0 bg-gradient-to-b from-amber-400 to-orange-500 transition-all duration-300 group-hover/entry:w-2" />
+                        <div className="w-1.5 shrink-0 bg-linear-to-b from-amber-400 to-orange-500 transition-all duration-300 group-hover/entry:w-2" />
                         <div className="flex-1 px-6 py-4">
                           <div className="flex flex-col gap-1.5">
-                            <p className="text-[17px] font-bold leading-[22px] text-slate-800">{entry.school}</p>
-                            <p className="text-[15px] font-semibold leading-[19px] text-amber-600">
+                            <p className="text-[17px] font-bold leading-5.5 text-slate-800">{entry.school}</p>
+                            <p className="text-[15px] font-semibold leading-4.75 text-amber-600">
                               {entry.degree}{entry.fieldOfStudy ? `, ${entry.fieldOfStudy}` : ""}
                             </p>
-                            <p className="text-[14px] font-medium leading-[18px] text-slate-400">
+                            <p className="text-[14px] font-medium leading-4.5 text-slate-400">
                               {entry.startYear}{entry.startYear && entry.endYear ? " – " : ""}{entry.endYear || ""}
                             </p>
                             {entry.grade && <p className="text-[13px] font-medium text-slate-400">Grade: {entry.grade}</p>}
@@ -1298,28 +1582,28 @@ export default function ProfilePage() {
               </section>
 
               {/* ── Licenses & Certifications card ── */}
-              <section id="certifications" className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 px-[28px] py-[26px] shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_24px_80px_rgba(76,29,149,0.14)] profile-reveal-4">
-                <div className="absolute -left-8 -bottom-8 h-24 w-24 rounded-full bg-emerald-400/[0.03] blur-xl" />
+              <section id="certifications" className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 px-7 py-6.5 shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_24px_80px_rgba(76,29,149,0.14)] profile-reveal-4">
+                <div className="absolute -left-8 -bottom-8 h-24 w-24 rounded-full bg-emerald-400/3 blur-xl" />
                 <div className="relative flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25">
                       <Award className="h-4.5 w-4.5" />
                     </div>
                     <h2 className="text-[20px] font-bold leading-6 text-[#3B1473]">Licenses &amp; Certifications</h2>
                   </div>
-                  <button type="button" onClick={() => openModal("certifications")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit certifications"><Edit3 className="h-[18px] w-[18px]" strokeWidth={2.5} /></button>
+                  <button type="button" onClick={() => openModal("certifications")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit certifications"><Edit3 className="h-4.5 w-4.5" strokeWidth={2.5} /></button>
                 </div>
                 <div className="mt-6 space-y-3">
                   {certifications.length === 0 && <p className="text-sm text-slate-400">No certifications added yet.</p>}
                   {certifications.map((entry, idx) => (
-                    <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-gradient-to-r from-emerald-50/30 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
+                    <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-emerald-50/30 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
                       <div className="flex">
-                        <div className="w-1.5 shrink-0 bg-gradient-to-b from-emerald-500 to-teal-500 transition-all duration-300 group-hover/entry:w-2" />
+                        <div className="w-1.5 shrink-0 bg-linear-to-b from-emerald-500 to-teal-500 transition-all duration-300 group-hover/entry:w-2" />
                         <div className="flex-1 px-6 py-4">
                           <div className="flex flex-col gap-1.5">
-                            <p className="text-[17px] font-bold leading-[22px] text-slate-800">{entry.name}</p>
-                            <p className="text-[15px] font-semibold leading-[19px] text-emerald-600">{entry.organization}</p>
-                            <p className="text-[14px] font-medium leading-[18px] text-slate-400">
+                            <p className="text-[17px] font-bold leading-5.5 text-slate-800">{entry.name}</p>
+                            <p className="text-[15px] font-semibold leading-4.75 text-emerald-600">{entry.organization}</p>
+                            <p className="text-[14px] font-medium leading-4.5 text-slate-400">
                               {entry.issueMonth && entry.issueYear ? `Issued ${entry.issueMonth.slice(0, 3)} ${entry.issueYear}` : ""}
                               {entry.expirationYear ? ` · Expires ${entry.expirationMonth ? entry.expirationMonth.slice(0, 3) + " " : ""}${entry.expirationYear}` : ""}
                             </p>
@@ -1342,14 +1626,79 @@ export default function ProfilePage() {
                 </div>
               </section>
 
+              {/* ── Languages card ── */}
+              <section id="languages" className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 px-7 py-6.5 shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_24px_80px_rgba(76,29,149,0.14)] profile-reveal-5">
+                <div className="absolute -right-12 -top-12 h-28 w-28 rounded-full bg-cyan-400/3 blur-xl" />
+                <div className="relative flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-linear-to-br from-cyan-500 to-sky-500 text-white shadow-lg shadow-cyan-500/25">
+                      <Globe className="h-4.5 w-4.5" />
+                    </div>
+                    <h2 className="text-[20px] font-bold leading-6 text-[#3B1473]">Languages</h2>
+                  </div>
+                  <button type="button" onClick={() => openModal("languages")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit languages"><Edit3 className="h-4.5 w-4.5" strokeWidth={2.5} /></button>
+                </div>
+                <div className="mt-6 space-y-3">
+                  {languages.length === 0 && <p className="text-sm text-slate-400">No languages added yet.</p>}
+                  {languages.map((entry, idx) => (
+                    <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-sky-50/30 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
+                      <div className="flex">
+                        <div className="w-1.5 shrink-0 bg-linear-to-b from-cyan-500 to-sky-500 transition-all duration-300 group-hover/entry:w-2" />
+                        <div className="flex-1 px-6 py-4">
+                          <div className="flex flex-col gap-1.5">
+                            <p className="text-[17px] font-bold leading-5.5 text-slate-800">{entry.language}</p>
+                            <p className="text-[15px] font-semibold leading-4.75 text-cyan-600 capitalize">{entry.proficiency}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* ── Military Service card ── */}
+              <section id="military" className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 px-7 py-6.5 shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_24px_80px_rgba(76,29,149,0.14)] profile-reveal-6">
+                <div className="absolute -left-12 -bottom-12 h-28 w-28 rounded-full bg-amber-400/3 blur-xl" />
+                <div className="relative flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-linear-to-br from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-500/25">
+                      <Sword className="h-4.5 w-4.5" />
+                    </div>
+                    <h2 className="text-[20px] font-bold leading-6 text-[#3B1473]">Military Service</h2>
+                  </div>
+                  <button type="button" onClick={() => openModal("military")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit military service"><Edit3 className="h-4.5 w-4.5" strokeWidth={2.5} /></button>
+                </div>
+                <div className="mt-6 space-y-3">
+                  {military.length === 0 && <p className="text-sm text-slate-400">No military service added yet.</p>}
+                  {military.map((entry, idx) => (
+                    <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-amber-50/30 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
+                      <div className="flex">
+                        <div className="w-1.5 shrink-0 bg-linear-to-b from-amber-500 to-orange-600 transition-all duration-300 group-hover/entry:w-2" />
+                        <div className="flex-1 px-6 py-4">
+                          <div className="flex flex-col gap-1.5">
+                            <p className="text-[17px] font-bold leading-5.5 text-slate-800">{entry.rank}</p>
+                            <p className="text-[15px] font-semibold leading-4.75 text-amber-600">{entry.branch}</p>
+                            {entry.role && <p className="text-[14px] font-medium leading-4.5 text-slate-600">{entry.role}</p>}
+                            <p className="text-[14px] font-medium leading-4.5 text-slate-400">
+                              {entry.startMonth && entry.startYear ? `${entry.startMonth.slice(0, 3)} ${entry.startYear}` : ""}{entry.startYear && entry.endYear ? " – " : ""}{entry.endMonth && entry.endYear ? `${entry.endMonth.slice(0, 3)} ${entry.endYear}` : entry.endYear ? entry.endYear : "Present"}
+                            </p>
+                            {entry.description && <p className="mt-1 text-[14px] leading-[160%] text-slate-500">{entry.description}</p>}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
               {/* ── Momentum banner ── */}
-              <div className="profile-reveal-5 relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0f0320] via-[#2d0f6e] to-[#5b21b6] p-8 text-white shadow-[0_24px_80px_rgba(76,29,149,0.35)]">
+              <div className="profile-reveal-5 relative overflow-hidden rounded-[28px] bg-linear-to-br from-[#0f0320] via-[#2d0f6e] to-[#5b21b6] p-8 text-white shadow-[0_24px_80px_rgba(76,29,149,0.35)]">
                 {/* Animated orbs */}
                 <div className="profile-orb absolute -right-6 -top-6 h-44 w-44 rounded-full bg-fuchsia-500/20 blur-[60px]" />
                 <div className="profile-orb absolute -bottom-8 -left-4 h-36 w-36 rounded-full bg-cyan-400/15 blur-[50px]" style={{ animationDelay: "-3s" }} />
                 <div className="profile-glow absolute right-1/4 top-1/2 h-20 w-20 rounded-full bg-violet-400/20 blur-[30px]" />
                 {/* Meteor streak */}
-                <div className="absolute left-[20%] top-[30%] h-px w-24 -rotate-[35deg] bg-gradient-to-r from-transparent via-white/20 to-transparent" style={{ animation: "shimmer 5s linear infinite" }} />
+                <div className="absolute left-[20%] top-[30%] h-px w-24 -rotate-35 bg-linear-to-r from-transparent via-white/20 to-transparent" style={{ animation: "shimmer 5s linear infinite" }} />
                 {/* Noise overlay */}
                 <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")" }} />
                 {/* Grid overlay */}
@@ -1360,7 +1709,7 @@ export default function ProfilePage() {
                     <p className="mt-2 max-w-lg text-sm leading-relaxed text-violet-200/90">
                       {completion === 100
                         ? "Your profile is complete — revisit sections to keep everything up to date."
-                        : `You're ${completion}% done. Complete ${sections.length - completedSections} more section${sections.length - completedSections > 1 ? "s" : ""} to stand out.`}
+                        : `You're ${completion}% done. Complete ${requiredSectionsCount - completedSections} more section${requiredSectionsCount - completedSections > 1 ? "s" : ""} to stand out.`}
                     </p>
                   </div>
                   {completion < 100 && (
@@ -1463,7 +1812,7 @@ export default function ProfilePage() {
           </button>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
-            <button type="button" onClick={saveExperience} className="rounded-xl bg-gradient-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
+            <button type="button" onClick={saveExperience} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
           </div>
         </div>
       </ProfileModal>
@@ -1471,9 +1820,9 @@ export default function ProfilePage() {
       {/* ── Skills Modal ── */}
       <ProfileModal open={modalOpen === "skills"} onClose={closeModal} title="Edit Skills">
         <div className="space-y-5">
-          <div className="flex flex-wrap gap-[10px]">
+          <div className="flex flex-wrap gap-2.5">
             {draftSkills.map((skill, idx) => (
-              <span key={skill} className="inline-flex items-center justify-center gap-1.5 rounded-full border-[1.5px] border-violet-200 bg-gradient-to-r from-violet-50/80 to-fuchsia-50/40 px-4 py-[7px] text-[14px] font-semibold leading-[18px] text-[#6322BF] shadow-sm">
+              <span key={skill} className="inline-flex items-center justify-center gap-1.5 rounded-full border-[1.5px] border-violet-200 bg-linear-to-r from-violet-50/80 to-fuchsia-50/40 px-4 py-1.75 text-[14px] font-semibold leading-4.5 text-[#6322BF] shadow-sm">
                 {skill}
                 <button type="button" onClick={() => setDraftSkills((prev) => prev.filter((_, i) => i !== idx))} className="ml-0.5 text-red-400 transition hover:text-red-600" aria-label={`Remove ${skill}`}><X className="h-3.5 w-3.5" /></button>
               </span>
@@ -1482,8 +1831,8 @@ export default function ProfilePage() {
           <label className="flex flex-col gap-1.5">
             <span className="text-[13px] font-semibold text-slate-600">Skill <span className="text-red-400">*</span></span>
             <div className="flex items-center gap-2.5">
-              <input type="text" value={newSkill} onChange={(e) => setNewSkill(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(); } }} placeholder="Ex: Project Management" className="flex-1 rounded-xl border border-violet-200 bg-gradient-to-r from-violet-50/80 to-white px-4 py-2.5 text-sm font-medium outline-none shadow-sm transition-all focus:border-[#842DFF] focus:shadow-md focus:shadow-violet-200/40 focus:ring-1 focus:ring-[#842DFF]/20" />
-              <button type="button" onClick={addSkill} className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#842DFF] to-[#6d28d9] text-white shadow-md shadow-violet-500/25 transition-all hover:scale-105 hover:shadow-lg"><Plus className="h-4 w-4" /></button>
+              <input type="text" value={newSkill} onChange={(e) => setNewSkill(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(); } }} placeholder="Ex: Project Management" className="flex-1 rounded-xl border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-4 py-2.5 text-sm font-medium outline-none shadow-sm transition-all focus:border-[#842DFF] focus:shadow-md focus:shadow-violet-200/40 focus:ring-1 focus:ring-[#842DFF]/20" />
+              <button type="button" onClick={addSkill} className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] text-white shadow-md shadow-violet-500/25 transition-all hover:scale-105 hover:shadow-lg"><Plus className="h-4 w-4" /></button>
             </div>
           </label>
           {suggestedSkills.filter((s) => !draftSkills.includes(s)).length > 0 && (
@@ -1500,7 +1849,7 @@ export default function ProfilePage() {
           )}
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
-            <button type="button" onClick={saveSkills} className="rounded-xl bg-gradient-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
+            <button type="button" onClick={saveSkills} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
           </div>
         </div>
       </ProfileModal>
@@ -1587,7 +1936,7 @@ export default function ProfilePage() {
           </button>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
-            <button type="button" onClick={saveEducation} className="rounded-xl bg-gradient-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
+            <button type="button" onClick={saveEducation} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
           </div>
         </div>
       </ProfileModal>
@@ -1665,7 +2014,148 @@ export default function ProfilePage() {
           </button>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
-            <button type="button" onClick={saveCertifications} className="rounded-xl bg-gradient-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
+            <button type="button" onClick={saveCertifications} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
+          </div>
+        </div>
+      </ProfileModal>
+
+      {/* ── Languages Modal ── */}
+      <ProfileModal open={modalOpen === "languages"} onClose={closeModal} title="Edit Languages">
+        <p className="mb-4 text-xs font-medium text-slate-400"><span className="text-red-400">*</span> Indicates required</p>
+        <div className="space-y-4">
+          {draftLanguages.map((entry, idx) => (
+            <div key={idx} className="rounded-2xl border border-violet-100 bg-sky-50/20 p-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1 space-y-3">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[13px] font-semibold text-slate-600">Language <span className="text-red-400">*</span></span>
+                    <input type="text" value={entry.language} onChange={(e) => updateLanguage(idx, "language", e.target.value)} placeholder="Ex: English, Spanish, Arabic" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  </label>
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[13px] font-semibold text-slate-600">Proficiency</span>
+                    <select value={entry.proficiency} onChange={(e) => updateLanguage(idx, "proficiency", e.target.value)} className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                      <option value="native">Native</option>
+                      <option value="fluent">Fluent</option>
+                      <option value="intermediate">Intermediate</option>
+                      <option value="basic">Basic</option>
+                    </select>
+                  </label>
+                </div>
+                <button type="button" onClick={() => deleteLanguage(idx)} className="mt-6 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+              </div>
+            </div>
+          ))}
+          <button type="button" onClick={addLanguage} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-violet-200 py-4 text-sm font-bold text-[#842DFF] transition-all hover:border-violet-300 hover:bg-violet-50 hover:shadow-md">
+            <Plus className="h-4 w-4" /> Add Language
+          </button>
+          <div className="flex justify-end gap-3 pt-2">
+            <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={saveLanguages} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
+          </div>
+        </div>
+      </ProfileModal>
+
+      {/* ── Volunteering Modal ── */}
+      <ProfileModal open={modalOpen === "volunteering"} onClose={closeModal} title="Edit Volunteering Experience">
+        <p className="mb-4 text-xs font-medium text-slate-400"><span className="text-red-400">*</span> Indicates required</p>
+        <div className="space-y-6">
+          {draftVolunteering.map((entry, idx) => (
+            <div key={idx} className="rounded-2xl border border-violet-100 bg-emerald-50/20 p-5">
+              <div className="flex flex-col gap-4">
+                <div className="flex justify-end">
+                  <button type="button" onClick={() => deleteVolunteeringEntry(idx)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                </div>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-slate-600">Organization <span className="text-red-400">*</span></span>
+                  <input type="text" value={entry.organization} onChange={(e) => updateVolunteeringEntry(idx, "organization", e.target.value)} placeholder="Ex: Red Cross, Habitat for Humanity, United Nations" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-slate-600">Role <span className="text-red-400">*</span></span>
+                  <input type="text" value={entry.role} onChange={(e) => updateVolunteeringEntry(idx, "role", e.target.value)} placeholder="Ex: Project Lead, Volunteer Coordinator, Community Organizer" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-slate-600">Period</span>
+                  <input type="text" value={entry.period} onChange={(e) => updateVolunteeringEntry(idx, "period", e.target.value)} placeholder="Ex: January 2023 - June 2023" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-slate-600">Description</span>
+                  <textarea value={entry.description} onChange={(e) => { if (e.target.value.length <= 1000) updateVolunteeringEntry(idx, "description", e.target.value); }} rows={3} maxLength={1000} placeholder="Describe your responsibilities, achievements, and impact…" className="resize-none rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[14px] text-slate-700 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="self-end text-[12px] text-slate-400">{(entry.description ?? "").length}/1,000</span>
+                </label>
+              </div>
+            </div>
+          ))}
+          <button type="button" onClick={addVolunteeringEntry} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-violet-200 py-4 text-sm font-bold text-[#842DFF] transition-all hover:border-violet-300 hover:bg-violet-50 hover:shadow-md">
+            <Plus className="h-4 w-4" /> Add Volunteering Experience
+          </button>
+          <div className="flex justify-end gap-3 pt-2">
+            <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={saveVolunteering} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
+          </div>
+        </div>
+      </ProfileModal>
+
+      {/* ── Military Modal ── */}
+      <ProfileModal open={modalOpen === "military"} onClose={closeModal} title="Edit Military Service">
+        <p className="mb-4 text-xs font-medium text-slate-400"><span className="text-red-400">*</span> Indicates required</p>
+        <div className="space-y-6">
+          {draftMilitary.map((entry, idx) => (
+            <div key={idx} className="rounded-2xl border border-violet-100 bg-amber-50/20 p-5">
+              <div className="flex flex-col gap-4">
+                <div className="flex justify-end">
+                  <button type="button" onClick={() => deleteMilitary(idx)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                </div>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-slate-600">Branch <span className="text-red-400">*</span></span>
+                  <input type="text" value={entry.branch} onChange={(e) => updateMilitary(idx, "branch", e.target.value)} placeholder="Ex: U.S. Army, Navy, etc." className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-slate-600">Rank <span className="text-red-400">*</span></span>
+                  <input type="text" value={entry.rank} onChange={(e) => updateMilitary(idx, "rank", e.target.value)} placeholder="Ex: Sergeant, Captain, etc." className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-slate-600">Role</span>
+                  <input type="text" value={entry.role} onChange={(e) => updateMilitary(idx, "role", e.target.value)} placeholder="Ex: Infantry Specialist" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                </label>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-slate-600">Service period</span>
+                  <div className="flex gap-3">
+                    <select value={entry.startMonth} onChange={(e) => updateMilitary(idx, "startMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                      <option value="">Start Month</option>
+                      {months.filter(Boolean).map((m) => <option key={m}>{m}</option>)}
+                    </select>
+                    <select value={entry.startYear} onChange={(e) => updateMilitary(idx, "startYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                      <option value="">Year</option>
+                      {years.map((y) => <option key={y}>{y}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-slate-600">End date (leave blank if ongoing)</span>
+                  <div className="flex gap-3">
+                    <select value={entry.endMonth} onChange={(e) => updateMilitary(idx, "endMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                      <option value="">End Month</option>
+                      {months.filter(Boolean).map((m) => <option key={m}>{m}</option>)}
+                    </select>
+                    <select value={entry.endYear} onChange={(e) => updateMilitary(idx, "endYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                      <option value="">Year</option>
+                      {years.map((y) => <option key={y}>{y}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-slate-600">Description</span>
+                  <textarea value={entry.description} onChange={(e) => updateMilitary(idx, "description", e.target.value)} placeholder="Describe your responsibilities and achievements..." rows={3} className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20 resize-none" />
+                </label>
+              </div>
+            </div>
+          ))}
+          <button type="button" onClick={addMilitary} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-violet-200 py-4 text-sm font-bold text-[#842DFF] transition-all hover:border-violet-300 hover:bg-violet-50 hover:shadow-md">
+            <Plus className="h-4 w-4" /> Add Military Service
+          </button>
+          <div className="flex justify-end gap-3 pt-2">
+            <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={saveMilitary} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
           </div>
         </div>
       </ProfileModal>

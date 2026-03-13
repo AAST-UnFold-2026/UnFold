@@ -29,6 +29,7 @@ export async function getProfile() {
 
 export async function updateProfile(data: {
   username?: string;
+  title?: string;
   bio?: string;
   location?: string;
   phone?: string;
@@ -51,13 +52,27 @@ export async function uploadAvatar(file: File) {
   const token = getToken();
   const formData = new FormData();
   formData.append("avatar", file);
+  
+  console.log('Uploading file to profile/avatar:', file.name);
+  
   const res = await fetch(getUrl("profile/avatar"), {
     method: "POST",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
   });
-  if (!res.ok) throw new Error(`POST /profile/avatar failed: ${res.status}`);
-  return res.json() as Promise<{ avatarUrl: string }>;
+  
+  if (!res.ok) {
+    let errorMsg = `Upload failed: ${res.status}`;
+    try {
+      const errorData = await res.json();
+      errorMsg = errorData.message || errorMsg;
+    } catch {}
+    throw new Error(errorMsg);
+  }
+  
+  const data = await res.json();
+  console.log('Upload response:', data);
+  return data as Promise<{ avatarUrl: string }>;
 }
 
 export async function deleteAvatar() {
@@ -272,6 +287,58 @@ export async function deleteCertificationEntry(id: string) {
     headers: authHeaders(),
   });
   if (!res.ok && res.status !== 204) throw new Error(`DELETE /profile/certifications/${id} failed: ${res.status}`);
+}
+
+/* ── Languages ── */
+
+export type LanguagePayload = {
+  language: string;
+  proficiency: "native" | "fluent" | "intermediate" | "basic";
+};
+
+export async function getLanguages() {
+  const res = await fetch(getUrl("profile/languages"), { headers: authHeaders() });
+  if (!res.ok) throw new Error(`GET /profile/languages failed: ${res.status}`);
+  return res.json() as Promise<{ success: boolean; languages: LanguagePayload[] }>;
+}
+
+export async function updateLanguages(languages: LanguagePayload[]) {
+  const res = await fetch(getUrl("profile/languages"), {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ languages }),
+  });
+  if (!res.ok) throw new Error(`POST /profile/languages failed: ${res.status}`);
+  return res.json() as Promise<{ success: boolean; languages: LanguagePayload[] }>;
+}
+
+/* ── Military Service ── */
+
+export type MilitaryPayload = {
+  branch: string;
+  rank: string;
+  role?: string;
+  startMonth: string;
+  startYear: string;
+  endMonth?: string;
+  endYear?: string;
+  description?: string;
+};
+
+export async function getMilitary() {
+  const res = await fetch(getUrl("profile/military"), { headers: authHeaders() });
+  if (!res.ok) throw new Error(`GET /profile/military failed: ${res.status}`);
+  return res.json() as Promise<{ success: boolean; military: MilitaryPayload[] }>;
+}
+
+export async function updateMilitary(military: MilitaryPayload[]) {
+  const res = await fetch(getUrl("profile/military"), {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ military }),
+  });
+  if (!res.ok) throw new Error(`POST /profile/military failed: ${res.status}`);
+  return res.json() as Promise<{ success: boolean; military: MilitaryPayload[] }>;
 }
 
 /* ── Rank ── */

@@ -180,7 +180,7 @@ function Card({ card, index, currentIndex, totalCards }: CardProps) {
 
   return (
     <motion.div
-      className="absolute h-66.25 w-120.75 rounded-[24px] bg-white cursor-pointer overflow-hidden"
+      className="absolute h-66.25 w-120.75 rounded-[24px] bg-white cursor-pointer overflow-hidden pointer-events-none"
       style={{
         backfaceVisibility: 'hidden',
         transformOrigin: 'center center',
@@ -397,7 +397,7 @@ export default function ProjectCarousel() {
       </div>
 
       {/* Controls */}
-      <div className="absolute bottom-10 left-1/2 z-1000 flex -translate-x-1/2 transform items-center gap-6">
+      <div className="absolute bottom-10 left-1/2 z-1000 flex -translate-x-1/2 transform items-center gap-6 pointer-events-auto">
         <motion.button
           onClick={handlePrev}
           className="p-3 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white cursor-pointer hover:bg-white/30"
