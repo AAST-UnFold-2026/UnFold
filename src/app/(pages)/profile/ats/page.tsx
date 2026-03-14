@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useReactToPrint } from "react-to-print";
 import {
   ArrowLeft,
   Download,
@@ -38,6 +39,8 @@ import {
   getLanguages as apiGetLanguages,
   getMilitary as apiGetMilitary,
   getVolunteering as apiGetVolunteering,
+  getProjects as apiGetProjects,
+  updateProjects as apiUpdateProjects,
   VolunteeringPayload,
 } from "@/services/profile.services";
 
@@ -48,6 +51,82 @@ type CertificationEntry = { name: string; organization: string; issueMonth: stri
 type MilitaryEntry = { branch: string; rank: string; role?: string; startMonth: string; startYear: string; endMonth?: string; endYear?: string; description?: string };
 type LanguageEntry = { language: string; proficiency: "native" | "fluent" | "intermediate" | "basic" };
 type VolunteeringEntry = VolunteeringPayload;
+type GitHubProjectEntry = {
+  name: string;
+  description: string;
+  repoUrl: string;
+  deploymentUrl: string;
+  topTechnology: string;
+};
+
+type GitHubFetchDebug = {
+  ok: boolean;
+  step: "input" | "profile-fetch" | "parse-pinned" | "repo-fetch" | "done";
+  message: string;
+  username?: string;
+  hasToken: boolean;
+  profileStatus?: number;
+  pinnedCount?: number;
+  projectsCount?: number;
+  rateLimited?: boolean;
+};
+
+function sanitizeProjects(input: unknown): GitHubProjectEntry[] {
+  if (!Array.isArray(input)) return [];
+
+  return input
+    .map((item) => {
+      const record = (item ?? {}) as Record<string, unknown>;
+      return {
+        name: String(record.name ?? "").trim(),
+        description: String(record.description ?? "").trim(),
+        repoUrl: String(record.repoUrl ?? "").trim(),
+        deploymentUrl: String(record.deploymentUrl ?? "").trim(),
+        topTechnology: String(record.topTechnology ?? "").trim(),
+      };
+    })
+    .filter((project) => project.name.length > 0 && project.repoUrl.length > 0);
+}
+
+function projectsEqual(a: GitHubProjectEntry[], b: GitHubProjectEntry[]): boolean {
+  if (a.length !== b.length) return false;
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function normalizeGitHubInput(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^https?:\/\/(www\.)?(githup|gitub|githb|githbub)\.com\//i, "github.com/")
+    .replace(/^https?:\/\//i, "")
+    .replace(/^www\./i, "")
+    .replace(/\/+$/, "");
+}
+
+function extractGitHubUsername(raw: string): string {
+  const normalized = normalizeGitHubInput(raw);
+  const withoutAt = normalized.replace(/^@/, "");
+
+  if (/^github\.com\//i.test(withoutAt)) {
+    const value = withoutAt.replace(/^github\.com\//i, "").split("/").filter(Boolean)[0] ?? "";
+    return value.replace(/^@/, "").trim();
+  }
+
+  if (/^[a-zA-Z0-9-]+$/.test(withoutAt)) {
+    return withoutAt;
+  }
+
+  const firstPart = withoutAt.split("/").filter(Boolean)[0] ?? "";
+  if (/^[a-zA-Z0-9-]+$/.test(firstPart)) {
+    return firstPart;
+  }
+
+  return "";
+}
+
+function getGitHubProfileUrl(raw: string): string {
+  const username = extractGitHubUsername(raw);
+  return username ? `https://github.com/${username}` : "";
+}
 
 interface ProfileData {
   username: string;
@@ -62,6 +141,7 @@ interface ProfileData {
   github: string;
   skills: string[];
   languages: LanguageEntry[];
+  projects: GitHubProjectEntry[];
   military: MilitaryEntry[];
   education: EducationEntry[];
   experience: ExperienceEntry[];
@@ -97,6 +177,7 @@ function analyzeKeywords(data: ProfileData): { found: string[]; missing: string[
     ...data.experience.flatMap((e) => [e.role, e.description, e.company, ...e.skills]),
     ...data.education.flatMap((e) => [e.degree, e.fieldOfStudy, ...e.skills]),
     ...data.certifications.flatMap((c) => [c.name, c.organization, ...c.skills]),
+    ...data.projects.flatMap((p) => [p.name, p.description, p.topTechnology]),
   ].join(" ").toLowerCase();
 
   // Common ATS power keywords companies look for
@@ -124,6 +205,8 @@ function getAtsTips(data: ProfileData): { type: "success" | "warning" | "tip"; t
   if (data.linkedin) tips.push({ type: "success", text: "LinkedIn URL included — HR teams cross-reference this.", category: "Contact" });
   else tips.push({ type: "warning", text: "Add your LinkedIn URL — 87% of recruiters check LinkedIn profiles.", category: "Contact" });
   if (data.github) tips.push({ type: "success", text: "GitHub profile linked — great for technical credibility.", category: "Contact" });
+  if (data.projects.length > 0) tips.push({ type: "success", text: `${data.projects.length} pinned GitHub projects imported with links and technologies.`, category: "Portfolio" });
+  else if (data.github) tips.push({ type: "warning", text: "No pinned GitHub projects detected. Pin your strongest repos to boost ATS trust.", category: "Portfolio" });
   if (data.location) tips.push({ type: "success", text: "Location specified — helps match with geo-based job filters.", category: "Contact" });
 
   /* ── Summary ── */
@@ -201,7 +284,7 @@ function ClassicTemplate({ data }: { data: ProfileData }) {
           {data.email && <span className="flex items-center gap-1"><Mail size={10} className="inline-block" />{data.email}</span>}
           {data.phone && <><span className="text-gray-400">|</span><span className="flex items-center gap-1"><Phone size={10} className="inline-block" />{data.phone}</span></> }
           {data.linkedin && <><span className="text-gray-400">|</span><a href={data.linkedin.startsWith("http") ? data.linkedin : `https://${data.linkedin}`} className="flex items-center gap-1 underline text-blue-700 hover:text-blue-900"><Linkedin size={10} className="inline-block" />linkedin.com/{data.linkedin.split("/").pop()}</a></> }
-          {data.github && <><span className="text-gray-400">|</span><a href={data.github.startsWith("http") ? data.github : `https://${data.github}`} className="flex items-center gap-1 underline text-blue-700 hover:text-blue-900"><Github size={10} className="inline-block" />github.com/{data.github.split("/").pop()}</a></> }
+          {data.github && <><span className="text-gray-400">|</span><a href={getGitHubProfileUrl(data.github) || "#"} className="flex items-center gap-1 underline text-blue-700 hover:text-blue-900"><Github size={10} className="inline-block" />github.com/{extractGitHubUsername(data.github) || data.github}</a></> }
         </div>
       </div>
 
@@ -274,6 +357,25 @@ function ClassicTemplate({ data }: { data: ProfileData }) {
         <div className="mb-5">
           <h2 className="text-[13px] font-bold uppercase tracking-[0.15em] border-b border-gray-300 pb-1 mb-2">Technical Skills</h2>
           <p className="text-[11px] leading-[1.7] text-gray-700">{data.skills.join("  ·  ")}</p>
+        </div>
+      )}
+
+      {/* Projects */}
+      {data.projects.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-[13px] font-bold uppercase tracking-[0.15em] border-b border-gray-300 pb-1 mb-2">Projects</h2>
+          {data.projects.map((project, i) => (
+            <div key={`${project.repoUrl}-${i}`} className="mb-2.5">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <a href={project.repoUrl} className="text-[11.5px] font-bold text-blue-700 underline">{project.name}</a>
+              </div>
+              {project.description && <p className="mt-0.5 text-[10.5px] leading-[1.5] text-gray-600">{project.description}</p>}
+              {project.topTechnology && <p className="mt-0.5 text-[10px] font-bold text-gray-700">Technologies used: <span className="font-semibold">{project.topTechnology}</span></p>}
+              <div className="mt-0.5 flex items-center gap-2 text-[10px] text-gray-500">
+                {project.deploymentUrl && <><span>•</span><a href={project.deploymentUrl} className="underline">Live Demo</a></>}
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -372,7 +474,7 @@ function ModernTemplate({ data }: { data: ProfileData }) {
           {data.email && <span className="flex items-center gap-1"><Mail size={10} className="inline-block" />{data.email}</span>}
           {data.phone && <><span className="text-gray-300">|</span><span className="flex items-center gap-1"><Phone size={10} className="inline-block" />{data.phone}</span></>}
           {data.linkedin && <><span className="text-gray-300">|</span><a href={data.linkedin.startsWith("http") ? data.linkedin : `https://${data.linkedin}`} className="flex items-center gap-1 underline text-[#6366f1] hover:text-[#4f46e5]"><Linkedin size={10} className="inline-block" />linkedin.com/{data.linkedin.split("/").pop()}</a></>}
-          {data.github && <><span className="text-gray-300">|</span><a href={data.github.startsWith("http") ? data.github : `https://${data.github}`} className="flex items-center gap-1 underline text-[#6366f1] hover:text-[#4f46e5]"><Github size={10} className="inline-block" />github.com/{data.github.split("/").pop()}</a></>}
+          {data.github && <><span className="text-gray-300">|</span><a href={getGitHubProfileUrl(data.github) || "#"} className="flex items-center gap-1 underline text-[#6366f1] hover:text-[#4f46e5]"><Github size={10} className="inline-block" />github.com/{extractGitHubUsername(data.github) || data.github}</a></>}
         </div>
         <div className="h-0.75 w-full bg-linear-to-r from-[#6366f1] to-[#a855f7] rounded-full mt-3" />
       </div>
@@ -455,6 +557,25 @@ function ModernTemplate({ data }: { data: ProfileData }) {
               <span key={s} className="rounded-full border border-[#ddd5ff] bg-[#faf8ff] px-2.5 py-0.75 text-[10px] font-medium text-gray-700">{s}</span>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Projects */}
+      {data.projects.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#6366f1] mb-2.5">Projects</h2>
+          {data.projects.map((project, i) => (
+            <div key={`${project.repoUrl}-${i}`} className="mb-3 pl-3 border-l-2 border-[#e0e0ff]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <a href={project.repoUrl} className="text-[11.5px] font-bold text-[#4f46e5] underline">{project.name}</a>
+              </div>
+              {project.description && <p className="mt-0.5 text-[10.5px] leading-[1.55] text-gray-600">{project.description}</p>}
+              {project.topTechnology && <p className="mt-0.5 text-[9.8px] font-bold text-[#4338ca]">Technologies used: <span className="font-semibold">{project.topTechnology}</span></p>}
+              <div className="mt-1 flex items-center gap-2 text-[9.5px] text-gray-500">
+                {project.deploymentUrl && <><span>•</span><a href={project.deploymentUrl} className="underline text-[#6366f1]">Live Demo</a></>}
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -564,7 +685,7 @@ function MinimalTemplate({ data }: { data: ProfileData }) {
           {data.email && <span className="flex items-center gap-1"><Mail size={9} className="inline-block" />{data.email}</span>}
           {data.phone && <><span className="mx-1 text-gray-300">·</span><span className="flex items-center gap-1"><Phone size={9} className="inline-block" />{data.phone}</span></>}
           {data.linkedin && <><span className="mx-1 text-gray-300">·</span><a href={data.linkedin.startsWith("http") ? data.linkedin : `https://${data.linkedin}`} className="flex items-center gap-1 underline text-gray-600 hover:text-gray-900"><Linkedin size={9} className="inline-block" />linkedin.com/{data.linkedin.split("/").pop()}</a></>}
-          {data.github && <><span className="mx-1 text-gray-300">·</span><a href={data.github.startsWith("http") ? data.github : `https://${data.github}`} className="flex items-center gap-1 underline text-gray-600 hover:text-gray-900"><Github size={9} className="inline-block" />github.com/{data.github.split("/").pop()}</a></>}
+          {data.github && <><span className="mx-1 text-gray-300">·</span><a href={getGitHubProfileUrl(data.github) || "#"} className="flex items-center gap-1 underline text-gray-600 hover:text-gray-900"><Github size={9} className="inline-block" />github.com/{extractGitHubUsername(data.github) || data.github}</a></>}
         </div>
         <div className="h-px w-full bg-gray-200 mt-3" />
       </div>
@@ -627,6 +748,25 @@ function MinimalTemplate({ data }: { data: ProfileData }) {
         <div className="mb-5">
           <h2 className="text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400 mb-2">Technical Skills</h2>
           <p className="text-[10.5px] text-gray-600 leading-[1.8]">{data.skills.join("  ·  ")}</p>
+        </div>
+      )}
+
+      {/* Projects */}
+      {data.projects.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400 mb-2.5">Projects</h2>
+          {data.projects.map((project, i) => (
+            <div key={`${project.repoUrl}-${i}`} className="mb-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <a href={project.repoUrl} className="text-[10.5px] font-medium text-gray-700 underline">{project.name}</a>
+              </div>
+              {project.description && <p className="mt-0.5 text-[9.8px] leading-[1.6] text-gray-500">{project.description}</p>}
+              {project.topTechnology && <p className="mt-0.5 text-[9px] font-bold text-gray-600">Technologies used: <span className="font-semibold">{project.topTechnology}</span></p>}
+              <p className="text-[9px] text-gray-400 mt-0.5">
+                {project.deploymentUrl && <><span className="mx-1.5">·</span><a href={project.deploymentUrl} className="underline">Live Demo</a></>}
+              </p>
+            </div>
+          ))}
         </div>
       )}
 
@@ -728,7 +868,13 @@ export default function ATSResumePage() {
   const printRef = useRef<HTMLDivElement>(null);
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateId>("classic");
   const [loading, setLoading] = useState(true);
+  const [exportingPDF, setExportingPDF] = useState(false);
   const [tipsOpen, setTipsOpen] = useState(true);
+  const [projectsPayloadText, setProjectsPayloadText] = useState("[]");
+  const [projectsSaveStatus, setProjectsSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [projectsSource, setProjectsSource] = useState<"none" | "database" | "github">("none");
+  const [githubDebug, setGithubDebug] = useState<GitHubFetchDebug | null>(null);
+  const latestProjectsRef = useRef<GitHubProjectEntry[]>([]);
   const [profileData, setProfileData] = useState<ProfileData>({
     username: "",
     firstName: "",
@@ -742,6 +888,7 @@ export default function ATSResumePage() {
     github: "",
     skills: [],
     languages: [],
+    projects: [],
     military: [],
     education: [],
     experience: [],
@@ -754,7 +901,7 @@ export default function ATSResumePage() {
     let cancelled = false;
     async function load() {
       try {
-        const [profileRes, skillsRes, eduRes, expRes, certsRes, langRes, milRes, volRes] = await Promise.allSettled([
+        const [profileRes, skillsRes, eduRes, expRes, certsRes, langRes, milRes, volRes, projectsRes] = await Promise.allSettled([
           getProfile(),
           apiGetSkills(),
           apiGetEducation(),
@@ -763,6 +910,7 @@ export default function ATSResumePage() {
           apiGetLanguages(),
           apiGetMilitary(),
           apiGetVolunteering(),
+          apiGetProjects(),
         ]);
         if (cancelled) return;
 
@@ -774,6 +922,14 @@ export default function ATSResumePage() {
         const lg = langRes.status === "fulfilled" ? langRes.value?.languages ?? [] : [];
         const mi = milRes.status === "fulfilled" ? milRes.value?.military ?? [] : [];
         const vo = volRes.status === "fulfilled" ? volRes.value?.volunteering ?? [] : [];
+        const dbProjects = projectsRes.status === "fulfilled"
+          ? sanitizeProjects(projectsRes.value?.projects ?? [])
+          : [];
+
+        if (dbProjects.length > 0) {
+          setProjectsSource("database");
+          setProjectsPayloadText(JSON.stringify(dbProjects, null, 2));
+        }
 
         setProfileData({
           username: p?.username ?? session?.user?.name ?? "",
@@ -788,6 +944,7 @@ export default function ATSResumePage() {
           github: p?.github ?? "",
           skills: sk,
           languages: lg,
+          projects: dbProjects,
           military: mi,
           education: ed,
           experience: ex,
@@ -804,29 +961,160 @@ export default function ATSResumePage() {
     return () => { cancelled = true; };
   }, [session]);
 
-  /* ── PDF export via print ── */
-  function handleExportPDF() {
-    const el = printRef.current;
-    if (!el) return;
+  useEffect(() => {
+    latestProjectsRef.current = profileData.projects;
+  }, [profileData.projects]);
 
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) return;
+  useEffect(() => {
+    let cancelled = false;
 
-    printWindow.document.write(`<!DOCTYPE html>
-<html><head>
-<title>ATS Resume — ${profileData.username || "Resume"}</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; }
-  @page { margin: 0.6in 0.7in; size: A4; }
-  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-</style>
-</head><body>${el.innerHTML}</body></html>`);
-    printWindow.document.close();
-    printWindow.focus();
-    setTimeout(() => { printWindow.print(); printWindow.close(); }, 400);
+    const githubRaw = profileData.github?.trim();
+    if (!githubRaw) {
+      setProfileData((prev) => ({ ...prev, projects: [] }));
+      return;
+    }
+
+    const username = extractGitHubUsername(githubRaw);
+
+    if (!username) {
+      setGithubDebug({
+        ok: false,
+        step: "input",
+        message: "GitHub username could not be parsed from profile field",
+        hasToken: false,
+      });
+      return;
+    }
+
+    async function syncPinnedProjects() {
+      try {
+        const response = await fetch(`/api/github/pinned?username=${encodeURIComponent(username)}&fresh=1`, {
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+
+        const payload = await response.json();
+        if (payload?.debug) {
+          setGithubDebug(payload.debug as GitHubFetchDebug);
+        }
+        const projects = sanitizeProjects(payload?.projects ?? []);
+        if (!cancelled && projects.length > 0) {
+          const hasChanges = !projectsEqual(projects, latestProjectsRef.current);
+
+          setProjectsSource("github");
+          setProjectsPayloadText(JSON.stringify(projects, null, 2));
+
+          if (hasChanges) {
+            setProfileData((prev) => ({ ...prev, projects }));
+
+            // Persist extracted projects automatically for the current user when changed.
+            try {
+              const saveRes = await apiUpdateProjects(projects);
+              const savedProjects = sanitizeProjects(saveRes?.projects ?? projects);
+              if (!cancelled) {
+                setProfileData((prev) => ({ ...prev, projects: savedProjects }));
+                setProjectsPayloadText(JSON.stringify(savedProjects, null, 2));
+                setProjectsSource("database");
+                setProjectsSaveStatus("saved");
+              }
+            } catch {
+              // Keep github data in-memory even if DB save fails.
+            }
+          }
+        }
+      } catch {
+        setGithubDebug({
+          ok: false,
+          step: "repo-fetch",
+          message: "Network error while calling /api/github/pinned",
+          username,
+          hasToken: false,
+        });
+        // ignore github fetch errors and keep resume generation uninterrupted
+      }
+    }
+
+    void syncPinnedProjects();
+
+    const intervalId = window.setInterval(() => {
+      void syncPinnedProjects();
+    }, 60000);
+
+    const onFocus = () => {
+      void syncPinnedProjects();
+    };
+
+    window.addEventListener("focus", onFocus);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [profileData.github]);
+
+  async function handleSaveProjectsToDatabase() {
+    setProjectsSaveStatus("saving");
+    try {
+      const parsed = JSON.parse(projectsPayloadText);
+      const projects = sanitizeProjects(parsed);
+      const response = await apiUpdateProjects(projects);
+      const saved = sanitizeProjects(response?.projects ?? projects);
+      setProfileData((prev) => ({ ...prev, projects: saved }));
+      setProjectsPayloadText(JSON.stringify(saved, null, 2));
+      setProjectsSource("database");
+      setProjectsSaveStatus("saved");
+    } catch {
+      setProjectsSaveStatus("error");
+    }
   }
+
+  /* ── PDF export via react-to-print ── */
+  const handleExportPDF = useReactToPrint({
+    contentRef: printRef,
+    documentTitle: `${`${profileData.firstName || ""} ${profileData.lastName || ""}`.trim() || profileData.username || "Resume"}-ATS-Resume`,
+    pageStyle: `
+      @page { size: A4; margin: 0.6in 0.7in; }
+      @media print {
+        html, body { background: #fff !important; }
+        body {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        #ats-print-root {
+          width: 100% !important;
+          max-width: 100% !important;
+          min-height: auto !important;
+          overflow: visible !important;
+          box-shadow: none !important;
+        }
+        #ats-print-root h2,
+        #ats-print-root h3 {
+          break-after: avoid-page;
+          page-break-after: avoid;
+        }
+        #ats-print-root p,
+        #ats-print-root li {
+          orphans: 3;
+          widows: 3;
+        }
+      }
+    `,
+    preserveAfterPrint: false,
+    onBeforePrint: async () => {
+      setExportingPDF(true);
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+      } catch {
+        // ignore font readiness errors and continue printing
+      }
+    },
+    onAfterPrint: () => {
+      setExportingPDF(false);
+    },
+  });
 
   /* Tips */
   const tips = getAtsTips(profileData);
@@ -878,11 +1166,21 @@ export default function ATSResumePage() {
           </div>
 
           <button
-            onClick={handleExportPDF}
-            className="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-[#7c3aed] to-[#6d28d9] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-500/30"
+            onClick={() => { void handleExportPDF(); }}
+            disabled={exportingPDF}
+            className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition-all ${exportingPDF ? "cursor-not-allowed bg-violet-400" : "bg-linear-to-r from-[#7c3aed] to-[#6d28d9] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-500/30"}`}
           >
-            <Download className="h-4 w-4" />
-            Save as PDF
+            {exportingPDF ? (
+              <>
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/90 border-t-transparent" />
+                Preparing PDF...
+              </>
+            ) : (
+              <>
+                <Download className="h-4 w-4" />
+                Save as PDF
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -1003,6 +1301,74 @@ export default function ATSResumePage() {
                 </div>
               </div>
 
+              {/* Projects API Card */}
+              <div className="rounded-2xl border border-gray-200/60 bg-white p-5 shadow-sm">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-bold text-gray-900">Projects Source</h3>
+                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${projectsSource === "github" ? "bg-blue-50 text-blue-600" : projectsSource === "database" ? "bg-emerald-50 text-emerald-600" : "bg-gray-100 text-gray-500"}`}>
+                    {projectsSource === "github" ? "GitHub Extracted" : projectsSource === "database" ? "Database Saved" : "No Data"}
+                  </span>
+                </div>
+                <p className="text-[11px] text-gray-500 mb-2">
+                  If GitHub extraction fails, paste projects payload below and save directly to your profile database.
+                </p>
+                <p className="text-[10px] text-gray-400 mb-2">
+                  API: <span className="font-semibold">PUT /profile/projects</span>
+                </p>
+                <textarea
+                  value={projectsPayloadText}
+                  onChange={(e) => {
+                    setProjectsPayloadText(e.target.value);
+                    if (projectsSaveStatus !== "idle") setProjectsSaveStatus("idle");
+                  }}
+                  className="h-44 w-full rounded-lg border border-gray-200 bg-gray-50 p-2.5 text-[10px] font-mono text-gray-700 outline-none focus:border-violet-300"
+                  spellCheck={false}
+                />
+                <div className="mt-2.5 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={handleSaveProjectsToDatabase}
+                    disabled={projectsSaveStatus === "saving"}
+                    className={`rounded-lg px-3 py-2 text-[11px] font-semibold text-white ${projectsSaveStatus === "saving" ? "bg-violet-300" : "bg-violet-600 hover:bg-violet-700"}`}
+                  >
+                    {projectsSaveStatus === "saving" ? "Saving..." : "Save Projects To DB"}
+                  </button>
+                  {projectsSaveStatus === "saved" && <span className="text-[10px] text-emerald-600 font-semibold">Saved successfully</span>}
+                  {projectsSaveStatus === "error" && <span className="text-[10px] text-red-500 font-semibold">Invalid JSON or API error</span>}
+                </div>
+                <div className="mt-3 rounded-lg border border-gray-100 bg-gray-50 p-2.5">
+                  <p className="text-[10px] font-semibold text-gray-700 mb-1">Required project object shape:</p>
+                  <pre className="overflow-x-auto text-[9px] leading-4 text-gray-600">{`{
+  "name": "E-Commerce Platform",
+  "description": "Built scalable storefront with auth and payments",
+  "repoUrl": "https://github.com/username/repo",
+  "deploymentUrl": "https://repo.vercel.app",
+  "topTechnology": "Next.js, React, MongoDB, Mongoose, JWT"
+}`}</pre>
+                </div>
+              </div>
+
+              {/* GitHub Debug Card */}
+              <div className="rounded-2xl border border-gray-200/60 bg-white p-5 shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-bold text-gray-900">GitHub Fetch Debug</h3>
+                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${githubDebug?.ok ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"}`}>
+                    {githubDebug?.ok ? "OK" : "Needs Attention"}
+                  </span>
+                </div>
+                <p className="text-[11px] text-gray-500 mb-2">Use this to diagnose why projects didn’t load from GitHub.</p>
+                <div className="rounded-lg border border-gray-100 bg-gray-50 p-2.5 text-[10px] text-gray-600 space-y-1">
+                  <p><span className="font-semibold text-gray-700">Username:</span> {githubDebug?.username || extractGitHubUsername(profileData.github) || "-"}</p>
+                  <p><span className="font-semibold text-gray-700">Step:</span> {githubDebug?.step || "-"}</p>
+                  <p><span className="font-semibold text-gray-700">Message:</span> {githubDebug?.message || "No debug data yet. Refresh ATS page."}</p>
+                  <p><span className="font-semibold text-gray-700">Has Token:</span> {githubDebug?.hasToken ? "Yes" : "No"}</p>
+                  <p><span className="font-semibold text-gray-700">Profile Status:</span> {githubDebug?.profileStatus ?? "-"}</p>
+                  <p><span className="font-semibold text-gray-700">Pinned Count:</span> {githubDebug?.pinnedCount ?? "-"}</p>
+                  <p><span className="font-semibold text-gray-700">Projects Returned:</span> {githubDebug?.projectsCount ?? profileData.projects.length}</p>
+                  <p><span className="font-semibold text-gray-700">Rate Limited:</span> {githubDebug?.rateLimited ? "Yes" : "No"}</p>
+                </div>
+              </div>
+
               {/* Keyword Analysis */}
               <div className="rounded-2xl border border-gray-200/60 bg-white p-5 shadow-sm">
                 <div className="flex items-center gap-2 mb-3">
@@ -1113,6 +1479,7 @@ export default function ATSResumePage() {
                 {/* A4 paper preview */}
                 <div className="flex justify-center bg-gray-100/50 p-8">
                   <div
+                    id="ats-print-root"
                     ref={printRef}
                     className="w-full max-w-[210mm] bg-white shadow-xl"
                     style={{

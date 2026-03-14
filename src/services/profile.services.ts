@@ -296,6 +296,33 @@ export type LanguagePayload = {
   proficiency: "native" | "fluent" | "intermediate" | "basic";
 };
 
+/* ── Projects ── */
+
+export type ProjectPayload = {
+  id?: string | null;
+  name: string;
+  description: string;
+  repoUrl: string;
+  deploymentUrl: string;
+  topTechnology: string;
+};
+
+export async function getProjects() {
+  const res = await fetch(getUrl("profile/projects"), { headers: authHeaders() });
+  if (!res.ok) throw new Error(`GET /profile/projects failed: ${res.status}`);
+  return res.json() as Promise<{ success?: boolean; projects: ProjectPayload[] }>;
+}
+
+export async function updateProjects(projects: ProjectPayload[]) {
+  const res = await fetch(getUrl("profile/projects"), {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify({ projects }),
+  });
+  if (!res.ok) throw new Error(`PUT /profile/projects failed: ${res.status}`);
+  return res.json() as Promise<{ success?: boolean; projects: ProjectPayload[] }>;
+}
+
 export async function getLanguages() {
   const res = await fetch(getUrl("profile/languages"), { headers: authHeaders() });
   if (!res.ok) throw new Error(`GET /profile/languages failed: ${res.status}`);
