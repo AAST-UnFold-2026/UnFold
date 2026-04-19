@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { motion } from "framer-motion";
+import { ShieldAlert, Loader2, ArrowLeft } from "lucide-react";
 
 type ProtectedRouteProps = {
   children: React.ReactNode;
@@ -17,16 +19,26 @@ export function ProtectedRoute({ children, requiredRoles }: ProtectedRouteProps)
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.replace(`/login?callbackUrl=${encodeURIComponent(pathname || "/profile")}`);
+      router.replace(`/login?callbackUrl=${encodeURIComponent(pathname || "/dashboard")}`);
     }
   }, [pathname, router, status]);
 
   if (status === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
-        <div className="rounded-3xl border border-white/10 bg-white/5 px-6 py-4 text-sm font-medium">
-          Loading profile...
-        </div>
+      <div className="flex min-h-screen items-center justify-center bg-[#020008] text-white overflow-hidden relative">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(132,45,255,0.05)_0%,transparent_70%)]" />
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="relative z-10 flex flex-col items-center gap-4"
+        >
+          <div className="p-4 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-3xl shadow-2xl">
+            <Loader2 className="w-8 h-8 text-violet-500 animate-spin" />
+          </div>
+          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
+            Authorizing Session
+          </span>
+        </motion.div>
       </div>
     );
   }
@@ -39,19 +51,31 @@ export function ProtectedRoute({ children, requiredRoles }: ProtectedRouteProps)
     const role = session?.user?.role;
     if (!role || !requiredRoles.includes(role)) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-white">
-          <div className="max-w-md rounded-3xl border border-white/10 bg-white/5 p-8 text-center shadow-2xl shadow-black/30">
-            <h1 className="text-2xl font-bold">Access denied</h1>
-            <p className="mt-3 text-sm text-white/70">
-              Your account does not have permission to open this profile area.
+        <div className="flex min-h-screen items-center justify-center bg-[#020008] px-4 text-white relative overflow-hidden">
+          <div className="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-red-500/5 blur-[120px] rounded-full" />
+          
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="relative z-10 max-w-md w-full rounded-[40px] border border-white/10 bg-white/[0.02] p-12 text-center backdrop-blur-3xl shadow-2xl"
+          >
+            <div className="w-20 h-20 rounded-3xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-8">
+              <ShieldAlert className="w-10 h-10 text-red-400" />
+            </div>
+            
+            <h1 className="text-3xl font-black tracking-tighter mb-4">Access Restricted</h1>
+            <p className="text-slate-400 font-medium leading-relaxed mb-10">
+              Your account does not have the permissions required to view this section of UnFold. Please contact support if you believe this is an error.
             </p>
+            
             <Link
               href="/"
-              className="mt-6 inline-flex rounded-full bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500"
+              className="group inline-flex items-center justify-center gap-3 w-full h-14 rounded-2xl bg-white text-black font-black transition-all hover:bg-slate-100 shadow-[0_10px_30px_rgba(255,255,255,0.1)] active:scale-[0.98]"
             >
-              Back to home
+              <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
+              Return to Home
             </Link>
-          </div>
+          </motion.div>
         </div>
       );
     }

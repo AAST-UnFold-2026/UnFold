@@ -1,321 +1,332 @@
 "use client";
-import React, { ReactNode } from "react";
+
+import React, { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { zodResolver } from "@hookform/resolvers/zod";
-import {registerSchema} from "@/lib/validationSchema/auth.schema";
-import {
-  AlertCircle,
-  ShoppingBag,
-  Star,
-  Eye,
-  EyeOff,
-  UserPlus,
-  Package,
-  Tag,
-  User,
-  Mail,
-  Lock,
-  Phone,
-  LucideIcon,
-} from "lucide-react";
-import { signUpUser } from "@/services/auth.services";
-import { Spinner } from "@/components/ui/spinner";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-type FormFieldProps = {
-  icon?: LucideIcon;
-  error?: string;
-  optional?: boolean;
-  children: ReactNode;
-  label: string;
-};
+import { registerSchema } from "@/lib/validationSchema/auth.schema";
+import { signUpUser, checkEmail } from "@/services/auth.services";
+import { 
+  User, 
+  Building2, 
+  ArrowRight, 
+  ArrowLeft, 
+  Mail, 
+  Lock, 
+  Phone, 
+  GraduationCap, 
+  Briefcase, 
+  CheckCircle2,
+  Loader2,
+  Eye,
+  EyeOff
+} from "lucide-react";
 
+type Role = 'student' | 'company' | null;
 type RegisterFormData = z.infer<typeof registerSchema>;
 
-function FormField({ icon: Icon, error, optional, children, label }: FormFieldProps) {
+const EASE = [0.16, 1, 0.3, 1];
+
+export default function RegisterPage() {
+  const router = useRouter();
+  const [role, setRole] = useState<Role>(null);
+  const [step, setStep] = useState(0);
+  const [showPassword, setShowPassword] = useState(false);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
+
+  const { control, trigger, getValues, handleSubmit, setValue, setError, clearErrors, formState: { errors, isSubmitting } } =
+    useForm<RegisterFormData>({
+      resolver: zodResolver(registerSchema),
+      mode: "all",
+      defaultValues: { name: "", email: "", password: "", rePassword: "", phone: "", role: undefined },
+    });
+
+  const handleEmailBlur = async (email: string) => {
+    if (!email || errors.email) return;
+    const response = await checkEmail(email);
+    if (response.exists) {
+      setError("email", { type: "manual", message: "This email is already registered." });
+    } else {
+      clearErrors("email");
+    }
+  };
+
+  const onSubmit = async (data: RegisterFormData) => {
+    console.log("📤 Submitting registration data:", data);
+    const response = await signUpUser(data);
+    if (response.message === "success") {
+      toast.success(`Welcome to UnFold as a ${data.role}!`);
+      router.push("/login");
+    } else {
+      toast.error(response.message || "Failed to create account.");
+    }
+  };
+
+  const nextStep = async () => {
+    // Only validate fields relevant to Step 0
+    const fieldsToValidate: (keyof RegisterFormData)[] = ["name", "email", "phone"];
+    const isValid = await trigger(fieldsToValidate);
+    if (isValid) setStep(1);
+    else toast.error("Please fix the errors before continuing.");
+  };
+
+  const prevStep = () => {
+    if (step === 0) setRole(null);
+    else setStep(s => s - 1);
+  };
+
   return (
-    <div className="space-y-1.5">
-      <Label className="text-[10px] font-bold tracking-[0.15em] uppercase text-zinc-400 flex items-center gap-1.5">
-        {Icon && <Icon size={11} className="text-zinc-400" />}
-        {label}
-        {optional && (
-          <span className="text-zinc-400 font-normal normal-case tracking-normal text-[10px] opacity-60">
-            (optional)
-          </span>
-        )}
-      </Label>
-      {children}
-      {error && (
-        <p className="text-[11px] text-red-500 flex items-center gap-1.5 font-medium">
-          <AlertCircle size={11} />
-          {error}
-        </p>
-      )}
+    <div className="relative min-h-screen w-full bg-[#020008] flex items-center justify-center p-6 overflow-hidden">
+      {/* ── Background Elements ── */}
+      <div className="absolute inset-0 z-0">
+        <div className="absolute top-[-10%] right-[-10%] w-[800px] h-[800px] bg-violet-600/10 blur-[160px] rounded-full opacity-50" />
+        <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-cyan-500/10 blur-[140px] rounded-full opacity-30" />
+        <div 
+          className="absolute inset-0 opacity-[0.02]"
+          style={{ 
+            backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+            backgroundSize: '40px 40px' 
+          }}
+        />
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1, ease: EASE }}
+        className="relative z-10 w-full max-w-4xl"
+      >
+        {/* Navigation / Header */}
+        <div className="flex items-center justify-between mb-12">
+          <button 
+            onClick={prevStep}
+            className={`group flex items-center gap-3 text-slate-500 hover:text-white transition-all ${!role && 'opacity-0 pointer-events-none'}`}
+          >
+            <div className="p-2 rounded-full bg-white/5 border border-white/10 group-hover:border-white/20 transition-all">
+              <ArrowLeft size={16} />
+            </div>
+            <span className="text-[10px] font-black uppercase tracking-[0.3em]">Back</span>
+          </button>
+          
+          {role && (
+            <div className="flex gap-2">
+              {[0, 1].map(i => (
+                <div key={i} className={`h-1 rounded-full transition-all duration-500 ${i === step ? 'w-8 bg-violet-500' : 'w-2 bg-white/10'}`} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        <AnimatePresence mode="wait">
+          {!role ? (
+            <motion.div
+              key="role-selection"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.05 }}
+              transition={{ duration: 0.6, ease: EASE }}
+              className="grid grid-cols-1 md:grid-cols-2 gap-8"
+            >
+              <RoleCard 
+                title="I'm a Student"
+                description="Explore tasks, build a verified portfolio, and get mentored by industry experts."
+                icon={<User size={32} />}
+                onClick={() => { setRole('student'); setValue('role', 'student'); }}
+                accent="violet"
+              />
+              <RoleCard 
+                title="I'm a Company"
+                description="Post micro-internships, discover elite talent, and scale your productivity."
+                icon={<Building2 size={32} />}
+                onClick={() => { setRole('company'); setValue('role', 'company'); }}
+                accent="cyan"
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`${role}-step-${step}`}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.6, ease: EASE }}
+              className="max-w-md mx-auto w-full"
+            >
+              <div className="relative p-10 rounded-[40px] bg-white/[0.03] border border-white/10 backdrop-blur-3xl shadow-2xl overflow-hidden">
+                <div className="mb-10 text-center">
+                  <h2 className="text-3xl font-black text-white tracking-tighter mb-2">
+                    {step === 0 ? "Account Profile" : "Secure Password"}
+                  </h2>
+                  <p className="text-slate-400 font-medium text-sm">
+                    {step === 0 ? `Setting up your ${role} access.` : "Define a secure password for your account."}
+                  </p>
+                </div>
+
+                <form onSubmit={step === 0 ? (e) => { e.preventDefault(); nextStep(); } : handleSubmit(onSubmit)} className="space-y-6">
+                  {step === 0 ? (
+                    <>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-1">
+                          {role === 'company' ? 'Company Name' : 'Full Name'}
+                        </label>
+                        <Controller
+                          name="name"
+                          control={control}
+                          render={({ field }) => (
+                            <Input 
+                              {...field} 
+                              placeholder={role === 'company' ? 'e.g. UnFold Inc' : 'John Doe'} 
+                              className="h-14 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-700 rounded-2xl focus-visible:ring-violet-500/50" 
+                            />
+                          )}
+                        />
+                        {errors.name && <p className="text-[10px] text-red-400 font-bold ml-1">{errors.name.message}</p>}
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-1">Email Address</label>
+                        <Controller
+                          name="email"
+                          control={control}
+                          render={({ field }) => (
+                            <Input 
+                              {...field} 
+                              type="email" 
+                              placeholder="you@example.com" 
+                              className="h-14 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-700 rounded-2xl focus-visible:ring-violet-500/50" 
+                              onBlur={(e) => {
+                                field.onBlur();
+                                handleEmailBlur(e.target.value);
+                              }}
+                            />
+                          )}
+                        />
+                        {errors.email && <p className="text-[10px] text-red-400 font-bold ml-1">{errors.email.message}</p>}
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-1">Phone Number</label>
+                        <Controller
+                          name="phone"
+                          control={control}
+                          render={({ field }) => (
+                            <Input {...field} placeholder="+20 10 1234 5678" className="h-14 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-700 rounded-2xl focus-visible:ring-violet-500/50" />
+                          )}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-1">Password</label>
+                        <div className="relative group/input">
+                          <Controller
+                            name="password"
+                            control={control}
+                            render={({ field }) => (
+                              <Input {...field} type={showPassword ? "text" : "password"} placeholder="••••••••" className="h-14 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-700 rounded-2xl focus-visible:ring-violet-500/50" />
+                            )}
+                          />
+                          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600">
+                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                          </button>
+                        </div>
+                        {errors.password && <p className="text-[10px] text-red-400 font-bold ml-1">{errors.password.message}</p>}
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-1">Confirm Password</label>
+                        <Controller
+                          name="rePassword"
+                          control={control}
+                          render={({ field }) => (
+                            <Input {...field} type={showPassword ? "text" : "password"} placeholder="••••••••" className="h-14 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-700 rounded-2xl focus-visible:ring-violet-500/50" />
+                          )}
+                        />
+                        {errors.rePassword && <p className="text-[10px] text-red-400 font-bold ml-1">{errors.rePassword.message}</p>}
+                      </div>
+
+                      {/* Prototype Visual Hint (Student specific) */}
+                      {role === 'student' && (
+                        <div className="p-4 rounded-2xl bg-violet-500/5 border border-violet-500/10 flex items-start gap-3 mt-4">
+                          <GraduationCap className="text-violet-400 mt-0.5 shrink-0" size={16} />
+                          <p className="text-[11px] text-slate-400 leading-relaxed">
+                            Academic details and skill sets will be requested upon your first task application to optimize ATS extraction.
+                          </p>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full h-14 bg-white hover:bg-slate-100 text-black font-black rounded-2xl transition-all flex items-center justify-center gap-2 shadow-[0_10px_40px_rgba(255,255,255,0.1)] active:scale-[0.98] mt-8"
+                  >
+                    {isSubmitting ? <Loader2 size={20} className="animate-spin" /> : (
+                      <>
+                        {step === 0 ? "Next Step" : "Initialize Account"}
+                        <ArrowRight size={20} />
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="mt-12 text-center">
+          <p className="text-slate-500 text-sm font-medium">
+            Already have an account?{" "}
+            <Link href="/login" className="text-white font-black hover:underline underline-offset-4">
+              Sign In
+            </Link>
+          </p>
+        </div>
+      </motion.div>
     </div>
   );
 }
 
-export default function Register() {
-  const router = useRouter();
-const {
-  control,
-  handleSubmit,
-  formState: { errors, isSubmitting },
-} = useForm<RegisterFormData>({
-    resolver: zodResolver(registerSchema),
-    mode:"all",
-    defaultValues: { name: "", email: "", password: "", rePassword: "", phone: "" },
-  });
-
-  const [showPassword, setShowPassword] = React.useState(false);
-
-  const togglePasswordVisibility = () => {
-    setShowPassword((prev) => !prev);
-  };
-
-  const onSubmit = async (data: RegisterFormData) => {
-    console.log("Form Submitted", data);
-    const response = await signUpUser(data);
-    console.log("API Response:", response);
-    if (response.message ==="success") {
-      toast.success("Account created successfully!");
-      router.push("/login");
-    } else {
-      toast.error("Failed to create account. Please try again.");
-    }
-  };
-
-  const inputClass = (hasError: boolean) =>
-    `bg-zinc-50 border text-zinc-900 placeholder:text-zinc-400 rounded-lg h-11 px-4 text-sm font-medium transition-all duration-200 focus:ring-2 focus:ring-black/8 focus:border-zinc-400 focus-visible:ring-black/8 focus-visible:ring-offset-0 ${
-      hasError
-        ? "border-red-300 bg-red-50/60 focus:border-red-400"
-        : "border-zinc-200 hover:border-zinc-300"
-    }`;
+function RoleCard({ title, description, icon, onClick, accent }: { 
+  title: string; 
+  description: string; 
+  icon: React.ReactNode; 
+  onClick: () => void;
+  accent: 'violet' | 'cyan';
+}) {
+  const accentColor = accent === 'violet' ? 'text-violet-400' : 'text-cyan-400';
+  const accentBg = accent === 'violet' ? 'bg-violet-500/10' : 'bg-cyan-500/10';
+  const accentBorder = accent === 'violet' ? 'hover:border-violet-500/30' : 'hover:border-cyan-500/30';
+  const accentGlow = accent === 'violet' ? 'bg-violet-600/10' : 'bg-cyan-600/10';
 
   return (
-    <>
-
-      <div className="font-dm min-h-screen bg-zinc-100 flex items-center justify-center p-4">
-        <div className="w-full max-w-5xl flex rounded-3xl overflow-hidden shadow-2xl shadow-black/20">
-
-          {/* ── LEFT PANEL ── */}
-          <div className="hidden lg:flex flex-col w-105 shrink-0 bg-black relative overflow-hidden">
-            {/* Grid texture */}
-            <div
-              className="absolute inset-0 opacity-[0.04]"
-              style={{
-                backgroundImage:
-                  "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
-                backgroundSize: "32px 32px",
-              }}
-            />
-
-            {/* Glow orb */}
-            <div className="absolute -top-24 -left-24 w-80 h-80 bg-white/5 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 right-0 w-64 h-64 bg-white/3 rounded-full blur-3xl" />
-
-            {/* Logo area */}
-            <div className="relative z-10 px-10 pt-12">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-lg">
-                  <ShoppingBag size={20} className="text-black" />
-                </div>
-                <div>
-                  <p className="font-playfair text-white text-xl font-black tracking-tight leading-none">
-                    ShopMart
-                  </p>
-                  <p className="text-white/30 text-[10px] tracking-[0.2em] uppercase font-medium">
-                    Premium Commerce
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Main copy */}
-            <div className="relative z-10 px-10 mt-auto mb-10">
-              <div className="mb-6">
-                <div className="inline-flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-3 py-1 mb-5">
-                  <Star size={10} className="text-white/60 fill-white/40" />
-                  <span className="text-[10px] tracking-[0.18em] uppercase text-white/50 font-semibold">
-                    Trusted by 2M+ shoppers
-                  </span>
-                </div>
-                <h2 className="font-playfair text-white text-4xl font-black leading-[1.05] tracking-tight mb-4">
-                  Shop the World&apos;s
-                  <br />
-                  <span className="italic text-white/50">Finest</span> Brands.
-                </h2>
-                <p className="text-white/40 text-sm leading-relaxed font-light">
-                  Exclusive deals, curated collections, and a seamless checkout experience — all in one place.
-                </p>
-              </div>
-
-              {/* Feature pills */}
-              <div className="flex flex-col gap-2.5">
-                {[
-                  { icon: Package, text: "Free shipping on orders over $50" },
-                  { icon: Tag, text: "Members-only exclusive discounts" },
-                  { icon: Star, text: "Earn points on every purchase" },
-                ].map(({ icon: Icon, text }) => (
-                  <div key={text} className="flex items-center gap-3">
-                    <div className="w-6 h-6 bg-white/10 rounded-lg flex items-center justify-center shrink-0">
-                      <Icon size={12} className="text-white/60" />
-                    </div>
-                    <span className="text-white/50 text-xs font-medium">{text}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Bottom marquee */}
-            <div className="relative z-10 border-t border-white/10 py-3 overflow-hidden">
-              <div className="marquee-track text-white/20 text-[10px] font-bold tracking-[0.2em] uppercase">
-                {["Free Returns", "Secure Checkout", "24/7 Support", "New Arrivals Daily", "Members Rewards", "Free Returns", "Secure Checkout", "24/7 Support", "New Arrivals Daily", "Members Rewards"].map((t, i) => (
-                  <span key={i} className="shrink-0">{t} &nbsp;·&nbsp;</span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* ── RIGHT PANEL ── */}
-          <div className="flex-1 bg-white flex flex-col justify-center px-10 py-12">
-
-            {/* Mobile logo */}
-            <div className="flex lg:hidden items-center gap-2.5 mb-8">
-              <div className="w-9 h-9 bg-black rounded-xl flex items-center justify-center">
-                <ShoppingBag size={17} className="text-white" />
-              </div>
-              <p className="font-playfair text-black text-lg font-black tracking-tight">ShopMart</p>
-            </div>
-
-            {/* Heading */}
-            <div className="mb-8">
-              <h1 className="font-playfair text-3xl font-black text-black tracking-tight leading-tight mb-1">
-                Create Your Account
-              </h1>
-              <p className="text-zinc-400 text-sm font-light">
-                Join millions of happy shoppers today.
-              </p>
-            </div>
-
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <Controller
-                name="name"
-                control={control}
-                render={({ field }) => (
-                  <FormField label="Full Name" icon={User} error={errors.name?.message}>
-                    <Input {...field} placeholder="John Doe" className={inputClass(!!errors.name)} />
-                  </FormField>
-                )}
-              />
-
-              <Controller
-                name="email"
-                control={control}
-                render={({ field }) => (
-                  <FormField label="Email" icon={Mail} error={errors.email?.message}>
-                    <Input {...field} type="email" placeholder="you@example.com" className={inputClass(!!errors.email)} />
-                  </FormField>
-                )}
-              />
-
-              <div className="grid grid-cols-2 gap-3">
-                <Controller
-                  name="password"
-                  control={control}
-                  render={({ field }) => (
-                    <FormField label="Password" icon={Lock} error={errors.password?.message}>
-                      <div className="relative">
-                        <Input
-                          {...field}
-                          type={showPassword ? "text" : "password"}
-                          placeholder="Min. 6 chars"
-                          className={inputClass(!!errors.password)}
-                        />
-                        <button
-                          type="button"
-                          onClick={togglePasswordVisibility}
-                          className="absolute inset-y-0 right-3 flex items-center text-zinc-400 hover:text-zinc-600"
-                        >
-                          {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                        </button>
-                      </div>
-                    </FormField>
-                  )}
-                />
-
-                <Controller
-                  name="rePassword"
-                  control={control}
-                  render={({ field }) => (
-                    <FormField label="Confirm" icon={Lock} error={errors.rePassword?.message}>
-                      <div className="relative">
-                        <Input
-                          {...field}
-                          type={showPassword ? "text" : "password"}
-                          placeholder="Repeat"
-                          className={inputClass(!!errors.rePassword)}
-                        />
-                        <button
-                          type="button"
-                          onClick={togglePasswordVisibility}
-                          className="absolute inset-y-0 right-3 flex items-center text-zinc-400 hover:text-zinc-600"
-                        >
-                          {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                        </button>
-                      </div>
-                    </FormField>
-                  )}
-                />
-              </div>
-
-              <Controller
-                name="phone"
-                control={control}
-                render={({ field }) => (
-                  <FormField label="Phone" icon={Phone} error={errors.phone?.message} optional>
-                    <Input {...field} type="tel"placeholder="+20 10 1234 5678" className={inputClass(!!errors.phone)} />
-                  </FormField>
-                )}
-              />
-
-              <div className="pt-1">
-                <Button
-                  type="submit"
-                  className="w-full h-12 bg-black hover:bg-zinc-800 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.18)] active:translate-y-0 tracking-wide"
-                >
-                  {isSubmitting ? <Spinner size={15} /> : null}
-                  <UserPlus size={15} />
-                  Create Account
-                </Button>
-              </div>
-
-              <p className="text-center text-xs text-zinc-400 pt-0.5">
-                Already have an account?{" "}
-                <Link href="/login" className="text-black font-semibold hover:underline transition-colors">
-                  Sign in
-                </Link>
-              </p>
-            </form>
-
-            {/* Trust badges */}
-            <div className="mt-8 pt-6 border-t border-zinc-100 flex items-center justify-center gap-6">
-              {["SSL Secured", "Privacy Protected", "No Spam"].map((t) => (
-                <div key={t} className="flex items-center gap-1.5">
-                  <div className="w-1.5 h-1.5 rounded-full bg-zinc-300" />
-                  <span className="text-[10px] text-zinc-400 font-medium tracking-wide">{t}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
+    <motion.button
+      whileHover={{ y: -8 }}
+      onClick={onClick}
+      className={`relative p-12 rounded-[48px] bg-white/[0.03] border border-white/10 ${accentBorder} backdrop-blur-3xl shadow-2xl transition-all text-left group overflow-hidden`}
+    >
+      <div className={`absolute -top-24 -right-24 w-64 h-64 ${accentGlow} blur-[80px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity`} />
+      
+      <div className="relative z-10 space-y-8">
+        <div className={`p-5 rounded-2xl ${accentBg} ${accentColor} w-fit shadow-[inset_0_0_20px_rgba(255,255,255,0.02)] group-hover:scale-110 transition-transform duration-500`}>
+          {icon}
+        </div>
+        <div className="space-y-4">
+          <h3 className="text-3xl font-black text-white tracking-tighter group-hover:translate-x-1 transition-transform">
+            {title}
+          </h3>
+          <p className="text-slate-400 font-medium leading-relaxed">
+            {description}
+          </p>
+        </div>
+        <div className={`flex items-center gap-2 font-black text-xs uppercase tracking-[0.2em] ${accentColor} opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-1`}>
+          Select Path <ArrowRight size={14} />
         </div>
       </div>
-    </>
+    </motion.button>
   );
 }

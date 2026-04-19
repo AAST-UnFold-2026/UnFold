@@ -26,6 +26,7 @@ import {
   Building2,
   Route,
   Calendar,
+  LayoutGrid,
 } from 'lucide-react';
 import { useSession, signOut } from "next-auth/react";
 import React, { useState, useContext, useEffect, useRef, useMemo } from 'react';
@@ -250,14 +251,36 @@ export default function Navbar() {
     { href: '/contact', label: 'Contact Us' },
   ];
 
-  const categoryLinks = [
-    { href: '/categories/tech', label: 'Tech' },
-    { href: '/categories/design', label: 'Design' },
-    { href: '/categories/business', label: 'Business' },
-  ];
+
 
   const authMenuItems = [
-    { href: '/settings', label: 'Settings', sub: 'Preferences & more', icon: Settings, bg: 'bg-amber-50', hbg: 'hover:bg-amber-100', color: 'text-amber-500' },
+    { 
+      href: session?.user?.role === 'company' ? '/company/dashboard' : '/dashboard', 
+      label: 'Dashboard', 
+      sub: 'Your command center', 
+      icon: LayoutGrid, 
+      bg: 'bg-cyan-50', 
+      hbg: 'hover:bg-cyan-100', 
+      color: 'text-cyan-500' 
+    },
+    { 
+      href: session?.user?.role === 'company' ? '/company/profile' : '/profile', 
+      label: session?.user?.role === 'company' ? 'Company Profile' : 'My Profile', 
+      sub: session?.user?.role === 'company' ? 'View corporate page' : 'View your portfolio', 
+      icon: session?.user?.role === 'company' ? Building2 : User, 
+      bg: 'bg-violet-50', 
+      hbg: 'hover:bg-violet-100', 
+      color: 'text-violet-500' 
+    },
+    { 
+      href: '/settings', 
+      label: 'Settings', 
+      sub: 'Preferences & more', 
+      icon: Settings, 
+      bg: 'bg-amber-50', 
+      hbg: 'hover:bg-amber-100', 
+      color: 'text-amber-500' 
+    },
   ];
 
   const guestMenuItems = [
@@ -306,26 +329,26 @@ export default function Navbar() {
           position: relative;
           display: inline-flex;
           align-items: center;
-          padding: 7px 16px;
+          padding: 8px 20px;
           border-radius: 999px;
           font-family: 'Inter', sans-serif;
-          font-size: 14.5px;
-          font-weight: 500;
-          color: rgba(255,255,255,0.68);
+          font-size: 14px;
+          font-weight: 700;
+          color: rgba(255,255,255,0.5);
           text-decoration: none;
           white-space: nowrap;
-          transition: color .18s ease, background .2s ease;
+          transition: all .4s cubic-bezier(.16,1,.3,1);
           letter-spacing: -0.01em;
         }
         .pill-link:hover {
-          color: rgba(255,255,255,0.96);
-          background: rgba(255,255,255,0.09);
+          color: #ffffff;
+          background: rgba(255,255,255,0.05);
         }
         .pill-link.active {
           color: #ffffff;
-          font-weight: 600;
-          background: rgba(132,45,255,0.22);
-          box-shadow: inset 0 1px 0 rgba(199,159,255,0.18), 0 0 12px rgba(132,45,255,0.18);
+          background: rgba(132,45,255,0.1);
+          border: 1px solid rgba(132,45,255,0.2);
+          box-shadow: 0 0 20px rgba(132,45,255,0.1);
         }
 
         @keyframes dropIn {
@@ -399,9 +422,16 @@ export default function Navbar() {
             </motion.div>
 
             <motion.span
-              style={{ fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: '20px', color: '#C79FFF', letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}
-              whileHover={{ color: '#ffffff', textShadow: '0 0 18px rgba(199,159,255,0.65)' }}
-              transition={{ duration: 0.18 }}
+              style={{ 
+                fontFamily: 'Inter, sans-serif', 
+                fontWeight: 900, 
+                fontSize: '24px', 
+                color: '#ffffff', 
+                letterSpacing: '-0.05em', 
+                whiteSpace: 'nowrap' 
+              }}
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             >
               UNFOLD
             </motion.span>
@@ -693,40 +723,7 @@ export default function Navbar() {
                     </motion.div>
                   ))}
                 </div>
-                <div className="h-px my-2 mx-3" style={{ background: 'rgba(255,255,255,0.06)' }} />
-                <div className="px-3 py-1">
-                  <div className="flex items-center gap-2 px-3 py-2">
-                    <Grid3x3 size={12} style={{ color: 'rgba(199,159,255,0.38)' }} />
-                    <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.18)' }}>Categories</p>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 px-3">
-                    {categoryLinks.map(({ href, label }) => (
-                      <Link
-                        key={href}
-                        href={href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="rounded-xl py-2.5 text-center"
-                        style={{ background: 'rgba(132,45,255,0.1)', border: '1px solid rgba(132,45,255,0.15)', color: 'rgba(255,255,255,0.62)', fontSize: '11px', fontWeight: 500, textDecoration: 'none' }}
-                      >
-                        {label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-                <div className="px-3 py-1">
-                  <div className="flex items-center gap-2 px-3 py-2">
-                    <Tag size={12} style={{ color: 'rgba(199,159,255,0.38)' }} />
-                    <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.18)' }}>Brands</p>
-                  </div>
-                  <Link
-                    href="/brands"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block mx-3 rounded-xl py-3 text-center"
-                    style={{ background: 'rgba(132,45,255,0.1)', border: '1px solid rgba(132,45,255,0.15)', color: 'rgba(255,255,255,0.62)', fontSize: '13px', fontWeight: 500, textDecoration: 'none' }}
-                  >
-                    Browse All Brands
-                  </Link>
-                </div>
+
                 {!isLoggedIn && (
                   <>
                     <div className="h-px my-2 mx-3" style={{ background: 'rgba(255,255,255,0.06)' }} />

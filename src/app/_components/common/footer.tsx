@@ -72,14 +72,14 @@ export default function UnfoldFooter() {
   };
 
   return (
-    <footer className="relative w-full bg-[#020008] border-t border-white/5 pt-24 pb-12 overflow-hidden">
+    <footer className="relative w-full bg-[#020008] border-t border-white/5 pt-16 pb-8 overflow-hidden">
       {/* Background Accents */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-violet-600/5 blur-[120px] pointer-events-none" />
       <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-blue-500/5 blur-[100px] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6">
         {/* Top Section: Brand + Newsletter */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-12">
           <div className="lg:col-span-4 space-y-8">
             <Link href="/" className="inline-block">
               <span className="text-3xl font-black tracking-tighter text-white">UNFOLD</span>
@@ -104,42 +104,53 @@ export default function UnfoldFooter() {
           <div className="lg:col-span-1" />
 
           <div className="lg:col-span-7">
-            <div className="relative p-8 rounded-3xl bg-white/5 border border-white/10 overflow-hidden group">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <Send className="w-24 h-24 -rotate-12" />
-              </div>
+            <div className="relative p-10 rounded-[32px] bg-white/[0.03] border border-white/10 overflow-hidden group shadow-2xl backdrop-blur-xl">
+              {/* Internal Glow */}
+              <div className="absolute -top-24 -right-24 w-64 h-64 bg-violet-600/10 blur-[80px] rounded-full" />
               
-              <div className="relative z-10 space-y-6">
-                <h3 className="text-2xl font-bold text-white">Subscribe to our newsletter</h3>
-                <p className="text-slate-400">Get the latest tasks, internships, and career tips delivered to your inbox.</p>
+              <div className="relative z-10 space-y-8">
+                <div className="space-y-3">
+                  <h3 className="text-3xl md:text-4xl font-black text-white tracking-tighter leading-tight">
+                    Stay ahead of the <span className="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">curve.</span>
+                  </h3>
+                  <p className="text-slate-400 text-lg font-medium leading-relaxed max-w-xl">
+                    Get the latest tasks, industry insights, and career-accelerating tips delivered to your inbox weekly.
+                  </p>
+                </div>
                 
-                <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3">
-                  <Input 
-                    type="email"
-                    placeholder="Enter your email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="h-12 bg-white/5 border-white/10 text-white placeholder:text-slate-500 rounded-xl focus-visible:ring-violet-500 focus-visible:border-violet-500 transition-all"
-                  />
+                <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-4">
+                  <div className="relative flex-1 group/input">
+                    <Input 
+                      type="email"
+                      placeholder="Enter your email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="h-14 bg-white/[0.05] border-white/10 text-white placeholder:text-slate-600 rounded-2xl focus-visible:ring-violet-500 focus-visible:border-violet-500 transition-all pl-5 text-lg font-medium"
+                    />
+                    <div className="absolute inset-0 rounded-2xl border border-violet-500/0 group-focus-within/input:border-violet-500/30 transition-colors pointer-events-none" />
+                  </div>
                   <Button 
                     type="submit" 
                     disabled={isSubmitting}
-                    className="h-12 px-8 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-xl transition-all flex items-center gap-2 shrink-0"
+                    className="h-14 px-10 bg-white hover:bg-slate-100 text-black font-black rounded-2xl transition-all flex items-center gap-2 shrink-0 shadow-[0_10px_30px_rgba(255,255,255,0.1)] active:scale-95"
                   >
-                    {isSubmitting ? 'Subscribing...' : 'Subscribe'}
-                    {!isSubmitting && <ArrowRight className="w-4 h-4" />}
+                    {isSubmitting ? 'Subscribing...' : 'Join Now'}
+                    {!isSubmitting && <ArrowRight className="w-5 h-5" />}
                   </Button>
                 </form>
+
+                <p className="text-[10px] text-slate-600 font-bold uppercase tracking-[0.2em]">
+                  No spam. Just value. Unsubscribe anytime.
+                </p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Middle Section: Links */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-12 py-16 border-y border-white/5">
           {FOOTER_LINKS.map((column) => (
-            <div key={column.title} className="space-y-6">
-              <h4 className="text-sm font-bold uppercase tracking-[0.2em] text-violet-400/80">
+            <div key={column.title} className="space-y-8">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40">
                 {column.title}
               </h4>
               <ul className="space-y-4">
@@ -147,7 +158,7 @@ export default function UnfoldFooter() {
                   <li key={link.label}>
                     <Link 
                       href={link.href}
-                      className="text-slate-400 hover:text-white transition-colors duration-200 inline-block"
+                      className="text-slate-500 hover:text-white transition-all duration-300 inline-block text-sm font-medium hover:translate-x-1"
                     >
                       {link.label}
                     </Link>
@@ -159,7 +170,7 @@ export default function UnfoldFooter() {
         </div>
 
         {/* Bottom Section: Copyright + Legal */}
-        <div className="pt-12 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-slate-500">
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-slate-500">
           <p>© 2026 Unfold. All rights reserved.</p>
           <div className="flex flex-wrap justify-center gap-8">
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>

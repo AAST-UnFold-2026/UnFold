@@ -44,9 +44,9 @@ export default function HowItWorks() {
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                className="text-violet-500 font-bold uppercase tracking-[0.2em] text-xs"
+                className="text-violet-500 font-black uppercase tracking-[0.3em] text-[10px]"
               >
-                How it works?
+                The Process
               </motion.div>
               
               <AnimatePresence mode="wait">
@@ -55,43 +55,43 @@ export default function HowItWorks() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                   className="space-y-6"
                 >
-                  <h2 className="text-4xl md:text-5xl font-black text-white leading-tight">
+                  <h2 className="text-5xl md:text-6xl font-black text-white tracking-tighter leading-[0.95]">
                     {STEPS[currentStep].title}
                   </h2>
-                  <p className="text-slate-400 text-lg leading-relaxed max-w-xl">
+                  <p className="text-slate-400 text-lg font-medium leading-relaxed max-w-xl">
                     {STEPS[currentStep].description}
                   </p>
                 </motion.div>
               </AnimatePresence>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-6 pt-4">
-              <button className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white text-black font-black hover:bg-slate-100 transition-all flex items-center justify-center gap-2 group">
-                Get Started Now
+            <div className="flex flex-col sm:flex-row items-center gap-6 pt-6">
+              <button className="w-full sm:w-auto px-10 py-5 rounded-2xl bg-white text-black font-black hover:bg-slate-100 transition-all flex items-center justify-center gap-3 group shadow-[0_10px_40px_rgba(255,255,255,0.1)]">
+                Get Started
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </button>
               
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 p-2 rounded-2xl bg-white/[0.03] border border-white/5 backdrop-blur-xl">
                 <button 
                   onClick={prevStep}
-                  className="p-3 rounded-full border border-white/10 hover:bg-white/5 text-white transition-all"
+                  className="p-3 rounded-xl border border-white/10 hover:bg-white/10 text-white transition-all active:scale-95"
                 >
                   <ChevronLeft size={20} />
                 </button>
-                <div className="flex gap-2">
+                <div className="flex gap-2 px-2">
                   {STEPS.map((_, i) => (
                     <div 
                       key={i}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${i === currentStep ? 'w-8 bg-violet-500' : 'w-2 bg-white/20'}`}
+                      className={`h-1.5 rounded-full transition-all duration-500 ${i === currentStep ? 'w-10 bg-violet-500' : 'w-2 bg-white/10'}`}
                     />
                   ))}
                 </div>
                 <button 
                   onClick={nextStep}
-                  className="p-3 rounded-full border border-white/10 hover:bg-white/5 text-white transition-all"
+                  className="p-3 rounded-xl border border-white/10 hover:bg-white/10 text-white transition-all active:scale-95"
                 >
                   <ChevronRight size={20} />
                 </button>
@@ -104,11 +104,11 @@ export default function HowItWorks() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentStep}
-                initial={{ opacity: 0, scale: 0.95, rotateY: -10 }}
-                animate={{ opacity: 1, scale: 1, rotateY: 0 }}
-                exit={{ opacity: 0, scale: 1.05, rotateY: 10 }}
-                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                className="relative aspect-video lg:aspect-square w-full rounded-[40px] overflow-hidden border border-white/10 shadow-2xl"
+                initial={{ opacity: 0, scale: 0.9, rotateY: -15, filter: 'blur(10px)' }}
+                animate={{ opacity: 1, scale: 1, rotateY: 0, filter: 'blur(0px)' }}
+                exit={{ opacity: 0, scale: 1.1, rotateY: 15, filter: 'blur(10px)' }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className="relative aspect-square w-full rounded-[48px] overflow-hidden border border-white/10 shadow-[0_40px_100px_rgba(0,0,0,0.8)]"
               >
                 <Image
                   src={STEPS[currentStep].image}
@@ -116,29 +116,29 @@ export default function HowItWorks() {
                   fill
                   className="object-cover"
                 />
-                <div className="absolute inset-0 bg-linear-to-tr from-violet-600/20 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-tr from-violet-600/30 via-transparent to-cyan-500/10" />
                 
                 {/* Floating Badge */}
                 <motion.div
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.4 }}
-                  className="absolute bottom-8 right-8 p-4 rounded-2xl bg-black/60 backdrop-blur-xl border border-white/20 flex items-center gap-4"
+                  initial={{ opacity: 0, scale: 0.8, y: 20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ delay: 0.6, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute bottom-10 right-10 p-5 rounded-[24px] bg-black/60 backdrop-blur-2xl border border-white/20 flex items-center gap-5 shadow-2xl"
                 >
-                  <div className="p-2 rounded-lg bg-violet-500/20 text-violet-400">
+                  <div className="p-3 rounded-xl bg-violet-500/20 text-violet-400 shadow-[inset_0_0_12px_rgba(132,45,255,0.4)]">
                     {STEPS[currentStep].icon}
                   </div>
                   <div className="text-left">
-                    <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Step {currentStep + 1}</p>
-                    <p className="text-white font-bold text-sm">Verified Experience</p>
+                    <p className="text-[10px] uppercase tracking-[0.3em] text-white/40 font-black mb-1">Step {currentStep + 1}</p>
+                    <p className="text-white font-black text-base tracking-tight leading-none">Verified Experience</p>
                   </div>
                 </motion.div>
               </motion.div>
             </AnimatePresence>
 
             {/* Background elements */}
-            <div className="absolute -top-10 -right-10 w-64 h-64 bg-violet-600/10 blur-[100px] -z-10" />
-            <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-cyan-600/10 blur-[100px] -z-10" />
+            <div className="absolute -top-20 -right-20 w-[400px] h-[400px] bg-violet-600/5 blur-[120px] -z-10" />
+            <div className="absolute -bottom-20 -left-20 w-[400px] h-[400px] bg-cyan-600/5 blur-[120px] -z-10" />
           </div>
 
         </div>

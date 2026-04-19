@@ -96,16 +96,17 @@ export default function CompanyTicker() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-6">
         {/* Subtle section header */}
-        <div className="flex flex-col items-center text-center space-y-4 mb-16">
+        <div className="flex flex-col items-center text-center space-y-6 mb-16">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-flex items-center px-3 py-1 rounded-full bg-white/5 border border-white/10"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-md"
           >
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-400/80">
-              Global Network
+            <div className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/50">
+              Global Partner Network
             </span>
           </motion.div>
           
@@ -114,9 +115,10 @@ export default function CompanyTicker() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="text-3xl md:text-4xl font-black tracking-tight text-white"
+            className="text-4xl md:text-5xl font-black tracking-tighter text-white leading-[0.95]"
           >
-            Trusted by the world&apos;s most innovative companies
+            Powering the world&apos;s <br />
+            <span className="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent italic">Elite Teams.</span>
           </motion.h2>
           
           <motion.p
@@ -124,7 +126,7 @@ export default function CompanyTicker() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="text-slate-400 font-medium text-lg max-w-2xl"
+            className="text-slate-400 font-medium text-lg max-w-2xl leading-relaxed"
           >
             Our students are building the future at leading tech giants and high-growth startups across the globe.
           </motion.p>

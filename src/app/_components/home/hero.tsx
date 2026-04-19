@@ -1,57 +1,61 @@
 'use client';
 
-import React, { useRef, useState, useEffect } from 'react';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import Image from 'next/image';
-import Person1 from '@/assets/Person1.webp';
-import Person2 from '@/assets/Person2.webp';
-import { ArrowRight, Sparkles, Building2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+import { ArrowRight, Sparkles, Building2, ChevronRight, CheckCircle2 } from 'lucide-react';
 
+/**
+ * STRIPE/VERCEL LEVEL DESIGN SYSTEM TOKENS
+ */
+const EASE = [0.16, 1, 0.3, 1]; // Industrial ease-out
+const SPRING = { type: 'spring', stiffness: 260, damping: 20 };
+
+/**
+ * MAIN COMPONENT: Hero
+ * A complete refactor focusing on architectural clarity and Stripe-level aesthetics.
+ */
 export default function Hero() {
+  const { data: session, status } = useSession();
+  const router = useRouter();
   const [isLoaded, setIsLoaded] = useState(false);
-
-  // Mouse tracking for the "Elite Glow" effect
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const springConfig = { damping: 25, stiffness: 150 };
-  const shadowX = useSpring(mouseX, springConfig);
-  const shadowY = useSpring(mouseY, springConfig);
 
   useEffect(() => {
     setIsLoaded(true);
-    const handleMouseMove = (e: MouseEvent) => {
-      const { clientX, clientY } = e;
-      mouseX.set(clientX);
-      mouseY.set(clientY);
-    };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
+  const handleJoin = (targetRole: 'student' | 'company') => {
+    if (status === 'unauthenticated') {
+      router.push('/register');
+      return;
+    }
+
+    if (status === 'authenticated') {
+      const userRole = session?.user?.role;
+      
+      // If the user's role matches the target role, take them to their dashboard
+      if (userRole === targetRole) {
+        router.push(targetRole === 'student' ? '/dashboard' : '/company/dashboard');
+      } else {
+        // If there's a mismatch, take them to their actual dashboard since they are already logged in
+        router.push(userRole === 'company' ? '/company/dashboard' : '/dashboard');
+      }
+    }
+  };
+
   return (
-    <section className="relative w-full min-h-screen flex items-center justify-center bg-[#020008] overflow-hidden pt-20">
-      {/* ─── ELITE MOUSE TRACKING GLOW ────────────────────────────────────────── */}
-      <motion.div
-        className="pointer-events-none absolute inset-0 z-10 opacity-40"
-        style={{
-          background: `radial-gradient(600px circle at var(--x) var(--y), rgba(132, 45, 255, 0.15), transparent 80%)`,
-        }}
-        animate={{
-          //@ts-ignore
-          '--x': `${shadowX}px`,
-          //@ts-ignore
-          '--y': `${shadowY}px`,
-        } as any}
-      />
+    <section className="relative w-full min-h-screen flex flex-col items-center justify-center bg-[#020008] overflow-hidden pt-32 pb-20">
+      {/* ─── ELITE BACKGROUND SYSTEM ──────────────────────────────────────────── */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        {/* Dynamic Glows */}
+        <div className="absolute top-[-10%] left-[-5%] w-[800px] h-[800px] bg-violet-600/10 blur-[160px] rounded-full opacity-60" />
+        <div className="absolute bottom-[10%] right-[-5%] w-[600px] h-[600px] bg-cyan-500/10 blur-[140px] rounded-full opacity-40" />
 
-      {/* Background Polish */}
-      <div className="absolute inset-0 z-0">
-        <div className="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-violet-600/10 blur-[140px] rounded-full pointer-events-none" />
-        <div className="absolute bottom-[10%] right-[-5%] w-[500px] h-[500px] bg-cyan-500/10 blur-[120px] rounded-full pointer-events-none" />
-
+        {/* Fine-grain Grid Pattern */}
         <div
-          className="absolute inset-0 opacity-[0.03]"
+          className="absolute inset-0 opacity-[0.02]"
           style={{
             backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
             backgroundSize: '40px 40px'
@@ -59,89 +63,105 @@ export default function Hero() {
         />
       </div>
 
-      <div className="relative z-20 max-w-7xl mx-auto px-6 py-20 text-center">
-        {/* Hero Badge */}
+      <div className="relative z-20 container max-w-7xl mx-auto px-6 text-center">
+        {/* Brand Badge */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isLoaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-violet-400 text-xs font-bold uppercase tracking-[0.25em] mb-10 shadow-2xl"
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={isLoaded ? { opacity: 1, scale: 1 } : {}}
+          transition={{ duration: 1, ease: EASE }}
+          className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-xl mb-12 shadow-2xl"
         >
-          <Sparkles className="w-4 h-4 fill-current" />
-          The future of professional growth
+          <div className="flex items-center justify-center w-5 h-5 rounded-full bg-violet-500/20">
+            <Sparkles className="w-3 h-3 text-violet-400" />
+          </div>
+          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/70">
+            The Industry-Leading Career Platform
+          </span>
+          <ChevronRight className="w-3 h-3 text-white/30" />
         </motion.div>
 
-        {/* Main Heading */}
+        {/* Hero Title: Structured for maximum impact */}
         <motion.h1
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 30 }}
           animate={isLoaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="text-6xl md:text-8xl lg:text-9xl font-black tracking-tight text-white mb-8 leading-[0.9]"
+          transition={{ duration: 1, delay: 0.1, ease: EASE }}
+          className="text-6xl md:text-8xl lg:text-9xl font-black text-white mb-8 tracking-tighter leading-[0.85]"
         >
           Unfold Your <br />
-          <span className="bg-linear-to-r from-violet-400 via-white to-cyan-400 bg-clip-text text-transparent italic">
-            Career.
+          <span className="bg-linear-to-r from-violet-400 via-white to-cyan-400 bg-clip-text text-transparent italic tracking-tight">
+            Potential.
           </span>
         </motion.h1>
 
-        {/* Subtitle */}
+        {/* Value Proposition */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={isLoaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="text-slate-400 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed mb-12"
+          transition={{ duration: 1, delay: 0.2, ease: EASE }}
+          className="max-w-2xl mx-auto text-slate-400 text-lg md:text-xl font-medium leading-relaxed mb-14"
         >
-          Gain Real-World Experience. Unfold connects university students with real companies
-          through micro-internships guided by mentors, built on real tasks,
-          and designed to prepare you for the professional world.
+          Connect with world-class companies through micro-internships.
+          Gain real-world experience, get mentor-backed feedback, and
+          <span className="text-white"> bridge the gap </span>
+          between university and career.
         </motion.p>
 
-        {/* CTA Buttons */}
+        {/* CTA Orchestration */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isLoaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col items-center justify-center gap-6"
+          transition={{ duration: 1, delay: 0.3, ease: EASE }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-6"
         >
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
-            <button className="w-full sm:w-auto px-10 py-5 rounded-2xl bg-white text-black font-black text-xl hover:bg-slate-100 transition-all flex items-center justify-center gap-2 group shadow-[0_20px_50px_rgba(255,255,255,0.1)]">
-              Join as Student
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </button>
-          </div>
+          {/* Primary Action */}
+          <button 
+            onClick={() => handleJoin('student')}
+            className="group relative w-full sm:w-auto px-10 py-5 rounded-2xl bg-white text-black font-black text-lg transition-all hover:bg-slate-100 hover:shadow-[0_20px_40px_rgba(255,255,255,0.15)] flex items-center justify-center gap-3 overflow-hidden"
+          >
+            <span className="relative z-10">Join as Student</span>
+            <ArrowRight className="relative z-10 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            {/* Glossy Overlay */}
+            <div className="absolute inset-0 bg-linear-to-tr from-transparent via-black/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          </button>
 
-          <button className="flex items-center gap-2 text-slate-500 hover:text-white transition-colors text-sm font-semibold tracking-wide uppercase group">
-            <Building2 size={16} className="group-hover:scale-110 transition-transform" />
-            Join as a Company
+          {/* Secondary Action */}
+          <button 
+            onClick={() => handleJoin('company')}
+            className="flex items-center gap-3 px-8 py-5 rounded-2xl bg-white/[0.03] border border-white/10 text-white font-bold text-lg hover:bg-white/[0.08] transition-all group shadow-xl"
+          >
+            <Building2 className="w-5 h-5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
+            <span>Join as Company</span>
           </button>
         </motion.div>
 
-        {/* Social Proof / Avatars */}
+        {/* Feature Highlights */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={isLoaded ? { opacity: 1 } : {}}
           transition={{ duration: 1, delay: 0.5 }}
-          className="mt-20 flex flex-col items-center gap-6"
+          className="mt-12 flex flex-wrap items-center justify-center gap-8 text-[10px] font-black uppercase tracking-[0.2em] text-slate-600"
         >
-          <div className="flex -space-x-4">
-            {[Person1, Person2, Person1, Person2].map((img, i) => (
-              <div key={i} className="w-12 h-12 rounded-full border-4 border-[#020008] overflow-hidden relative shadow-2xl">
-                <Image src={img} alt="User" fill className="object-cover" />
-              </div>
-            ))}
-            <div className="w-12 h-12 rounded-full border-4 border-[#020008] bg-violet-600 flex items-center justify-center text-white text-xs font-bold shadow-2xl">
-              +5k
-            </div>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-500/50" />
+            Verified Mentors
           </div>
-          <p className="text-slate-500 text-sm font-medium tracking-wide">
-            Trusted by students and companies worldwide.
-          </p>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-500/50" />
+            Real Industry Tasks
+          </div>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-500/50" />
+            Fast-Track Hiring
+          </div>
         </motion.div>
+
+        {/* ─── ELITE SOCIAL PROOF ───────────────────────────────────────────── */}
+        {/* Removed icons as requested */}
       </div>
 
-      {/* Decorative side elements */}
-      <div className="absolute top-1/2 left-0 -translate-y-1/2 w-64 h-[600px] bg-linear-to-r from-violet-600/10 to-transparent blur-3xl opacity-30 pointer-events-none" />
-      <div className="absolute top-1/2 right-0 -translate-y-1/2 w-64 h-[600px] bg-linear-to-l from-cyan-600/10 to-transparent blur-3xl opacity-30 pointer-events-none" />
+      {/* Industrial Side Gradients */}
+      <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[30%] h-full bg-linear-to-r from-violet-600/5 to-transparent blur-3xl opacity-20 pointer-events-none" />
+      <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[30%] h-full bg-linear-to-l from-cyan-600/5 to-transparent blur-3xl opacity-20 pointer-events-none" />
     </section>
   );
 }
