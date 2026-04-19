@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, Clock, MapPin, Star, TrendingUp, Award, Zap } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, MapPin, Zap, TrendingUp, Award, ArrowUpRight } from 'lucide-react';
 
 interface CardItem {
   id: number;
@@ -13,15 +13,14 @@ interface CardItem {
   location: string;
   timeAgo: string;
   status: 'open' | 'closed';
-  buttonColor: string;
-  image?: string;
+  image: string;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   matchPercentage: number;
   skills: string[];
   price: string;
 }
 
-const cards: CardItem[] = [
+const CARDS: CardItem[] = [
   {
     id: 1,
     title: 'Design Landing Page Mockup',
@@ -30,8 +29,7 @@ const cards: CardItem[] = [
     location: 'Hurghada, Red Sea',
     timeAgo: '55m ago',
     status: 'open',
-    buttonColor: '#B179FF',
-    image: 'https://framerusercontent.com/images/p1yuuMLSWBc4jLbTyxGbRMyrZ7U.jpg',
+    image: 'https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=800&q=80',
     difficulty: 'intermediate',
     matchPercentage: 94,
     skills: ['UI Design', 'Figma', 'Prototyping'],
@@ -45,8 +43,7 @@ const cards: CardItem[] = [
     location: 'Cairo, Egypt',
     timeAgo: '6h ago',
     status: 'open',
-    buttonColor: '#B179FF',
-    image: 'https://framerusercontent.com/images/W07dEHcFSzxdrIceSrDyOFdXUKE.jpg',
+    image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=800&q=80',
     difficulty: 'beginner',
     matchPercentage: 88,
     skills: ['Mobile', 'Figma', 'User Flow'],
@@ -60,8 +57,7 @@ const cards: CardItem[] = [
     location: 'Makkah, KSA',
     timeAgo: '11h ago',
     status: 'closed',
-    buttonColor: '#FF373A',
-    image: 'https://framerusercontent.com/images/GP2WiX2KXcGVjCl0pMxTI4EbsE.jpg',
+    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80',
     difficulty: 'advanced',
     matchPercentage: 67,
     skills: ['Python', 'Data Science', 'Pandas'],
@@ -75,370 +71,117 @@ const cards: CardItem[] = [
     location: 'Dubai, UAE',
     timeAgo: '13h ago',
     status: 'closed',
-    buttonColor: '#FF373A',
-    image: 'https://framerusercontent.com/images/MbT2Sth4aAuutCzTs8WOzVKGQ.jpg',
+    image: 'https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=800&q=80',
     difficulty: 'intermediate',
     matchPercentage: 82,
     skills: ['SQL', 'PostgreSQL', 'Modeling'],
     price: '$3.2k',
   },
-  {
-    id: 5,
-    title: 'Landing Page UX Redesign',
-    company: 'Off-Beat',
-    companyLogo: 'https://ui-avatars.com/api/?name=Off+Beat&background=9C27B0&color=fff&size=128',
-    location: 'Cairo, Egypt',
-    timeAgo: '14h ago',
-    status: 'open',
-    buttonColor: '#B179FF',
-    image: 'https://framerusercontent.com/images/EDn9NPsmFhOgy6ocVJJgEWczho.jpg',
-    difficulty: 'beginner',
-    matchPercentage: 96,
-    skills: ['UX Research', 'Wireframing', 'Testing'],
-    price: '$1.5k',
-  },
-  {
-    id: 6,
-    title: 'React Component Library',
-    company: 'Vodafone Egypt',
-    companyLogo: 'https://ui-avatars.com/api/?name=Vodafone&background=E91E63&color=fff&size=128',
-    location: 'Cairo, Egypt',
-    timeAgo: '17h ago',
-    status: 'closed',
-    buttonColor: '#FF373A',
-    image: 'https://framerusercontent.com/images/PXOGhU6VLH41mZwe71pkEtvk6E.jpg',
-    difficulty: 'advanced',
-    matchPercentage: 71,
-    skills: ['React', 'TypeScript', 'Storybook'],
-    price: '$4.0k',
-  },
-  {
-    id: 7,
-    title: 'E-commerce Dashboard',
-    company: 'AWS',
-    companyLogo: 'https://ui-avatars.com/api/?name=AWS&background=FF9900&color=fff&size=128',
-    location: 'Dubai, UAE',
-    timeAgo: '1d ago',
-    status: 'open',
-    buttonColor: '#B179FF',
-    image: 'https://framerusercontent.com/images/Z6Tm882KkwUTCD2J6PNEem4m7ZE.jpg',
-    difficulty: 'intermediate',
-    matchPercentage: 89,
-    skills: ['AWS', 'React', 'Node.js'],
-    price: '$5.0k',
-  },
 ];
 
-const difficultyColors = {
-  beginner: { bg: '#E8F5E9', text: '#2E7D32', icon: '#4CAF50' },
-  intermediate: { bg: '#FFF3E0', text: '#F57C00', icon: '#FF9800' },
-  advanced: { bg: '#FFEBEE', text: '#C62828', icon: '#F44336' },
+const DIFFICULTY_CONFIG = {
+  beginner: { color: 'text-emerald-400', icon: <Zap className="w-3 h-3" /> },
+  intermediate: { color: 'text-amber-400', icon: <TrendingUp className="w-3 h-3" /> },
+  advanced: { color: 'text-rose-400', icon: <Award className="w-3 h-3" /> },
 };
-
-const difficultyIcons = {
-  beginner: <Zap size={12} />,
-  intermediate: <TrendingUp size={12} />,
-  advanced: <Award size={12} />,
-};
-
-interface CardProps {
-  card: CardItem;
-  index: number;
-  currentIndex: number;
-  totalCards: number;
-}
-
-function Card({ card, index, currentIndex, totalCards }: CardProps) {
-  // Calculate position relative to center
-  const relativeIndex = (index - currentIndex + totalCards) % totalCards;
-  
-  // Map to fan positions
-  let position: 'far-left' | 'left' | 'near-left' | 'center' | 'near-right' | 'right' | 'far-right';
-  
-  if (relativeIndex === 0) position = 'center';
-  else if (relativeIndex === 1) position = 'near-right';
-  else if (relativeIndex === 2) position = 'right';
-  else if (relativeIndex === 3) position = 'far-right';
-  else if (relativeIndex === totalCards - 1) position = 'near-left';
-  else if (relativeIndex === totalCards - 2) position = 'left';
-  else position = 'far-left';
-
-  // Position configs
-  const positions: Record<string, [number, number, number, number, number, number, string]> = {
-    'far-left': [-580, 75, 0.7, 45, 0.7, 1, 'rgba(0, 0, 0, 0.2) 0px 20px 40px'],
-    'left': [-440, 50, 0.8, 30, 0.8, 2, 'rgba(0, 0, 0, 0.2) 0px 20px 40px'],
-    'near-left': [-250, 25, 0.9, 15, 0.9, 3, 'rgba(0, 0, 0, 0.2) 0px 25px 45px'],
-    'center': [0, 0, 1, 0, 1, 10, 'rgba(0, 0, 0, 0.3) 0px 30px 60px'],
-    'near-right': [250, 25, 0.9, -15, 0.9, 3, 'rgba(0, 0, 0, 0.2) 0px 25px 45px'],
-    'right': [440, 50, 0.8, -30, 0.8, 2, 'rgba(0, 0, 0, 0.2) 0px 20px 40px'],
-    'far-right': [580, 75, 0.7, -45, 0.7, 1, 'rgba(0, 0, 0, 0.2) 0px 20px 40px'],
-  };
-
-  const [translateX, translateY, scale, rotateY, brightness, zIndex, boxShadow] = positions[position];
-
-  const matchColor = card.matchPercentage >= 90 ? '#4CAF50' : card.matchPercentage >= 75 ? '#FF9800' : '#F44336';
-
-  return (
-    <motion.div
-      className="absolute h-66.25 w-120.75 rounded-[24px] bg-white cursor-pointer overflow-hidden pointer-events-none"
-      style={{
-        backfaceVisibility: 'hidden',
-        transformOrigin: 'center center',
-        willChange: 'transform',
-        boxShadow: boxShadow,
-        filter: `brightness(${brightness})`,
-        zIndex: zIndex,
-      }}
-      animate={{
-        x: translateX,
-        y: translateY,
-        scale: scale,
-        rotateY: rotateY,
-      }}
-      transition={{
-        type: 'spring',
-        stiffness: 200,
-        damping: 25,
-        mass: 0.8,
-      }}
-      whileHover={{
-        filter: `brightness(${brightness * 1.1})`,
-        scale: position === 'center' ? scale * 1.02 : scale,
-        transition: { duration: 0.2 },
-      }}
-    >
-      {/* Card Background with Image */}
-      <div className="absolute inset-0">
-        <Image
-          src={card.image ?? ''}
-          alt={card.title}
-          fill
-          sizes="483px"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/20 to-transparent" />
-      </div>
-
-      {/* Content */}
-      <div className="relative z-10 p-4 flex flex-col h-full justify-between text-white">
-        {/* Top Row - Time and Match */}
-        <div className="flex justify-between items-center">
-          {/* Time */}
-          <div className="flex items-center gap-1 bg-black/30 backdrop-blur-xs px-2 py-1 rounded-full text-xs">
-            <Clock size={12} />
-            <span>{card.timeAgo}</span>
-          </div>
-
-          {/* Match Percentage */}
-          <div 
-            className="px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 bg-black/30 backdrop-blur-xs"
-            style={{ color: matchColor }}
-          >
-            <Star size={12} fill={matchColor} stroke="none" />
-            {card.matchPercentage}% match
-          </div>
-        </div>
-
-        {/* Title */}
-        <div>
-          <h2 className="font-bold text-lg leading-tight line-clamp-2 mb-2">
-            {card.title}
-          </h2>
-
-          {/* Company and Location */}
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-6 h-6 rounded-lg overflow-hidden bg-white/20 backdrop-blur-xs shrink-0">
-              <Image
-                src={card.companyLogo}
-                alt={card.company}
-                width={24}
-                height={24}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="flex items-center gap-1 text-xs text-white/80">
-              <span className="font-medium">{card.company}</span>
-              <span>•</span>
-              <div className="flex items-center gap-1">
-                <MapPin size={10} />
-                <span>{card.location}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Skills Tags */}
-          <div className="flex flex-wrap gap-1.5 mb-3">
-            {card.skills.map((skill, i) => (
-              <span
-                key={i}
-                className="px-2 py-0.5 bg-white/20 backdrop-blur-xs rounded-full text-xs"
-              >
-                {skill}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Bottom Row - Difficulty, Price, and Button */}
-        <div className="flex justify-between items-end">
-          <div className="space-y-2">
-            {/* Difficulty */}
-            <div 
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium"
-              style={{ 
-                backgroundColor: difficultyColors[card.difficulty].bg,
-                color: difficultyColors[card.difficulty].text,
-              }}
-            >
-              {difficultyIcons[card.difficulty]}
-              <span className="capitalize">{card.difficulty}</span>
-            </div>
-            
-            {/* Price */}
-            <div className="text-sm font-bold">
-              {card.price}
-            </div>
-          </div>
-
-          {/* Apply Button */}
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="px-4 py-2 rounded-xl font-semibold text-sm text-white shadow-lg"
-            style={{ 
-              backgroundColor: card.buttonColor,
-            }}
-          >
-            Apply
-          </motion.button>
-        </div>
-
-        {/* Status Badge for Closed */}
-        {card.status === 'closed' && (
-          <div className="absolute top-4 left-4 px-2 py-1 bg-red-500/90 backdrop-blur-xs rounded-full text-xs font-medium">
-            Closed
-          </div>
-        )}
-      </div>
-    </motion.div>
-  );
-}
 
 export default function ProjectCarousel() {
-  const [currentIndex, setCurrentIndex] = useState(3);
-  const totalCards = cards.length;
-  const autoPlayRef = useRef<NodeJS.Timeout | null>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-  const handlePrev = useCallback(() => {
-    setCurrentIndex((prev) => (prev - 1 + totalCards) % totalCards);
-  }, [totalCards]);
-
-  const handleNext = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % totalCards);
-  }, [totalCards]);
-
-  const handleDotClick = (index: number) => {
-    setCurrentIndex(index);
-  };
-
-  // Auto-play at 3 seconds
-  useEffect(() => {
-    autoPlayRef.current = setInterval(() => {
-      handleNext();
-    }, 3000);
-
-    return () => {
-      if (autoPlayRef.current) {
-        clearInterval(autoPlayRef.current);
-      }
-    };
-  }, [handleNext]);
-
-  const handleMouseEnter = () => {
-    if (autoPlayRef.current) {
-      clearInterval(autoPlayRef.current);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    autoPlayRef.current = setInterval(() => {
-      handleNext();
-    }, 3000);
-  };
+  const next = () => setCurrentIndex((prev) => (prev + 1) % CARDS.length);
+  const prev = () => setCurrentIndex((prev) => (prev - 1 + CARDS.length) % CARDS.length);
 
   return (
-    <div className="relative w-full min-h-screen bg-cover bg-center" style={{
-      backgroundImage: 'url(https://framerusercontent.com/images/NhHWO9QyY67woQlSSpQWp35FZs.png)',
-    }}>
-      {/* Dark overlay */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-xs" />
-
-      {/* Carousel container */}
-      <div
-        className="relative flex w-full min-h-162.5 items-center justify-center overflow-visible px-20"
-        style={{
-          perspective: '1500px',
-          transformStyle: 'preserve-3d',
-          userSelect: 'none',
-        }}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      >
-        {/* Cards */}
-        {cards.map((card, index) => (
-          <Card
-            key={card.id}
-            card={card}
-            index={index}
-            currentIndex={currentIndex}
-            totalCards={totalCards}
-          />
-        ))}
-      </div>
-
-      {/* Controls */}
-      <div className="absolute bottom-10 left-1/2 z-1000 flex -translate-x-1/2 transform items-center gap-6 pointer-events-auto">
-        <motion.button
-          onClick={handlePrev}
-          className="p-3 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white cursor-pointer hover:bg-white/30"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          <ChevronLeft size={24} />
-        </motion.button>
-
-        <div className="flex gap-2">
-          {cards.map((_, index) => (
-            <motion.button
-              key={index}
-              onClick={() => handleDotClick(index)}
-              className="rounded-full border-none cursor-pointer"
-              style={{
-                width: index === currentIndex ? '24px' : '8px',
-                height: '8px',
-                background: index === currentIndex ? 'white' : 'rgba(255, 255, 255, 0.3)',
-              }}
-              whileHover={{ scale: 1.2 }}
-              animate={{ width: index === currentIndex ? '24px' : '8px' }}
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            />
-          ))}
+    <section className="relative w-full py-32 bg-[#020008] overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-white/5 to-transparent" />
+      
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
+          <div className="space-y-4">
+            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-violet-400/80">Available Tasks</span>
+            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tight">Open Opportunities</h2>
+            <p className="text-slate-400 text-lg max-w-xl">Apply for real-world tasks and start building your portfolio today.</p>
+          </div>
+          <div className="flex items-center gap-3">
+             <button onClick={prev} className="p-4 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all active:scale-95">
+                <ChevronLeft className="w-5 h-5" />
+             </button>
+             <button onClick={next} className="p-4 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all active:scale-95">
+                <ChevronRight className="w-5 h-5" />
+             </button>
+          </div>
         </div>
 
-        <motion.button
-          onClick={handleNext}
-          className="p-3 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white cursor-pointer hover:bg-white/30"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          <ChevronRight size={24} />
-        </motion.button>
-      </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+           <AnimatePresence mode="popLayout">
+              {CARDS.map((card, i) => (
+                <motion.div
+                  key={card.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  className="group relative flex flex-col h-full rounded-3xl bg-white/5 border border-white/10 overflow-hidden hover:border-white/20 transition-all duration-500"
+                >
+                  {/* Image Header */}
+                  <div className="relative h-48 w-full overflow-hidden">
+                    <Image
+                      src={card.image}
+                      alt={card.title}
+                      fill
+                      className="object-cover group-hover:scale-110 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
+                    
+                    {/* Floating Info */}
+                    <div className="absolute top-4 left-4 right-4 flex justify-between items-center">
+                       <div className="px-2 py-1 rounded-lg bg-black/40 backdrop-blur-md border border-white/10 text-[10px] font-bold text-white flex items-center gap-1.5">
+                          <Clock className="w-3 h-3 text-violet-400" />
+                          {card.timeAgo}
+                       </div>
+                       <div className="px-2 py-1 rounded-lg bg-white/10 backdrop-blur-md border border-white/20 text-[10px] font-bold text-white uppercase tracking-wider">
+                          {card.matchPercentage}% Match
+                       </div>
+                    </div>
+                  </div>
 
-      {/* Auto-play indicator */}
-      <div className="absolute top-6 right-6 px-3 py-1.5 bg-white/10 backdrop-blur-sm rounded-full text-xs text-white/80 border border-white/20">
-        Auto • 3s
+                  {/* Body Content */}
+                  <div className="flex-1 p-6 flex flex-col space-y-4">
+                    <div className="space-y-2">
+                       <h3 className="text-xl font-bold text-white leading-tight group-hover:text-violet-400 transition-colors">
+                          {card.title}
+                       </h3>
+                       <div className="flex items-center gap-2">
+                          <Image src={card.companyLogo} alt={card.company} width={16} height={16} className="rounded-sm opacity-60" />
+                          <span className="text-xs text-slate-500 font-medium">{card.company}</span>
+                       </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                       {card.skills.slice(0, 2).map(skill => (
+                          <span key={skill} className="px-2 py-1 rounded-md bg-white/5 border border-white/10 text-[10px] text-slate-400">
+                             {skill}
+                          </span>
+                       ))}
+                    </div>
+
+                    <div className="pt-4 flex items-center justify-between border-t border-white/5 mt-auto">
+                       <div className="flex flex-col">
+                          <span className="text-[10px] uppercase font-bold text-slate-600 tracking-wider">Starting at</span>
+                          <span className="text-lg font-black text-white">{card.price}</span>
+                       </div>
+                       <button className="p-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white transition-all">
+                          <ArrowUpRight className="w-5 h-5" />
+                       </button>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+           </AnimatePresence>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

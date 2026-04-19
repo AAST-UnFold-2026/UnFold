@@ -12,19 +12,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   User,
-  Heart,
-  Package,
-  Settings,
-  LogOut,
-  UserCircle,
-  ChevronDown,
-  ShoppingCart,
+
   LogIn,
   UserPlus,
   Menu,
   X,
   Grid3x3,
   Tag,
+  Settings,
+  LogOut,
+  ChevronDown,
   Home,
   Building2,
   Route,
@@ -32,143 +29,24 @@ import {
 } from 'lucide-react';
 import { useSession, signOut } from "next-auth/react";
 import React, { useState, useContext, useEffect, useRef, useMemo } from 'react';
-import { cartContext } from '@/providers/cart-Provider';
+
 import { logoutUser } from '@/services/auth.services';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import type { HTMLMotionProps } from 'framer-motion';
 
-const generateStableParticles = () => {
-  const particles = [];
-  for (let i = 0; i < 50; i++) {
-    particles.push({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 2 + 0.5,
-      duration: Math.random() * 3 + 2,
-      delay: Math.random() * 2,
-    });
-  }
-  return particles;
-};
-
-const StableNavBackground = ({ mousePosition }: { mousePosition: { x: number; y: number } }) => {
-  const particles = useMemo(() => generateStableParticles(), []);
-
+const NavBackground = ({ mousePosition }: { mousePosition: { x: number; y: number } }) => {
   return (
     <>
-      <div className="absolute inset-0 pointer-events-none">
-        {particles.map((particle) => (
-          <motion.div
-            key={`star-${particle.id}`}
-            className="absolute rounded-full bg-white"
-            style={{
-              width: `${particle.size}px`,
-              height: `${particle.size}px`,
-              left: `${particle.x}%`,
-              top: `${particle.y}%`,
-            }}
-            animate={{
-              opacity: [0.3, 1, 0.3],
-            }}
-            transition={{
-              duration: particle.duration,
-              delay: particle.delay,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="absolute inset-0 opacity-[0.02] pointer-events-none">
-        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="grid-lg-nav" width="200" height="200" patternUnits="userSpaceOnUse">
-              <path d="M 200 0 L 0 0 0 200" fill="none" stroke="white" strokeWidth="0.5" />
-            </pattern>
-            <pattern id="grid-md-nav" width="100" height="100" patternUnits="userSpaceOnUse">
-              <path d="M 100 0 L 0 0 0 100" fill="none" stroke="white" strokeWidth="0.3" />
-            </pattern>
-            <pattern id="grid-sm-nav" width="50" height="50" patternUnits="userSpaceOnUse">
-              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="white" strokeWidth="0.2" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#grid-lg-nav)" opacity="0.5" />
-          <rect width="100%" height="100%" fill="url(#grid-md-nav)" opacity="0.3" />
-          <rect width="100%" height="100%" fill="url(#grid-sm-nav)" opacity="0.2" />
-        </svg>
-      </div>
-
-      {[
-        {
-          x: -32,
-          y: 0,
-          size: 64,
-          duration: 25,
-          delay: 0,
-          color: 'from-cyan-500',
-          secondary: 'to-blue-500',
-        },
-        {
-          x: 0,
-          y: -24,
-          size: 52,
-          duration: 30,
-          delay: 2,
-          color: 'from-purple-500',
-          secondary: 'to-pink-500',
-        },
-        {
-          x: 32,
-          y: 0,
-          size: 48,
-          duration: 20,
-          delay: 4,
-          color: 'from-emerald-500',
-          secondary: 'to-teal-500',
-        },
-      ].map((blob, i) => (
-        <motion.div
-          key={`blob-${i}`}
-          className={`absolute rounded-full blur-3xl bg-linear-to-br ${blob.color} ${blob.secondary} pointer-events-none`}
-          style={{
-            width: `${blob.size * 4}px`,
-            height: `${blob.size * 4}px`,
-            right: `${blob.x}%`,
-            top: `${blob.y}%`,
-            opacity: 0.08,
-          }}
-          animate={{
-            scale: [1, 1.2, 0.9, 1],
-          }}
-          transition={{
-            duration: blob.duration,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: blob.delay,
-          }}
-        />
-      ))}
-
+      {/* Ambient Glow */}
       <motion.div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: `radial-gradient(circle at ${mousePosition.x}% ${mousePosition.y}%, rgba(6, 182, 212, 0.1) 0%, rgba(139, 92, 246, 0.06) 25%, transparent 50%)`,
+          background: `radial-gradient(circle at ${mousePosition.x}% ${mousePosition.y}%, rgba(132,45,255,0.08) 0%, transparent 60%)`,
         }}
       />
-
-      <motion.div
-        className="absolute -top-40 -right-40 w-96 h-96 rounded-full border border-white/3 pointer-events-none"
-        animate={{
-          scale: [1, 1.15, 0.9, 1],
-          opacity: [0.1, 0.2, 0.08, 0.1],
-        }}
-        transition={{
-          duration: 30,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
+      {/* Subtle Grid */}
+      <div className="absolute inset-0 opacity-[0.03] pointer-events-none" 
+           style={{ backgroundImage: 'radial-gradient(circle, white 0.5px, transparent 0.5px)', backgroundSize: '30px 30px' }} 
       />
     </>
   );
@@ -317,7 +195,7 @@ export default function Navbar() {
 
   const isLoggedIn = status === "authenticated" && !!session?.user;
   const userName = session?.user?.name ?? null;
-  const { numberOfBoughtItems } = useContext(cartContext);
+
   const isProfilePage = pathname?.startsWith('/profile');
 
   useMotionValueEvent(scrollY, "change", (latest) => {
@@ -379,8 +257,6 @@ export default function Navbar() {
   ];
 
   const authMenuItems = [
-    { href: '/profile', label: 'Profile', sub: 'View your details', icon: UserCircle, bg: 'bg-violet-50', hbg: 'hover:bg-violet-100', color: 'text-violet-500' },
-    { href: '/orders', label: 'Orders', sub: 'Track your orders', icon: Package, bg: 'bg-blue-50', hbg: 'hover:bg-blue-100', color: 'text-blue-500' },
     { href: '/settings', label: 'Settings', sub: 'Preferences & more', icon: Settings, bg: 'bg-amber-50', hbg: 'hover:bg-amber-100', color: 'text-amber-500' },
   ];
 
@@ -424,9 +300,7 @@ export default function Navbar() {
           from { opacity:0; transform: translateX(16px); filter: blur(3px); }
           to   { opacity:1; transform: translateX(0);    filter: blur(0);   }
         }
-        .sr-1 { animation: slideRight .5s cubic-bezier(.16,1,.3,1) .42s both; }
-        .sr-2 { animation: slideRight .5s cubic-bezier(.16,1,.3,1) .48s both; }
-        .sr-3 { animation: slideRight .5s cubic-bezier(.16,1,.3,1) .55s both; }
+
 
         .pill-link {
           position: relative;
@@ -481,13 +355,7 @@ export default function Navbar() {
         .chevron { transition: transform .3s cubic-bezier(.16,1,.3,1); }
         .chevron-open { transform: rotate(180deg); }
 
-        @keyframes badgePop {
-          0%  { transform: scale(1); }
-          40% { transform: scale(1.45); }
-          70% { transform: scale(0.88); }
-          100%{ transform: scale(1); }
-        }
-        .badge-pop { animation: badgePop .4s cubic-bezier(.16,1,.3,1) .6s both; }
+
       `}</style>
 
       <motion.div
@@ -660,41 +528,9 @@ export default function Navbar() {
               </AnimatePresence>
             </motion.button>
 
-            {isLoggedIn && !isProfilePage && (
-              <motion.a
-                href="/wishList"
-                className="sr-1 hidden md:flex w-9 h-9 rounded-full items-center justify-center"
-                style={{ color: 'rgba(255,255,255,0.4)', background: 'transparent', textDecoration: 'none' }}
-                whileHover={{ scale: 1.2, color: '#ffffff' }}
-                whileTap={{ scale: 0.85 }}
-                transition={{ type: 'spring', bounce: 0.35, duration: 0.3 }}
-              >
-                <Heart size={15} />
-              </motion.a>
-            )}
 
-            {isLoggedIn && !isProfilePage && (
-              <motion.a
-                href="/cart"
-                className="sr-2 hidden md:flex relative w-9 h-9 rounded-full items-center justify-center"
-                style={{ color: 'rgba(255,255,255,0.4)', background: 'transparent', textDecoration: 'none' }}
-                whileHover={{ scale: 1.2, color: '#ffffff' }}
-                whileTap={{ scale: 0.85 }}
-                transition={{ type: 'spring', bounce: 0.35, duration: 0.3 }}
-              >
-                <ShoppingCart size={15} />
-                {numberOfBoughtItems > 0 && (
-                  <span
-                    className="badge-pop absolute -top-0.5 -right-0.5 min-w-4 h-4 text-white text-[9px] font-bold rounded-full flex items-center justify-center leading-none px-1"
-                    style={{ background: '#842DFF', boxShadow: '0 0 10px rgba(132,45,255,0.8)' }}
-                  >
-                    {numberOfBoughtItems > 99 ? '99+' : numberOfBoughtItems}
-                  </span>
-                )}
-              </motion.a>
-            )}
 
-            <div className="sr-3">
+            <div className="">
               <DropdownMenu open={open} onOpenChange={setOpen}>
                 <DropdownMenuTrigger asChild>
                   <AccountButton aria-expanded={open} aria-label="Open account menu">
@@ -797,7 +633,7 @@ export default function Navbar() {
 
           {!isProfilePage && (
             <div className="absolute inset-0 -z-10 overflow-hidden rounded-[32px] pointer-events-none">
-              <StableNavBackground mousePosition={mousePosition} />
+              <NavBackground mousePosition={mousePosition} />
             </div>
           )}
         </div>

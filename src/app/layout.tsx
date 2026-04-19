@@ -5,7 +5,7 @@ import Navbar from "./_components/common/navbar";
 import UnfoldFooter from "./_components/common/footer";
 import { Toaster } from "sonner";
 import AuthProvider from "@/providers/auth-provider";
-import CartContextProvider from "@/providers/cart-Provider";
+
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -23,6 +23,9 @@ export const metadata: Metadata = {
   title: "Unfold — Your Career Starts Here",
   description:
     "Unfold connects university students with real companies through micro-internships guided by mentors, built on real tasks, and designed to prepare you for the professional world.",
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export type RootLayoutProps = {
@@ -37,7 +40,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
         style={{ background: '#000000', margin: 0, padding: 0 }}
       >
         <AuthProvider>
-          <CartContextProvider>
+
 
             {/* Sticky navbar — sits above everything */}
             <Navbar />
@@ -55,7 +58,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
 
             <UnfoldFooter />
 
-          </CartContextProvider>
+
         </AuthProvider>
       </body>
     </html>
