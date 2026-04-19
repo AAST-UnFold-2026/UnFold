@@ -1,6 +1,6 @@
 import { getTokenCookie } from "@/lib/cookie-token";
 
-const API_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5001/api";
 
 function getUrl(path: string) {
   return `${API_URL.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;

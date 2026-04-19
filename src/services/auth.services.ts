@@ -10,7 +10,7 @@ import { setTokenCookie, getTokenCookie, removeTokenCookie } from "@/lib/cookie-
 export type RegisterPayload = z.infer<typeof registerSchema>;
 export type LoginPayload = z.infer<typeof loginSchema>;
 
-const API_URL = process.env.NEXT_PUBLIC_BASE_URL;
+const API_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5001/api";
 
 function getAuthApiUrl(path: string) {
   const baseUrl = API_URL ?? "";

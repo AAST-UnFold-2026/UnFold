@@ -1,8 +1,8 @@
-const API_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000';
+const API_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5001/api';
 
 export async function fetchProducts() {
   try {
-    const response = await fetch(`${API_URL}products`);
+    const response = await fetch(`${API_URL}/products`);
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
     }
@@ -17,7 +17,7 @@ export async function fetchProducts() {
 
 export async function fetchProductById(id: string) {
   try {
-    const response = await fetch(`${API_URL}products/${id}`);
+    const response = await fetch(`${API_URL}/products/${id}`);
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`);
     }

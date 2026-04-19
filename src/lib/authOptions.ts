@@ -1,4 +1,4 @@
-﻿import { jwtDecode } from "jwt-decode";
+import { jwtDecode } from "jwt-decode";
 import { signInUser } from "@/services/auth.services";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { decodedTokenType } from "@/interfaces/decodedTokenTypei";
@@ -24,7 +24,7 @@ const authOptions = {
           console.log("SIGNIN STATUS:", status);
           console.log("SIGNIN DATA:", data);
 
-          if (status === 200 && data.message === "success") {
+          if (status === 200 && data.success) {
             const decodedToken: decodedTokenType = jwtDecode(data.token);
             return {
               id: decodedToken.id,
