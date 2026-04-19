@@ -113,25 +113,63 @@ export default function Hero() {
           transition={{ duration: 1, delay: 0.3, ease: EASE }}
           className="flex flex-col sm:flex-row items-center justify-center gap-6"
         >
-          {/* Primary Action */}
-          <button 
-            onClick={() => handleJoin('student')}
-            className="group relative w-full sm:w-auto px-10 py-5 rounded-2xl bg-white text-black font-black text-lg transition-all hover:bg-slate-100 hover:shadow-[0_20px_40px_rgba(255,255,255,0.15)] flex items-center justify-center gap-3 overflow-hidden"
-          >
-            <span className="relative z-10">Join as Student</span>
-            <ArrowRight className="relative z-10 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            {/* Glossy Overlay */}
-            <div className="absolute inset-0 bg-linear-to-tr from-transparent via-black/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-          </button>
+          {status === 'authenticated' ? (
+            /* Logged In State: Role-aware navigation */
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+              {session?.user?.role === 'admin' ? (
+                <>
+                  <button 
+                    onClick={() => router.push('/dashboard')}
+                    className="group relative w-full sm:w-auto px-10 py-5 rounded-2xl bg-white text-black font-black text-lg transition-all hover:bg-slate-100 hover:shadow-[0_20px_40px_rgba(255,255,255,0.15)] flex items-center justify-center gap-3 overflow-hidden"
+                  >
+                    <span className="relative z-10">View Student Workspace</span>
+                    <ArrowRight className="relative z-10 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                    <div className="absolute inset-0 bg-linear-to-tr from-transparent via-black/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </button>
+                  <button 
+                    onClick={() => router.push('/company/dashboard')}
+                    className="flex items-center gap-3 px-8 py-5 rounded-2xl bg-white/[0.03] border border-white/10 text-white font-bold text-lg hover:bg-white/[0.08] transition-all group shadow-xl"
+                  >
+                    <Building2 className="w-5 h-5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
+                    <span>View Partner Dashboard</span>
+                  </button>
+                </>
+              ) : (
+                <button 
+                  onClick={() => {
+                    const role = session?.user?.role;
+                    if (role === 'company') router.push('/company/dashboard');
+                    else router.push('/dashboard');
+                  }}
+                  className="group relative w-full sm:w-auto px-12 py-5 rounded-2xl bg-white text-black font-black text-lg transition-all hover:bg-slate-100 hover:shadow-[0_20px_40px_rgba(255,255,255,0.15)] flex items-center justify-center gap-3 overflow-hidden"
+                >
+                  <span className="relative z-10">Go to {session?.user?.role === 'company' ? 'Dashboard' : 'Workspace'}</span>
+                  <ArrowRight className="relative z-10 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  <div className="absolute inset-0 bg-linear-to-tr from-transparent via-black/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                </button>
+              )}
+            </div>
+          ) : (
+            /* Guest State: Role-specific acquisition */
+            <>
+              <button 
+                onClick={() => handleJoin('student')}
+                className="group relative w-full sm:w-auto px-10 py-5 rounded-2xl bg-white text-black font-black text-lg transition-all hover:bg-slate-100 hover:shadow-[0_20px_40px_rgba(255,255,255,0.15)] flex items-center justify-center gap-3 overflow-hidden"
+              >
+                <span className="relative z-10">Join as Student</span>
+                <ArrowRight className="relative z-10 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                <div className="absolute inset-0 bg-linear-to-tr from-transparent via-black/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+              </button>
 
-          {/* Secondary Action */}
-          <button 
-            onClick={() => handleJoin('company')}
-            className="flex items-center gap-3 px-8 py-5 rounded-2xl bg-white/[0.03] border border-white/10 text-white font-bold text-lg hover:bg-white/[0.08] transition-all group shadow-xl"
-          >
-            <Building2 className="w-5 h-5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
-            <span>Join as Company</span>
-          </button>
+              <button 
+                onClick={() => handleJoin('company')}
+                className="flex items-center gap-3 px-8 py-5 rounded-2xl bg-white/[0.03] border border-white/10 text-white font-bold text-lg hover:bg-white/[0.08] transition-all group shadow-xl"
+              >
+                <Building2 className="w-5 h-5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
+                <span>Join as Company</span>
+              </button>
+            </>
+          )}
         </motion.div>
 
         {/* Feature Highlights */}

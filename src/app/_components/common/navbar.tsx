@@ -197,20 +197,27 @@ export default function Navbar() {
   }, []);
 
   const { scrollY } = useScroll();
-  const lastScrollY = useRef(0);
+  const lastScrollY = useRef(scrollY.get());
 
-  const isLoggedIn = status === "authenticated" && !!session?.user;
-  const userName = session?.user?.name ?? null;
+  const isLoggedIn = mounted && status === "authenticated" && !!session?.user;
+  const userName = mounted ? (session?.user?.name ?? null) : null;
 
   const isProfilePage = pathname?.startsWith('/profile');
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     const current = latest;
+    // Avoid hiding on the very first scroll or if we are at the top
+    if (current < 100) {
+      setNavVisible(true);
+      lastScrollY.current = current;
+      return;
+    }
+    
     const delta = current - lastScrollY.current;
 
-    if (delta > 50 && navVisible) {
+    if (delta > 80 && navVisible) { // Increased threshold to 80 for more stability
       setNavVisible(false);
-    } else if (delta < -50 && !navVisible) {
+    } else if (delta < -80 && !navVisible) {
       setNavVisible(true);
     }
 
@@ -238,7 +245,8 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', fn);
   }, []);
 
-  if (!mounted) return null;
+  // Removed early return to ensure SSR visibility of the Navbar structure.
+  // Dynamic session-dependent parts will handle hydration separately.
 
   async function handleLogout() {
     await logoutUser();

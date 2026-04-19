@@ -57,7 +57,9 @@ export default function LoginPage() {
       
       // Determine the redirect path based on user role
       const userRole = session?.user?.role;
-      if (userRole === 'company') {
+      if (userRole === 'admin') {
+        router.push("/");
+      } else if (userRole === 'company') {
         router.push("/company/dashboard");
       } else {
         router.push("/dashboard");
