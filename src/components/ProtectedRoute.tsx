@@ -49,7 +49,8 @@ export function ProtectedRoute({ children, requiredRoles }: ProtectedRouteProps)
 
   if (requiredRoles?.length) {
     const role = session?.user?.role;
-    if (!role || !requiredRoles.includes(role)) {
+    // Admin bypass: Admins can view any page regardless of requiredRoles
+    if (!role || (!requiredRoles.includes(role) && role !== "admin")) {
       return (
         <div className="flex min-h-screen items-center justify-center bg-[#020008] px-4 text-white relative overflow-hidden">
           <div className="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-red-500/5 blur-[120px] rounded-full" />

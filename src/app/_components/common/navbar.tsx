@@ -188,8 +188,13 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
   const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 });
+  const [mounted, setMounted] = useState(false);
   const { data: session, status } = useSession();
   const navContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const { scrollY } = useScroll();
   const lastScrollY = useRef(0);
@@ -232,6 +237,8 @@ export default function Navbar() {
     window.addEventListener('scroll', fn, { passive: true });
     return () => window.removeEventListener('scroll', fn);
   }, []);
+
+  if (!mounted) return null;
 
   async function handleLogout() {
     await logoutUser();

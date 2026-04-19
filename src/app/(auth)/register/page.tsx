@@ -58,15 +58,44 @@ export default function RegisterPage() {
   };
 
   const onSubmit = async (data: RegisterFormData) => {
-    console.log("📤 Submitting registration data:", data);
     const response = await signUpUser(data);
     if (response.message === "success") {
       toast.success(`Welcome to UnFold as a ${data.role}!`);
       router.push("/login");
     } else {
-      toast.error(response.message || "Failed to create account.");
+      const msg = response.message?.toLowerCase() || "";
+      // Smart error mapping to fields
+      if (msg.includes("email")) {
+        setError("email", { type: "manual", message: response.message });
+        if (step === 1) setStep(0); // Go back to step 0 if it's an email error
+      } else if (msg.includes("password")) {
+        setError("password", { type: "manual", message: response.message });
+      } else if (msg.includes("name")) {
+        setError("name", { type: "manual", message: response.message });
+        if (step === 1) setStep(0);
+      } else {
+        toast.error(response.message || "An unexpected error occurred.");
+      }
     }
   };
+
+function FieldError({ message }: { message?: string }) {
+  return (
+    <AnimatePresence mode="wait">
+      {message && (
+        <motion.div
+          initial={{ opacity: 0, y: -5, height: 0 }}
+          animate={{ opacity: 1, y: 0, height: "auto" }}
+          exit={{ opacity: 0, y: -5, height: 0 }}
+          className="flex items-center gap-2 mt-2 ml-1"
+        >
+          <div className="w-1 h-1 rounded-full bg-red-500" />
+          <p className="text-[10px] text-red-400 font-bold tracking-tight">{message}</p>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
 
   const nextStep = async () => {
     // Only validate fields relevant to Step 0
@@ -185,7 +214,7 @@ export default function RegisterPage() {
                             />
                           )}
                         />
-                        {errors.name && <p className="text-[10px] text-red-400 font-bold ml-1">{errors.name.message}</p>}
+                        <FieldError message={errors.name?.message} />
                       </div>
                       <div className="space-y-2">
                         <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-1">Email Address</label>
@@ -205,7 +234,7 @@ export default function RegisterPage() {
                             />
                           )}
                         />
-                        {errors.email && <p className="text-[10px] text-red-400 font-bold ml-1">{errors.email.message}</p>}
+                        <FieldError message={errors.email?.message} />
                       </div>
                       <div className="space-y-2">
                         <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-1">Phone Number</label>
@@ -234,7 +263,7 @@ export default function RegisterPage() {
                             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                           </button>
                         </div>
-                        {errors.password && <p className="text-[10px] text-red-400 font-bold ml-1">{errors.password.message}</p>}
+                        <FieldError message={errors.password?.message} />
                       </div>
                       <div className="space-y-2">
                         <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-1">Confirm Password</label>
@@ -245,7 +274,7 @@ export default function RegisterPage() {
                             <Input {...field} type={showPassword ? "text" : "password"} placeholder="••••••••" className="h-14 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-700 rounded-2xl focus-visible:ring-violet-500/50" />
                           )}
                         />
-                        {errors.rePassword && <p className="text-[10px] text-red-400 font-bold ml-1">{errors.rePassword.message}</p>}
+                        <FieldError message={errors.rePassword?.message} />
                       </div>
 
                       {/* Prototype Visual Hint (Student specific) */}
