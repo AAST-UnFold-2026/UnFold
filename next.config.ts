@@ -28,6 +28,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "ui-avatars.com",
       },
+      {
+        protocol: "https",
+        hostname: "i.pravatar.cc",
+      },
       // Add other external image hosts here as needed
     ],
   },
