@@ -4,241 +4,180 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { Instagram, Youtube, Facebook, Send, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 
-// ── Social Icons ──────────────────────────────────────────────────────────────
-const InstagramIcon = () => (
-  <svg width="50" height="50" viewBox="0 0 50 50" fill="none">
-    <rect x="10" y="10" width="30" height="30" rx="9" stroke="rgba(255,255,255,0.9)" strokeWidth="2.5"/>
-    <circle cx="25" cy="25" r="8" stroke="rgba(255,255,255,0.9)" strokeWidth="2.5"/>
-    <circle cx="34" cy="16" r="2" fill="rgba(255,255,255,0.9)"/>
-  </svg>
-);
+// ─── Constants & Data ────────────────────────────────────────────────────────
+const FOOTER_LINKS = [
+  {
+    title: 'Students',
+    links: [
+      { label: 'Dashboard', href: '/dashboard' },
+      { label: 'Career Roadmap', href: '/roadmap' },
+      { label: 'Browse Tasks', href: '/tasks' },
+      { label: 'Create CV', href: '/cv-builder' },
+    ],
+  },
+  {
+    title: 'Companies',
+    links: [
+      { label: 'Dashboard', href: '/company/dashboard' },
+      { label: 'Post a Task', href: '/company/post-task' },
+      { label: 'Find Talent', href: '/company/find-talent' },
+      { label: 'Recruitment', href: '/recruitment' },
+    ],
+  },
+  {
+    title: 'Resources',
+    links: [
+      { label: 'Blog', href: '/blog' },
+      { label: 'Help Center', href: '/help' },
+      { label: 'Mentors', href: '/mentors' },
+      { label: 'Success Stories', href: '/stories' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About Us', href: '/about' },
+      { label: 'Careers', href: '/careers' },
+      { label: 'Partners', href: '/partners' },
+      { label: 'Contact', href: '/contact' },
+    ],
+  },
+];
 
-const YoutubeIcon = () => (
-  <svg width="50" height="50" viewBox="0 0 50 50" fill="none">
-    <rect x="6" y="13" width="38" height="24" rx="7" stroke="rgba(255,255,255,0.9)" strokeWidth="2.5"/>
-    <polygon points="20,18 20,32 34,25" fill="rgba(255,255,255,0.9)"/>
-  </svg>
-);
+const SOCIAL_LINKS = [
+  { icon: <Instagram className="w-5 h-5" />, label: 'Instagram', href: '#' },
+  { icon: <Youtube className="w-5 h-5" />, label: 'YouTube', href: '#' },
+  { icon: <Facebook className="w-5 h-5" />, label: 'Facebook', href: '#' },
+];
 
-const FacebookIcon = () => (
-  <svg width="50" height="50" viewBox="0 0 50 50" fill="none">
-    <path d="M28 10h-4a7 7 0 0 0-7 7v4h-4v6h4v13h6V27h4l1-6h-5v-4a1 1 0 0 1 1-1h4V10z"
-      stroke="rgba(255,255,255,0.9)" strokeWidth="2" strokeLinejoin="round"/>
-  </svg>
-);
+// ─── Components ──────────────────────────────────────────────────────────────
 
-// Link column
-function NavColumn({
-  title,
-  links,
-  gap = 'gap-6',
-  delay = 0,
-}: {
-  title: string;
-  links: string[];
-  gap?: string;
-  delay?: number;
-}) {
-  return (
-    <motion.div
-      className="flex flex-col gap-8 w-56"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6, delay }}
-    >
-      <h3 className="text-white font-semibold text-[25px] leading-[130%]">{title}</h3>
-      <div className={`flex flex-col ${gap}`}>
-        {links.map(link => (
-          <motion.a
-            key={link}
-            href="#"
-            className="text-white/80 font-semibold text-[17px] leading-[130%] no-underline"
-            whileHover={{ color: '#ffffff', x: 4 }}
-            transition={{ duration: 0.15 }}
-          >
-            {link}
-          </motion.a>
-        ))}
-      </div>
-    </motion.div>
-  );
-}
-
-// Footer
 export default function UnfoldFooter() {
   const [email, setEmail] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = () => {
-    if (!email.trim()) return;
-    setSubmitted(true);
-    setEmail('');
-    setTimeout(() => setSubmitted(false), 3000);
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+    setIsSubmitting(true);
+    // Simulate API call
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setEmail('');
+      alert('Thanks for subscribing!');
+    }, 1000);
   };
 
   return (
-    <footer className="relative w-full overflow-hidden bg-[#842DFF] min-h-166.5">
+    <footer className="relative w-full bg-[#020008] border-t border-white/5 pt-16 pb-8 overflow-hidden">
+      {/* Background Accents */}
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-violet-600/5 blur-[120px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-blue-500/5 blur-[100px] pointer-events-none" />
 
-      {/* Subtle grid texture */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.04]"
-        style={{
-          backgroundImage: `
-            repeating-linear-gradient(0deg,   rgba(255,255,255,1) 0px, rgba(255,255,255,1) 1px, transparent 1px, transparent 60px),
-            repeating-linear-gradient(90deg,  rgba(255,255,255,1) 0px, rgba(255,255,255,1) 1px, transparent 1px, transparent 60px)
-          `,
-        }}
-      />
-      {/* Radial glow */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(255,255,255,0.09) 0%, transparent 70%)' }}
-      />
-
-      <div className="relative z-10 mx-auto flex w-full max-w-432 flex-col px-16 xl:px-32">
-
-        <motion.div
-          className="mx-auto flex flex-col items-center gap-5.5 pt-14.75 pb-0"
-          style={{ width: '738px', maxWidth: '100%' }}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-        >
-          <h2 className="w-full text-center text-white font-bold text-[48px] leading-[130%]">
-            UNFOLD
-          </h2>
-          <p className="w-full text-center text-white font-semibold text-[24px] leading-[130%]">
-            Bridging education and industry through real-world experience.
-          </p>
-        </motion.div>
-
-        <motion.div
-          className="mx-auto mt-10"
-          style={{ width: '973px', maxWidth: '100%' }}
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
-          <Separator className="h-0.75 rounded-full border-none bg-[#D9BEFF]" />
-        </motion.div>
-
-        {/* ── MAIN CONTENT ROW ── */}
-        <div className="mt-11.5 flex flex-row items-start justify-between gap-8 pb-12">
-
-          {/* Left: Nav columns */}
-          <div className="flex flex-row items-start gap-25">
-            <NavColumn
-              title="For Students"
-              links={['Dashboard', 'Career Roadmap', 'Browse Tasks', 'Create CV']}
-              gap="gap-6"
-              delay={0.15}
-            />
-            <NavColumn
-              title="For Companies"
-              links={['Dashboard', 'Post a Task', 'Find Talent', 'Conduct Interviews']}
-              gap="gap-6"
-              delay={0.22}
-            />
-            <NavColumn
-              title="Links"
-              links={['Blog', 'Careers', 'About Us', 'Customer Reviews', 'Partners', 'Terms & Conditions']}
-              gap="gap-[10px]"
-              delay={0.29}
-            />
-          </div>
-
-          {/* Right: Social + Newsletter */}
-          <motion.div
-            className="flex min-w-105 flex-col items-center gap-7"
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.25 }}
-          >
-            {/* Social icons */}
-            <div className="flex flex-row items-center gap-12.25">
-              {[
-                { icon: <InstagramIcon />, label: 'Instagram' },
-                { icon: <YoutubeIcon />,   label: 'YouTube'   },
-                { icon: <FacebookIcon />,  label: 'Facebook'  },
-              ].map(({ icon, label }) => (
-                <motion.a
-                  key={label}
-                  href="#"
-                  aria-label={label}
-                  className="cursor-pointer transition-transform duration-200 hover:scale-110 active:scale-95"
-                  whileHover={{ scale: 1.15, rotate: 5 }}
-                  whileTap={{ scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
+        {/* Top Section: Brand + Newsletter */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-12">
+          <div className="lg:col-span-4 space-y-8">
+            <Link href="/" className="inline-block">
+              <span className="text-3xl font-black tracking-tighter text-white">UNFOLD</span>
+            </Link>
+            <p className="text-slate-400 text-lg leading-relaxed max-w-sm">
+              Empowering the next generation of talent through real-world micro-internships and expert mentorship.
+            </p>
+            <div className="flex items-center gap-4">
+              {SOCIAL_LINKS.map((social) => (
+                <Link
+                  key={social.label}
+                  href={social.href}
+                  className="p-2 rounded-full bg-white/5 border border-white/10 text-slate-400 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all duration-300"
+                  aria-label={social.label}
                 >
-                  {icon}
-                </motion.a>
+                  {social.icon}
+                </Link>
               ))}
             </div>
+          </div>
 
-            {/* Newsletter heading */}
-            <p className="w-82.75 text-center text-[25px] font-semibold leading-[130%] text-white">
-              Never Miss an Opportunity!
-            </p>
+          <div className="lg:col-span-1" />
 
-            {/* Sub text */}
-            <p className="w-104.25 text-center text-[16px] font-normal leading-[130%] text-white/80">
-              Be the first to know when new tasks and internships are available on Unfold.
-            </p>
+          <div className="lg:col-span-7">
+            <div className="relative p-10 rounded-[32px] bg-white/[0.03] border border-white/10 overflow-hidden group shadow-2xl backdrop-blur-xl">
+              {/* Internal Glow */}
+              <div className="absolute -top-24 -right-24 w-64 h-64 bg-violet-600/10 blur-[80px] rounded-full" />
+              
+              <div className="relative z-10 space-y-8">
+                <div className="space-y-3">
+                  <h3 className="text-3xl md:text-4xl font-black text-white tracking-tighter leading-tight">
+                    Stay ahead of the <span className="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">curve.</span>
+                  </h3>
+                  <p className="text-slate-400 text-lg font-medium leading-relaxed max-w-xl">
+                    Get the latest tasks, industry insights, and career-accelerating tips delivered to your inbox weekly.
+                  </p>
+                </div>
+                
+                <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-4">
+                  <div className="relative flex-1 group/input">
+                    <Input 
+                      type="email"
+                      placeholder="Enter your email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="h-14 bg-white/[0.05] border-white/10 text-white placeholder:text-slate-600 rounded-2xl focus-visible:ring-violet-500 focus-visible:border-violet-500 transition-all pl-5 text-lg font-medium"
+                    />
+                    <div className="absolute inset-0 rounded-2xl border border-violet-500/0 group-focus-within/input:border-violet-500/30 transition-colors pointer-events-none" />
+                  </div>
+                  <Button 
+                    type="submit" 
+                    disabled={isSubmitting}
+                    className="h-14 px-10 bg-white hover:bg-slate-100 text-black font-black rounded-2xl transition-all flex items-center gap-2 shrink-0 shadow-[0_10px_30px_rgba(255,255,255,0.1)] active:scale-95"
+                  >
+                    {isSubmitting ? 'Subscribing...' : 'Join Now'}
+                    {!isSubmitting && <ArrowRight className="w-5 h-5" />}
+                  </Button>
+                </form>
 
-            <div
-              className="flex flex-row items-stretch overflow-hidden"
-              style={{
-                width: '395px',
-                height: '55px',
-                background: '#FFFFFF',
-                border: '1px solid #EEEEEE',
-                borderRadius: '12px',
-              }}
-            >
-              <Input
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && handleSubmit()}
-                placeholder="Your Email Address"
-                className="flex-1 h-full border-0 shadow-none outline-none ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 text-[20px] font-normal text-gray-700 placeholder:text-[#D0D0D0] px-6 bg-transparent rounded-none"
-              />
-              <motion.div whileHover={{ filter: 'brightness(0.85)' }} whileTap={{ scale: 0.97 }}>
-                <Button
-                  onClick={handleSubmit}
-                  className="h-full w-27.5 cursor-pointer rounded-none rounded-r-2xl border-0 text-[20px] font-normal leading-6.25 text-white"
-                  style={{ background: '#4F1B99' }}
-                >
-                  {submitted ? 'Done' : 'Submit'}
-                </Button>
-              </motion.div>
+                <p className="text-[10px] text-slate-600 font-bold uppercase tracking-[0.2em]">
+                  No spam. Just value. Unsubscribe anytime.
+                </p>
+              </div>
             </div>
-          </motion.div>
+          </div>
         </div>
 
-        <motion.div
-          className="pb-8 flex justify-end"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-        >
-          <p className="w-148.5 text-center text-[15px] font-normal leading-[130%] text-white/80">
-            2026 UNFOLD. All Right Reserved&nbsp;
-            <a href="#" className="underline text-white/80 hover:text-white transition-colors">Privacy Policy</a>
-            {' | '}
-            <a href="#" className="underline text-white/80 hover:text-white transition-colors">Terms and Conditions</a>
-            {' | '}
-            <a href="#" className="underline text-white/80 hover:text-white transition-colors">Site Index</a>
-          </p>
-        </motion.div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-12 py-16 border-y border-white/5">
+          {FOOTER_LINKS.map((column) => (
+            <div key={column.title} className="space-y-8">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40">
+                {column.title}
+              </h4>
+              <ul className="space-y-4">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <Link 
+                      href={link.href}
+                      className="text-slate-500 hover:text-white transition-all duration-300 inline-block text-sm font-medium hover:translate-x-1"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
 
+        {/* Bottom Section: Copyright + Legal */}
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-slate-500">
+          <p>© 2026 Unfold. All rights reserved.</p>
+          <div className="flex flex-wrap justify-center gap-8">
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+            <Link href="/cookies" className="hover:text-white transition-colors">Cookies</Link>
+          </div>
+        </div>
       </div>
     </footer>
   );

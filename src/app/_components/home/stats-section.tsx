@@ -1,216 +1,118 @@
 'use client';
 
-import { motion, useInView } from 'framer-motion';
-import { useRef, useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, animate, useInView } from 'framer-motion';
+import { Users, Building2, Briefcase, TrendingUp } from 'lucide-react';
 
-const stats = [
-  { value: 5000,  suffix: '+',  label: 'Active Students'   },
-  { value: 500,   suffix: '+',  label: 'Partner Companies' },
-  { value: 12000, suffix: '+',  label: 'Tasks Completed'   },
-  { value: 85,    suffix: '%',  label: 'Success Rate'      },
+const STATS = [
+  {
+    label: 'Active Students',
+    value: 5000,
+    suffix: '+',
+    icon: <Users className="w-6 h-6 text-violet-400" />,
+  },
+  {
+    label: 'Verified Companies',
+    value: 500,
+    suffix: '+',
+    icon: <Building2 className="w-6 h-6 text-cyan-400" />,
+  },
+  {
+    label: 'Tasks Completed',
+    value: 12000,
+    suffix: '+',
+    icon: <Briefcase className="w-6 h-6 text-emerald-400" />,
+  },
+  {
+    label: 'Success Rate',
+    value: 85,
+    suffix: '%',
+    icon: <TrendingUp className="w-6 h-6 text-amber-400" />,
+  },
 ];
 
-// ── Animated number counter ───────────────────────────────────────────────────
-function Counter({ target, suffix, inView }: { target: number; suffix: string; inView: boolean }) {
-  const [display, setDisplay] = useState(0);
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+function Counter({ value, suffix }: { value: number; suffix: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   useEffect(() => {
-    if (!inView) return;
-    const duration = 2000;
-    const start    = performance.now();
+    if (!isInView) return;
+    
+    const controls = animate(0, value, {
+      duration: 2.5,
+      ease: EASE,
+      onUpdate(current) {
+        if (ref.current) {
+          ref.current.textContent = Math.round(current).toLocaleString();
+        }
+      },
+    });
+    return () => controls.stop();
+  }, [value, isInView]);
 
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased    = 1 - Math.pow(1 - progress, 4); // ease-out-quart
-      setDisplay(Math.floor(target * eased));
-      if (progress < 1) requestAnimationFrame(tick);
-      else setDisplay(target);
-    };
-
-    requestAnimationFrame(tick);
-  }, [inView, target]);
-
-  const formatted = display >= 1000 ? display.toLocaleString() : display;
-  return <>{formatted}{suffix}</>;
-}
-
-// ── Vertical divider ──────────────────────────────────────────────────────────
-function Divider({ delay }: { delay: number }) {
   return (
-    <motion.div
-      className="self-center shrink-0"
-      style={{ width: '1px', height: '90px', background: 'rgba(255,255,255,0.22)' }}
-      initial={{ scaleY: 0, opacity: 0 }}
-      whileInView={{ scaleY: 1, opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.7, delay, ease: [0.23, 1, 0.32, 1] }}
-    />
+    <div className="text-4xl md:text-5xl font-black text-white tracking-tighter mb-2">
+      <span ref={ref}>0</span>
+      {suffix}
+    </div>
   );
 }
 
-// ── Particle dot (stable, pre-generated) ──────────────────────────────────────
-const PARTICLES = Array.from({ length: 18 }, (_, i) => ({
-  left:     `${(i * 5.8) % 100}%`,
-  delay:    i * 0.38,
-  size:     2 + (i % 3) * 1.5,
-  duration: 4 + (i % 4),
-}));
-
-function Particle({ left, delay, size, duration }: typeof PARTICLES[number]) {
-  return (
-    <motion.div
-      className="absolute rounded-full pointer-events-none"
-      style={{ width: size, height: size, left, bottom: -6, background: 'rgba(255,255,255,0.25)' }}
-      animate={{ y: [0, -390], opacity: [0, 0.9, 0], scale: [0.4, 1, 0.2] }}
-      transition={{ duration, repeat: Infinity, delay, ease: 'easeOut', repeatDelay: 0.5 }}
-    />
-  );
-}
-
-// ── Main export ───────────────────────────────────────────────────────────────
 export default function StatsSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const inView     = useInView(sectionRef, { once: true, margin: '-80px' });
-
   return (
-    <motion.section
-      ref={sectionRef}
-      className="w-full relative overflow-hidden"
-      style={{ height: '378px', background: '#842DFF' }}
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-    >
-      {/* Grid texture */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px),' +
-            'linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-        }}
-      />
+    <section className="relative w-full py-24 bg-[#020203] overflow-hidden">
+      {/* Background Ambience */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-7xl h-full z-0 opacity-20 pointer-events-none">
+        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-violet-600/20 blur-[180px] rounded-full" />
+        <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-cyan-600/20 blur-[180px] rounded-full" />
+      </div>
 
-      {/* Shimmer sweep on enter */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: 'linear-gradient(105deg, transparent 25%, rgba(255,255,255,0.1) 50%, transparent 75%)' }}
-        initial={{ x: '-100%' }}
-        animate={inView ? { x: '220%' } : {}}
-        transition={{ duration: 1.3, delay: 0.25, ease: 'easeInOut' }}
-      />
-
-      {/* Top highlight line */}
-      <motion.div
-        className="absolute top-0 left-0 right-0 h-0.5 pointer-events-none"
-        style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent)' }}
-        initial={{ scaleX: 0 }}
-        animate={inView ? { scaleX: 1 } : {}}
-        transition={{ duration: 1.1, delay: 0.2 }}
-      />
-
-      {/* Bottom highlight line */}
-      <motion.div
-        className="absolute bottom-0 left-0 right-0 h-px pointer-events-none"
-        style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent)' }}
-        initial={{ scaleX: 0 }}
-        animate={inView ? { scaleX: 1 } : {}}
-        transition={{ duration: 1.1, delay: 0.35 }}
-      />
-
-      {/* Left ambient orb */}
-      <motion.div
-        className="absolute rounded-full blur-[140px] pointer-events-none"
-        style={{ width: 500, height: 500, top: '-60%', left: '-8%', background: 'rgba(255,255,255,0.13)' }}
-        animate={{ scale: [1, 1.3, 1], opacity: [0.5, 0.9, 0.5] }}
-        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-      />
-
-      {/* Right ambient orb */}
-      <motion.div
-        className="absolute rounded-full blur-[110px] pointer-events-none"
-        style={{ width: 380, height: 380, bottom: '-50%', right: '5%', background: 'rgba(255,255,255,0.09)' }}
-        animate={{ scale: [1.2, 1, 1.2], opacity: [0.4, 0.75, 0.4] }}
-        transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut', delay: 3 }}
-      />
-
-      {/* Floating particles */}
-      {PARTICLES.map((p, i) => <Particle key={i} {...p} />)}
-
-      {/* ── Stats row ── */}
-      <div className="absolute inset-0 flex items-center justify-center px-6">
-        <div
-          className="flex flex-row items-center justify-center w-full"
-          style={{ maxWidth: '1493px', gap: '0px' }}
-        >
-          {stats.map(({ value, suffix, label }, i) => (
-            <>
-              <motion.div
-                key={label}
-                className="flex flex-col items-center flex-1"
-                style={{ gap: '10px' }}
-                initial={{ opacity: 0, y: 36, scale: 0.88 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.75, delay: i * 0.14, ease: [0.23, 1, 0.32, 1] }}
-              >
-                {/* Glow halo behind number */}
-                <div className="relative flex flex-col items-center" style={{ gap: '10px' }}>
-                  <motion.div
-                    className="absolute rounded-full blur-[50px] pointer-events-none -z-10"
-                    style={{ width: 140, height: 70, background: 'rgba(255,255,255,0.25)', top: '10px', left: '50%', transform: 'translateX(-50%)' }}
-                    animate={{ scale: [1, 1.4, 1], opacity: [0.45, 0.9, 0.45] }}
-                    transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut', delay: i * 0.5 }}
-                  />
-
-                  {/* Counting number */}
-                  <motion.span
-                    className="text-center text-white tabular-nums"
-                    style={{
-                      fontFamily: 'Inter, sans-serif',
-                      fontWeight: 700,
-                      fontSize: 'clamp(32px, 3.8vw, 64px)',
-                      lineHeight: '77px',
-                      whiteSpace: 'nowrap',
-                      textShadow: '0 2px 30px rgba(255,255,255,0.35)',
-                    }}
-                    whileHover={{ scale: 1.07, textShadow: '0 2px 50px rgba(255,255,255,0.65)' }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <Counter target={value} suffix={suffix} inView={inView} />
-                  </motion.span>
-
-                  {/* Label */}
-                  <motion.span
-                    style={{
-                      fontFamily: 'Inter, sans-serif',
-                      fontWeight: 600,
-                      fontSize: 'clamp(14px, 1.9vw, 32px)',
-                      lineHeight: '39px',
-                      color: 'rgba(255,255,255,0.82)',
-                      whiteSpace: 'nowrap',
-                      letterSpacing: '0.01em',
-                    }}
-                    initial={{ opacity: 0, y: 8 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.14 + 0.4, duration: 0.5 }}
-                  >
-                    {label}
-                  </motion.span>
+      <div className="max-w-7xl mx-auto px-6 relative z-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-16 lg:gap-8">
+          {STATS.map((stat, i) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ delay: i * 0.1, duration: 1, ease: EASE }}
+              className="group flex flex-col items-center text-center"
+            >
+              {/* Icon Container */}
+              <div className="mb-10 relative">
+                <motion.div 
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  whileInView={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: i * 0.1 + 0.3, duration: 0.8, ease: EASE }}
+                  className="absolute inset-x-0 -bottom-4 h-px bg-linear-to-r from-transparent via-white/20 to-transparent" 
+                />
+                <div className="relative p-5 rounded-[24px] bg-white/[0.03] border border-white/10 group-hover:bg-white/[0.06] group-hover:border-white/20 group-hover:scale-110 transition-all duration-500 shadow-2xl backdrop-blur-xl">
+                  {stat.icon}
                 </div>
-              </motion.div>
+              </div>
+              
+              <Counter value={stat.value} suffix={stat.suffix} />
+              
+              <div className="text-slate-500 font-black uppercase tracking-[0.4em] text-[10px] md:text-[11px] mt-2">
+                {stat.label}
+              </div>
 
-              {/* Divider — not after last item */}
-              {i < stats.length - 1 && (
-                <Divider key={`div-${i}`} delay={i * 0.14 + 0.25} />
+              {/* Decorative side border for large screens with energy pulse */}
+              {i < STATS.length - 1 && (
+                <div className="absolute right-[calc(-2rem-1px)] lg:right-[-4px] xl:right-[calc(-2rem-1px)] top-1/2 -translate-y-1/2 w-[1px] h-24 bg-linear-to-b from-transparent via-white/5 to-transparent hidden lg:block overflow-hidden">
+                  <motion.div
+                    animate={{ y: ['-100%', '200%'] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: 'linear', delay: i * 0.4 }}
+                    className="w-full h-1/2 bg-linear-to-b from-transparent via-white/40 to-transparent"
+                  />
+                </div>
               )}
-            </>
+            </motion.div>
           ))}
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

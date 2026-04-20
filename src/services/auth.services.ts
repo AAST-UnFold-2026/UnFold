@@ -30,6 +30,7 @@ export async function signUpUser(formdata: RegisterPayload) {
         email: formdata.email,
         password: formdata.password,
         passwordConfirm: formdata.rePassword,
+        role: (formdata as any).role,
       }),
     });
 
@@ -58,6 +59,20 @@ export async function signUpUser(formdata: RegisterPayload) {
       success: false,
       message: "Request failed",
     };
+  }
+}
+
+export async function checkEmail(email: string) {
+  try {
+    const response = await fetch(getAuthApiUrl("auth/check-email"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    return await response.json();
+  } catch (error) {
+    console.error("Error checking email:", error);
+    return { exists: false };
   }
 }
 

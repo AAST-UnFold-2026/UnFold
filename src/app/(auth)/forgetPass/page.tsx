@@ -1,18 +1,21 @@
-﻿"use client";
+"use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
+import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Mail, ArrowLeft, Loader2 } from "lucide-react";
+import { Mail, ArrowLeft, Loader2, Send } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 export default function ForgetPasswordPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [focusedField, setFocusedField] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,78 +23,120 @@ export default function ForgetPasswordPage() {
     
     // Simulate API call
     setTimeout(() => {
-      toast.success("Password reset link sent to your email!");
+      toast.success("Security link dispatched to your inbox.");
       setIsSubmitting(false);
       router.push("/login");
     }, 1500);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-zinc-50 to-white flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-zinc-100">
-          {/* Back Button */}
-          <button
-            onClick={() => router.back()}
-            className="flex items-center gap-2 text-zinc-500 hover:text-zinc-900 transition-colors mb-6"
-          >
-            <ArrowLeft size={18} />
-            <span className="text-sm">Back</span>
-          </button>
+    <div className="relative min-h-screen w-full bg-[#020008] flex items-center justify-center p-6 overflow-hidden text-white">
+      {/* ── Background Elements ── */}
+      <div className="absolute inset-0 z-0">
+        <div className="absolute top-[-20%] left-[-10%] w-[800px] h-[800px] bg-amber-500/5 blur-[160px] rounded-full opacity-50" />
+        <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-violet-600/5 blur-[140px] rounded-full opacity-30" />
+        <div 
+          className="absolute inset-0 opacity-[0.02]"
+          style={{ 
+            backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+            backgroundSize: '40px 40px' 
+          }}
+        />
+      </div>
 
-          {/* Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-zinc-900 mb-2">Forgot Password?</h1>
-            <p className="text-zinc-500 text-sm">
-              Enter your email and we&apos;ll send you a link to reset your password
-            </p>
+      {/* ── Content ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1, ease: EASE }}
+        className="relative z-10 w-full max-w-md"
+      >
+        {/* Back to Home */}
+        <Link 
+          href="/login" 
+          className="group flex items-center gap-3 text-slate-500 hover:text-white transition-all mb-12 w-fit"
+        >
+          <div className="p-2 rounded-full bg-white/5 border border-white/10 group-hover:border-white/20 group-hover:bg-white/10 transition-all">
+            <ArrowLeft size={16} />
           </div>
+          <span className="text-[10px] font-black uppercase tracking-[0.3em]">Return to Login</span>
+        </Link>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-xs font-bold tracking-wide text-zinc-500">
-                EMAIL ADDRESS
-              </Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="pl-10 h-12 text-sm bg-zinc-50 border-zinc-200 focus:border-zinc-900 focus:ring-zinc-900"
-                  required
-                />
-              </div>
+        {/* Auth Card */}
+        <div className="relative p-10 rounded-[40px] bg-white/[0.03] border border-white/10 backdrop-blur-3xl shadow-2xl overflow-hidden">
+          {/* Subtle Glow */}
+          <div className="absolute -top-24 -right-24 w-64 h-64 bg-amber-500/10 blur-[80px] rounded-full pointer-events-none" />
+          
+          <div className="relative z-10">
+            {/* Header */}
+            <div className="mb-10 text-center">
+              <motion.h1 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2, duration: 0.8, ease: EASE }}
+                className="text-4xl font-black text-white tracking-tighter mb-4"
+              >
+                Access <span className="bg-linear-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">Recovery.</span>
+              </motion.h1>
+              <p className="text-slate-400 font-medium leading-relaxed">
+                Enter your verified email address to receive a secure password reset protocol.
+              </p>
             </div>
 
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full h-12 bg-zinc-900 hover:bg-zinc-800 text-white font-bold rounded-xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 size={18} className="animate-spin mr-2" />
-                  SENDING...
-                </>
-              ) : (
-                "SEND RESET LINK"
-              )}
-            </Button>
-          </form>
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="space-y-8">
+              {/* Email */}
+              <div className="space-y-3">
+                <label className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 ml-1">
+                  Verified Email
+                </label>
+                <div className="relative group/input">
+                  <Mail className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors duration-300 ${focusedField ? 'text-amber-400' : 'text-slate-600'}`} />
+                  <Input 
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    onFocus={() => setFocusedField(true)}
+                    onBlur={() => setFocusedField(false)}
+                    required
+                    className="h-14 pl-12 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-700 rounded-2xl focus-visible:ring-amber-500/50 focus-visible:border-amber-500/50 transition-all font-medium"
+                  />
+                  <div className="absolute inset-0 rounded-2xl border border-amber-500/0 group-focus-within/input:border-amber-500/20 transition-all pointer-events-none" />
+                </div>
+              </div>
 
-          {/* Sign In Link */}
-          <p className="text-center mt-6 text-sm text-zinc-500">
-            Remember your password?{" "}
-            <Link href="/login" className="text-zinc-900 font-semibold hover:underline">
-              Sign in
-            </Link>
-          </p>
+              {/* Submit Button */}
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full h-14 bg-white hover:bg-slate-100 text-black font-black rounded-2xl transition-all flex items-center justify-center gap-2 shadow-[0_10px_40px_rgba(255,255,255,0.1)] active:scale-[0.98]"
+              >
+                {isSubmitting ? (
+                  <Loader2 size={20} className="animate-spin" />
+                ) : (
+                  <>
+                    Initialize Recovery
+                    <Send size={18} />
+                  </>
+                )}
+              </Button>
+            </form>
+          </div>
         </div>
-      </div>
+
+        {/* Security Footer */}
+        <div className="mt-10 flex items-center justify-center gap-8 opacity-20">
+          {["Secure Link", "Single Use", "Expires in 10m"].map((text) => (
+            <div key={text} className="flex items-center gap-1.5">
+              <div className="w-1 h-1 rounded-full bg-white" />
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white">
+                {text}
+              </span>
+            </div>
+          ))}
+        </div>
+      </motion.div>
     </div>
   );
 }

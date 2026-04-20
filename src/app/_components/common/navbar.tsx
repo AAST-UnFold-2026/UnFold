@@ -12,163 +12,42 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   User,
-  Heart,
-  Package,
-  Settings,
-  LogOut,
-  UserCircle,
-  ChevronDown,
-  ShoppingCart,
+
   LogIn,
   UserPlus,
   Menu,
   X,
   Grid3x3,
   Tag,
+  Settings,
+  LogOut,
+  ChevronDown,
   Home,
   Building2,
   Route,
   Calendar,
+  LayoutGrid,
 } from 'lucide-react';
 import { useSession, signOut } from "next-auth/react";
 import React, { useState, useContext, useEffect, useRef, useMemo } from 'react';
-import { cartContext } from '@/providers/cart-Provider';
+
 import { logoutUser } from '@/services/auth.services';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import type { HTMLMotionProps } from 'framer-motion';
 
-const generateStableParticles = () => {
-  const particles = [];
-  for (let i = 0; i < 50; i++) {
-    particles.push({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 2 + 0.5,
-      duration: Math.random() * 3 + 2,
-      delay: Math.random() * 2,
-    });
-  }
-  return particles;
-};
-
-const StableNavBackground = ({ mousePosition }: { mousePosition: { x: number; y: number } }) => {
-  const particles = useMemo(() => generateStableParticles(), []);
-
+const NavBackground = ({ mousePosition }: { mousePosition: { x: number; y: number } }) => {
   return (
     <>
-      <div className="absolute inset-0 pointer-events-none">
-        {particles.map((particle) => (
-          <motion.div
-            key={`star-${particle.id}`}
-            className="absolute rounded-full bg-white"
-            style={{
-              width: `${particle.size}px`,
-              height: `${particle.size}px`,
-              left: `${particle.x}%`,
-              top: `${particle.y}%`,
-            }}
-            animate={{
-              opacity: [0.3, 1, 0.3],
-            }}
-            transition={{
-              duration: particle.duration,
-              delay: particle.delay,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="absolute inset-0 opacity-[0.02] pointer-events-none">
-        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="grid-lg-nav" width="200" height="200" patternUnits="userSpaceOnUse">
-              <path d="M 200 0 L 0 0 0 200" fill="none" stroke="white" strokeWidth="0.5" />
-            </pattern>
-            <pattern id="grid-md-nav" width="100" height="100" patternUnits="userSpaceOnUse">
-              <path d="M 100 0 L 0 0 0 100" fill="none" stroke="white" strokeWidth="0.3" />
-            </pattern>
-            <pattern id="grid-sm-nav" width="50" height="50" patternUnits="userSpaceOnUse">
-              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="white" strokeWidth="0.2" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#grid-lg-nav)" opacity="0.5" />
-          <rect width="100%" height="100%" fill="url(#grid-md-nav)" opacity="0.3" />
-          <rect width="100%" height="100%" fill="url(#grid-sm-nav)" opacity="0.2" />
-        </svg>
-      </div>
-
-      {[
-        {
-          x: -32,
-          y: 0,
-          size: 64,
-          duration: 25,
-          delay: 0,
-          color: 'from-cyan-500',
-          secondary: 'to-blue-500',
-        },
-        {
-          x: 0,
-          y: -24,
-          size: 52,
-          duration: 30,
-          delay: 2,
-          color: 'from-purple-500',
-          secondary: 'to-pink-500',
-        },
-        {
-          x: 32,
-          y: 0,
-          size: 48,
-          duration: 20,
-          delay: 4,
-          color: 'from-emerald-500',
-          secondary: 'to-teal-500',
-        },
-      ].map((blob, i) => (
-        <motion.div
-          key={`blob-${i}`}
-          className={`absolute rounded-full blur-3xl bg-linear-to-br ${blob.color} ${blob.secondary} pointer-events-none`}
-          style={{
-            width: `${blob.size * 4}px`,
-            height: `${blob.size * 4}px`,
-            right: `${blob.x}%`,
-            top: `${blob.y}%`,
-            opacity: 0.08,
-          }}
-          animate={{
-            scale: [1, 1.2, 0.9, 1],
-          }}
-          transition={{
-            duration: blob.duration,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: blob.delay,
-          }}
-        />
-      ))}
-
+      {/* Ambient Glow */}
       <motion.div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: `radial-gradient(circle at ${mousePosition.x}% ${mousePosition.y}%, rgba(6, 182, 212, 0.1) 0%, rgba(139, 92, 246, 0.06) 25%, transparent 50%)`,
+          background: `radial-gradient(circle at ${mousePosition.x}% ${mousePosition.y}%, rgba(132,45,255,0.08) 0%, transparent 60%)`,
         }}
       />
-
-      <motion.div
-        className="absolute -top-40 -right-40 w-96 h-96 rounded-full border border-white/3 pointer-events-none"
-        animate={{
-          scale: [1, 1.15, 0.9, 1],
-          opacity: [0.1, 0.2, 0.08, 0.1],
-        }}
-        transition={{
-          duration: 30,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
+      {/* Subtle Grid */}
+      <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
+        style={{ backgroundImage: 'radial-gradient(circle, white 0.5px, transparent 0.5px)', backgroundSize: '30px 30px' }}
       />
     </>
   );
@@ -309,24 +188,36 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
   const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 });
+  const [mounted, setMounted] = useState(false);
   const { data: session, status } = useSession();
   const navContainerRef = useRef<HTMLDivElement>(null);
 
-  const { scrollY } = useScroll();
-  const lastScrollY = useRef(0);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-  const isLoggedIn = status === "authenticated" && !!session?.user;
-  const userName = session?.user?.name ?? null;
-  const { numberOfBoughtItems } = useContext(cartContext);
+  const { scrollY } = useScroll();
+  const lastScrollY = useRef(scrollY.get());
+
+  const isLoggedIn = mounted && status === "authenticated" && !!session?.user;
+  const userName = mounted ? (session?.user?.name ?? null) : null;
+
   const isProfilePage = pathname?.startsWith('/profile');
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     const current = latest;
+    // Avoid hiding on the very first scroll or if we are at the top
+    if (current < 100) {
+      setNavVisible(true);
+      lastScrollY.current = current;
+      return;
+    }
+
     const delta = current - lastScrollY.current;
 
-    if (delta > 50 && navVisible) {
+    if (delta > 80 && navVisible) { // Increased threshold to 80 for more stability
       setNavVisible(false);
-    } else if (delta < -50 && !navVisible) {
+    } else if (delta < -80 && !navVisible) {
       setNavVisible(true);
     }
 
@@ -354,6 +245,9 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', fn);
   }, []);
 
+  // Removed early return to ensure SSR visibility of the Navbar structure.
+  // Dynamic session-dependent parts will handle hydration separately.
+
   async function handleLogout() {
     await logoutUser();
     const result = await signOut({ redirect: false, callbackUrl: '/login' });
@@ -365,28 +259,48 @@ export default function Navbar() {
 
   const navLinks = [
     { href: '/', label: 'Home' },
-    { href: '/tasks', label: 'Browse Tasks' },
-    { href: '/companies', label: 'Companies' },
-    { href: '/interns', label: 'Interns' },
+    // { href: '/tasks', label: 'Browse Tasks' },
+    // { href: '/companies', label: 'Companies' },
+    // { href: '/interns', label: 'Interns' },
     { href: '/about', label: 'About Us' },
     { href: '/contact', label: 'Contact Us' },
   ];
 
-  const categoryLinks = [
-    { href: '/categories/tech', label: 'Tech' },
-    { href: '/categories/design', label: 'Design' },
-    { href: '/categories/business', label: 'Business' },
-  ];
+
 
   const authMenuItems = [
-    { href: '/profile', label: 'Profile', sub: 'View your details', icon: UserCircle, bg: 'bg-violet-50', hbg: 'hover:bg-violet-100', color: 'text-violet-500' },
-    { href: '/orders', label: 'Orders', sub: 'Track your orders', icon: Package, bg: 'bg-blue-50', hbg: 'hover:bg-blue-100', color: 'text-blue-500' },
-    { href: '/settings', label: 'Settings', sub: 'Preferences & more', icon: Settings, bg: 'bg-amber-50', hbg: 'hover:bg-amber-100', color: 'text-amber-500' },
+    {
+      href: session?.user?.role === 'company' ? '/company/dashboard' : '/dashboard',
+      label: 'Dashboard',
+      sub: 'Your command center',
+      icon: LayoutGrid,
+      bg: 'bg-cyan-500/10',
+      hbg: 'hover:bg-cyan-500/20',
+      color: 'text-cyan-400'
+    },
+    {
+      href: session?.user?.role === 'company' ? '/company/profile' : '/profile',
+      label: session?.user?.role === 'company' ? 'Company Profile' : 'Student Profile',
+      sub: session?.user?.role === 'company' ? 'Manage public presence' : 'Manage your expertise',
+      icon: session?.user?.role === 'company' ? Building2 : User,
+      bg: 'bg-violet-500/10',
+      hbg: 'hover:bg-violet-500/20',
+      color: 'text-violet-400'
+    },
+    {
+      href: '/settings',
+      label: 'Settings',
+      sub: 'Preferences & more',
+      icon: Settings,
+      bg: 'bg-amber-500/10',
+      hbg: 'hover:bg-amber-500/20',
+      color: 'text-amber-400'
+    },
   ];
 
   const guestMenuItems = [
-    { href: '/login', label: 'Sign In', sub: 'Access your account', icon: LogIn, bg: 'bg-blue-50', hbg: 'hover:bg-blue-100', color: 'text-blue-500' },
-    { href: '/register', label: 'Register', sub: 'Create a new account', icon: UserPlus, bg: 'bg-violet-50', hbg: 'hover:bg-violet-100', color: 'text-violet-500' },
+    { href: '/login', label: 'Sign In', sub: 'Access your account', icon: LogIn, bg: 'bg-blue-500/10', hbg: 'hover:bg-blue-500/20', color: 'text-blue-400' },
+    { href: '/register', label: 'Register', sub: 'Create a new account', icon: UserPlus, bg: 'bg-violet-500/10', hbg: 'hover:bg-violet-500/20', color: 'text-violet-400' },
   ];
 
   const getInitial = (name: string | null) =>
@@ -424,34 +338,32 @@ export default function Navbar() {
           from { opacity:0; transform: translateX(16px); filter: blur(3px); }
           to   { opacity:1; transform: translateX(0);    filter: blur(0);   }
         }
-        .sr-1 { animation: slideRight .5s cubic-bezier(.16,1,.3,1) .42s both; }
-        .sr-2 { animation: slideRight .5s cubic-bezier(.16,1,.3,1) .48s both; }
-        .sr-3 { animation: slideRight .5s cubic-bezier(.16,1,.3,1) .55s both; }
+
 
         .pill-link {
           position: relative;
           display: inline-flex;
           align-items: center;
-          padding: 7px 16px;
+          padding: 8px 20px;
           border-radius: 999px;
           font-family: 'Inter', sans-serif;
-          font-size: 14.5px;
-          font-weight: 500;
-          color: rgba(255,255,255,0.68);
+          font-size: 14px;
+          font-weight: 700;
+          color: rgba(255,255,255,0.5);
           text-decoration: none;
           white-space: nowrap;
-          transition: color .18s ease, background .2s ease;
+          transition: all .4s cubic-bezier(.16,1,.3,1);
           letter-spacing: -0.01em;
         }
         .pill-link:hover {
-          color: rgba(255,255,255,0.96);
-          background: rgba(255,255,255,0.09);
+          color: #ffffff;
+          background: rgba(255,255,255,0.05);
         }
         .pill-link.active {
           color: #ffffff;
-          font-weight: 600;
-          background: rgba(132,45,255,0.22);
-          box-shadow: inset 0 1px 0 rgba(199,159,255,0.18), 0 0 12px rgba(132,45,255,0.18);
+          background: rgba(132,45,255,0.1);
+          border: 1px solid rgba(132,45,255,0.2);
+          box-shadow: 0 0 20px rgba(132,45,255,0.1);
         }
 
         @keyframes dropIn {
@@ -481,13 +393,7 @@ export default function Navbar() {
         .chevron { transition: transform .3s cubic-bezier(.16,1,.3,1); }
         .chevron-open { transform: rotate(180deg); }
 
-        @keyframes badgePop {
-          0%  { transform: scale(1); }
-          40% { transform: scale(1.45); }
-          70% { transform: scale(0.88); }
-          100%{ transform: scale(1); }
-        }
-        .badge-pop { animation: badgePop .4s cubic-bezier(.16,1,.3,1) .6s both; }
+
       `}</style>
 
       <motion.div
@@ -521,19 +427,26 @@ export default function Navbar() {
               >
                 <svg width="44" height="31" viewBox="0 0 70 49" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <g clipPath="url(#logoClip)">
-                    <path fillRule="evenodd" clipRule="evenodd" d="M1.82289 15.1242C0.0103572 19.601 -0.463885 24.5271 0.460203 29.2798C1.38418 34.0322 3.66499 38.3978 7.01403 41.8241C10.3631 45.2505 14.6302 47.5839 19.2754 48.5293C23.9209 49.4746 28.7359 48.9893 33.1117 47.135C37.4874 45.2807 41.2276 42.1404 43.8589 38.1115C43.929 38.0041 43.9983 37.8961 44.0667 37.7876C44.1151 37.7111 44.163 37.6341 44.2106 37.5569V49H46.0527C50.789 49 55.419 47.5631 59.357 44.8709C63.2952 42.179 66.3646 38.3525 68.177 33.8756C69.9897 29.399 70.4639 24.4729 69.5397 19.7202C68.6157 14.9678 66.3352 10.6022 62.986 7.17591C59.6369 3.74946 55.3698 1.41612 50.7246 0.470822C46.0791 -0.474591 41.2641 0.0105971 36.8883 1.86496C32.5126 3.71933 28.7725 6.85958 26.1412 10.8885C26.0215 11.0719 25.9042 11.2569 25.7894 11.4431V0H23.9473C19.211 0 14.581 1.43694 10.6429 4.12906C6.70484 6.82105 3.63543 10.6474 1.82289 15.1242ZM22.1053 24.5V3.85506C18.7478 4.16862 15.5093 5.3357 12.6898 7.26297C9.35749 9.54088 6.76039 12.7787 5.22669 16.5667C3.69299 20.3548 3.29171 24.5229 4.07358 28.5444C4.85544 32.5658 6.78536 36.2596 9.61912 39.1589C12.453 42.0581 16.0636 44.0324 19.9943 44.8324C23.9249 45.6323 27.9991 45.2218 31.7018 43.6527C35.2557 42.1467 38.314 39.6382 40.5228 36.4245C38.8488 37.2375 36.9763 37.6924 35 37.6924C27.8785 37.6924 22.1053 31.7858 22.1053 24.5ZM47.8947 45.1449V24.5C47.8947 17.2141 42.1214 11.3077 35 11.3077C33.0237 11.3077 31.1512 11.7625 29.4772 12.5755C31.686 9.36178 34.7443 6.85325 38.2982 5.3473C42.0009 3.77822 46.0751 3.36768 50.0057 4.16759C53.9364 4.96748 57.547 6.94194 60.3809 9.84109C63.2147 12.7404 65.1446 16.4342 65.9263 20.4556C66.7083 24.4771 66.307 28.6452 64.7733 32.4333C63.2398 36.2213 60.6426 39.4592 57.3102 41.737C54.4908 43.6643 51.2523 44.8313 47.8947 45.1449Z" fill="#FBF9FF"/>
+                    <path fillRule="evenodd" clipRule="evenodd" d="M1.82289 15.1242C0.0103572 19.601 -0.463885 24.5271 0.460203 29.2798C1.38418 34.0322 3.66499 38.3978 7.01403 41.8241C10.3631 45.2505 14.6302 47.5839 19.2754 48.5293C23.9209 49.4746 28.7359 48.9893 33.1117 47.135C37.4874 45.2807 41.2276 42.1404 43.8589 38.1115C43.929 38.0041 43.9983 37.8961 44.0667 37.7876C44.1151 37.7111 44.163 37.6341 44.2106 37.5569V49H46.0527C50.789 49 55.419 47.5631 59.357 44.8709C63.2952 42.179 66.3646 38.3525 68.177 33.8756C69.9897 29.399 70.4639 24.4729 69.5397 19.7202C68.6157 14.9678 66.3352 10.6022 62.986 7.17591C59.6369 3.74946 55.3698 1.41612 50.7246 0.470822C46.0791 -0.474591 41.2641 0.0105971 36.8883 1.86496C32.5126 3.71933 28.7725 6.85958 26.1412 10.8885C26.0215 11.0719 25.9042 11.2569 25.7894 11.4431V0H23.9473C19.211 0 14.581 1.43694 10.6429 4.12906C6.70484 6.82105 3.63543 10.6474 1.82289 15.1242ZM22.1053 24.5V3.85506C18.7478 4.16862 15.5093 5.3357 12.6898 7.26297C9.35749 9.54088 6.76039 12.7787 5.22669 16.5667C3.69299 20.3548 3.29171 24.5229 4.07358 28.5444C4.85544 32.5658 6.78536 36.2596 9.61912 39.1589C12.453 42.0581 16.0636 44.0324 19.9943 44.8324C23.9249 45.6323 27.9991 45.2218 31.7018 43.6527C35.2557 42.1467 38.314 39.6382 40.5228 36.4245C38.8488 37.2375 36.9763 37.6924 35 37.6924C27.8785 37.6924 22.1053 31.7858 22.1053 24.5ZM47.8947 45.1449V24.5C47.8947 17.2141 42.1214 11.3077 35 11.3077C33.0237 11.3077 31.1512 11.7625 29.4772 12.5755C31.686 9.36178 34.7443 6.85325 38.2982 5.3473C42.0009 3.77822 46.0751 3.36768 50.0057 4.16759C53.9364 4.96748 57.547 6.94194 60.3809 9.84109C63.2147 12.7404 65.1446 16.4342 65.9263 20.4556C66.7083 24.4771 66.307 28.6452 64.7733 32.4333C63.2398 36.2213 60.6426 39.4592 57.3102 41.737C54.4908 43.6643 51.2523 44.8313 47.8947 45.1449Z" fill="#FBF9FF" />
                   </g>
                   <defs>
-                    <clipPath id="logoClip"><rect width="70" height="49" fill="white"/></clipPath>
+                    <clipPath id="logoClip"><rect width="70" height="49" fill="white" /></clipPath>
                   </defs>
                 </svg>
               </motion.div>
             </motion.div>
 
             <motion.span
-              style={{ fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: '20px', color: '#C79FFF', letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}
-              whileHover={{ color: '#ffffff', textShadow: '0 0 18px rgba(199,159,255,0.65)' }}
-              transition={{ duration: 0.18 }}
+              style={{
+                fontFamily: 'Inter, sans-serif',
+                fontWeight: 900,
+                fontSize: '24px',
+                color: '#ffffff',
+                letterSpacing: '-0.05em',
+                whiteSpace: 'nowrap'
+              }}
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             >
               UNFOLD
             </motion.span>
@@ -660,41 +573,9 @@ export default function Navbar() {
               </AnimatePresence>
             </motion.button>
 
-            {isLoggedIn && !isProfilePage && (
-              <motion.a
-                href="/wishList"
-                className="sr-1 hidden md:flex w-9 h-9 rounded-full items-center justify-center"
-                style={{ color: 'rgba(255,255,255,0.4)', background: 'transparent', textDecoration: 'none' }}
-                whileHover={{ scale: 1.2, color: '#ffffff' }}
-                whileTap={{ scale: 0.85 }}
-                transition={{ type: 'spring', bounce: 0.35, duration: 0.3 }}
-              >
-                <Heart size={15} />
-              </motion.a>
-            )}
 
-            {isLoggedIn && !isProfilePage && (
-              <motion.a
-                href="/cart"
-                className="sr-2 hidden md:flex relative w-9 h-9 rounded-full items-center justify-center"
-                style={{ color: 'rgba(255,255,255,0.4)', background: 'transparent', textDecoration: 'none' }}
-                whileHover={{ scale: 1.2, color: '#ffffff' }}
-                whileTap={{ scale: 0.85 }}
-                transition={{ type: 'spring', bounce: 0.35, duration: 0.3 }}
-              >
-                <ShoppingCart size={15} />
-                {numberOfBoughtItems > 0 && (
-                  <span
-                    className="badge-pop absolute -top-0.5 -right-0.5 min-w-4 h-4 text-white text-[9px] font-bold rounded-full flex items-center justify-center leading-none px-1"
-                    style={{ background: '#842DFF', boxShadow: '0 0 10px rgba(132,45,255,0.8)' }}
-                  >
-                    {numberOfBoughtItems > 99 ? '99+' : numberOfBoughtItems}
-                  </span>
-                )}
-              </motion.a>
-            )}
 
-            <div className="sr-3">
+            <div className="">
               <DropdownMenu open={open} onOpenChange={setOpen}>
                 <DropdownMenuTrigger asChild>
                   <AccountButton aria-expanded={open} aria-label="Open account menu">
@@ -724,20 +605,20 @@ export default function Navbar() {
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent
-                  className="w-64 rounded-3xl border border-zinc-200/60 shadow-xl shadow-zinc-200/60 p-2 mt-2 bg-white/95 backdrop-blur-xl"
+                  className="w-64 rounded-3xl border border-white/10 shadow-2xl shadow-black/80 p-2 mt-2 bg-[#0A0516]/95 backdrop-blur-2xl"
                   align="end"
                   sideOffset={10}
                 >
-                  <div className="item-1 mb-1.5 flex items-center gap-3 rounded-2xl border border-zinc-200/70 bg-linear-to-br from-zinc-50 to-zinc-100 px-4 py-3.5">
-                    <div className="w-10 h-10 rounded-full bg-white border border-zinc-200 shadow-sm flex items-center justify-center shrink-0">
+                  <div className="item-1 mb-1.5 flex items-center gap-3 rounded-2xl border border-white/10 bg-linear-to-br from-white/5 to-white/[0.02] px-4 py-3.5">
+                    <div className="w-10 h-10 rounded-full bg-white/10 border border-white/10 shadow-sm flex items-center justify-center shrink-0">
                       {isLoggedIn && getInitial(userName)
-                        ? <span className="text-lg font-bold text-zinc-700 leading-none">{getInitial(userName)}</span>
-                        : <User size={17} className="text-zinc-400" />
+                        ? <span className="text-lg font-bold text-white leading-none">{getInitial(userName)}</span>
+                        : <User size={17} className="text-white/40" />
                       }
                     </div>
                     <div>
-                      <p className="text-[13px] font-bold text-zinc-800 leading-none">{isLoggedIn && userName ? userName : 'My Account'}</p>
-                      <p className="text-[11px] text-zinc-400 mt-0.5 font-light">{isLoggedIn ? 'Welcome back' : 'Sign in to continue'}</p>
+                      <p className="text-[13px] font-bold text-white leading-none">{isLoggedIn && userName ? userName : 'My Account'}</p>
+                      <p className="text-[11px] text-white/40 mt-0.5 font-light">{isLoggedIn ? 'Welcome back' : 'Sign in to continue'}</p>
                     </div>
                   </div>
 
@@ -746,28 +627,28 @@ export default function Navbar() {
                       <DropdownMenuGroup>
                         {authMenuItems.map(({ href, label, sub, icon: Icon, bg, hbg, color }, i) => (
                           <DropdownMenuItem key={href} asChild className="rounded-2xl p-0 focus:bg-transparent">
-                            <Link href={href} className={`item-${i + 2} flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-zinc-50 transition-colors cursor-pointer w-full group`}>
+                            <Link href={href} className={`item-${i + 2} flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer w-full group text-left`}>
                               <div className={`item-icon w-8 h-8 rounded-full ${bg} ${hbg} flex items-center justify-center shrink-0 transition-colors`}>
                                 <Icon size={15} className={color} />
                               </div>
                               <div>
-                                <p className="text-[13px] font-semibold text-zinc-700 leading-none">{label}</p>
-                                <p className="text-[11px] text-zinc-400 mt-0.5">{sub}</p>
+                                <p className="text-[13px] font-semibold text-white/90 group-hover:text-white leading-none">{label}</p>
+                                <p className="text-[11px] text-white/40 mt-0.5">{sub}</p>
                               </div>
                             </Link>
                           </DropdownMenuItem>
                         ))}
                       </DropdownMenuGroup>
-                      <DropdownMenuSeparator className="my-2 bg-zinc-100" />
+                      <DropdownMenuSeparator className="my-2 bg-white/5" />
                       <DropdownMenuGroup>
                         <DropdownMenuItem className="rounded-2xl p-0 focus:bg-transparent" onSelect={(e) => { e.preventDefault(); handleLogout(); }}>
-                          <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-red-50 transition-colors cursor-pointer w-full group">
-                            <div className="item-icon w-8 h-8 rounded-full bg-red-50 group-hover:bg-red-100 flex items-center justify-center shrink-0 transition-colors">
+                          <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-red-500/10 transition-colors cursor-pointer w-full group text-left">
+                            <div className="item-icon w-8 h-8 rounded-full bg-red-500/10 group-hover:bg-red-500/20 flex items-center justify-center shrink-0 transition-colors">
                               <LogOut size={15} className="text-red-400" />
                             </div>
                             <div>
-                              <p className="text-[13px] font-semibold text-red-500 leading-none">Log out</p>
-                              <p className="text-[11px] text-red-300 mt-0.5">End your session</p>
+                              <p className="text-[13px] font-semibold text-red-400 group-hover:text-red-300 leading-none">Log out</p>
+                              <p className="text-[11px] text-red-400/40 mt-0.5">End your session</p>
                             </div>
                           </div>
                         </DropdownMenuItem>
@@ -777,13 +658,13 @@ export default function Navbar() {
                     <DropdownMenuGroup>
                       {guestMenuItems.map(({ href, label, sub, icon: Icon, bg, hbg, color }, i) => (
                         <DropdownMenuItem key={href} asChild className="rounded-2xl p-0 focus:bg-transparent">
-                          <Link href={href} className={`item-${i + 2} flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-zinc-50 transition-colors cursor-pointer w-full group`}>
+                          <Link href={href} className={`item-${i + 2} flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer w-full group text-left`}>
                             <div className={`item-icon w-8 h-8 rounded-full ${bg} ${hbg} flex items-center justify-center shrink-0 transition-colors`}>
                               <Icon size={15} className={color} />
                             </div>
                             <div>
-                              <p className="text-[13px] font-semibold text-zinc-700 leading-none">{label}</p>
-                              <p className="text-[11px] text-zinc-400 mt-0.5">{sub}</p>
+                              <p className="text-[13px] font-semibold text-white/90 group-hover:text-white leading-none">{label}</p>
+                              <p className="text-[11px] text-white/40 mt-0.5">{sub}</p>
                             </div>
                           </Link>
                         </DropdownMenuItem>
@@ -797,7 +678,7 @@ export default function Navbar() {
 
           {!isProfilePage && (
             <div className="absolute inset-0 -z-10 overflow-hidden rounded-[32px] pointer-events-none">
-              <StableNavBackground mousePosition={mousePosition} />
+              <NavBackground mousePosition={mousePosition} />
             </div>
           )}
         </div>
@@ -857,40 +738,7 @@ export default function Navbar() {
                     </motion.div>
                   ))}
                 </div>
-                <div className="h-px my-2 mx-3" style={{ background: 'rgba(255,255,255,0.06)' }} />
-                <div className="px-3 py-1">
-                  <div className="flex items-center gap-2 px-3 py-2">
-                    <Grid3x3 size={12} style={{ color: 'rgba(199,159,255,0.38)' }} />
-                    <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.18)' }}>Categories</p>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 px-3">
-                    {categoryLinks.map(({ href, label }) => (
-                      <Link
-                        key={href}
-                        href={href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="rounded-xl py-2.5 text-center"
-                        style={{ background: 'rgba(132,45,255,0.1)', border: '1px solid rgba(132,45,255,0.15)', color: 'rgba(255,255,255,0.62)', fontSize: '11px', fontWeight: 500, textDecoration: 'none' }}
-                      >
-                        {label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-                <div className="px-3 py-1">
-                  <div className="flex items-center gap-2 px-3 py-2">
-                    <Tag size={12} style={{ color: 'rgba(199,159,255,0.38)' }} />
-                    <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.18)' }}>Brands</p>
-                  </div>
-                  <Link
-                    href="/brands"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block mx-3 rounded-xl py-3 text-center"
-                    style={{ background: 'rgba(132,45,255,0.1)', border: '1px solid rgba(132,45,255,0.15)', color: 'rgba(255,255,255,0.62)', fontSize: '13px', fontWeight: 500, textDecoration: 'none' }}
-                  >
-                    Browse All Brands
-                  </Link>
-                </div>
+
                 {!isLoggedIn && (
                   <>
                     <div className="h-px my-2 mx-3" style={{ background: 'rgba(255,255,255,0.06)' }} />

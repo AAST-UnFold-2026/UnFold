@@ -40,7 +40,7 @@ const buildUnsplashImage = (photoId: string, width: number, height: number) =>
 const testimonials: Testimonial[] = [
   {
     id: 1,
-    name: 'Mostafa M.',
+    name: 'Mostafa A.',
     role: 'Computer Science Student',
     company: 'Unfold',
     avatar: buildUnsplashImage('photo-1507003211169-0a1dd7228f2d', 240, 240),
@@ -66,7 +66,7 @@ const testimonials: Testimonial[] = [
   },
   {
     id: 2,
-    name: 'Farah A.',
+    name: 'Farah H.',
     role: 'Frontend Developer',
     company: 'Unfold',
     avatar: buildUnsplashImage('photo-1494790108377-be9c29b29330', 240, 240),
@@ -118,7 +118,7 @@ const testimonials: Testimonial[] = [
   },
   {
     id: 4,
-    name: 'Rana R.',
+    name: 'Rana S.',
     role: 'Software Team Lead',
     company: 'Unfold',
     avatar: buildUnsplashImage('photo-1438761681033-6461ffad8d80', 240, 240),
@@ -351,7 +351,7 @@ const StableBackground = () => {
   );
 };
 
-export default function TestimonialStable() {
+export default function Testimonials() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(true);
@@ -394,7 +394,7 @@ export default function TestimonialStable() {
   };
 
   return (
-    <div className="relative w-full min-h-screen overflow-hidden bg-black">
+    <div className="relative w-full min-h-screen overflow-hidden bg-[#020008]">
       <StableBackground />
 
       {/* Main Content */}
@@ -411,17 +411,14 @@ export default function TestimonialStable() {
             viewport={{ once: true }}
           >
             <div
-              className="inline-flex items-center gap-3 mb-8 px-5 py-3 rounded-full border border-white/20 bg-white/5 backdrop-blur-xl"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-violet-400 text-xs font-bold uppercase tracking-[0.25em] mb-10 shadow-2xl"
             >
-              <Globe className="w-5 h-5 text-cyan-400" />
-              <span className="text-xs md:text-sm tracking-[2px] text-white/70 uppercase font-semibold">
-                Trusted by Industry Leaders
-              </span>
-              <Award className="w-5 h-5 text-emerald-400" />
+              <Sparkles className="w-4 h-4 fill-current" />
+              Trusted by Industry Leaders
             </div>
 
             <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-white mb-6 tracking-tighter leading-tight">
-              <span className="bg-linear-to-r from-cyan-400 via-white to-emerald-400 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-violet-400 via-white to-cyan-400 bg-clip-text text-transparent italic">
                 Exceptional Results
               </span>
             </h1>
