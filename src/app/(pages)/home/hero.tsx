@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { motion, useScroll, useTransform, useSpring, useVelocity } from 'framer-motion';
 import { ArrowRight, Play, Sparkles, Star, Briefcase, MoveRight } from 'lucide-react';
 import ParticleCanvas from "./particle-canvas";
-import MagneticButton from "../common/magnetic-button";
+import MagneticButton from "@/components/common/magnetic-button";
 import { playClick } from "@/utils/audio";
 
 const EASE = [0.16, 1, 0.3, 1] as const;

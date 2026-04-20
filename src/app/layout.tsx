@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
-import Navbar from "./_components/common/navbar";
-import UnfoldFooter from "./_components/common/footer";
+import Navbar from "@/components/common/navbar";
+import UnfoldFooter from "@/components/common/footer";
 import { Toaster } from "sonner";
 import AuthProvider from "@/providers/auth-provider";
-import CustomCursor from "./_components/common/custom-cursor";
+import CustomCursor from "@/components/common/custom-cursor";
 
 const inter = Inter({
   variable: "--font-inter",

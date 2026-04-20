@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, ArrowRight, Building2 } from 'lucide-react';
-import MagneticButton from '../common/magnetic-button';
+import MagneticButton from '@/components/common/magnetic-button';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { playClick } from '@/utils/audio';

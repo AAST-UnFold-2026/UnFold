@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import Navbar from "@/app/_components/common/navbar";
+import Navbar from "@/components/common/navbar";
 
 export default function CompanyDashboard() {
   const [activeTab, setActiveTab] = useState("dashboard");
