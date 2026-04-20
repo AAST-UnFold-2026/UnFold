@@ -4,36 +4,20 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 
-// ─── Assets ───────────────────────────────────────────────────────────────────
-import GoogleLogo from '@/assets/Google_2015_logo.svg';
-import MetaLogo from '@/assets/Meta_Platforms_Inc._logo_(cropped).svg';
-import AmazonLogo from '@/assets/Amazon_logo.svg';
-import AppleLogo from '@/assets/Apple_logo_grey.svg';
-import MicrosoftLogo from '@/assets/Microsoft_logo.svg';
-import VodafoneLogo from '@/assets/Vodafone_Logo.svg';
-import SwvlLogo from '@/assets/Swvl_Logo.png';
-import PayMobLogo from '@/assets/PayMob.png';
-import CibLogo from '@/assets/Cib_Logo.svg';
-import BanqueMisrLogo from '@/assets/Banque_Misr.svg';
-import OrangeLogo from '@/assets/Orange_logo.svg';
-import NetflixLogo from '@/assets/Netflix_icon.svg';
-import FawryLogo from '@/assets/فوري.png';
-
 // ─── Constants ───────────────────────────────────────────────────────────────
 const LOGO_CONFIG = [
-  { name: 'Google', src: GoogleLogo },
-  { name: 'Meta', src: MetaLogo },
-  { name: 'Amazon', src: AmazonLogo },
-  { name: 'Apple', src: AppleLogo },
-  { name: 'Microsoft', src: MicrosoftLogo },
-  { name: 'Vodafone', src: VodafoneLogo },
-  { name: 'Swvl', src: SwvlLogo },
-  { name: 'PayMob', src: PayMobLogo },
-  { name: 'CIB', src: CibLogo },
-  { name: 'Banque Misr', src: BanqueMisrLogo },
-  { name: 'Orange', src: OrangeLogo },
-  { name: 'Netflix', src: NetflixLogo },
-  { name: 'Fawry', src: FawryLogo },
+  { name: 'Google', src: '/assets/Google_2015_logo.svg' },
+  { name: 'Meta', src: '/assets/Meta_Platforms_Inc._logo_(cropped).svg' },
+  { name: 'Amazon', src: '/assets/Amazon_logo.svg' },
+  { name: 'Apple', src: '/assets/Apple_logo_grey.svg' },
+  { name: 'Microsoft', src: '/assets/Microsoft_logo.svg' },
+  { name: 'Vodafone', src: '/assets/Vodafone_Logo.svg' },
+  { name: 'Swvl', src: '/assets/Swvl_Logo.png' },
+  { name: 'PayMob', src: '/assets/PayMob.png' },
+  { name: 'CIB', src: '/assets/Cib_Logo.svg' },
+  { name: 'Orange', src: '/assets/Orange_logo.svg' },
+  { name: 'Netflix', src: '/assets/Netflix_icon.svg' },
+  { name: 'Fawry', src: '/assets/فوري.png' },
 ];
 
 // ─── Components ──────────────────────────────────────────────────────────────
@@ -48,11 +32,6 @@ function EnterpriseTickerRow({ reverse = false, duration = 40 }: { reverse?: boo
 
   return (
     <div className="group relative flex overflow-hidden py-12 select-none">
-      {/* 
-          Animation Strategy:
-          We animate from 0% to -100% (or vice versa). 
-          By using 'flex-nowrap' and duplicating the list, we create a continuous loop.
-      */}
       <motion.div
         className="flex flex-nowrap min-w-full shrink-0 items-center justify-around gap-20"
         animate={{
@@ -73,6 +52,8 @@ function EnterpriseTickerRow({ reverse = false, duration = 40 }: { reverse?: boo
               <Image
                 src={logo.src}
                 alt={`${logo.name} logo`}
+                width={160}
+                height={40}
                 className="max-h-full max-w-full w-auto h-auto object-contain"
                 draggable={false}
               />
@@ -101,53 +82,23 @@ export default function CompanyTicker() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-md"
+            className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-xl shrink-0"
           >
-            <div className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/50">
-              Global Partner Network
+            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">
+              Trusted by Tech Giants.
             </span>
           </motion.div>
+        </div>
+
+        {/* The Ticker Rows */}
+        <div className="relative">
+          {/* Masking gradients for smooth entry/exit */}
+          <div className="absolute inset-y-0 left-0 w-40 bg-linear-to-r from-[#020008] to-transparent z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 right-0 w-40 bg-linear-to-l from-[#020008] to-transparent z-10 pointer-events-none" />
           
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="text-4xl md:text-5xl font-black tracking-tighter text-white leading-[0.95]"
-          >
-            Powering the world&apos;s <br />
-            <span className="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent italic">Elite Teams.</span>
-          </motion.h2>
-          
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="text-slate-400 font-medium text-lg max-w-2xl leading-relaxed"
-          >
-            Our students are building the future at leading tech giants and high-growth startups across the globe.
-          </motion.p>
+          <EnterpriseTickerRow />
         </div>
       </div>
-
-      {/* Ticker Container with side fades */}
-      <div className="relative w-full mt-10">
-        {/* Left Fade */}
-        <div className="absolute left-0 top-0 bottom-0 w-32 md:w-64 z-20 bg-linear-to-r from-[#020008] to-transparent pointer-events-none" />
-        
-        {/* Right Fade */}
-        <div className="absolute right-0 top-0 bottom-0 w-32 md:w-64 z-20 bg-linear-to-l from-[#020008] to-transparent pointer-events-none" />
-
-        {/* The Tickers */}
-        <EnterpriseTickerRow duration={60} />
-        <EnterpriseTickerRow reverse duration={50} />
-      </div>
-
-      {/* Subtle bottom accent line */}
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-white/5 to-transparent" />
     </section>
   );
 }

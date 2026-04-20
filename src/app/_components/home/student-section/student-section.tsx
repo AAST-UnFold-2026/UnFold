@@ -38,7 +38,7 @@ export default function ForStudentsSection() {
             For Students
           </motion.div>
           <h2 className="text-4xl md:text-5xl font-black text-white tracking-tight">
-            Jumpstart your <span className="text-violet-500">career</span> while you study.
+            Jumpstart your <span className="text-violet-500">career</span> with verified expertise.
           </h2>
         </div>
 

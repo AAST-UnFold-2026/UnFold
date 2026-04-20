@@ -274,33 +274,33 @@ export default function Navbar() {
       label: 'Dashboard', 
       sub: 'Your command center', 
       icon: LayoutGrid, 
-      bg: 'bg-cyan-50', 
-      hbg: 'hover:bg-cyan-100', 
-      color: 'text-cyan-500' 
+      bg: 'bg-cyan-500/10', 
+      hbg: 'hover:bg-cyan-500/20', 
+      color: 'text-cyan-400' 
     },
     { 
       href: session?.user?.role === 'company' ? '/company/profile' : '/profile', 
-      label: session?.user?.role === 'company' ? 'Company Profile' : 'My Profile', 
-      sub: session?.user?.role === 'company' ? 'View corporate page' : 'View your portfolio', 
+      label: session?.user?.role === 'company' ? 'Company Profile' : 'Student Profile', 
+      sub: session?.user?.role === 'company' ? 'Manage public presence' : 'Manage your expertise', 
       icon: session?.user?.role === 'company' ? Building2 : User, 
-      bg: 'bg-violet-50', 
-      hbg: 'hover:bg-violet-100', 
-      color: 'text-violet-500' 
+      bg: 'bg-violet-500/10', 
+      hbg: 'hover:bg-violet-500/20', 
+      color: 'text-violet-400' 
     },
     { 
       href: '/settings', 
       label: 'Settings', 
       sub: 'Preferences & more', 
       icon: Settings, 
-      bg: 'bg-amber-50', 
-      hbg: 'hover:bg-amber-100', 
-      color: 'text-amber-500' 
+      bg: 'bg-amber-500/10', 
+      hbg: 'hover:bg-amber-500/20', 
+      color: 'text-amber-400' 
     },
   ];
 
   const guestMenuItems = [
-    { href: '/login', label: 'Sign In', sub: 'Access your account', icon: LogIn, bg: 'bg-blue-50', hbg: 'hover:bg-blue-100', color: 'text-blue-500' },
-    { href: '/register', label: 'Register', sub: 'Create a new account', icon: UserPlus, bg: 'bg-violet-50', hbg: 'hover:bg-violet-100', color: 'text-violet-500' },
+    { href: '/login', label: 'Sign In', sub: 'Access your account', icon: LogIn, bg: 'bg-blue-500/10', hbg: 'hover:bg-blue-500/20', color: 'text-blue-400' },
+    { href: '/register', label: 'Register', sub: 'Create a new account', icon: UserPlus, bg: 'bg-violet-500/10', hbg: 'hover:bg-violet-500/20', color: 'text-violet-400' },
   ];
 
   const getInitial = (name: string | null) =>
@@ -605,20 +605,20 @@ export default function Navbar() {
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent
-                  className="w-64 rounded-3xl border border-zinc-200/60 shadow-xl shadow-zinc-200/60 p-2 mt-2 bg-white/95 backdrop-blur-xl"
+                  className="w-64 rounded-3xl border border-white/10 shadow-2xl shadow-black/80 p-2 mt-2 bg-[#0A0516]/95 backdrop-blur-2xl"
                   align="end"
                   sideOffset={10}
                 >
-                  <div className="item-1 mb-1.5 flex items-center gap-3 rounded-2xl border border-zinc-200/70 bg-linear-to-br from-zinc-50 to-zinc-100 px-4 py-3.5">
-                    <div className="w-10 h-10 rounded-full bg-white border border-zinc-200 shadow-sm flex items-center justify-center shrink-0">
+                  <div className="item-1 mb-1.5 flex items-center gap-3 rounded-2xl border border-white/10 bg-linear-to-br from-white/5 to-white/[0.02] px-4 py-3.5">
+                    <div className="w-10 h-10 rounded-full bg-white/10 border border-white/10 shadow-sm flex items-center justify-center shrink-0">
                       {isLoggedIn && getInitial(userName)
-                        ? <span className="text-lg font-bold text-zinc-700 leading-none">{getInitial(userName)}</span>
-                        : <User size={17} className="text-zinc-400" />
+                        ? <span className="text-lg font-bold text-white leading-none">{getInitial(userName)}</span>
+                        : <User size={17} className="text-white/40" />
                       }
                     </div>
                     <div>
-                      <p className="text-[13px] font-bold text-zinc-800 leading-none">{isLoggedIn && userName ? userName : 'My Account'}</p>
-                      <p className="text-[11px] text-zinc-400 mt-0.5 font-light">{isLoggedIn ? 'Welcome back' : 'Sign in to continue'}</p>
+                      <p className="text-[13px] font-bold text-white leading-none">{isLoggedIn && userName ? userName : 'My Account'}</p>
+                      <p className="text-[11px] text-white/40 mt-0.5 font-light">{isLoggedIn ? 'Welcome back' : 'Sign in to continue'}</p>
                     </div>
                   </div>
 
@@ -627,28 +627,28 @@ export default function Navbar() {
                       <DropdownMenuGroup>
                         {authMenuItems.map(({ href, label, sub, icon: Icon, bg, hbg, color }, i) => (
                           <DropdownMenuItem key={href} asChild className="rounded-2xl p-0 focus:bg-transparent">
-                            <Link href={href} className={`item-${i + 2} flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-zinc-50 transition-colors cursor-pointer w-full group`}>
+                            <Link href={href} className={`item-${i + 2} flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer w-full group text-left`}>
                               <div className={`item-icon w-8 h-8 rounded-full ${bg} ${hbg} flex items-center justify-center shrink-0 transition-colors`}>
                                 <Icon size={15} className={color} />
                               </div>
                               <div>
-                                <p className="text-[13px] font-semibold text-zinc-700 leading-none">{label}</p>
-                                <p className="text-[11px] text-zinc-400 mt-0.5">{sub}</p>
+                                <p className="text-[13px] font-semibold text-white/90 group-hover:text-white leading-none">{label}</p>
+                                <p className="text-[11px] text-white/40 mt-0.5">{sub}</p>
                               </div>
                             </Link>
                           </DropdownMenuItem>
                         ))}
                       </DropdownMenuGroup>
-                      <DropdownMenuSeparator className="my-2 bg-zinc-100" />
+                      <DropdownMenuSeparator className="my-2 bg-white/5" />
                       <DropdownMenuGroup>
                         <DropdownMenuItem className="rounded-2xl p-0 focus:bg-transparent" onSelect={(e) => { e.preventDefault(); handleLogout(); }}>
-                          <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-red-50 transition-colors cursor-pointer w-full group">
-                            <div className="item-icon w-8 h-8 rounded-full bg-red-50 group-hover:bg-red-100 flex items-center justify-center shrink-0 transition-colors">
+                          <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-red-500/10 transition-colors cursor-pointer w-full group text-left">
+                            <div className="item-icon w-8 h-8 rounded-full bg-red-500/10 group-hover:bg-red-500/20 flex items-center justify-center shrink-0 transition-colors">
                               <LogOut size={15} className="text-red-400" />
                             </div>
                             <div>
-                              <p className="text-[13px] font-semibold text-red-500 leading-none">Log out</p>
-                              <p className="text-[11px] text-red-300 mt-0.5">End your session</p>
+                              <p className="text-[13px] font-semibold text-red-400 group-hover:text-red-300 leading-none">Log out</p>
+                              <p className="text-[11px] text-red-400/40 mt-0.5">End your session</p>
                             </div>
                           </div>
                         </DropdownMenuItem>
@@ -658,13 +658,13 @@ export default function Navbar() {
                     <DropdownMenuGroup>
                       {guestMenuItems.map(({ href, label, sub, icon: Icon, bg, hbg, color }, i) => (
                         <DropdownMenuItem key={href} asChild className="rounded-2xl p-0 focus:bg-transparent">
-                          <Link href={href} className={`item-${i + 2} flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-zinc-50 transition-colors cursor-pointer w-full group`}>
+                          <Link href={href} className={`item-${i + 2} flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer w-full group text-left`}>
                             <div className={`item-icon w-8 h-8 rounded-full ${bg} ${hbg} flex items-center justify-center shrink-0 transition-colors`}>
                               <Icon size={15} className={color} />
                             </div>
                             <div>
-                              <p className="text-[13px] font-semibold text-zinc-700 leading-none">{label}</p>
-                              <p className="text-[11px] text-zinc-400 mt-0.5">{sub}</p>
+                              <p className="text-[13px] font-semibold text-white/90 group-hover:text-white leading-none">{label}</p>
+                              <p className="text-[11px] text-white/40 mt-0.5">{sub}</p>
                             </div>
                           </Link>
                         </DropdownMenuItem>

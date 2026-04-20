@@ -11,7 +11,7 @@ const COMPANY_CARDS = [
     icon: <Zap className="w-6 h-6 text-amber-400" />,
   },
   {
-    title: 'Discover Talent Early',
+    title: 'Discover Students Early',
     description: 'Identify high-potential candidates through real work. Build a pipeline of talent that is already familiar with your company.',
     icon: <Search className="w-6 h-6 text-blue-400" />,
   },
@@ -38,10 +38,10 @@ export default function ForCompanySection() {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/5 border border-cyan-500/10 backdrop-blur-md mb-6"
           >
             <Building2 className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-cyan-400/80">For Companies</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-cyan-400/80">For Partners</span>
           </motion.div>
           <h2 className="text-5xl md:text-6xl font-black text-white tracking-tighter leading-[0.95] max-w-3xl">
-            Scale your <span className="text-cyan-400 italic">productivity</span> with top-tier talent.
+            Scale your <span className="text-cyan-400 italic">productivity</span> with top-tier expertise.
           </h2>
         </div>
 

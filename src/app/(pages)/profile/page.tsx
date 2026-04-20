@@ -50,7 +50,8 @@ import {
   getMilitary as apiGetMilitary, updateMilitary as apiUpdateMilitary,
   getRank as apiGetRank, incrementRank as apiIncrementRank, resetRank as apiResetRank,
 } from "@/services/profile.services";
-import graduatePerson from "@/assets/graduatePerson.jpg";
+
+const graduatePerson = "/assets/graduatePerson.jpg";
 
 /* ─── Magnet button with electric effect ─── */
 function MagnetButton({ children, className = "", onClick }: { children: React.ReactNode; className?: string; onClick?: () => void }) {
