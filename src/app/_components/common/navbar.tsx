@@ -53,18 +53,12 @@ const generateStableParticles = () => {
 };
 
 const StableNavBackground = ({ mousePosition }: { mousePosition: { x: number; y: number } }) => {
-  const [particles, setParticles] = useState<any[]>([]);
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-    setParticles(generateStableParticles());
-  }, []);
+  const particles = useMemo(() => generateStableParticles(), []);
 
   return (
     <>
       <div className="absolute inset-0 pointer-events-none">
-        {isClient && particles.map((particle) => (
+        {particles.map((particle) => (
           <motion.div
             key={`star-${particle.id}`}
             className="absolute rounded-full bg-white"
