@@ -6,7 +6,7 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
+import { signIn, getSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Loader2, Sparkles, Building2, User, Eye, EyeOff } from "lucide-react";
@@ -91,7 +91,12 @@ export default function LoginPage() {
       if (callbackUrl) {
         router.push(callbackUrl);
       } else {
-        router.push("/dashboard");
+        const session = await getSession();
+        if (session?.user?.role === 'company') {
+          router.push("/company/dashboard");
+        } else {
+          router.push("/dashboard");
+        }
       }
     } else {
       toast.error(result?.error || "Invalid credentials.");
