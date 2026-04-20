@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronDown, Search, Settings, List, Home, LayoutGrid, Calendar, Menu, Bell } from 'lucide-react';
-import ValeoLogo from '@/assets/Valeo_Logo.svg';
 
 const appliedTasksData = [
   { id: 1, title: 'AI Data Cleaning & Preprocessing', company: 'Valeo', appliedAt: '20/1/2026', status: 'Accepted' },
@@ -80,7 +79,7 @@ export default function AppliedTasksPage() {
             </button>
             <div className="w-10 h-10 rounded-full bg-white/90 overflow-hidden flex-shrink-0 hover:shadow-lg transition-all duration-200">
               <Image
-                src="https://via.placeholder.com/40x40"
+                src="/assets/graduatePerson.jpg"
                 alt="Profile"
                 width={40}
                 height={40}

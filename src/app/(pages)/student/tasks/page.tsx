@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronDown, Search, Settings, List, Info, Clock, Users, AlertCircle, Home, LayoutGrid, Bell, Menu, Calendar, Share2, Bookmark } from 'lucide-react';
-import ValeoLogo from '@/assets/Valeo_Logo.svg';
 
 interface Task {
   id: number;
@@ -17,7 +16,7 @@ interface Task {
 }
 
 const tasksData: Task[] = [
-  { id: 1, title: 'AI Data Cleaning & Preprocessing', company: 'Valeo Company', logo: '🟢', badge: 'Internship', isNew: true, logoImage: ValeoLogo },
+  { id: 1, title: 'AI Data Cleaning & Preprocessing', company: 'Valeo Company', logo: '🟢', badge: 'Internship', isNew: true, },
   { id: 2, title: 'Design Landing Page Mockup', company: 'TechCorp', logo: '🟠', badge: 'Internship' },
   { id: 3, title: 'Frontend UI Fix & Enhancement', company: 'Vodafone Egypt', logo: '🔴', badge: 'Internship' },
   { id: 4, title: 'Backend API Documentation', company: 'Fawry', logo: '⭐', badge: 'Internship' },
@@ -80,7 +79,7 @@ export default function StudentTasksPage() {
             </button>
             <div className="w-10 h-10 rounded-full bg-white/90 overflow-hidden flex-shrink-0 hover:shadow-lg transition-all duration-200">
               <Image
-                src="https://via.placeholder.com/40x40"
+                src="/assets/graduatePerson.jpg"
                 alt="Profile"
                 width={40}
                 height={40}

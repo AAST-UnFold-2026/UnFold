@@ -219,7 +219,7 @@ export default function LatestTasks() {
 
         {/* View All */}
         <div className="mt-16 flex justify-center">
-          <Link href="/tasks" className="group text-xs font-bold text-white/40 hover:text-white uppercase tracking-widest transition-colors flex items-center gap-2">
+          <Link href="students/tasks" className="group text-xs font-bold text-white/40 hover:text-white uppercase tracking-widest transition-colors flex items-center gap-2">
             View All Opportunities <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
