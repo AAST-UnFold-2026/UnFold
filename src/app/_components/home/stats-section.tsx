@@ -53,7 +53,7 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
   }, [value, isInView]);
 
   return (
-    <div className="text-5xl md:text-6xl font-black text-white tracking-tighter mb-2">
+    <div className="text-4xl md:text-5xl font-black text-white tracking-tighter mb-2">
       <span ref={ref}>0</span>
       {suffix}
     </div>
@@ -62,8 +62,8 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
 
 export default function StatsSection() {
   return (
-    <section className="relative w-full py-32 bg-[#020008] overflow-hidden">
-      {/* Background Orbs */}
+    <section className="relative w-full py-24 bg-[#020203] overflow-hidden">
+      {/* Background Ambience */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-7xl h-full z-0 opacity-20 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-violet-600/20 blur-[180px] rounded-full" />
         <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-cyan-600/20 blur-[180px] rounded-full" />
@@ -99,9 +99,15 @@ export default function StatsSection() {
                 {stat.label}
               </div>
 
-              {/* Decorative side border for large screens */}
+              {/* Decorative side border for large screens with energy pulse */}
               {i < STATS.length - 1 && (
-                <div className="absolute right-[-4px] top-1/2 -translate-y-1/2 w-[1px] h-12 bg-linear-to-b from-transparent via-white/5 to-transparent hidden lg:block" />
+                <div className="absolute right-[calc(-2rem-1px)] lg:right-[-4px] xl:right-[calc(-2rem-1px)] top-1/2 -translate-y-1/2 w-[1px] h-24 bg-linear-to-b from-transparent via-white/5 to-transparent hidden lg:block overflow-hidden">
+                  <motion.div
+                    animate={{ y: ['-100%', '200%'] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: 'linear', delay: i * 0.4 }}
+                    className="w-full h-1/2 bg-linear-to-b from-transparent via-white/40 to-transparent"
+                  />
+                </div>
               )}
             </motion.div>
           ))}

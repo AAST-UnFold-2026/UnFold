@@ -68,7 +68,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --font-dm: var(--font-dm-sans), sans-serif;
+  --font-inter: var(--font-inter), sans-serif;
   --font-cg: var(--font-cormorant-garamond), serif;
 }
 
@@ -90,7 +90,7 @@
   }
   
   body { 
-    @apply bg-background text-foreground font-dm;
+    @apply bg-background text-foreground font-inter;
     background-color: var(--background);
     color: var(--foreground);
     line-height: 1.5;
@@ -152,4 +152,27 @@
 
 .animate-fade-up {
   animation: fadeUp 0.8s var(--ease-industrial) forwards;
+}
+
+/* ==========================
+   Global Custom Scrollbar
+========================== */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  border: 3px solid #020008; /* Match body background */
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.4);
+  border: 3px solid #020008;
 }

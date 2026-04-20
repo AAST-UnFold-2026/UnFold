@@ -1,52 +1,59 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Star, Briefcase, MousePointer2, ChevronRight, Sparkles, MoveRight } from 'lucide-react';
-import Link from 'next/link';
+import React, { useEffect, useState, useRef } from 'react';
+import { motion, useScroll, useTransform, useSpring, useVelocity } from 'framer-motion';
+import { ArrowRight, Play, Sparkles, Star, Briefcase, MoveRight } from 'lucide-react';
+import ParticleCanvas from "./particle-canvas";
+import MagneticButton from "../common/magnetic-button";
+import { playClick } from "@/utils/audio";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export default function Hero() {
   const [isLoaded, setIsLoaded] = useState(false);
-  const { scrollY } = useScroll();
-  
-  const y1 = useTransform(scrollY, [0, 500], [0, 200]);
-  const opacity = useTransform(scrollY, [0, 300], [1, 0]);
+  const containerRef = useRef(null);
+  const { scrollYProgress, scrollY } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end start"]
+  });
+
   const scale = useTransform(scrollY, [0, 300], [1, 0.95]);
+  const opacity = useTransform(scrollY, [0, 300], [1, 0]);
+  const y1 = useTransform(scrollY, [0, 500], [0, 200]);
 
   useEffect(() => {
     setIsLoaded(true);
   }, []);
 
   return (
-    <section className="relative min-h-[100vh] flex flex-col items-center justify-center pt-32 pb-20 overflow-hidden bg-[#020008]">
-      {/* ── Background: Billion-Dollar SaaS Mesh ── */}
+    <section ref={containerRef} className="relative min-h-[100vh] flex flex-col items-center justify-center pt-32 pb-20 overflow-hidden bg-[#020008]">
+      {/* Background Ambience & Canvas */}
+      <ParticleCanvas />
       <div className="absolute inset-0 z-0">
-        <div 
-          className="absolute inset-0 opacity-[0.05]" 
-          style={{ 
-            backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', 
-            backgroundSize: '48px 48px' 
-          }} 
+        <div
+          className="absolute inset-0 opacity-[0.05]"
+          style={{
+            backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+            backgroundSize: '48px 48px'
+          }}
         />
-        
+
         {/* Prime Glows */}
-        <motion.div 
-          animate={{ 
+        <motion.div
+          animate={{
             scale: [1, 1.2, 1],
             opacity: [0.1, 0.2, 0.1],
           }}
           transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-[-20%] left-[-10%] w-[1000px] h-[1000px] bg-violet-600/30 blur-[180px] rounded-full" 
+          className="absolute top-[-20%] left-[-10%] w-[1000px] h-[1000px] bg-violet-600/30 blur-[180px] rounded-full"
         />
-        <motion.div 
-          animate={{ 
+        <motion.div
+          animate={{
             scale: [1, 1.1, 1],
             opacity: [0.08, 0.15, 0.08],
           }}
           transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute bottom-[-20%] right-[-10%] w-[900px] h-[900px] bg-cyan-600/20 blur-[180px] rounded-full" 
+          className="absolute bottom-[-20%] right-[-10%] w-[900px] h-[900px] bg-cyan-600/20 blur-[180px] rounded-full"
         />
       </div>
 
@@ -64,16 +71,30 @@ export default function Hero() {
           </span>
         </motion.div>
 
-        {/* Billion Dollar Headline */}
+        {/* Billion Dollar Headline - Kinetic Reveal */}
         <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          animate={isLoaded ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 1, delay: 0.2, ease: EASE }}
           style={{ y: y1, opacity, scale }}
-          className="text-7xl md:text-[11rem] font-black text-white tracking-tight leading-[0.8] mb-12 select-none"
+          className="text-6xl md:text-8xl lg:text-[9rem] font-black text-white tracking-tight leading-[0.85] mb-8 select-none flex flex-col items-center origin-center"
         >
-          Your career,<br />
-          <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-400 via-white to-cyan-400 italic font-medium tracking-tighter">unfolded.</span>
+          <div className="overflow-hidden pb-4">
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={isLoaded ? { y: 0 } : {}}
+              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            >
+              Your career,
+            </motion.div>
+          </div>
+          <div className="overflow-hidden pb-4">
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={isLoaded ? { y: 0 } : {}}
+              transition={{ duration: 1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+              className="text-transparent bg-clip-text bg-linear-to-r from-violet-400 via-white to-cyan-400 italic font-black tracking-tighter"
+            >
+              unfolded.
+            </motion.div>
+          </div>
         </motion.h1>
 
         {/* Enterprise-Level Subheadline */}
@@ -86,33 +107,38 @@ export default function Hero() {
           The bridge between <span className="text-white">"Student"</span> and <span className="text-white">"Senior."</span> Tackle real-world tasks from the world’s best engineering teams and turn your potential into a <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-300 to-cyan-300 font-bold italic">living portfolio.</span>
         </motion.p>
 
-        {/* Global Level CTAs */}
+        {/* Primary CTAs with Magnetic Buttons & Audio */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isLoaded ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 1, delay: 0.6, ease: EASE }}
           className="flex flex-col sm:flex-row items-center justify-center gap-6"
         >
-          {/* Join as Student - The "Stripe" Primary */}
-          <Link href="/register?role=student" className="w-full sm:w-auto">
-            <button className="group relative w-full sm:w-auto h-16 md:h-20 px-12 rounded-full bg-white text-black font-black text-sm uppercase tracking-widest overflow-hidden transition-all duration-500 hover:scale-[1.03] active:scale-[0.97] shadow-[0_0_60px_rgba(255,255,255,0.1)]">
-              <div className="absolute inset-0 bg-linear-to-tr from-violet-500/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-              <div className="flex items-center justify-center gap-3 relative z-10">
-                Join as Student
-                <MoveRight size={20} className="group-hover:translate-x-2 transition-transform duration-500" />
+          <MagneticButton intensity={25}>
+            <button
+              onClick={() => {
+                playClick();
+                document.getElementById('latest-tasks')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="group relative h-14 pl-8 pr-2 rounded-full bg-white text-black font-bold text-sm tracking-widest uppercase overflow-hidden transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_40px_rgba(255,255,255,0.1)] flex items-center gap-6"
+            >
+              <span className="relative z-10 flex items-center gap-2">
+                Start Exploring <Sparkles size={16} />
+              </span>
+              <div className="relative z-10 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center group-hover:bg-violet-600 transition-colors duration-500">
+                <ArrowRight size={18} className="group-hover:translate-x-0.5 transition-transform" />
               </div>
             </button>
-          </Link>
-          
-          {/* Join as Company - The "Vercel" Bordered */}
-          <Link href="/register?role=company" className="w-full sm:w-auto">
-            <button className="group relative w-full sm:w-auto h-16 md:h-20 px-12 rounded-full bg-black border border-white/10 text-white font-black text-sm uppercase tracking-widest transition-all duration-500 hover:bg-white/[0.08] hover:border-white/40 hover:scale-[1.03] active:scale-[0.97]">
-              <div className="flex items-center justify-center gap-3">
-                Join as Company
-                <MousePointer2 size={18} className="text-cyan-400 group-hover:rotate-[15deg] group-hover:scale-110 transition-all duration-500" />
-              </div>
+          </MagneticButton>
+
+          <MagneticButton intensity={15}>
+            <button
+              onClick={() => playClick()}
+              className="group h-14 px-8 rounded-full bg-transparent border border-white/20 text-white font-bold text-sm tracking-widest uppercase hover:bg-white/5 transition-all duration-300 flex items-center gap-3 active:scale-[0.98]"
+            >
+              <Play size={16} className="fill-white/50 group-hover:fill-white transition-colors" /> Watch Demo
             </button>
-          </Link>
+          </MagneticButton>
         </motion.div>
 
         {/* Footer Metrics Social Proof */}

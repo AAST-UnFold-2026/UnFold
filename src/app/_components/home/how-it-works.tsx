@@ -72,7 +72,7 @@ export default function HowItWorks() {
   }, [isAutoPlaying]);
 
   return (
-    <section ref={containerRef} className="relative w-full py-64 bg-[#020203] overflow-hidden">
+    <section ref={containerRef} className="relative w-full py-24 md:py-32 bg-[#020203] overflow-hidden">
       {/* Background Ambience */}
       <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/[0.05] to-transparent" />
       <div className="absolute -top-[20%] left-[10%] w-[40%] h-[40%] bg-violet-900/10 blur-[150px] rounded-full" />
@@ -104,7 +104,7 @@ export default function HowItWorks() {
                     exit={{ opacity: 0, y: -20, filter: 'blur(10px)' }}
                     transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                   >
-                    <h2 className="text-7xl md:text-8xl font-black text-white tracking-tighter leading-[0.8] mb-10 uppercase italic">
+                    <h2 className="text-5xl md:text-6xl font-black text-white tracking-tighter leading-[0.9] mb-8 uppercase italic">
                       {STEPS[currentStep].title.split(' ').map((word, i) => (
                         <span key={i} className={i % 3 === 0 ? 'text-white' : 'text-white/20'}>
                           {word}{' '}
@@ -183,13 +183,167 @@ export default function HowItWorks() {
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                   className="relative w-full h-full rounded-[40px] overflow-hidden border border-white/10 bg-[#070708]"
                 >
-                  <Image
-                    src={STEPS[currentStep].image}
-                    alt=""
-                    fill
-                    className="object-cover opacity-60 mix-blend-luminosity grayscale group-hover:grayscale-0 transition-all duration-1000"
-                  />
-                  <div className="absolute inset-0 bg-linear-to-t from-[#020203] via-transparent to-transparent" />
+                  {/* Dynamic CSS/HTML Dashboard Mockup (Hyper-SaaS) */}
+                  <div className="absolute inset-0 bg-[#0A0A0C] flex items-center justify-center p-8 overflow-hidden">
+                    <motion.div 
+                      key={`mockup-${currentStep}`}
+                      initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ duration: 0.8, delay: 0.2 }}
+                      className="w-full h-full border border-white/10 rounded-2xl bg-black/50 shadow-2xl backdrop-blur-md flex flex-col overflow-hidden"
+                    >
+                      {/* Fake Header */}
+                      <div className="h-12 border-b border-white/5 flex items-center px-4 gap-2 bg-white/[0.02]">
+                        <div className="flex gap-1.5">
+                          <div className="w-2.5 h-2.5 rounded-full bg-red-500/50" />
+                          <div className="w-2.5 h-2.5 rounded-full bg-amber-500/50" />
+                          <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/50" />
+                        </div>
+                        <div className="flex-1 flex justify-center">
+                          <div className="h-4 w-32 bg-white/5 rounded-full" />
+                        </div>
+                      </div>
+                      
+                      {/* Fake Content Area based on Step */}
+                      <div className="flex-1 p-6 flex gap-6">
+                        
+                        {/* Step 0: Browse Tasks */}
+                        {currentStep === 0 && (
+                          <div className="w-full flex flex-col gap-4">
+                            <div className="flex justify-between items-center mb-2">
+                               <div className="h-10 w-2/3 bg-white/5 border border-white/10 rounded-xl flex items-center px-4">
+                                 <div className="w-4 h-4 rounded-full bg-violet-400/50 mr-3" />
+                                 <div className="h-3 w-32 bg-white/10 rounded-full" />
+                               </div>
+                               <div className="h-10 w-10 bg-violet-500/20 rounded-xl" />
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                              {[...Array(4)].map((_, idx) => (
+                                <motion.div 
+                                  key={`card-${idx}`}
+                                  initial={{ opacity: 0, scale: 0.9 }}
+                                  animate={{ opacity: 1, scale: 1 }}
+                                  transition={{ delay: 0.4 + idx * 0.1 }}
+                                  className="p-4 border border-white/5 rounded-xl bg-white/[0.02] flex flex-col gap-3"
+                                >
+                                  <div className="w-8 h-8 rounded-full bg-violet-500/20 mb-2" />
+                                  <div className="h-3 w-3/4 bg-white/10 rounded-full" />
+                                  <div className="h-2 w-1/2 bg-white/5 rounded-full" />
+                                  <div className="mt-2 flex gap-2">
+                                    <div className="h-4 w-12 bg-white/5 rounded-full" />
+                                    <div className="h-4 w-12 bg-white/5 rounded-full" />
+                                  </div>
+                                </motion.div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Step 1: Start Working */}
+                        {currentStep === 1 && (
+                          <>
+                            {/* Sidebar */}
+                            <div className="w-1/4 border-r border-white/5 pr-4 flex flex-col gap-3">
+                              <div className="h-6 w-3/4 bg-white/10 rounded-md mb-4" />
+                              {[...Array(4)].map((_, idx) => (
+                                <motion.div 
+                                  key={`nav-${idx}`}
+                                  initial={{ opacity: 0, x: -10 }}
+                                  animate={{ opacity: 1, x: 0 }}
+                                  transition={{ delay: 0.3 + idx * 0.1 }}
+                                  className="h-8 w-full bg-white/5 rounded-md" 
+                                />
+                              ))}
+                            </div>
+                            
+                            {/* Main Feed / Data */}
+                            <div className="flex-1 flex flex-col gap-4">
+                              <div className="flex justify-between items-center mb-2">
+                                <div className="h-8 w-1/3 bg-white/10 rounded-md" />
+                                <div className="h-8 w-24 bg-blue-500/20 rounded-md" />
+                              </div>
+                              
+                              {/* Animated Rows / Cards */}
+                              {[...Array(3)].map((_, idx) => (
+                                <motion.div 
+                                  key={`row-${idx}`}
+                                  initial={{ opacity: 0, y: 10 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  transition={{ delay: 0.5 + idx * 0.15 }}
+                                  className="p-4 border border-white/5 rounded-xl bg-white/[0.02] flex items-center gap-4"
+                                >
+                                  <div className="w-10 h-10 rounded-lg bg-white/5 shrink-0" />
+                                  <div className="flex-1 flex flex-col gap-2">
+                                    <div className="h-4 w-1/2 bg-white/10 rounded-full" />
+                                    <div className="h-3 w-3/4 bg-white/5 rounded-full" />
+                                  </div>
+                                  <motion.div 
+                                    initial={{ scaleX: 0 }}
+                                    animate={{ scaleX: 1 }}
+                                    transition={{ delay: 1 + idx * 0.2, duration: 0.8 }}
+                                    className="w-16 h-2 bg-blue-500/50 rounded-full origin-left"
+                                  />
+                                </motion.div>
+                              ))}
+                            </div>
+                          </>
+                        )}
+
+                        {/* Step 2: Get Hired */}
+                        {currentStep === 2 && (
+                          <div className="w-full flex flex-col gap-6">
+                            <motion.div 
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: 0.3 }}
+                              className="flex items-center gap-6 p-4 bg-white/[0.02] border border-white/5 rounded-2xl"
+                            >
+                               <div className="w-20 h-20 rounded-full bg-emerald-500/20 border-2 border-emerald-500/30" />
+                               <div className="flex-1 flex flex-col gap-3">
+                                 <div className="h-5 w-48 bg-white/10 rounded-full" />
+                                 <div className="h-3 w-32 bg-white/5 rounded-full" />
+                                 <div className="flex gap-2 mt-1">
+                                    <div className="h-6 w-24 bg-emerald-500/20 rounded-full border border-emerald-500/30" />
+                                    <div className="h-6 w-24 bg-white/5 rounded-full" />
+                                 </div>
+                               </div>
+                            </motion.div>
+                            
+                            <div className="flex gap-4">
+                              <motion.div 
+                                initial={{ opacity: 0, x: -10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: 0.5 }}
+                                className="w-1/3 flex flex-col gap-3"
+                              >
+                                 <div className="h-4 w-24 bg-white/10 rounded-full mb-2" />
+                                 {[...Array(3)].map((_, idx) => (
+                                    <div key={`skill-${idx}`} className="h-8 w-full bg-white/5 rounded-lg" />
+                                 ))}
+                              </motion.div>
+                              <motion.div 
+                                initial={{ opacity: 0, x: 10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: 0.6 }}
+                                className="flex-1 flex flex-col gap-3"
+                              >
+                                 <div className="h-4 w-32 bg-white/10 rounded-full mb-2" />
+                                 {[...Array(2)].map((_, idx) => (
+                                    <div key={`exp-${idx}`} className="h-20 w-full bg-emerald-500/5 border border-emerald-500/10 rounded-xl p-4 flex flex-col gap-2">
+                                       <div className="h-3 w-1/3 bg-emerald-500/40 rounded-full" />
+                                       <div className="h-2 w-3/4 bg-white/5 rounded-full" />
+                                       <div className="h-2 w-1/2 bg-white/5 rounded-full" />
+                                    </div>
+                                 ))}
+                              </motion.div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  </div>
+                  
+                  <div className="absolute inset-0 bg-linear-to-t from-[#020203] via-transparent to-transparent pointer-events-none" />
                   
                   <div 
                     className="absolute inset-0 opacity-20"

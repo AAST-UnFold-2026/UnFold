@@ -73,7 +73,7 @@ export default function UnifiedFeatureSection() {
 
   return (
     <section className="relative w-full py-32 bg-[#020008] overflow-hidden">
-      {/* Background Glows */}
+      {/* Background Glows & Animated Pipelines */}
       <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}
@@ -85,6 +85,57 @@ export default function UnifiedFeatureSection() {
             activeTab === 'student' ? 'bg-violet-600' : 'bg-cyan-600'
           }`}
         />
+        
+        {/* Animated Data Pipelines (Hyper-SaaS) */}
+        <motion.div 
+          key={activeTab + 'lines'}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.3 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1 }}
+          className="absolute inset-0 pointer-events-none overflow-hidden"
+        >
+          <svg className="w-full h-full absolute inset-0" xmlns="http://www.w3.org/2000/svg">
+            {/* Top curved line */}
+            <motion.path 
+              d="M -100 200 Q 400 100 800 400 T 1500 200" 
+              fill="none" 
+              stroke={activeTab === 'student' ? '#8B5CF6' : '#22D3EE'} 
+              strokeWidth="1"
+              strokeDasharray="4 8"
+              initial={{ strokeDashoffset: 1000 }}
+              animate={{ strokeDashoffset: 0 }}
+              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            />
+            {/* Bottom curved line */}
+            <motion.path 
+              d="M -100 600 Q 300 800 700 500 T 1500 700" 
+              fill="none" 
+              stroke={activeTab === 'student' ? '#8B5CF6' : '#22D3EE'} 
+              strokeWidth="1"
+              strokeDasharray="4 8"
+              initial={{ strokeDashoffset: -1000 }}
+              animate={{ strokeDashoffset: 0 }}
+              transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+            />
+            
+            {/* Energy Pulses */}
+            <motion.circle 
+              r="3" 
+              fill={activeTab === 'student' ? '#A78BFA' : '#67E8F9'}
+              style={{ filter: "blur(2px)" }}
+            >
+              <animateMotion dur="8s" repeatCount="indefinite" path="M -100 200 Q 400 100 800 400 T 1500 200" />
+            </motion.circle>
+            <motion.circle 
+              r="3" 
+              fill={activeTab === 'student' ? '#A78BFA' : '#67E8F9'}
+              style={{ filter: "blur(2px)" }}
+            >
+              <animateMotion dur="12s" repeatCount="indefinite" path="M -100 600 Q 300 800 700 500 T 1500 700" />
+            </motion.circle>
+          </svg>
+        </motion.div>
       </AnimatePresence>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6">

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Globe, ArrowUpRight, Github, FileText, Briefcase, Zap, Search } from 'lucide-react';
 
@@ -18,27 +18,45 @@ const CATEGORIES = [
 ];
 
 export default function BrowseSections() {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!containerRef.current) return;
+    const cards = containerRef.current.getElementsByClassName('spotlight-card');
+    for (let i = 0; i < cards.length; i++) {
+      const card = cards[i] as HTMLElement;
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      card.style.setProperty('--mouse-x', `${x}px`);
+      card.style.setProperty('--mouse-y', `${y}px`);
+    }
+  };
+
   const features = [
     {
       title: "GitHub to ATS CV",
       description: "Connect your GitHub and watch as we instantly extract your projects, contributions, and skills into a professional, ATS-optimized CV.",
       icon: Github,
       color: "from-violet-500 to-purple-600",
-      badge: "Automation"
+      badge: "Automation",
+      colSpan: "md:col-span-2"
     },
     {
       title: "Task-Based Growth",
       description: "Bridge the gap between theory and practice. Work on real-world micro-internships guided by industry mentors.",
       icon: Zap,
       color: "from-cyan-500 to-blue-600",
-      badge: "Real World"
+      badge: "Real World",
+      colSpan: "md:col-span-1"
     },
     {
       title: "Verified Portfolio",
       description: "Every task you complete adds a verified project to your UnFold profile, showing companies exactly what you're capable of.",
       icon: Briefcase,
       color: "from-emerald-500 to-teal-600",
-      badge: "Proof of Work"
+      badge: "Proof of Work",
+      colSpan: "md:col-span-3"
     }
   ];
 
@@ -53,8 +71,8 @@ export default function BrowseSections() {
         className="h-px bg-linear-to-r from-transparent via-white/10 to-transparent w-full absolute top-0"
       />
 
-      {/* Unique Value Propositions */}
-      <section className="relative w-full py-40 overflow-hidden border-b border-white/5">
+      {/* Unique Value Propositions - Bento Grid with Spotlight */}
+      <section className="relative w-full py-24 md:py-32 overflow-hidden border-b border-white/5">
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="text-center mb-24 space-y-6">
             <motion.div 
@@ -72,14 +90,18 @@ export default function BrowseSections() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
-              className="text-5xl md:text-7xl font-black text-white tracking-tighter leading-tight"
+              className="text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tighter leading-[1.1]"
             >
               Bridging the gap between <br />
               <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-cyan-400 italic">Students & Companies.</span>
             </motion.h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div 
+            ref={containerRef}
+            onMouseMove={handleMouseMove}
+            className="grid grid-cols-1 md:grid-cols-3 gap-6 group/grid relative"
+          >
             {features.map((feature, i) => (
               <motion.div
                 key={i}
@@ -87,26 +109,33 @@ export default function BrowseSections() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1, duration: 0.8, ease: EASE }}
-                className="group p-8 rounded-[40px] bg-white/[0.02] border border-white/5 hover:border-white/10 transition-all duration-500 relative overflow-hidden h-full flex flex-col"
+                className={`spotlight-card group p-px rounded-[40px] relative overflow-hidden h-full flex flex-col ${feature.colSpan} bg-white/5 hover:bg-white/10 transition-colors duration-500`}
+                style={{
+                  background: 'radial-gradient(800px circle at var(--mouse-x) var(--mouse-y), rgba(255,255,255,0.1), transparent 40%)'
+                }}
               >
-                <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${feature.color} flex items-center justify-center text-white mb-8 group-hover:scale-110 transition-transform duration-500 shadow-lg`}>
-                  <feature.icon size={28} />
-                </div>
+                <div className="absolute inset-px rounded-[39px] bg-[#020008] z-0 transition-colors duration-500 group-hover/grid:bg-[#020008]/90" />
                 
-                <div className="flex-1 space-y-4">
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 group-hover:text-white transition-colors">
-                    {feature.badge}
-                  </span>
-                  <h3 className="text-2xl font-black text-white tracking-tight">{feature.title}</h3>
-                  <p className="text-slate-400 leading-relaxed font-medium">
-                    {feature.description}
-                  </p>
-                </div>
+                <div className="relative z-10 p-8 flex flex-col h-full bg-linear-to-b from-white/[0.02] to-transparent rounded-[39px]">
+                  <div className={`w-14 h-14 rounded-2xl bg-linear-to-br ${feature.color} flex items-center justify-center text-white mb-8 group-hover:scale-110 transition-transform duration-500 shadow-lg`}>
+                    <feature.icon size={28} />
+                  </div>
+                  
+                  <div className="flex-1 space-y-4">
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 group-hover:text-white transition-colors">
+                      {feature.badge}
+                    </span>
+                    <h3 className="text-2xl md:text-3xl font-black text-white tracking-tight">{feature.title}</h3>
+                    <p className="text-slate-400 leading-relaxed font-medium max-w-xl">
+                      {feature.description}
+                    </p>
+                  </div>
 
-                <div className="mt-8 pt-8 border-t border-white/5 opacity-0 group-hover:opacity-100 transition-all duration-500">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-violet-400 flex items-center gap-2">
-                    Learn more <ArrowUpRight size={14} />
-                  </span>
+                  <div className="mt-8 pt-8 border-t border-white/5 opacity-0 group-hover:opacity-100 transition-all duration-500">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-violet-400 flex items-center gap-2">
+                      Learn more <ArrowUpRight size={14} />
+                    </span>
+                  </div>
                 </div>
               </motion.div>
             ))}
