@@ -133,10 +133,13 @@ export default function Hero() {
 
           <MagneticButton intensity={15}>
             <button
-              onClick={() => playClick()}
+              onClick={() => {
+                playClick();
+                document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
+              }}
               className="group h-14 px-8 rounded-full bg-transparent border border-white/20 text-white font-bold text-sm tracking-widest uppercase hover:bg-white/5 transition-all duration-300 flex items-center gap-3 active:scale-[0.98]"
             >
-              <Play size={16} className="fill-white/50 group-hover:fill-white transition-colors" /> Watch Demo
+              How it Works
             </button>
           </MagneticButton>
         </motion.div>

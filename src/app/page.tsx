@@ -7,6 +7,8 @@ import LatestTasks from '@/app/_components/home/latest-tasks';
 import BrowseSections from '@/app/_components/home/browse-sections';
 import Testimonial from '@/app/_components/home/testimonials';
 
+import BottomCTA from '@/app/_components/home/bottom-cta';
+
 export default function Home() {
   return (
     <main className="min-h-screen bg-[#020008] overflow-x-hidden">
@@ -16,23 +18,26 @@ export default function Home() {
       {/* 2. Social Proof: Trusted Brands Ticker */}
       <CompanyTicker />
 
-      {/* 3. Toggleable Feature Section: Students | Companies */}
-      <UnifiedFeatureSection />
+      {/* 3. The Product: Live Feed of Opportunities */}
+      <LatestTasks />
 
-      {/* 4. How It Works: Interactive Slideshow */}
-      <HowItWorks />
-
-      {/* 5. Discovery: Browse By Category */}
+      {/* 4. Value Proposition: Bento Grid */}
       <BrowseSections />
 
-      {/* 6. Success Metrics: Stats Section */}
-      <StatsSection />
+      {/* 5. Deep Dive: Connected Pipelines */}
+      <UnifiedFeatureSection />
 
-      {/* 7. Opportunities: Latest Tasks */}
-      <LatestTasks />
+      {/* 6. Step-by-Step: Interactive Mockups */}
+      <HowItWorks />
+
+      {/* 7. Success Metrics: Stats Section */}
+      <StatsSection />
 
       {/* 8. Social Proof: Community Testimonials */}
       <Testimonial />
+
+      {/* 9. Final Push: Bottom CTA */}
+      <BottomCTA />
     </main>
   );
 }

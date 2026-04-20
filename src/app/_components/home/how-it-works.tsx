@@ -72,7 +72,7 @@ export default function HowItWorks() {
   }, [isAutoPlaying]);
 
   return (
-    <section ref={containerRef} className="relative w-full py-24 md:py-32 bg-[#020203] overflow-hidden">
+    <section id="how-it-works" ref={containerRef} className="relative w-full py-24 md:py-32 bg-[#020203] overflow-hidden">
       {/* Background Ambience */}
       <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/[0.05] to-transparent" />
       <div className="absolute -top-[20%] left-[10%] w-[40%] h-[40%] bg-violet-900/10 blur-[150px] rounded-full" />

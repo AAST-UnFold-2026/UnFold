@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useMotionValue, useSpring, useTransform, animate, PanInfo } from 'framer-motion';
+import Link from 'next/link';
 import Image from 'next/image';
 import { Star, Zap, ChevronLeft, ChevronRight, Sparkles, ArrowRight, MousePointer2, CircleDot, MapPin, Clock } from 'lucide-react';
 
@@ -218,9 +219,9 @@ export default function LatestTasks() {
 
         {/* View All */}
         <div className="mt-16 flex justify-center">
-          <button className="group text-xs font-bold text-white/40 hover:text-white uppercase tracking-widest transition-colors flex items-center gap-2">
+          <Link href="/tasks" className="group text-xs font-bold text-white/40 hover:text-white uppercase tracking-widest transition-colors flex items-center gap-2">
             View All Opportunities <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-          </button>
+          </Link>
         </div>
 
       </div>

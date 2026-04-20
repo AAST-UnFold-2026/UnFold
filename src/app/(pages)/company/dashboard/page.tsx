@@ -13,7 +13,7 @@ export default function CompanyDashboard() {
         <div className="w-full max-w-2xl text-center space-y-10">
           <div className="space-y-4">
             <h1 className="text-5xl md:text-6xl font-black tracking-tighter bg-linear-to-b from-white to-white/40 bg-clip-text text-transparent">
-              Partner Dashboard
+              Company Dashboard
             </h1>
             <p className="text-slate-500 font-medium text-lg max-w-lg mx-auto">
               Manage your micro-internships and discover emerging talent.
