@@ -10,10 +10,16 @@ const navTabs = [
   { label: 'Grades', active: false },
 ];
 
-export default function DashboardTopNav() {
+type Props = {
+  userName?: string;
+  avatarUrl?: string | null;
+};
+
+export default function DashboardTopNav({ userName, avatarUrl }: Props) {
+  const initial = userName ? userName.charAt(0).toUpperCase() : 'S';
+
   return (
     <header className="sticky top-0 z-50 w-full h-16 bg-white border-b border-[#e5e7eb] flex items-center justify-between px-6">
-      {/* Left — Logo */}
       <div className="flex items-center gap-2.5">
         <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#7c3aed] to-[#a855f7] flex items-center justify-center shadow-sm">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -51,9 +57,13 @@ export default function DashboardTopNav() {
         <button className="w-9 h-9 rounded-lg bg-[#f3f4f6] hover:bg-[#e5e7eb] flex items-center justify-center transition-colors md:hidden">
           <Menu size={16} className="text-[#374151]" />
         </button>
-        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7c3aed] to-[#a855f7] flex items-center justify-center text-white text-sm font-bold ml-1">
-          A
-        </div>
+        {avatarUrl ? (
+          <img src={avatarUrl} alt={userName || 'Avatar'} className="w-9 h-9 rounded-full object-cover ml-1" />
+        ) : (
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7c3aed] to-[#a855f7] flex items-center justify-center text-white text-sm font-bold ml-1">
+            {initial}
+          </div>
+        )}
       </div>
     </header>
   );

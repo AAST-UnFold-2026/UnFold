@@ -306,6 +306,9 @@ export default function Navbar() {
   const getInitial = (name: string | null) =>
     name ? name.trim().charAt(0).toUpperCase() : null;
 
+  const isDashboardRoute = pathname?.startsWith('/student') || pathname?.startsWith('/company/dashboard');
+  if (isDashboardRoute) return null;
+
   return (
     <>
       <style>{`
@@ -397,6 +400,7 @@ export default function Navbar() {
       `}</style>
 
       <motion.div
+        id="global-navbar"
         ref={navContainerRef}
         className="sticky top-0 z-50 w-full overflow-visible"
         style={{ padding: '0px', pointerEvents: 'none', background: 'transparent' }}

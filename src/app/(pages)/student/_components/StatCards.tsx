@@ -3,28 +3,38 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 
-const stats = [
-  {
-    emoji: '✅',
-    value: '18/25',
-    label: 'Tasks Completed',
-    bgTint: '#ede9fe',
-  },
-  {
-    emoji: '⏳',
-    value: '5/7',
-    label: 'Pending Tasks',
-    bgTint: '#dbeafe',
-  },
-  {
-    emoji: '🏅',
-    value: '4',
-    label: 'Achievements Earned',
-    bgTint: '#ede9fe',
-  },
-];
+type Props = {
+  completedTasks?: number;
+  totalProjects?: number;
+  certCount?: number;
+};
 
-export default function StatCards() {
+export default function StatCards({
+  completedTasks = 0,
+  totalProjects = 0,
+  certCount = 0,
+}: Props) {
+  const stats = [
+    {
+      emoji: '✅',
+      value: `${completedTasks}`,
+      label: 'Tasks Completed',
+      bgTint: '#ede9fe',
+    },
+    {
+      emoji: '📁',
+      value: `${totalProjects}`,
+      label: 'Total Projects',
+      bgTint: '#dbeafe',
+    },
+    {
+      emoji: '🏅',
+      value: `${certCount}`,
+      label: 'Certifications',
+      bgTint: '#ede9fe',
+    },
+  ];
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
       {stats.map((stat) => (
