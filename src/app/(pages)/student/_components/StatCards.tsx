@@ -15,24 +15,9 @@ export default function StatCards({
   certCount = 0,
 }: Props) {
   const stats = [
-    {
-      emoji: '✅',
-      value: `${completedTasks}`,
-      label: 'Tasks Completed',
-      bgTint: '#ede9fe',
-    },
-    {
-      emoji: '📁',
-      value: `${totalProjects}`,
-      label: 'Total Projects',
-      bgTint: '#dbeafe',
-    },
-    {
-      emoji: '🏅',
-      value: `${certCount}`,
-      label: 'Certifications',
-      bgTint: '#ede9fe',
-    },
+    { emoji: '✅', value: `${completedTasks}`, label: 'Tasks Completed', tint: 'bg-primary/10' },
+    { emoji: '📁', value: `${totalProjects}`, label: 'Total Projects', tint: 'bg-blue-500/10' },
+    { emoji: '🏅', value: `${certCount}`, label: 'Certifications', tint: 'bg-primary/10' },
   ];
 
   return (
@@ -40,26 +25,16 @@ export default function StatCards({
       {stats.map((stat) => (
         <div
           key={stat.label}
-          className="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col gap-3"
+          className="bg-card border border-border rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col gap-3"
         >
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-lg"
-            style={{ backgroundColor: stat.bgTint }}
-          >
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${stat.tint}`}>
             {stat.emoji}
           </div>
           <div>
-            <p
-              className="text-2xl font-bold text-[#111827]"
-              style={{ fontFamily: "'JetBrains Mono', monospace" }}
-            >
-              {stat.value}
-            </p>
-            <p className="text-xs text-[#6b7280] mt-0.5" style={{ fontFamily: 'Sora, sans-serif' }}>
-              {stat.label}
-            </p>
+            <p className="text-2xl font-bold text-foreground tabular-nums">{stat.value}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{stat.label}</p>
           </div>
-          <button className="flex items-center gap-1 text-xs font-medium text-[#374151] hover:text-[#7c3aed] transition-colors mt-auto group">
+          <button className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors mt-auto group">
             View details
             <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
           </button>

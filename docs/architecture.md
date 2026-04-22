@@ -23,7 +23,7 @@ UnFold is a **talent marketplace** that connects students with companies via tas
 | 3D | **Three.js / @react-three/fiber** | Hero section uses 3D particle canvas for visual differentiation — isolated to one component so the dependency doesn't bleed |
 | PDF | **html2canvas + jsPDF** | Student ATS resume must export client-side without a server roundtrip |
 
-**Design tokens** live in `src/app/globals.css` as CSS custom properties (`--primary: #842DFF`, `--background: #020008`, etc.). Tailwind consumes them, keeping the visual language consistent across the dark-themed UI.
+**Design tokens** live in `src/app/globals.css` as CSS custom properties (`--primary`, `--background`, etc.). Tailwind consumes them, keeping the visual language consistent across the UI. Light app mode keeps `--primary: #842DFF`; dark app mode now overrides the primary token to `#C39DFF` for Stripe/Vercel-style consistency across app-shell surfaces.
 
 ---
 
@@ -33,14 +33,14 @@ The app uses `next-themes` with `attribute="class"` and `defaultTheme="dark"`. T
 
 | Context | Mode | Navbar |
 |---|---|---|
-| `/`, `/about`, `/contact` | Always dark (explicit colors) | `navbar.tsx` (marketing) |
-| `/login`, `/register`, `/forgetPass` | Always dark | `navbar.tsx` (marketing) |
-| `/student/*`, `/company/*` | Theme-aware (light default → toggle) | `app-navbar.tsx` |
+| `/`, `/about`, `/contact` | Always dark (explicit colors) | `(marketing)/_components/navbar.tsx` |
+| `/login`, `/register`, `/forgetPass` | Always dark, no navbar | None (minimal auth layout) |
+| `/student/*`, `/company/*` | Theme-aware (light default → toggle) | `components/common/navbar.tsx` |
 
 **Color tokens** — defined in `globals.css` as CSS custom properties on `:root` (light) and `.dark`:
 - Light: `#F8F9FC` background, `#0F172A` foreground, `#FFFFFF` card
 - Dark: `#020008` background, `#ffffff` foreground, `#0A0A0C` card
-- Primary `#842DFF` and semantic colors (`--success`, `--warning`, `--error`) are identical in both modes.
+- Primary is mode-aware: light app mode uses `#842DFF`, dark app mode uses `#C39DFF`, while semantic colors (`--success`, `--warning`, `--error`) stay shared.
 
 The `ThemeToggle` component lives in `app-navbar.tsx` only — marketing pages are intentionally always dark and have no toggle.
 
@@ -52,28 +52,29 @@ The `ThemeToggle` component lives in `app-navbar.tsx` only — marketing pages a
 src/
 ├── app/                   # Routing, layouts, pages, API routes
 │   ├── layout.tsx         # Root: ThemeProvider + AuthProvider + noise overlay
-│   ├── (marketing)/       # Public marketing route group (always dark)
-│   │   ├── layout.tsx     # Adds MarketingNavbar + Footer
+│   ├── (marketing)/       # Public marketing route group (always dark, HyperSaaS)
+│   │   ├── layout.tsx     # Marketing Navbar + Footer + CustomCursor
 │   │   ├── page.tsx       # Landing page (URL: /)
+│   │   ├── _components/   # Marketing-specific components (navbar, footer, cursor, buttons)
+│   │   ├── home/          # Landing page sections (hero, stats, CTA, etc.)
 │   │   ├── about/         # URL: /about
 │   │   └── contact/       # URL: /contact
-│   ├── (auth)/            # Auth route group (dark, no footer)
-│   │   ├── layout.tsx     # Adds MarketingNavbar for brand continuity
-│   │   ├── login/
-│   │   ├── register/
-│   │   └── forgetPass/
-│   ├── (pages)/           # Protected app route group
-│   │   ├── layout.tsx     # Adds AppNavbar (theme-aware, role-based nav)
-│   │   ├── home/          # Landing page section COMPONENTS (not a route)
+│   ├── (auth)/            # Auth route group (minimal, brand-consistent with marketing)
+│   │   ├── layout.tsx     # Bare layout; imports Marketing Navbar for brand continuity
+│   │   ├── _components/   # Auth-specific components (Marquee, form layouts)
+│   │   ├── login/         # URL: /login
+│   │   ├── register/      # URL: /register
+│   │   └── forgetPass/    # URL: /forgetPass
+│   ├── (pages)/           # Protected app route group (theme-aware with toggle)
+│   │   ├── layout.tsx     # App Navbar (ThemeToggle + role-based, uses light/dark vars)
 │   │   ├── student/       # Student-only routes
 │   │   └── company/       # Company-only routes
 │   └── api/               # Next.js API route handlers
 ├── components/
 │   ├── ui/                # Shadcn primitive components
-│   └── common/            # Shared layout/UX components
-│       ├── navbar.tsx     # Marketing navbar (landing + auth pages only)
-│       ├── app-navbar.tsx # App navbar (authenticated pages, has ThemeToggle)
-│       └── theme-toggle.tsx
+│   └── common/            # Truly shared components (only app navbar + theme toggle)
+│       ├── navbar.tsx     # App navbar (uses --background/--foreground vars, has ThemeToggle)
+│       └── theme-toggle.tsx # Light/dark theme toggle
 ├── providers/
 │   ├── auth-provider.tsx
 │   ├── cart-Provider.tsx
@@ -88,23 +89,70 @@ src/
 
 ### `app/` — Routing Layer
 
-Next.js App Router owns all routing. Two **route groups** create layout boundaries without affecting URL paths:
+Next.js App Router owns all routing. Three **route groups** create layout boundaries without affecting URL paths:
 
-- **`(auth)/`** — Login, register, forgot-password. Has its own `layout.tsx` that deliberately excludes the navbar and footer. These pages must feel separate from the app shell.
-- **`(pages)/`** — All post-login routes. Inherits the root layout (navbar + footer). All pages here render inside a `<ProtectedRoute>` that enforces role checks.
+- **`(marketing)/`** — Public marketing pages: landing (`/`), about, contact. Always dark. Has `_components/` for marketing-specific UI (navbar, footer, cursor, buttons). Each component uses `--marketing-*` CSS variables exclusively, immune to app theme switching.
+- **`(auth)/`** — Login, register, forgot-password. **Minimal layout** — no navbar, no footer, no theme toggle. Brand consistency via imported Marketing Navbar. Auth-specific components (Marquee) live in `(auth)/_components/`. Follows HyperSaaS standard (Vercel, Stripe, Linear) of focused, distraction-free sign-up/sign-in flow.
+- **`(pages)/`** — All post-login/authenticated routes. Uses `navbar.tsx` (from `components/common/`). Has the theme toggle. All pages here render inside a `<ProtectedRoute>` that enforces role checks.
 
-The **`home/`** directory inside `(pages)/` is a collection of landing page *sections* (hero, stats, testimonials, etc.), not a route itself. Each section is a self-contained client component so animations are isolated and the root page composes them without knowing their internals.
+**Component locality** — HyperSaaS standard:
+- Marketing components used only in `(marketing)/` → move to `(marketing)/_components/`
+- Auth components used only in `(auth)/` → move to `(auth)/_components/`
+- Truly shared across multiple route groups → stay in `components/common/`
+
+The **`home/`** directory is a collection of landing page *sections* (hero, stats, testimonials, etc.), not a route itself. Each section is a self-contained client component so animations are isolated.
 
 **API routes** (`app/api/`) are minimal:
 - `/api/auth/[...nextauth]` — NextAuth catch-all; do not touch without understanding the JWT callback chain in `lib/auth.ts`.
 - `/api/github/pinned` — Student portfolio feature. Scrapes GitHub pinned repos, detects tech stack from `package.json` and README, and returns structured project data. Rate-limit aware with a GITHUB_TOKEN fallback.
+
+### CSS Variables & Design Tokens (HyperSaaS Standard)
+
+All colors use **CSS custom properties** defined in `globals.css` for enterprise maintainability. No hardcoded hex values in components.
+
+**Marketing Pages** — Always dark, use separate variables:
+```css
+--marketing-bg: #020008
+--marketing-bg-secondary: #0A0A0C
+--marketing-text: #ffffff
+--marketing-text-muted: #a1a1aa
+--marketing-border: rgba(255, 255, 255, 0.08)
+--marketing-border-subtle: rgba(255, 255, 255, 0.05)
+```
+
+**App Pages** — Light by default, support dark mode toggle via `:root` and `.dark` classes:
+```css
+:root {
+  --background: #F8F9FC    /* Light */
+  --foreground: #0F172A
+}
+.dark {
+  --background: #020008    /* Dark */
+  --foreground: #ffffff
+}
+```
+
+**Why separate variables?** Marketing and app are completely decoupled:
+- Marketing navbar uses only `var(--marketing-*)` — immune to app theme switching
+- App navbar uses `var(--background)`, `var(--foreground)` — responds to toggle
+- Zero cross-contamination, zero theme flicker
+- Single-point changes: update `globals.css`, everything updates
+
+Utility classes in components layer:
+```css
+.marketing-section { background: var(--marketing-bg); color: var(--marketing-text); }
+.marketing-surface { background: var(--marketing-bg-secondary); color: var(--marketing-text); }
+```
 
 ### `components/` — UI Primitives vs. Shared Layout
 
 Split into two buckets for a reason:
 
 - **`ui/`** — Shadcn/UI components (Button, Card, Input, etc.). These are copied-in and owned; modify them freely to match the design system. Do not add business logic here.
-- **`common/`** — Shared layout and UX components that appear across pages (Navbar, Footer, CustomCursor, CompanyMarquee). The Navbar is the most complex component in the codebase (~35KB) — it handles sticky behavior, role-aware dropdowns, and authentication state. Touch with care.
+- **`common/`** — Only truly shared components: **`navbar.tsx`** (app navbar for authenticated routes, ~35KB) and **`theme-toggle.tsx`** (light/dark toggle). These are the only components that cross multiple route groups. The Navbar handles sticky behavior, role-aware dropdowns, and theme-aware styling.
+
+Marketing-specific components (marketing navbar, footer, cursor) live in `(marketing)/_components/`.
+Auth-specific components (marquee, login layouts) live in `(auth)/_components/`.
 
 `ProtectedRoute.tsx` lives at the root of `components/` because it is a structural component used to gate every role-specific page, not a UI primitive.
 
@@ -237,3 +285,9 @@ Role is stored in the NextAuth JWT and session. The `ProtectedRoute` component i
 5. **Backend base URL:** `process.env.NEXT_PUBLIC_BASE_URL` defaults to `http://localhost:5001/api`. Remote image patterns in `next.config.ts` whitelist `localhost:5000` — there may be a port inconsistency to reconcile when deploying.
 
 6. **GitHub API route has no auth guard.** `/api/github/pinned` is publicly callable. It is rate-limited by GitHub's unauthenticated limits unless `GITHUB_TOKEN` is set in environment variables.
+
+
+Currently we have 3 roles
+admin
+student
+role

@@ -3,10 +3,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, ArrowRight, Building2 } from 'lucide-react';
-import MagneticButton from '@/components/common/magnetic-button';
+import MagneticButton from '@/app/(marketing)/_components/magnetic-button';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { playClick } from '@/utils/audio';
+import { getDashboardRoute } from '@/lib/routes';
 
 export default function BottomCTA() {
   const router = useRouter();
@@ -15,7 +16,7 @@ export default function BottomCTA() {
   const handleStudentClick = () => {
     playClick();
     if (status === 'authenticated' && session?.user?.role !== 'company') {
-      router.push('/dashboard');
+      router.push(getDashboardRoute(session?.user?.role));
     } else {
       router.push('/login');
     }
@@ -31,7 +32,7 @@ export default function BottomCTA() {
   };
 
   return (
-    <section className="relative w-full py-40 bg-[#020008] overflow-hidden">
+    <section className="relative w-full py-40 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
       {/* Dynamic Background */}
       <div className="absolute inset-0 z-0">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-violet-600/10 blur-[150px] rounded-full pointer-events-none" />
@@ -78,7 +79,7 @@ export default function BottomCTA() {
                     if (session?.user?.role === 'company') {
                       router.push('/company/dashboard');
                     } else {
-                      router.push('/dashboard');
+                      router.push(getDashboardRoute(session?.user?.role));
                     }
                   }}
                   className="group relative h-16 pl-8 pr-2 rounded-full bg-white text-black font-bold text-sm tracking-widest uppercase overflow-hidden transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_40px_rgba(255,255,255,0.15)] flex items-center gap-6"

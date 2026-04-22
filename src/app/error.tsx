@@ -64,8 +64,7 @@ export default function Error({
           transition={{ delay: 0.5, duration: 0.8 }}
           className="text-slate-500 text-lg md:text-xl max-w-md mx-auto mb-12 leading-relaxed font-medium"
         >
-          We encountered an unexpected fold in the system. 
-          Our engineers are already smoothing it out.
+          The system has encountered an unexpected error.
         </motion.p>
 
         <motion.div

@@ -33,19 +33,13 @@ const highestIdx = data.reduce(
 
 export default function TaskPerformanceChart() {
   return (
-    <div className="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm h-full flex flex-col">
+    <div className="bg-card border border-border rounded-2xl p-5 shadow-sm h-full flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <h3
-          className="text-sm font-semibold text-[#111827]"
-          style={{ fontFamily: 'Sora, sans-serif' }}
-        >
+        <h3 className="text-sm font-semibold text-foreground">
           Task Performance by Domain
         </h3>
-        <button
-          className="px-3 py-1 rounded-full bg-[#f3f4f6] text-xs font-medium text-[#6b7280] hover:bg-[#e5e7eb] transition-colors"
-          style={{ fontFamily: 'Sora, sans-serif' }}
-        >
+        <button className="px-3 py-1 rounded-full bg-muted text-xs font-medium text-muted-foreground hover:bg-muted/80 transition-colors">
           Monthly ▾
         </button>
       </div>
@@ -54,17 +48,17 @@ export default function TaskPerformanceChart() {
       <div className="flex-1 min-h-[220px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 5, right: 5, bottom: 5, left: -10 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
             <XAxis
               dataKey="month"
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 11, fill: '#9ca3af', fontFamily: "'JetBrains Mono', monospace" }}
+              tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 11, fill: '#9ca3af', fontFamily: "'JetBrains Mono', monospace" }}
+              tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
               domain={[0, 80]}
               ticks={[0, 20, 40, 60, 80]}
             />
@@ -72,7 +66,7 @@ export default function TaskPerformanceChart() {
               {data.map((_, index) => (
                 <Cell
                   key={`cell-${index}`}
-                  fill={index === highestIdx ? '#7c3aed' : '#c4b5fd'}
+                  fill={index === highestIdx ? "var(--primary)" : "color-mix(in srgb, var(--primary) 38%, transparent)"}
                   className="transition-all duration-300"
                 />
               ))}

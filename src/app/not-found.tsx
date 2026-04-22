@@ -46,7 +46,7 @@ export default function NotFound() {
               className="bg-linear-to-b from-white to-slate-400 bg-clip-text text-transparent"
             >
               <Search className="w-16 h-16 mx-auto mb-6 text-violet-500/50" />
-              <h2 className="text-4xl md:text-5xl font-black tracking-tight">Lost in the UnFold.</h2>
+              <h2 className="text-4xl md:text-5xl font-black tracking-tight">Did you make a typo?</h2>
             </motion.div>
           </div>
         </motion.div>
@@ -57,8 +57,7 @@ export default function NotFound() {
           transition={{ delay: 0.5, duration: 0.8 }}
           className="text-slate-500 text-lg md:text-xl max-w-md mx-auto mb-12 leading-relaxed font-medium"
         >
-          The page you're looking for has unfolded into another dimension. 
-          Let's get you back to your professional journey.
+          The page you're looking for is not found.
         </motion.p>
 
         <motion.div

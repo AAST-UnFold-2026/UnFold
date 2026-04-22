@@ -19,14 +19,14 @@ export function ProtectedRoute({ children, requiredRoles }: ProtectedRouteProps)
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.replace(`/login?callbackUrl=${encodeURIComponent(pathname || "/dashboard")}`);
+      router.replace(`/login?callbackUrl=${encodeURIComponent(pathname || "/student/dashboard")}`);
     }
   }, [pathname, router, status]);
 
   if (status === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#020008] text-white overflow-hidden relative">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(132,45,255,0.05)_0%,transparent_70%)]" />
+      <div className="flex min-h-screen items-center justify-center bg-marketing-bg text-marketing-text overflow-hidden relative">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(132,45,255,0.08)_0%,transparent_70%)]" />
         <motion.div 
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -35,7 +35,7 @@ export function ProtectedRoute({ children, requiredRoles }: ProtectedRouteProps)
           <div className="p-4 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-3xl shadow-2xl">
             <Loader2 className="w-8 h-8 text-violet-500 animate-spin" />
           </div>
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
+          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-marketing-text-muted">
             Authorizing Session
           </span>
         </motion.div>
@@ -52,7 +52,7 @@ export function ProtectedRoute({ children, requiredRoles }: ProtectedRouteProps)
     // Admin bypass: Admins can view any page regardless of requiredRoles
     if (!role || (!requiredRoles.includes(role) && role !== "admin")) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#020008] px-4 text-white relative overflow-hidden">
+        <div className="flex min-h-screen items-center justify-center bg-marketing-bg px-4 text-marketing-text relative overflow-hidden">
           <div className="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-red-500/5 blur-[120px] rounded-full" />
           
           <motion.div 
@@ -65,7 +65,7 @@ export function ProtectedRoute({ children, requiredRoles }: ProtectedRouteProps)
             </div>
             
             <h1 className="text-3xl font-black tracking-tighter mb-4">Access Restricted</h1>
-            <p className="text-slate-400 font-medium leading-relaxed mb-10">
+            <p className="text-marketing-text-muted font-medium leading-relaxed mb-10">
               Your account does not have the permissions required to view this section of UnFold. Please contact support if you believe this is an error.
             </p>
             

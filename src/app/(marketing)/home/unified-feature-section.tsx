@@ -72,7 +72,7 @@ export default function UnifiedFeatureSection() {
   const data = activeTab === 'student' ? STUDENT_DATA : COMPANY_DATA;
 
   return (
-    <section className="relative w-full py-32 bg-[#020008] overflow-hidden">
+    <section className="relative w-full py-32 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
       {/* Background Glows & Animated Pipelines */}
       <AnimatePresence mode="wait">
         <motion.div

@@ -1140,25 +1140,25 @@ export default function ATSResumePage() {
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-violet-50/30">
+    <div className="min-h-screen bg-background">
       {/* ── Top bar ── */}
-      <div className="sticky top-0 z-50 border-b border-gray-200/60 bg-white/80 backdrop-blur-xl">
+      <div className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-350 items-center justify-between px-6 py-3">
           <button
-            onClick={() => router.push("/profile")}
-            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
+            onClick={() => router.push("/student/profile")}
+            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Profile
           </button>
 
           <div className="flex items-center gap-3">
-            <div className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${score >= 70 ? "bg-emerald-50 text-emerald-600" : score >= 40 ? "bg-amber-50 text-amber-600" : "bg-red-50 text-red-600"}`}>
+            <div className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${score >= 70 ? "bg-success/10 text-success" : score >= 40 ? "bg-warning/10 text-warning" : "bg-error/10 text-error"}`}>
               <Zap className="h-3.5 w-3.5" />
               ATS Score: {score}%
             </div>
             {totalCerts > 0 && (
-              <div className="flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-600">
+              <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
                 <Shield className="h-3.5 w-3.5" />
                 {certsWithLinks}/{totalCerts} Verified
               </div>
@@ -1168,7 +1168,7 @@ export default function ATSResumePage() {
           <button
             onClick={() => { void handleExportPDF(); }}
             disabled={exportingPDF}
-            className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition-all ${exportingPDF ? "cursor-not-allowed bg-violet-400" : "bg-linear-to-r from-[#7c3aed] to-[#6d28d9] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-500/30"}`}
+            className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-all ${exportingPDF ? "cursor-not-allowed bg-muted text-muted-foreground" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}
           >
             {exportingPDF ? (
               <>
@@ -1188,8 +1188,8 @@ export default function ATSResumePage() {
       {loading ? (
         <div className="flex h-[60vh] items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-violet-200 border-t-violet-600" />
-            <p className="text-sm text-gray-500">Loading your profile data...</p>
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-border border-t-primary" />
+            <p className="text-sm text-muted-foreground">Loading your profile data...</p>
           </div>
         </div>
       ) : (
@@ -1198,8 +1198,8 @@ export default function ATSResumePage() {
             {/* ──────── Left panel: Template selector + Tips ──────── */}
             <div className="w-85 shrink-0 space-y-6">
               {/* Template selector */}
-              <div className="rounded-2xl border border-gray-200/60 bg-white p-5 shadow-sm">
-                <h3 className="mb-4 text-sm font-bold text-gray-900">Choose Template</h3>
+              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                <h3 className="mb-4 text-sm font-bold text-foreground">Choose Template</h3>
                 <div className="space-y-2.5">
                   {templates.map((t) => (
                     <button
@@ -1207,8 +1207,8 @@ export default function ATSResumePage() {
                       onClick={() => setSelectedTemplate(t.id)}
                       className={`group w-full rounded-xl border-2 p-3.5 text-left transition-all ${
                         selectedTemplate === t.id
-                          ? "border-violet-500 bg-violet-50/50 shadow-md shadow-violet-100/50"
-                          : "border-gray-100 bg-white hover:border-gray-200 hover:shadow-sm"
+                          ? "border-primary/40 bg-primary/5 shadow-md shadow-primary/10"
+                          : "border-border/60 bg-card hover:border-border hover:shadow-sm"
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -1216,8 +1216,8 @@ export default function ATSResumePage() {
                           {t.icon}
                         </div>
                         <div>
-                          <p className={`text-sm font-bold ${selectedTemplate === t.id ? "text-violet-700" : "text-gray-800"}`}>{t.name}</p>
-                          <p className="text-[11px] leading-tight text-gray-400 mt-0.5">{t.description}</p>
+                          <p className={`text-sm font-bold ${selectedTemplate === t.id ? "text-primary" : "text-foreground"}`}>{t.name}</p>
+                          <p className="text-[11px] leading-tight text-muted-foreground mt-0.5">{t.description}</p>
                         </div>
                       </div>
                       {/* Mini preview bar */}
@@ -1228,34 +1228,34 @@ export default function ATSResumePage() {
               </div>
 
               {/* ATS Tips */}
-              <div className="rounded-2xl border border-gray-200/60 bg-white shadow-sm overflow-hidden">
+              <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
                 <button
                   onClick={() => setTipsOpen(!tipsOpen)}
                   className="flex w-full items-center justify-between p-5 text-left"
                 >
                   <div className="flex items-center gap-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-500">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-warning/10 text-warning">
                       <Lightbulb className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-gray-900">ATS Tips & Analysis</h3>
-                      <p className="text-[11px] text-gray-400">{successCount} passed · {warningCount} to improve</p>
+                      <h3 className="text-sm font-bold text-foreground">ATS Tips & Analysis</h3>
+                      <p className="text-[11px] text-muted-foreground">{successCount} passed · {warningCount} to improve</p>
                     </div>
                   </div>
-                  {tipsOpen ? <ChevronUp className="h-4 w-4 text-gray-400" /> : <ChevronDown className="h-4 w-4 text-gray-400" />}
+                  {tipsOpen ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
                 </button>
 
                 {tipsOpen && (
-                  <div className="border-t border-gray-100 px-5 pb-5 pt-3">
+                  <div className="border-t border-border/70 px-5 pb-5 pt-3">
                     {/* Score bar */}
                     <div className="mb-4">
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[11px] font-semibold text-gray-600">ATS Compatibility</span>
-                        <span className={`text-[11px] font-bold ${score >= 70 ? "text-emerald-600" : score >= 40 ? "text-amber-600" : "text-red-500"}`}>{score}%</span>
+                        <span className="text-[11px] font-semibold text-muted-foreground">ATS Compatibility</span>
+                        <span className={`text-[11px] font-bold ${score >= 70 ? "text-success" : score >= 40 ? "text-warning" : "text-error"}`}>{score}%</span>
                       </div>
-                      <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
+                      <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-700 ${score >= 70 ? "bg-linear-to-r from-emerald-400 to-emerald-500" : score >= 40 ? "bg-linear-to-r from-amber-400 to-amber-500" : "bg-linear-to-r from-red-400 to-red-500"}`}
+                          className={`h-full rounded-full transition-all duration-700 ${score >= 70 ? "bg-success" : score >= 40 ? "bg-warning" : "bg-error"}`}
                           style={{ width: `${score}%` }}
                         />
                       </div>
@@ -1266,9 +1266,9 @@ export default function ATSResumePage() {
                         <div
                           key={i}
                           className={`flex gap-2.5 rounded-lg p-2.5 text-[11px] leading-normal ${
-                            tip.type === "success" ? "bg-emerald-50/70 text-emerald-700" :
-                            tip.type === "warning" ? "bg-amber-50/70 text-amber-700" :
-                            "bg-blue-50/50 text-blue-700"
+                            tip.type === "success" ? "bg-success/10 text-success" :
+                            tip.type === "warning" ? "bg-warning/10 text-warning" :
+                            "bg-primary/10 text-primary"
                           }`}
                         >
                           {tip.type === "success" && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 mt-0.5" />}
@@ -1283,8 +1283,8 @@ export default function ATSResumePage() {
               </div>
 
               {/* Quick stats */}
-              <div className="rounded-2xl border border-gray-200/60 bg-white p-5 shadow-sm">
-                <h3 className="text-sm font-bold text-gray-900 mb-3">Resume Summary</h3>
+              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                <h3 className="text-sm font-bold text-foreground mb-3">Resume Summary</h3>
                 <div className="grid grid-cols-2 gap-2.5">
                   {[
                     { label: "Experience", count: profileData.experience.length, icon: <Briefcase className="h-3.5 w-3.5" />, color: "text-violet-500 bg-violet-50" },
@@ -1292,27 +1292,27 @@ export default function ATSResumePage() {
                     { label: "Skills", count: profileData.skills.length, icon: <Zap className="h-3.5 w-3.5" />, color: "text-amber-500 bg-amber-50" },
                     { label: "Certifications", count: profileData.certifications.length, icon: <Award className="h-3.5 w-3.5" />, color: "text-emerald-500 bg-emerald-50" },
                   ].map((stat) => (
-                    <div key={stat.label} className="rounded-xl border border-gray-100 p-3 text-center">
+                    <div key={stat.label} className="rounded-xl border border-border/60 p-3 text-center">
                       <div className={`mx-auto mb-1.5 flex h-7 w-7 items-center justify-center rounded-lg ${stat.color}`}>{stat.icon}</div>
-                      <p className="text-lg font-bold text-gray-900">{stat.count}</p>
-                      <p className="text-[10px] text-gray-400 font-medium">{stat.label}</p>
+                      <p className="text-lg font-bold text-foreground">{stat.count}</p>
+                      <p className="text-[10px] text-muted-foreground font-medium">{stat.label}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Projects API Card */}
-              <div className="rounded-2xl border border-gray-200/60 bg-white p-5 shadow-sm">
+              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-bold text-gray-900">Projects Source</h3>
-                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${projectsSource === "github" ? "bg-blue-50 text-blue-600" : projectsSource === "database" ? "bg-emerald-50 text-emerald-600" : "bg-gray-100 text-gray-500"}`}>
+                  <h3 className="text-sm font-bold text-foreground">Projects Source</h3>
+                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${projectsSource === "github" ? "bg-primary/10 text-primary" : projectsSource === "database" ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>
                     {projectsSource === "github" ? "GitHub Extracted" : projectsSource === "database" ? "Database Saved" : "No Data"}
                   </span>
                 </div>
-                <p className="text-[11px] text-gray-500 mb-2">
+                <p className="text-[11px] text-muted-foreground mb-2">
                   If GitHub extraction fails, paste projects payload below and save directly to your profile database.
                 </p>
-                <p className="text-[10px] text-gray-400 mb-2">
+                <p className="text-[10px] text-muted-foreground mb-2">
                   API: <span className="font-semibold">PUT /profile/projects</span>
                 </p>
                 <textarea
@@ -1321,7 +1321,7 @@ export default function ATSResumePage() {
                     setProjectsPayloadText(e.target.value);
                     if (projectsSaveStatus !== "idle") setProjectsSaveStatus("idle");
                   }}
-                  className="h-44 w-full rounded-lg border border-gray-200 bg-gray-50 p-2.5 text-[10px] font-mono text-gray-700 outline-none focus:border-violet-300"
+                  className="h-44 w-full rounded-lg border border-border bg-muted/30 p-2.5 text-[10px] font-mono text-foreground outline-none focus:border-ring"
                   spellCheck={false}
                 />
                 <div className="mt-2.5 flex items-center justify-between gap-2">
@@ -1329,16 +1329,16 @@ export default function ATSResumePage() {
                     type="button"
                     onClick={handleSaveProjectsToDatabase}
                     disabled={projectsSaveStatus === "saving"}
-                    className={`rounded-lg px-3 py-2 text-[11px] font-semibold text-white ${projectsSaveStatus === "saving" ? "bg-violet-300" : "bg-violet-600 hover:bg-violet-700"}`}
+                    className={`rounded-lg px-3 py-2 text-[11px] font-semibold ${projectsSaveStatus === "saving" ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}
                   >
                     {projectsSaveStatus === "saving" ? "Saving..." : "Save Projects To DB"}
                   </button>
-                  {projectsSaveStatus === "saved" && <span className="text-[10px] text-emerald-600 font-semibold">Saved successfully</span>}
-                  {projectsSaveStatus === "error" && <span className="text-[10px] text-red-500 font-semibold">Invalid JSON or API error</span>}
+                  {projectsSaveStatus === "saved" && <span className="text-[10px] text-success font-semibold">Saved successfully</span>}
+                  {projectsSaveStatus === "error" && <span className="text-[10px] text-error font-semibold">Invalid JSON or API error</span>}
                 </div>
-                <div className="mt-3 rounded-lg border border-gray-100 bg-gray-50 p-2.5">
-                  <p className="text-[10px] font-semibold text-gray-700 mb-1">Required project object shape:</p>
-                  <pre className="overflow-x-auto text-[9px] leading-4 text-gray-600">{`{
+                <div className="mt-3 rounded-lg border border-border/70 bg-muted/30 p-2.5">
+                  <p className="text-[10px] font-semibold text-foreground mb-1">Required project object shape:</p>
+                  <pre className="overflow-x-auto text-[9px] leading-4 text-muted-foreground">{`{
   "name": "E-Commerce Platform",
   "description": "Built scalable storefront with auth and payments",
   "repoUrl": "https://github.com/username/repo",
@@ -1349,46 +1349,46 @@ export default function ATSResumePage() {
               </div>
 
               {/* GitHub Debug Card */}
-              <div className="rounded-2xl border border-gray-200/60 bg-white p-5 shadow-sm">
+              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-bold text-gray-900">GitHub Fetch Debug</h3>
-                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${githubDebug?.ok ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"}`}>
+                  <h3 className="text-sm font-bold text-foreground">GitHub Fetch Debug</h3>
+                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${githubDebug?.ok ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
                     {githubDebug?.ok ? "OK" : "Needs Attention"}
                   </span>
                 </div>
-                <p className="text-[11px] text-gray-500 mb-2">Use this to diagnose why projects didn’t load from GitHub.</p>
-                <div className="rounded-lg border border-gray-100 bg-gray-50 p-2.5 text-[10px] text-gray-600 space-y-1">
-                  <p><span className="font-semibold text-gray-700">Username:</span> {githubDebug?.username || extractGitHubUsername(profileData.github) || "-"}</p>
-                  <p><span className="font-semibold text-gray-700">Step:</span> {githubDebug?.step || "-"}</p>
-                  <p><span className="font-semibold text-gray-700">Message:</span> {githubDebug?.message || "No debug data yet. Refresh ATS page."}</p>
-                  <p><span className="font-semibold text-gray-700">Has Token:</span> {githubDebug?.hasToken ? "Yes" : "No"}</p>
-                  <p><span className="font-semibold text-gray-700">Profile Status:</span> {githubDebug?.profileStatus ?? "-"}</p>
-                  <p><span className="font-semibold text-gray-700">Pinned Count:</span> {githubDebug?.pinnedCount ?? "-"}</p>
-                  <p><span className="font-semibold text-gray-700">Projects Returned:</span> {githubDebug?.projectsCount ?? profileData.projects.length}</p>
-                  <p><span className="font-semibold text-gray-700">Rate Limited:</span> {githubDebug?.rateLimited ? "Yes" : "No"}</p>
+                <p className="text-[11px] text-muted-foreground mb-2">Use this to diagnose why projects didn’t load from GitHub.</p>
+                <div className="rounded-lg border border-border/70 bg-muted/30 p-2.5 text-[10px] text-muted-foreground space-y-1">
+                  <p><span className="font-semibold text-foreground">Username:</span> {githubDebug?.username || extractGitHubUsername(profileData.github) || "-"}</p>
+                  <p><span className="font-semibold text-foreground">Step:</span> {githubDebug?.step || "-"}</p>
+                  <p><span className="font-semibold text-foreground">Message:</span> {githubDebug?.message || "No debug data yet. Refresh ATS page."}</p>
+                  <p><span className="font-semibold text-foreground">Has Token:</span> {githubDebug?.hasToken ? "Yes" : "No"}</p>
+                  <p><span className="font-semibold text-foreground">Profile Status:</span> {githubDebug?.profileStatus ?? "-"}</p>
+                  <p><span className="font-semibold text-foreground">Pinned Count:</span> {githubDebug?.pinnedCount ?? "-"}</p>
+                  <p><span className="font-semibold text-foreground">Projects Returned:</span> {githubDebug?.projectsCount ?? profileData.projects.length}</p>
+                  <p><span className="font-semibold text-foreground">Rate Limited:</span> {githubDebug?.rateLimited ? "Yes" : "No"}</p>
                 </div>
               </div>
 
               {/* Keyword Analysis */}
-              <div className="rounded-2xl border border-gray-200/60 bg-white p-5 shadow-sm">
+              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-500">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <Target className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-gray-900">Keyword Density</h3>
-                    <p className="text-[10px] text-gray-400">Skills matched across your resume</p>
+                    <h3 className="text-sm font-bold text-foreground">Keyword Density</h3>
+                    <p className="text-[10px] text-muted-foreground">Skills matched across your resume</p>
                   </div>
                 </div>
                 {/* Keyword score bar */}
                 <div className="mb-3">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[10px] text-gray-500 font-medium">{keywords.found.length} / {keywords.found.length + keywords.missing.length} keywords found</span>
-                    <span className={`text-[10px] font-bold ${keywords.density >= 80 ? "text-emerald-600" : keywords.density >= 50 ? "text-amber-600" : "text-red-500"}`}>{keywords.density}%</span>
+                    <span className="text-[10px] text-muted-foreground font-medium">{keywords.found.length} / {keywords.found.length + keywords.missing.length} keywords found</span>
+                    <span className={`text-[10px] font-bold ${keywords.density >= 80 ? "text-success" : keywords.density >= 50 ? "text-warning" : "text-error"}`}>{keywords.density}%</span>
                   </div>
-                  <div className="h-1.5 w-full rounded-full bg-gray-100 overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${keywords.density >= 80 ? "bg-emerald-500" : keywords.density >= 50 ? "bg-amber-500" : "bg-red-500"}`}
+                      className={`h-full rounded-full transition-all duration-500 ${keywords.density >= 80 ? "bg-success" : keywords.density >= 50 ? "bg-warning" : "bg-error"}`}
                       style={{ width: `${keywords.density}%` }}
                     />
                   </div>
@@ -1396,12 +1396,12 @@ export default function ATSResumePage() {
                 {/* Top keywords */}
                 {keywords.found.length > 0 && (
                   <div className="mb-2">
-                    <p className="text-[10px] font-semibold text-gray-500 mb-1.5">Matched Keywords</p>
+                    <p className="text-[10px] font-semibold text-muted-foreground mb-1.5">Matched Keywords</p>
                     <div className="flex flex-wrap gap-1">
                       {keywords.found.slice(0, 12).map((kw) => (
-                        <span key={kw} className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-medium text-emerald-600">{kw}</span>
+                        <span key={kw} className="rounded-full bg-success/10 px-2 py-0.5 text-[9px] font-medium text-success">{kw}</span>
                       ))}
-                      {keywords.found.length > 12 && <span className="text-[9px] text-gray-400 px-1 py-0.5">+{keywords.found.length - 12} more</span>}
+                      {keywords.found.length > 12 && <span className="text-[9px] text-muted-foreground px-1 py-0.5">+{keywords.found.length - 12} more</span>}
                     </div>
                   </div>
                 )}
@@ -1409,50 +1409,50 @@ export default function ATSResumePage() {
 
               {/* Certification Overview */}
               {totalCerts > 0 && (
-                <div className="rounded-2xl border border-gray-200/60 bg-white p-5 shadow-sm">
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-500">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-success/10 text-success">
                       <Shield className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-gray-900">Certification Health</h3>
-                      <p className="text-[10px] text-gray-400">Credential verification status</p>
+                      <h3 className="text-sm font-bold text-foreground">Certification Health</h3>
+                      <p className="text-[10px] text-muted-foreground">Credential verification status</p>
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2">
+                    <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
                       <div className="flex items-center gap-2">
-                        <Award className="h-3.5 w-3.5 text-gray-400" />
-                        <span className="text-[11px] text-gray-600">Total Certificates</span>
+                        <Award className="h-3.5 w-3.5 text-muted-foreground" />
+                        <span className="text-[11px] text-muted-foreground">Total Certificates</span>
                       </div>
-                      <span className="text-[11px] font-bold text-gray-900">{totalCerts}</span>
+                      <span className="text-[11px] font-bold text-foreground">{totalCerts}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2">
+                    <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
                       <div className="flex items-center gap-2">
-                        <Link2 className="h-3.5 w-3.5 text-blue-400" />
-                        <span className="text-[11px] text-gray-600">With Verification Link</span>
+                        <Link2 className="h-3.5 w-3.5 text-primary" />
+                        <span className="text-[11px] text-muted-foreground">With Verification Link</span>
                       </div>
-                      <span className={`text-[11px] font-bold ${certsWithLinks === totalCerts ? "text-emerald-600" : "text-amber-600"}`}>{certsWithLinks}/{totalCerts}</span>
+                      <span className={`text-[11px] font-bold ${certsWithLinks === totalCerts ? "text-success" : "text-warning"}`}>{certsWithLinks}/{totalCerts}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2">
+                    <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
                       <div className="flex items-center gap-2">
-                        <BarChart3 className="h-3.5 w-3.5 text-violet-400" />
-                        <span className="text-[11px] text-gray-600">With Credential ID</span>
+                        <BarChart3 className="h-3.5 w-3.5 text-primary" />
+                        <span className="text-[11px] text-muted-foreground">With Credential ID</span>
                       </div>
-                      <span className={`text-[11px] font-bold ${certsWithIds === totalCerts ? "text-emerald-600" : "text-amber-600"}`}>{certsWithIds}/{totalCerts}</span>
+                      <span className={`text-[11px] font-bold ${certsWithIds === totalCerts ? "text-success" : "text-warning"}`}>{certsWithIds}/{totalCerts}</span>
                     </div>
                     {expiredCerts > 0 && (
-                      <div className="flex items-center justify-between rounded-lg bg-red-50 px-3 py-2">
+                      <div className="flex items-center justify-between rounded-lg bg-error/10 px-3 py-2">
                         <div className="flex items-center gap-2">
-                          <Clock className="h-3.5 w-3.5 text-red-400" />
-                          <span className="text-[11px] text-red-600">Expired</span>
+                          <Clock className="h-3.5 w-3.5 text-error" />
+                          <span className="text-[11px] text-error">Expired</span>
                         </div>
-                        <span className="text-[11px] font-bold text-red-600">{expiredCerts}</span>
+                        <span className="text-[11px] font-bold text-error">{expiredCerts}</span>
                       </div>
                     )}
                   </div>
                   {certsWithLinks < totalCerts && (
-                    <p className="mt-2.5 text-[10px] text-amber-600 bg-amber-50 rounded-lg px-3 py-2">
+                    <p className="mt-2.5 text-[10px] text-warning bg-warning/10 rounded-lg px-3 py-2">
                       Add verification links to {totalCerts - certsWithLinks} cert(s) — recruiters verify online.
                     </p>
                   )}
@@ -1462,22 +1462,22 @@ export default function ATSResumePage() {
 
             {/* ──────── Right panel: Resume preview ──────── */}
             <div className="flex-1 min-w-0">
-              <div className="rounded-2xl border border-gray-200/60 bg-white shadow-lg shadow-gray-200/50 overflow-hidden">
+              <div className="rounded-2xl border border-border bg-card shadow-lg overflow-hidden">
                 {/* Preview header */}
-                <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/50 px-6 py-3">
+                <div className="flex items-center justify-between border-b border-border/70 bg-muted/20 px-6 py-3">
                   <div className="flex items-center gap-2">
                     <div className="h-3 w-3 rounded-full bg-red-400" />
                     <div className="h-3 w-3 rounded-full bg-amber-400" />
                     <div className="h-3 w-3 rounded-full bg-emerald-400" />
-                    <span className="ml-2 text-[11px] text-gray-400 font-medium">
+                    <span className="ml-2 text-[11px] text-muted-foreground font-medium">
                       resume_{profileData.username?.replace(/\s+/g, "_").toLowerCase() || "draft"}.pdf
                     </span>
                   </div>
-                  <span className="text-[10px] text-gray-400">A4 Preview</span>
+                  <span className="text-[10px] text-muted-foreground">A4 Preview</span>
                 </div>
 
                 {/* A4 paper preview */}
-                <div className="flex justify-center bg-gray-100/50 p-8">
+                <div className="flex justify-center bg-muted/25 p-8">
                   <div
                     id="ats-print-root"
                     ref={printRef}

@@ -15,7 +15,8 @@ We use a monochromatic core with a high-saturation **Violet** accent.
 | **Background (Base)** | `#020008` | Primary background for dark mode. |
 | **Surface (Raised)** | `#0A0A0C` | Card and modal surfaces. |
 | **Surface (Floating)** | `#121214` | High-elevation overlays. |
-| **Accent (Primary)** | `#842DFF` | Brand color, primary actions. |
+| **Accent (Primary - Light/App Default)** | `#842DFF` | Brand color, primary actions in light mode. |
+| **Accent (Primary - Dark/App Mode)** | `#C39DFF` | Brand color override for dark app-shell surfaces. |
 | **Accent (Muted)** | `#C79FFF` | Secondary accents, badges. |
 | **Border (Subtle)** | `rgba(255,255,255,0.06)` | Standard 1px borders. |
 | **Border (Focus)** | `rgba(132,45,255,0.4)` | Active/Focus states. |
@@ -71,7 +72,8 @@ All spacing must be a multiple of **8px**.
 ### Buttons
 Refined geometry with subtle interactions.
 - **Border Radius:** `12px` or `14px` (Modern rounded corner).
-- **Primary:** Background `#842DFF`, hover brightness increase, 1px top highlight.
+- **Primary (Light/App Default):** Background `#842DFF`, hover brightness increase, 1px top highlight.
+- **Primary (Dark/App Mode):** Background `#C39DFF`, hover brightness increase, 1px top highlight.
 - **Ghost:** Border `white/10`, hover `bg-white/5`.
 - **Interaction:** `active:scale-95` (Haptic feel).
 

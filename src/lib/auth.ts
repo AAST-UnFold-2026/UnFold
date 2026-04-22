@@ -6,7 +6,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { signInUser } from "@/services/auth.services";
 import { jwtDecode } from "jwt-decode";
 
-export type UserRole = "student" | "admin" | "company" | "hr" | "mentor" | "employee";
+export type UserRole = "student" | "admin" | "company";
 
 export interface DecodedToken {
   id: string;

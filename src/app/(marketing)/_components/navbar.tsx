@@ -34,6 +34,7 @@ import React, { useState, useContext, useEffect, useRef, useMemo } from 'react';
 import { logoutUser } from '@/services/auth.services';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import type { HTMLMotionProps } from 'framer-motion';
+import { getDashboardRoute, getProfileRoute, getSettingsRoute } from '@/lib/routes';
 
 const NavBackground = ({ mousePosition }: { mousePosition: { x: number; y: number } }) => {
   return (
@@ -202,7 +203,7 @@ export default function Navbar() {
   const isLoggedIn = mounted && status === "authenticated" && !!session?.user;
   const userName = mounted ? (session?.user?.name ?? null) : null;
 
-  const isProfilePage = pathname?.startsWith('/profile');
+  const isProfilePage = pathname?.startsWith('/student/profile') || pathname?.startsWith('/company/profile');
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     const current = latest;
@@ -270,7 +271,7 @@ export default function Navbar() {
 
   const authMenuItems = [
     {
-      href: session?.user?.role === 'company' ? '/company/dashboard' : '/dashboard',
+      href: getDashboardRoute(session?.user?.role),
       label: 'Dashboard',
       sub: 'Your command center',
       icon: LayoutGrid,
@@ -279,7 +280,7 @@ export default function Navbar() {
       color: 'text-cyan-400'
     },
     {
-      href: session?.user?.role === 'company' ? '/company/profile' : '/profile',
+      href: getProfileRoute(session?.user?.role),
       label: session?.user?.role === 'company' ? 'Company Profile' : 'Student Profile',
       sub: session?.user?.role === 'company' ? 'Manage public presence' : 'Manage your expertise',
       icon: session?.user?.role === 'company' ? Building2 : User,
@@ -288,7 +289,7 @@ export default function Navbar() {
       color: 'text-violet-400'
     },
     {
-      href: '/settings',
+      href: getSettingsRoute(session?.user?.role),
       label: 'Settings',
       sub: 'Preferences & more',
       icon: Settings,
@@ -305,9 +306,6 @@ export default function Navbar() {
 
   const getInitial = (name: string | null) =>
     name ? name.trim().charAt(0).toUpperCase() : null;
-
-  const isDashboardRoute = pathname?.startsWith('/student') || pathname?.startsWith('/company/dashboard');
-  if (isDashboardRoute) return null;
 
   return (
     <>
@@ -445,14 +443,14 @@ export default function Navbar() {
                 fontFamily: 'Inter, sans-serif',
                 fontWeight: 900,
                 fontSize: '24px',
-                color: '#ffffff',
                 letterSpacing: '-0.05em',
                 whiteSpace: 'nowrap'
               }}
               whileHover={{ scale: 1.05 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             >
-              UNFOLD
+              <span style={{ color: 'var(--primary)' }}>UN</span>
+              <span style={{ color: '#ffffff' }}>FOLD</span>
             </motion.span>
           </Link>
 
@@ -467,9 +465,9 @@ export default function Navbar() {
             >
               {[
                 { href: '/', icon: Home, label: 'Home', active: false, wide: false },
-                { href: '/profile', icon: Building2, label: 'Profile', active: false, wide: true, hasArrow: true },
-                { href: '/profile', icon: Route, label: 'Roadmap', active: true, wide: false },
-                { href: '/profile/courses', icon: Calendar, label: 'Schedule', active: false, wide: false },
+                { href: getProfileRoute(session?.user?.role), icon: Building2, label: 'Profile', active: false, wide: true, hasArrow: true },
+                { href: `${getProfileRoute(session?.user?.role)}/roadmap`, icon: Route, label: 'Roadmap', active: true, wide: false },
+                { href: `${getProfileRoute(session?.user?.role)}/courses`, icon: Calendar, label: 'Schedule', active: false, wide: false },
               ].map((item, i) => (
                 <Link
                   key={item.label}
@@ -609,7 +607,8 @@ export default function Navbar() {
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent
-                  className="w-64 rounded-3xl border border-white/10 shadow-2xl shadow-black/80 p-2 mt-2 bg-[#0A0516]/95 backdrop-blur-2xl"
+                  className="dark w-64 rounded-3xl border border-white/10 shadow-2xl shadow-black/80 p-2 mt-2 backdrop-blur-2xl"
+                  style={{ backgroundColor: 'var(--marketing-bg-secondary)', borderColor: 'var(--marketing-border)' }}
                   align="end"
                   sideOffset={10}
                 >
@@ -630,7 +629,7 @@ export default function Navbar() {
                     <>
                       <DropdownMenuGroup>
                         {authMenuItems.map(({ href, label, sub, icon: Icon, bg, hbg, color }, i) => (
-                          <DropdownMenuItem key={href} asChild className="rounded-2xl p-0 focus:bg-transparent">
+                          <DropdownMenuItem key={`${label}-${i}`} asChild className="rounded-2xl p-0 focus:bg-transparent">
                             <Link href={href} className={`item-${i + 2} flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer w-full group text-left`}>
                               <div className={`item-icon w-8 h-8 rounded-full ${bg} ${hbg} flex items-center justify-center shrink-0 transition-colors`}>
                                 <Icon size={15} className={color} />

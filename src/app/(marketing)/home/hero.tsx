@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { motion, useScroll, useTransform, useSpring, useVelocity } from 'framer-motion';
 import { ArrowRight, Play, Sparkles, Star, Briefcase, MoveRight } from 'lucide-react';
 import ParticleCanvas from "./particle-canvas";
-import MagneticButton from "@/components/common/magnetic-button";
+import MagneticButton from "@/app/(marketing)/_components/magnetic-button";
 import { playClick } from "@/utils/audio";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -26,7 +26,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section ref={containerRef} className="relative min-h-[100vh] flex flex-col items-center justify-center pt-32 pb-20 overflow-hidden bg-[#020008]">
+    <section ref={containerRef} className="relative min-h-[100vh] flex flex-col items-center justify-center pt-32 pb-20 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
       {/* Background Ambience & Canvas */}
       <ParticleCanvas />
       <div className="absolute inset-0 z-0">

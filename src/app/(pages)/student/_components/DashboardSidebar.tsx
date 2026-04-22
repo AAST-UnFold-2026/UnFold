@@ -1,93 +1,98 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
   LayoutDashboard,
+  Target,
   TrendingUp,
-  ChevronDown,
   Zap,
   Bug,
   MessageSquare,
-  Target,
-  List
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 
 const mainLinks = [
-  { icon: LayoutDashboard, label: 'Dashboard', href: '/student/dashboard', color: '#7c3aed' },
-  { icon: Target, label: 'Browse Tasks', href: '/student/tasks', color: '#3b82f6' },
-  { icon: TrendingUp, label: 'Applied Tasks', href: '/student/appliedtasks', color: '#22c55e' },
+  { icon: LayoutDashboard, label: 'Dashboard', href: '/student/dashboard' },
+  { icon: Target, label: 'Browse Tasks', href: '/student/tasks' },
+  { icon: TrendingUp, label: 'Applied Tasks', href: '/student/appliedtasks' },
 ];
 
 const workspaceLinks = [
-  { icon: Zap, label: 'Sprints', color: '#f59e0b', href: '#' },
-  { icon: Bug, label: 'Bug Tracker', color: '#ef4444', href: '#' },
-  { icon: MessageSquare, label: 'Messages', color: '#ec4899', href: '#' },
+  { icon: Zap, label: 'Sprints' },
+  { icon: Bug, label: 'Bug Tracker' },
+  { icon: MessageSquare, label: 'Messages' },
 ];
 
 export default function DashboardSidebar() {
-  const [progressOpen, setProgressOpen] = useState(true);
   const pathname = usePathname();
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   return (
-    <aside className="hidden lg:flex flex-col w-[220px] min-h-full bg-white border-r border-[#e5e7eb] py-6 px-4">
-      {/* Main Nav */}
-      <nav className="flex flex-col gap-1">
+    <aside
+      className={`relative hidden lg:flex shrink-0 flex-col border-r border-border bg-surface-raised py-5 transition-all duration-300 ${
+        isCollapsed ? 'w-20' : 'w-60'
+      }`}
+    >
+      <button
+        type="button"
+        onClick={() => setIsCollapsed((prev) => !prev)}
+        className="absolute -right-3 top-6 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface-raised text-muted-foreground shadow-md shadow-black/10 transition hover:bg-muted hover:text-foreground"
+        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      >
+        {isCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+      </button>
+
+      <nav className="flex flex-col gap-1 px-2 pt-2">
         {mainLinks.map((link) => {
           const isActive = pathname === link.href || pathname?.startsWith(link.href + '/');
-          
           return (
-            <div key={link.label}>
-              <Link
-                href={link.href}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? 'bg-[#7c3aed] text-white shadow-sm'
-                    : 'text-[#374151] hover:bg-[#f3f4f6]'
-                }`}
-                style={{ fontFamily: 'Sora, sans-serif' }}
-              >
-                {!isActive && (
-                  <span
-                    className="w-2 h-2 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: link.color }}
-                  />
-                )}
-                {isActive && (
-                  <link.icon size={16} className="flex-shrink-0" />
-                )}
-                <span className="flex-1 text-left">{link.label}</span>
-              </Link>
-            </div>
+            <Link
+              key={link.href}
+              href={link.href}
+              title={isCollapsed ? link.label : undefined}
+              className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-150 ${
+                isActive
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+              } ${isCollapsed ? 'justify-center px-0' : 'gap-3'}`}
+            >
+              <link.icon size={16} className="shrink-0" />
+              {!isCollapsed && <span className="font-semibold">{link.label}</span>}
+            </Link>
           );
         })}
       </nav>
 
-      {/* Divider + Workspace */}
-      <div className="mt-6 mb-3">
-        <span
-          className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#9ca3af]"
-          style={{ fontFamily: "'JetBrains Mono', monospace" }}
-        >
-          WORKSPACE
-        </span>
-      </div>
+      {!isCollapsed && (
+        <div className="mt-6 mb-2 px-4">
+          <span className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground/50">
+            Workspace
+          </span>
+        </div>
+      )}
 
-      <nav className="flex flex-col gap-1">
+      <nav className="flex flex-col gap-1 px-2">
         {workspaceLinks.map((link) => (
-          <Link
+          <div
             key={link.label}
-            href={link.href}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#374151] hover:bg-[#f3f4f6] transition-all duration-200"
-            style={{ fontFamily: 'Sora, sans-serif' }}
+            title={isCollapsed ? link.label : undefined}
+            className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground/40 cursor-not-allowed select-none ${
+              isCollapsed ? 'justify-center px-0' : 'gap-3'
+            }`}
           >
-            <span
-              className="w-2 h-2 rounded-full flex-shrink-0"
-              style={{ backgroundColor: link.color }}
-            />
-            {link.label}
-          </Link>
+            <link.icon size={16} className="shrink-0" />
+            {!isCollapsed && (
+              <>
+                <span className="font-semibold">{link.label}</span>
+                <span className="ml-auto text-[10px] font-bold uppercase tracking-wide text-muted-foreground/30">
+                  Soon
+                </span>
+              </>
+            )}
+          </div>
         ))}
       </nav>
     </aside>

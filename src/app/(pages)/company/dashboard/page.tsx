@@ -30,12 +30,13 @@ export default function CompanyDashboard() {
 
   return (
     <ProtectedRoute requiredRoles={["company"]}>
-      <div className="min-h-[calc(100vh-64px)] bg-[#020008] text-white selection:bg-purple-500/30 selection:text-purple-200">
-        <div className="pt-8 pb-20 px-6 max-w-[1728px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr_300px] gap-8">
+      <div className="min-h-screen bg-[#020008] text-white selection:bg-purple-500/30 selection:text-purple-200">
+        
+        <div className="pt-24 pb-20 px-6 max-w-[1728px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr_300px] gap-8">
           
           {/* Left Sidebar - Frame 14267 equivalent */}
           <aside className="hidden lg:flex flex-col gap-6">
-            <Card className="bg-white/[0.03] border-white/5 backdrop-blur-xl rounded-[30px] p-4 h-fit sticky top-20 shadow-2xl overflow-hidden group/sidebar">
+            <Card className="bg-white/[0.03] border-white/5 backdrop-blur-xl rounded-[30px] p-4 h-fit sticky top-28 shadow-2xl overflow-hidden group/sidebar">
               {/* Sidebar Background Glow */}
               <div className="absolute -top-24 -left-24 w-48 h-48 bg-purple-500/10 rounded-full blur-[80px] pointer-events-none group-hover/sidebar:bg-purple-500/20 transition-colors duration-500" />
               

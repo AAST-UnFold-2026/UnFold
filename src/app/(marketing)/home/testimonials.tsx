@@ -414,7 +414,7 @@ export default function Testimonials() {
   };
 
   return (
-    <div className="relative w-full min-h-screen overflow-hidden bg-[#020008]">
+    <div className="relative w-full min-h-screen overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
       <StableBackground />
 
       {/* Main Content */}

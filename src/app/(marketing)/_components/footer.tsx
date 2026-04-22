@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from 'react';
-import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -13,8 +12,8 @@ const FOOTER_LINKS = [
   {
     title: 'Students',
     links: [
-      { label: 'Dashboard', href: '/dashboard' },
-      { label: 'Career Roadmap', href: '/roadmap' },
+      { label: 'Dashboard', href: '/student/dashboard' },
+      { label: 'Career Roadmap', href: '/student/profile' },
       { label: 'Browse Tasks', href: '/tasks' },
       { label: 'Create CV', href: '/cv-builder' },
     ],
@@ -59,11 +58,6 @@ const SOCIAL_LINKS = [
 export default function UnfoldFooter() {
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const pathname = usePathname();
-
-  if (pathname?.startsWith('/student') || pathname?.startsWith('/company/dashboard')) {
-    return null;
-  }
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,7 +72,7 @@ export default function UnfoldFooter() {
   };
 
   return (
-    <footer id="global-footer" className="relative w-full bg-[#020008] border-t border-white/5 pt-16 pb-8 overflow-hidden">
+    <footer className="relative w-full border-t border-white/5 pt-16 pb-8 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
       {/* Background Accents */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-violet-600/5 blur-[120px] pointer-events-none" />
       <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-blue-500/5 blur-[100px] pointer-events-none" />
@@ -113,7 +107,7 @@ export default function UnfoldFooter() {
             <div className="relative p-10 rounded-[32px] bg-white/[0.03] border border-white/10 overflow-hidden group shadow-2xl backdrop-blur-xl">
               {/* Internal Glow */}
               <div className="absolute -top-24 -right-24 w-64 h-64 bg-violet-600/10 blur-[80px] rounded-full" />
-              
+
               <div className="relative z-10 space-y-8">
                 <div className="space-y-3">
                   <h3 className="text-3xl md:text-4xl font-black text-white tracking-tighter leading-tight">
@@ -123,10 +117,10 @@ export default function UnfoldFooter() {
                     Get the latest tasks, industry insights, and career-accelerating tips delivered to your inbox weekly.
                   </p>
                 </div>
-                
+
                 <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-4">
                   <div className="relative flex-1 group/input">
-                    <Input 
+                    <Input
                       type="email"
                       placeholder="Enter your email"
                       value={email}
@@ -135,8 +129,8 @@ export default function UnfoldFooter() {
                     />
                     <div className="absolute inset-0 rounded-2xl border border-violet-500/0 group-focus-within/input:border-violet-500/30 transition-colors pointer-events-none" />
                   </div>
-                  <Button 
-                    type="submit" 
+                  <Button
+                    type="submit"
                     disabled={isSubmitting}
                     className="h-14 px-10 bg-white hover:bg-slate-100 text-black font-black rounded-2xl transition-all flex items-center gap-2 shrink-0 shadow-[0_10px_30px_rgba(255,255,255,0.1)] active:scale-95"
                   >
@@ -162,7 +156,7 @@ export default function UnfoldFooter() {
               <ul className="space-y-4">
                 {column.links.map((link) => (
                   <li key={link.label}>
-                    <Link 
+                    <Link
                       href={link.href}
                       className="text-slate-500 hover:text-white transition-all duration-300 inline-block text-sm font-medium hover:translate-x-1"
                     >

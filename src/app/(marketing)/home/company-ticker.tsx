@@ -66,7 +66,7 @@ function EnterpriseTickerRow({ reverse = false, duration = 40 }: { reverse?: boo
  */
 export default function CompanyTicker() {
   return (
-    <section className="relative w-full py-24 bg-[#020008] overflow-hidden border-y border-white/5">
+    <section className="relative w-full py-24 overflow-hidden border-y" style={{ backgroundColor: 'var(--marketing-bg)', borderColor: 'var(--marketing-border)' }}>
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-5xl bg-violet-600/5 blur-[120px] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6">
@@ -108,8 +108,8 @@ export default function CompanyTicker() {
       </div>
 
       <div className="relative w-full mt-10">
-        <div className="absolute left-0 top-0 bottom-0 w-32 md:w-64 z-20 bg-linear-to-r from-[#020008] to-transparent pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-32 md:w-64 z-20 bg-linear-to-l from-[#020008] to-transparent pointer-events-none" />
+        <div className="absolute left-0 top-0 bottom-0 w-32 md:w-64 z-20 to-transparent pointer-events-none" style={{ backgroundImage: 'linear-gradient(to right, var(--marketing-bg), transparent)' }} />
+        <div className="absolute right-0 top-0 bottom-0 w-32 md:w-64 z-20 to-transparent pointer-events-none" style={{ backgroundImage: 'linear-gradient(to left, var(--marketing-bg), transparent)' }} />
 
         <EnterpriseTickerRow duration={60} />
         <EnterpriseTickerRow reverse duration={50} />

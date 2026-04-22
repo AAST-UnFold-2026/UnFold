@@ -1,7 +1,16 @@
 'use client';
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { ChevronDown, Search, MapPin, Users, AlertCircle, Zap, Home, LayoutGrid, Menu, Calendar, Settings, Bell } from 'lucide-react';
+import {
+  ChevronDown,
+  Search,
+  MapPin,
+  Users,
+  AlertCircle,
+  Zap,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from 'lucide-react';
 
 export default function AllTasksPage() {
   const [tasks, setTasks] = useState([
@@ -103,6 +112,7 @@ export default function AllTasksPage() {
 
   const [isLevelDropdownOpen, setIsLevelDropdownOpen] = useState(false);
   const [selectedLevel, setSelectedLevel] = useState('All Levels');
+  const [isFiltersCollapsed, setIsFiltersCollapsed] = useState(false);
 
   const categories = [
     { name: 'All Categories', count: 0 },
@@ -141,56 +151,8 @@ export default function AllTasksPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Primary Navbar */}
-      <nav className="fixed top-0 w-full h-20 bg-gradient-to-r from-[#842DFF] to-[#842DFF] text-white z-50 shadow-md">
-        <div className="h-full flex items-center px-8">
-          {/* Left: Logo */}
-          <div className="flex items-center gap-3 mr-auto">
-            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center font-bold text-xl border border-white/30 hover:bg-white/30 transition-all duration-200">
-              ⚡
-            </div>
-            <span className="font-bold text-lg tracking-tight">UNFOLD</span>
-          </div>
-
-          {/* Center: Navigation Icons */}
-          <div className="flex items-center gap-3 absolute left-1/2 transform -translate-x-1/2">
-            <button className="w-10 h-10 border-2 border-white rounded-full hover:bg-white/10 transition-all duration-200 flex items-center justify-center group" title="Home">
-              <Home className="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
-            </button>
-            <button className="w-10 h-10 border-2 border-white rounded-full hover:bg-white/10 transition-all duration-200 flex items-center justify-center group" title="Building">
-              <LayoutGrid className="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
-            </button>
-            <button className="w-10 h-10 border-2 border-white rounded-full hover:bg-white/10 transition-all duration-200 flex items-center justify-center group" title="Browse">
-              <ChevronDown className="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
-            </button>
-            <button className="w-10 h-10 border-2 border-white rounded-full hover:bg-white/10 transition-all duration-200 flex items-center justify-center group" title="Calendar">
-              <Calendar className="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
-            </button>
-          </div>
-
-          {/* Right: Actions */}
-          <div className="flex items-center gap-3 ml-auto">
-            <button className="p-2 hover:bg-white/10 rounded-lg transition-colors duration-200 hover:scale-110 transform" title="Settings">
-              <Settings className="w-5 h-5 text-white" />
-            </button>
-            <button className="p-2 hover:bg-white/10 rounded-lg transition-colors duration-200 hover:scale-110 transform" title="Menu">
-              <Menu className="w-5 h-5 text-white" />
-            </button>
-            <div className="w-10 h-10 rounded-full bg-white/90 overflow-hidden flex-shrink-0 hover:shadow-lg transition-all duration-200">
-              <Image
-                src="/assets/graduatePerson.jpg"
-                alt="Profile"
-                width={40}
-                height={40}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </nav>
-
       {/* Secondary Navbar */}
-      <nav className="fixed top-20 w-full bg-white border-b border-gray-200 z-40 shadow-sm">
+      <nav className="sticky top-20 w-full bg-white border-b border-gray-200 z-40 shadow-sm">
         <div className="px-8 py-3 flex items-center justify-between gap-8">
           {/* Left: Filter Dropdown */}
           <div className="relative flex-shrink-0">
@@ -259,59 +221,74 @@ export default function AllTasksPage() {
       </nav>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-12 pt-48 mt-4">
+      <div className="max-w-7xl mx-auto px-4 py-12 pt-8">
         <div className="flex gap-8">
           {/* Sidebar Filters */}
-          <div className="w-64 shrink-0">
+          <div className={`relative shrink-0 transition-all duration-300 ${isFiltersCollapsed ? 'w-16' : 'w-64'}`}>
             <div className="bg-white rounded-lg border border-gray-200 p-6 sticky top-24">
-              <h3 className="font-bold text-lg mb-6">Filters</h3>
+              <button
+                type="button"
+                onClick={() => setIsFiltersCollapsed((prev) => !prev)}
+                className="absolute -right-3 top-6 inline-flex h-6 w-6 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:text-gray-900"
+                aria-label={isFiltersCollapsed ? 'Expand filters sidebar' : 'Collapse filters sidebar'}
+              >
+                {isFiltersCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+              </button>
 
-              {/* Categories */}
-              <div className="mb-8">
-                <h4 className="font-semibold text-gray-800 mb-4">Categories</h4>
-                <div className="space-y-3">
-                  {categories.map((cat) => (
-                    <label key={cat.name} className="flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        className="w-4 h-4 accent-purple-600 rounded"
-                      />
-                      <span className="ml-3 text-gray-700 text-sm">
-                        {cat.name} <span className="text-gray-500">{cat.count}</span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
+              <div className="mb-6 flex items-center justify-between">
+                {!isFiltersCollapsed && <h3 className="font-bold text-lg">Filters</h3>}
               </div>
 
-              {/* Task Level */}
-              <div className="mb-8">
-                <h4 className="font-semibold text-gray-800 mb-4">Task Level</h4>
-                <div className="space-y-3">
-                  {taskLevels.map((level) => (
-                    <label key={level} className="flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        className="w-4 h-4 accent-purple-600 rounded"
-                      />
-                      <span className="ml-3 text-gray-700 text-sm">{level}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
+              {!isFiltersCollapsed && (
+                <>
+                  {/* Categories */}
+                  <div className="mb-8">
+                    <h4 className="font-semibold text-gray-800 mb-4">Categories</h4>
+                    <div className="space-y-3">
+                      {categories.map((cat) => (
+                        <label key={cat.name} className="flex items-center cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="w-4 h-4 accent-purple-600 rounded"
+                          />
+                          <span className="ml-3 text-gray-700 text-sm">
+                            {cat.name} <span className="text-gray-500">{cat.count}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
 
-              {/* Sort By */}
-              <div>
-                <h4 className="font-semibold text-gray-800 mb-4">Sort By</h4>
-                <div className="relative">
-                  <select className="w-full px-4 py-2 border border-gray-300 rounded bg-white text-gray-700 text-sm appearance-none cursor-pointer focus:outline-none focus:border-purple-600">
-                    <option>Most Recent</option>
-                    <option>Oldest First</option>
-                    <option>Highest Pay</option>
-                  </select>
-                  <ChevronDown size={16} className="absolute right-3 top-3 text-gray-500 pointer-events-none" />
-                </div>
-              </div>
+                  {/* Task Level */}
+                  <div className="mb-8">
+                    <h4 className="font-semibold text-gray-800 mb-4">Task Level</h4>
+                    <div className="space-y-3">
+                      {taskLevels.map((level) => (
+                        <label key={level} className="flex items-center cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="w-4 h-4 accent-purple-600 rounded"
+                          />
+                          <span className="ml-3 text-gray-700 text-sm">{level}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Sort By */}
+                  <div>
+                    <h4 className="font-semibold text-gray-800 mb-4">Sort By</h4>
+                    <div className="relative">
+                      <select className="w-full px-4 py-2 border border-gray-300 rounded bg-white text-gray-700 text-sm appearance-none cursor-pointer focus:outline-none focus:border-purple-600">
+                        <option>Most Recent</option>
+                        <option>Oldest First</option>
+                        <option>Highest Pay</option>
+                      </select>
+                      <ChevronDown size={16} className="absolute right-3 top-3 text-gray-500 pointer-events-none" />
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 

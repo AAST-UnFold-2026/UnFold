@@ -9,37 +9,56 @@
    Light Mode (Default)
 ========================== */
 :root {
-  /* Colors - HyperSaaS Light */
-  --background: #F8F9FC;
-  --foreground: #0F172A;
+  /* ─── Canvas ─────────────────────────────────────── */
+  --background: #F7F8FC;
+  --foreground: #0A0F1E;
 
+  /* ─── Surfaces ───────────────────────────────────── */
   --surface-raised: #FFFFFF;
   --surface-floating: #FFFFFF;
 
-  --primary: #842DFF;
+  /* ─── Brand / Primary ────────────────────────────── */
+  --primary: #7C22FF;
   --primary-foreground: #ffffff;
 
-  --muted: #F1F5F9;
-  --muted-foreground: #64748B;
+  /* ─── Muted / Supporting ─────────────────────────── */
+  --muted: #EEF1F8;
+  --muted-foreground: #52596B;
 
-  --accent: #7C3AED;
+  /* ─── Accent ─────────────────────────────────────── */
+  --accent: #6D28D9;
   --accent-foreground: #ffffff;
 
-  --border: rgba(15, 23, 42, 0.08);
-  --border-focus: rgba(132, 45, 255, 0.4);
+  /* ─── Borders & Inputs ───────────────────────────── */
+  --border: rgba(10, 15, 30, 0.10);
+  --border-focus: rgba(124, 34, 255, 0.45);
+  --input: rgba(10, 15, 30, 0.04);
+  --ring: #7C22FF;
 
-  --input: rgba(15, 23, 42, 0.04);
-  --ring: #842DFF;
-
+  /* ─── Cards ──────────────────────────────────────── */
   --card: #FFFFFF;
-  --card-foreground: #0F172A;
+  --card-foreground: #0A0F1E;
 
-  /* Semantic */
-  --success: #10B981;
-  --warning: #F59E0B;
-  --error: #EF4444;
+  /* ─── Semantic ───────────────────────────────────── */
+  --success: #059669;
+  --warning: #D97706;
+  --error: #DC2626;
 
-  /* Spacing - 8pt Scale */
+  /* ─── App Shell ──────────────────────────────────── */
+  --shell-bg: #7C22FF;
+  --shell-on-primary: #ffffff;
+  --shell-on-primary-muted: rgba(255, 255, 255, 0.72);
+  --shell-on-primary-subtle: rgba(255, 255, 255, 0.12);
+  --shell-on-primary-border: rgba(255, 255, 255, 0.30);
+  --shell-on-primary-border-strong: rgba(255, 255, 255, 0.70);
+  --shell-primary-shadow: 0 12px 34px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shell-avatar-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  --shell-primary-glow-strong: color-mix(in srgb, var(--primary) 55%, transparent);
+  --shell-overlay-glow: radial-gradient(1200px 200px at 50% -60px, rgba(255, 255, 255, 0.20), transparent 60%);
+  --shell-cta-bg: #4A1792;
+  --shell-cta-bg-hover: #3B1175;
+
+  /* ─── Spacing — 8pt scale ────────────────────────── */
   --space-1: 4px;
   --space-2: 8px;
   --space-4: 16px;
@@ -47,41 +66,91 @@
   --space-16: 64px;
   --space-32: 128px;
 
-  /* Motion - Industrial Ease */
+  /* ─── Motion ─────────────────────────────────────── */
   --ease-industrial: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ─── Marketing Section ───────────────────────────────────────────────────── */
+  /*                                                                              */
+  /*  Cool dark grey — Vercel/Linear style. No purple tint, just clean dark.     */
+  /*                                                                              */
+  /*  3-step elevation ladder:                                                    */
+  /*    Page background  → #0C0C0F  (near-black cool grey)                       */
+  /*    Cards / blocks   → #131316  (raised — clearly a step up)                 */
+  /*    Callouts         → #1C1C20  (floating — readable section contrast)       */
+  /*                                                                              */
+  --marketing-bg: #0C0C0F;
+  --marketing-bg-secondary: #131316;
+  --marketing-bg-raised: #1C1C20;
+
+  /* Text */
+  --marketing-text: #FAFAFA;
+  /* clean near-white, no tint needed on grey */
+  --marketing-text-muted: #A1A1AA;
+  /* Zinc-400 — the standard for dark grey UIs */
+
+  /* Borders */
+  --marketing-border: rgba(255, 255, 255, 0.10);
+  --marketing-border-subtle: rgba(255, 255, 255, 0.06);
+
+  /* Brand purple pops beautifully as an accent on dark grey */
+  --marketing-primary: #9B4DFF;
+  --marketing-primary-muted: rgba(155, 77, 255, 0.15);
 }
 
 /* ==========================
    Dark Mode
 ========================== */
 .dark {
-  --background: #020008;
-  --foreground: #ffffff;
+  /* ─── Canvas ─────────────────────────────────────── */
+  --background: #06030F;
+  --foreground: #F0EEFF;
 
-  --surface-raised: #0A0A0C;
-  --surface-floating: #121214;
+  /* ─── Surfaces ───────────────────────────────────── */
+  --surface-raised: #0F0A1E;
+  --surface-floating: #17102B;
 
-  --primary: #842DFF;
+  /* ─── Brand / Primary ────────────────────────────── */
+  --primary: #9B4DFF;
   --primary-foreground: #ffffff;
 
-  --muted: #1A1A1E;
-  --muted-foreground: #a1a1aa;
+  /* ─── Muted / Supporting ─────────────────────────── */
+  --muted: #1C1530;
+  --muted-foreground: #9E98B0;
 
-  --accent: #C79FFF;
-  --accent-foreground: #020008;
+  /* ─── Accent ─────────────────────────────────────── */
+  --accent: #BFA0FF;
+  --accent-foreground: #06030F;
 
-  --border: rgba(255, 255, 255, 0.08);
-  --border-focus: rgba(132, 45, 255, 0.4);
+  /* ─── Borders & Inputs ───────────────────────────── */
+  --border: rgba(255, 255, 255, 0.09);
+  --border-focus: rgba(155, 77, 255, 0.50);
+  --input: rgba(255, 255, 255, 0.06);
+  --ring: #9B4DFF;
 
-  --input: rgba(255, 255, 255, 0.05);
-  --ring: #842DFF;
+  /* ─── Cards ──────────────────────────────────────── */
+  --card: #0F0A1E;
+  --card-foreground: #F0EEFF;
 
-  --card: #0A0A0C;
-  --card-foreground: #ffffff;
-
+  /* ─── Semantic ───────────────────────────────────── */
   --success: #10B981;
   --warning: #F59E0B;
-  --error: #EF4444;
+  --error: #F87171;
+
+  /* ─── App Shell ──────────────────────────────────── */
+  --shell-bg: #0D0521;
+  --shell-on-primary: #F0EEFF;
+  --shell-on-primary-muted: rgba(240, 238, 255, 0.60);
+  --shell-on-primary-subtle: rgba(240, 238, 255, 0.10);
+  --shell-on-primary-border: rgba(240, 238, 255, 0.14);
+  --shell-on-primary-border-strong: rgba(240, 238, 255, 0.55);
+  --shell-primary-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shell-avatar-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  --shell-primary-glow-strong: color-mix(in srgb, var(--primary) 40%, transparent);
+  --shell-overlay-glow: radial-gradient(1200px 200px at 50% -60px, rgba(155, 77, 255, 0.10), transparent 60%);
+  --shell-cta-bg: #3D1A7A;
+  --shell-cta-bg-hover: #4F22A0;
+
+  /* Marketing tokens live in :root — always dark regardless of app mode */
 }
 
 @theme inline {
@@ -110,6 +179,17 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-error: var(--error);
+  --color-shell-bg: var(--shell-bg);
+
+  --color-marketing-bg: var(--marketing-bg);
+  --color-marketing-bg-secondary: var(--marketing-bg-secondary);
+  --color-marketing-bg-raised: var(--marketing-bg-raised);
+  --color-marketing-text: var(--marketing-text);
+  --color-marketing-text-muted: var(--marketing-text-muted);
+  --color-marketing-border: var(--marketing-border);
+  --color-marketing-border-subtle: var(--marketing-border-subtle);
+  --color-marketing-primary: var(--marketing-primary);
+  --color-marketing-primary-muted: var(--marketing-primary-muted);
 
   --font-inter: var(--font-inter), sans-serif;
   --font-cg: var(--font-cormorant-garamond), serif;
@@ -139,25 +219,47 @@
     line-height: 1.5;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply tracking-tight font-black;
     line-height: 1.1;
   }
 
   /* Typography Scale - 1.250 Major Third */
-  h1 { font-size: clamp(3rem, 8vw, 6rem); letter-spacing: -0.04em; }
-  h2 { font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -0.03em; }
-  h3 { font-size: clamp(1.5rem, 3vw, 2.5rem); letter-spacing: -0.02em; }
+  h1 {
+    font-size: clamp(3rem, 8vw, 6rem);
+    letter-spacing: -0.04em;
+  }
 
-  p { @apply text-muted-foreground; }
+  h2 {
+    font-size: clamp(2rem, 5vw, 4rem);
+    letter-spacing: -0.03em;
+  }
 
-  ul, li { list-style: none; }
+  h3 {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    @apply text-muted-foreground;
+  }
+
+  ul,
+  li {
+    list-style: none;
+  }
 }
 
 /* ==========================
    Component Utilities
 ========================== */
 @layer components {
+
   /* Stripe-style Inputs */
   .input-premium {
     @apply h-12 rounded-xl px-4 transition-all duration-300 outline-none;
@@ -165,12 +267,14 @@
     border: 1px solid var(--border);
     color: var(--foreground);
   }
+
   .input-premium::placeholder {
     color: var(--muted-foreground);
   }
+
   .input-premium:focus {
     border-color: var(--border-focus);
-    box-shadow: 0 0 20px rgba(132, 45, 255, 0.15);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
     background: var(--input);
   }
 
@@ -180,8 +284,10 @@
     background: var(--surface-raised);
     border: 1px solid var(--border);
   }
+
   .card-premium:hover {
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    border-color: color-mix(in srgb, var(--primary) 20%, var(--border));
   }
 
   /* Professional Buttons */
@@ -195,8 +301,27 @@
     border: 1px solid var(--border);
     color: var(--foreground);
   }
+
   .btn-ghost:hover {
     background: var(--surface-raised);
+    border-color: color-mix(in srgb, var(--primary) 25%, var(--border));
+  }
+
+  /* ─── Marketing Section Utilities ───────────────────────────────────────── */
+  .marketing-section {
+    background-color: var(--marketing-bg);
+    color: var(--marketing-text);
+  }
+
+  .marketing-surface {
+    background-color: var(--marketing-bg-secondary);
+    color: var(--marketing-text);
+  }
+
+  .marketing-raised {
+    background-color: var(--marketing-bg-raised);
+    color: var(--marketing-text);
+    border: 1px solid var(--marketing-border);
   }
 }
 
@@ -208,8 +333,15 @@
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-fade-up {
@@ -229,22 +361,22 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(15, 23, 42, 0.12);
+  background: rgba(10, 15, 30, 0.12);
   border-radius: 10px;
   border: 3px solid var(--background);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(132, 45, 255, 0.3);
+  background: rgba(124, 34, 255, 0.28);
 }
 
 /* Scrollbar — Dark Mode override */
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border: 3px solid #020008;
+  background: rgba(255, 255, 255, 0.09);
+  border: 3px solid #06030F;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.4);
-  border: 3px solid #020008;
+  background: rgba(155, 77, 255, 0.35);
+  border: 3px solid #06030F;
 }

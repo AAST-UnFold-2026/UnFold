@@ -8,7 +8,8 @@ const MAX_AGE = 30 * 24 * 60 * 60; // 30 days (matches backend token expiry)
 /** Set the token cookie (client-side only). */
 export function setTokenCookie(token: string) {
   if (typeof document === "undefined") return;
-  document.cookie = `${COOKIE_NAME}=${encodeURIComponent(token)}; path=/; max-age=${MAX_AGE}; SameSite=Lax`;
+  const secureAttr = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${COOKIE_NAME}=${encodeURIComponent(token)}; path=/; max-age=${MAX_AGE}; SameSite=Strict${secureAttr}`;
 }
 
 /** Read the token from cookies (works client-side). */

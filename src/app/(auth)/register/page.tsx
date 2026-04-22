@@ -24,7 +24,7 @@ import {
   CheckCircle2,
   Sparkles 
 } from "lucide-react";
-import CompanyMarquee from "@/components/common/CompanyMarquee";
+import CompanyMarquee from "@/app/(auth)/_components/CompanyMarquee";
 import Image from "next/image";
 
 // Top-tier companies to display as social proof

@@ -12,7 +12,9 @@ import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Loader2, Sparkles, Building2, User, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import CompanyMarquee from "@/components/common/CompanyMarquee";
+import CompanyMarquee from "@/app/(auth)/_components/CompanyMarquee";
+import MetricCard from "@/app/(auth)/_components/MetricCard";
+import { getDashboardRoute } from "@/lib/routes";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -20,8 +22,6 @@ const loginSchema = z.object({
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
-
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 const PARTNER_LOGOS = [
   "/assets/Accenture_logo.svg",
@@ -39,26 +39,6 @@ const PARTNER_LOGOS = [
   "/assets/Meta_Platforms_Inc._logo_(cropped).svg",
   "/assets/Swvl_Logo.png",
 ];
-
-const MetricCard = ({ label, value, icon: Icon, delay }: { label: string; value: string; icon: any; delay: number }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.8, delay, ease: EASE }}
-    className="relative group p-6 rounded-3xl bg-white/5 border border-white/10 hover:border-violet-500/30 transition-all backdrop-blur-xl"
-  >
-    <div className="absolute inset-0 bg-linear-to-br from-violet-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-3xl" />
-    <div className="flex items-center gap-4 relative z-10">
-      <div className="p-3 rounded-2xl bg-white/5 border border-white/5 text-slate-400 group-hover:text-violet-400 transition-colors">
-        <Icon size={20} />
-      </div>
-      <div>
-        <p className="text-2xl font-black text-white tracking-tighter">{value}</p>
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">{label}</p>
-      </div>
-    </div>
-  </motion.div>
-);
 
 export default function LoginPage() {
   const router = useRouter();
@@ -92,11 +72,7 @@ export default function LoginPage() {
         router.push(callbackUrl);
       } else {
         const session = await getSession();
-        if (session?.user?.role === 'company') {
-          router.push("/company/dashboard");
-        } else {
-          router.push("/dashboard");
-        }
+        router.push(getDashboardRoute(session?.user?.role));
       }
     } else {
       toast.error(result?.error || "Invalid credentials.");
@@ -104,11 +80,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#020008] overflow-hidden">
+    <div className="flex min-h-screen bg-marketing-bg text-marketing-text overflow-hidden">
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.6, ease: EASE }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         className="w-full lg:w-1/2 flex flex-col items-center justify-center p-8 lg:p-24 overflow-y-auto"
       >
         <div className="w-full max-w-120">
@@ -230,7 +206,7 @@ export default function LoginPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, ease: EASE }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-xl shadow-2xl"
             >
               <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />

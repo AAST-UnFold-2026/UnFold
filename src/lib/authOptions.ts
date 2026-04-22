@@ -18,11 +18,8 @@ const authOptions = {
       },
       async authorize(credentials) {
         if (!credentials) return null;
-        console.log("Credentials received:", credentials);
         try {
           const { status, data } = await signInUser(credentials);
-          console.log("SIGNIN STATUS:", status);
-          console.log("SIGNIN DATA:", data);
 
           if (status === 200 && data.success) {
             const decodedToken: decodedTokenType = jwtDecode(data.token);
@@ -32,7 +29,6 @@ const authOptions = {
               token: data.token,
             };
           } else {
-            console.log("Authorization failed:", data.message || "Invalid credentials");
             return null;
           }
         } catch (err) {

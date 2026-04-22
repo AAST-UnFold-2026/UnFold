@@ -45,7 +45,6 @@ export async function signUpUser(formdata: RegisterPayload) {
 
     if (typeof window !== "undefined" && data.token) {
       setTokenCookie(data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
     }
 
     return {
@@ -91,7 +90,6 @@ export async function signInUser(formdata: LoginPayload) {
 
     if (typeof window !== "undefined" && response.ok && data.token) {
       setTokenCookie(data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
     }
 
     return {
@@ -179,7 +177,6 @@ export async function logoutUser() {
   } finally {
     if (typeof window !== "undefined") {
       removeTokenCookie();
-      localStorage.removeItem("user");
     }
   }
 }
@@ -191,9 +188,6 @@ export function getStoredToken(): string | null {
 
 // Get stored user
 export function getStoredUser() {
-  if (typeof window !== "undefined") {
-    const user = localStorage.getItem("user");
-    return user ? JSON.parse(user) : null;
-  }
+  // User data should come from NextAuth session, not localStorage.
   return null;
 }

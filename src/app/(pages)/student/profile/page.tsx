@@ -118,10 +118,10 @@ function ProfileModal({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-100 flex items-start justify-center overflow-y-auto bg-black/50 backdrop-blur-sm p-4 pt-5vh" onClick={onClose}>
-      <div className="relative w-full max-w-2xl rounded-[24px] border border-white/80 bg-white shadow-[0_32px_80px_rgba(76,29,149,0.2)] animate-in fade-in slide-in-from-bottom-4 duration-200" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-violet-100/60 px-7 py-5">
-          <h2 className="text-[20px] font-bold text-[#3B1473]">{title}</h2>
-          <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"><X className="h-5 w-5" /></button>
+      <div className="relative w-full max-w-2xl rounded-[24px] border border-border bg-card shadow-xl animate-in fade-in slide-in-from-bottom-4 duration-200" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-border px-7 py-5">
+          <h2 className="text-[20px] font-bold text-foreground">{title}</h2>
+          <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground"><X className="h-5 w-5" /></button>
         </div>
         <div className="max-h-[70vh] overflow-y-auto px-7 py-6">{children}</div>
       </div>
@@ -224,7 +224,7 @@ type RankTier = {
 };
 
 const rankTiers: RankTier[] = [
-  { name: "Newcomer", tasksRequired: 0, icon: <Target className="h-6 w-6" />, color: "text-slate-400", gradient: "from-slate-400 to-slate-500", glowColor: "rgba(148,163,184,0.4)", description: "Every journey starts with a single step." },
+  { name: "Newcomer", tasksRequired: 0, icon: <Target className="h-6 w-6" />, color: "text-muted-foreground", gradient: "from-slate-400 to-slate-500", glowColor: "rgba(148,163,184,0.4)", description: "Every journey starts with a single step." },
   { name: "Explorer", tasksRequired: 5, icon: <Zap className="h-6 w-6" />, color: "text-blue-400", gradient: "from-blue-400 to-indigo-500", glowColor: "rgba(96,165,250,0.4)", description: "You're finding your rhythm. Keep pushing." },
   { name: "Evaluation", tasksRequired: 10, icon: <Shield className="h-6 w-6" />, color: "text-violet-400", gradient: "from-violet-500 to-purple-600", glowColor: "rgba(139,92,246,0.5)", description: "Proven skills. Ready for real challenges." },
   { name: "Builder", tasksRequired: 20, icon: <Flame className="h-6 w-6" />, color: "text-amber-400", gradient: "from-amber-400 to-orange-500", glowColor: "rgba(251,191,36,0.4)", description: "Creating real impact with every task." },
@@ -698,7 +698,7 @@ export default function ProfilePage() {
 
   return (
     <ProtectedRoute requiredRoles={["student"]}>
-      <div className="min-h-screen bg-linear-to-b from-slate-50/80 via-white to-violet-50/30 text-slate-900 -mt-20">
+      <div className="min-h-screen bg-background text-foreground -mt-20">
         {/* ── Cover banner ── */}
         <div className="relative h-85 w-full overflow-hidden sm:h-95 lg:h-105 pt-20">
           <div className="absolute inset-0 bg-linear-to-br from-[#060012] via-[#120633] to-[#2a0a6e]" />
@@ -719,14 +719,14 @@ export default function ProfilePage() {
           {/* Noise overlay */}
           <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")" }} />
           {/* Bottom fade */}
-          <div className="absolute bottom-0 left-0 right-0 h-24 bg-linear-to-t from-slate-50/80 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 h-24 bg-linear-to-t from-background to-transparent" />
 
 
         </div>
 
         {/* ── Profile card (overlaps banner) ── */}
         <div className="relative z-10 mx-auto -mt-28 max-w-7xl px-4 sm:px-6 lg:px-8 profile-card-reveal">
-          <section className="group/card relative overflow-hidden rounded-[28px] border border-white/60 bg-white/90 shadow-[0_24px_80px_rgba(76,29,149,0.12),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_32px_100px_rgba(76,29,149,0.16),0_0_0_1px_rgba(132,45,255,0.1)]">
+          <section className="group/card relative overflow-hidden rounded-[28px] border border-border/60 bg-card/90 shadow-[0_24px_80px_rgba(76,29,149,0.12),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-500 hover:shadow-[0_32px_100px_rgba(76,29,149,0.16),0_0_0_1px_rgba(132,45,255,0.1)]">
             {/* Subtle animated border glow */}
             <div className="absolute -inset-px rounded-[28px] bg-linear-to-r from-violet-500/20 via-fuchsia-500/10 to-cyan-400/20 opacity-0 transition-opacity duration-500 group-hover/card:opacity-100" style={{ zIndex: -1 }} />
             {/* Gradient accent line */}
@@ -778,7 +778,7 @@ export default function ProfilePage() {
                 <div className="flex flex-1 flex-col gap-4 sm:gap-6">
                   <div className="flex flex-col gap-4">
                     <div className="flex items-center gap-3">
-                      <h1 className="text-[26px] font-extrabold leading-7.75 tracking-tight text-[#4F1B99]">
+                      <h1 className="text-[26px] font-extrabold leading-7.75 tracking-tight text-primary">
                         {fullName}
                       </h1>
                       <button
@@ -803,7 +803,7 @@ export default function ProfilePage() {
                           .then(res => console.log('✅ Job title saved:', res))
                           .catch(err => console.error('❌ Failed to save job title:', err));
                       }}
-                      className="mt-2 w-full border-0 border-b border-transparent bg-transparent px-0 py-0.5 text-[14px] font-semibold text-slate-500 outline-none transition-colors placeholder:text-slate-300 hover:border-violet-200 focus:border-purple-primary focus:text-slate-700"
+                      className="mt-2 w-full border-0 border-b border-transparent bg-transparent px-0 py-0.5 text-[14px] font-semibold text-slate-500 outline-none transition-colors placeholder:text-slate-300 hover:border-violet-200 focus:border-purple-primary focus:text-foreground"
                       placeholder="Add your job title, e.g. Full Stack MERN Developer"
                     />
                     {isEditing ? (
@@ -811,10 +811,10 @@ export default function ProfilePage() {
                         value={draftContact.bio}
                         onChange={(e) => updateDraft("bio", e.target.value)}
                         rows={3}
-                        className="mt-3 w-full resize-none rounded-xl border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-3 py-2.5 text-[15px] font-medium leading-[160%] text-slate-700 outline-none shadow-sm transition-all focus:border-purple-primary focus:shadow-md focus:shadow-violet-200/40 focus:ring-1 focus:ring-purple-primary/20"
+                        className="mt-3 w-full resize-none rounded-xl border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-3 py-2.5 text-[15px] font-medium leading-[160%] text-foreground outline-none shadow-sm transition-all focus:border-purple-primary focus:shadow-md focus:shadow-violet-200/40 focus:ring-1 focus:ring-purple-primary/20"
                       />
                     ) : (
-                      <p className="mt-3 max-w-none text-[15px] font-medium leading-[165%] text-slate-600">
+                      <p className="mt-3 max-w-none text-[15px] font-medium leading-[165%] text-muted-foreground">
                         {contactDetails.bio}
                       </p>
                     )}
@@ -883,7 +883,7 @@ export default function ProfilePage() {
                         <button
                           type="button"
                           onClick={cancelEditing}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-600 shadow-sm transition-all hover:bg-slate-50 hover:shadow-md"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-muted-foreground shadow-sm transition-all hover:bg-slate-50 hover:shadow-md"
                         >
                           <X className="h-4 w-4" />
                           Cancel
@@ -921,7 +921,7 @@ export default function ProfilePage() {
                   <div className="space-y-3 bg-linear-to-b from-white/50 to-violet-50/30 p-6">
                     {/* Location */}
                     <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.1s" }}>
-                      <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Location</span>
+                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Location</span>
                       <div className="flex items-center gap-3 rounded-lg border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-4 py-3 transition-all duration-300 focus-within:border-purple-primary focus-within:shadow-lg focus-within:shadow-violet-200/40 focus-within:scale-[1.02]">
                         <MapPin className="h-5 w-5 text-violet-500 shrink-0" />
                         <input
@@ -936,7 +936,7 @@ export default function ProfilePage() {
 
                     {/* Phone */}
                     <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.15s" }}>
-                      <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Phone</span>
+                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Phone</span>
                       <div className="flex items-center gap-3 rounded-lg border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-4 py-3 transition-all duration-300 focus-within:border-purple-primary focus-within:shadow-lg focus-within:shadow-violet-200/40 focus-within:scale-[1.02]">
                         <Phone className="h-5 w-5 text-violet-500 shrink-0" />
                         <input
@@ -951,7 +951,7 @@ export default function ProfilePage() {
 
                     {/* Email */}
                     <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.2s" }}>
-                      <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Email</span>
+                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Email</span>
                       <div className="flex items-center gap-3 rounded-lg border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-4 py-3 transition-all duration-300 focus-within:border-purple-primary focus-within:shadow-lg focus-within:shadow-violet-200/40 focus-within:scale-[1.02]">
                         <Mail className="h-5 w-5 text-violet-500 shrink-0" />
                         <input
@@ -966,7 +966,7 @@ export default function ProfilePage() {
 
                     {/* LinkedIn */}
                     <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.25s" }}>
-                      <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">LinkedIn</span>
+                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">LinkedIn</span>
                       <div className="flex items-center gap-3 rounded-lg border border-[#0A66C2]/20 bg-linear-to-r from-[#0A66C2]/10 to-[#0A66C2]/5 px-4 py-3 transition-all duration-300 focus-within:border-[#0A66C2] focus-within:shadow-lg focus-within:shadow-[#0A66C2]/20 focus-within:scale-[1.02]">
                         <Linkedin className="h-5 w-5 text-[#0A66C2] shrink-0" />
                         <input
@@ -981,14 +981,14 @@ export default function ProfilePage() {
 
                     {/* GitHub */}
                     <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.3s" }}>
-                      <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">GitHub</span>
+                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">GitHub</span>
                       <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-linear-to-r from-slate-50 to-white px-4 py-3 transition-all duration-300 focus-within:border-slate-800 focus-within:shadow-lg focus-within:shadow-slate-200/40 focus-within:scale-[1.02]">
-                        <Github className="h-5 w-5 text-slate-800 shrink-0" />
+                        <Github className="h-5 w-5 text-foreground shrink-0" />
                         <input
                           type="text"
                           value={draftContact.github}
                           onChange={(e) => updateDraft("github", e.target.value)}
-                          className="flex-1 bg-transparent text-sm font-semibold text-slate-800 outline-none placeholder:text-slate-400"
+                          className="flex-1 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground"
                           placeholder="github.com/yourprofile"
                         />
                       </div>
@@ -1094,13 +1094,13 @@ export default function ProfilePage() {
                             <div className="absolute inset-0 bg-linear-to-br from-slate-400/0 to-slate-500/0 group-hover:from-slate-400/10 group-hover:to-slate-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                             <div className="relative flex flex-col gap-2.5">
                               <div className="relative flex items-center justify-center h-9 w-9 rounded-lg bg-linear-to-br from-slate-500/20 to-slate-600/10 group-hover:from-slate-500/30 group-hover:to-slate-600/20 transition-all duration-300">
-                                <Github className="h-4.5 w-4.5 text-slate-700" />
+                                <Github className="h-4.5 w-4.5 text-foreground" />
                               </div>
                               <div>
-                                <p className="text-xs font-bold text-slate-600/70 uppercase tracking-[0.08em]">GitHub</p>
+                                <p className="text-xs font-bold text-muted-foreground/70 uppercase tracking-[0.08em]">GitHub</p>
                                 <div className="mt-1 flex items-center gap-1">
-                                  <p className="text-[13px] font-semibold text-slate-700 line-clamp-1 flex-1">Profile</p>
-                                  <ExternalLink className="h-3 w-3 text-slate-400 group-hover:text-slate-700 transition-colors" />
+                                  <p className="text-[13px] font-semibold text-foreground line-clamp-1 flex-1">Profile</p>
+                                  <ExternalLink className="h-3 w-3 text-muted-foreground group-hover:text-foreground transition-colors" />
                                 </div>
                               </div>
                             </div>
@@ -1125,7 +1125,7 @@ export default function ProfilePage() {
                 <div className="relative flex items-center justify-between">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-500">Completion</p>
-                    <p className="mt-2 text-5xl font-extrabold tabular-nums tracking-tight text-slate-900">{completion}<span className="text-2xl text-slate-400">%</span></p>
+                    <p className="mt-2 text-5xl font-extrabold tabular-nums tracking-tight text-slate-900">{completion}<span className="text-2xl text-muted-foreground">%</span></p>
                   </div>
                   {/* Circular progress ring */}
                   <div className="relative flex h-16 w-16 items-center justify-center">
@@ -1177,13 +1177,13 @@ export default function ProfilePage() {
                           {section.icon}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-slate-800 transition group-hover:text-violet-700">{section.title}</p>
-                          <p className="mt-0.5 truncate text-[13px] text-slate-400">{section.hint}</p>
+                          <p className="font-semibold text-foreground transition group-hover:text-violet-700">{section.title}</p>
+                          <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{section.hint}</p>
                         </div>
                         <div className="flex items-center gap-2">
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-xs font-bold transition ${
-                              filled ? "bg-violet-100 text-violet-700" : "bg-slate-50 text-slate-400"
+                              filled ? "bg-violet-100 text-violet-700" : "bg-slate-50 text-muted-foreground"
                             }`}
                           >
                             {count}
@@ -1234,7 +1234,7 @@ export default function ProfilePage() {
                       className={`relative flex items-center gap-2 rounded-2xl px-5 py-3 text-[15px] font-bold tracking-wide transition-all duration-300 ${
                         activeTab === tab
                           ? "bg-linear-to-r from-purple-primary to-purple-dark text-white shadow-[0_8px_24px_rgba(132,45,255,0.3)]"
-                          : "text-slate-400 hover:bg-violet-50/80 hover:text-violet-600"
+                          : "text-muted-foreground hover:bg-violet-50/80 hover:text-violet-600"
                       }`}
                     >
                       {tabIcons[tab]}
@@ -1402,7 +1402,7 @@ export default function ProfilePage() {
                               {/* Content */}
                               <div className="flex-1 pt-1">
                                 <div className="flex items-center gap-3">
-                                  <h3 className={`text-[17px] font-bold ${unlocked ? "text-slate-800" : "text-slate-400"}`}>
+                                  <h3 className={`text-[17px] font-bold ${unlocked ? "text-foreground" : "text-muted-foreground"}`}>
                                     {tier.name}
                                   </h3>
                                   {isCurrent && (
@@ -1464,7 +1464,7 @@ export default function ProfilePage() {
                       <div key={stat.label} className="group/stat relative overflow-hidden rounded-[24px] border border-white/60 bg-white/90 p-5 text-center shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_80px_rgba(76,29,149,0.15)]">
                         <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-violet-300/30 to-transparent transition-opacity duration-300 group-hover/stat:via-violet-400/50" />
                         <p className={`bg-linear-to-r ${stat.gradient} bg-clip-text text-2xl font-black tabular-nums text-transparent`}>{stat.value}</p>
-                        <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{stat.label}</p>
+                        <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{stat.label}</p>
                       </div>
                     ))}
                   </div>
@@ -1488,21 +1488,21 @@ export default function ProfilePage() {
                   <button type="button" onClick={() => openModal("experience")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-purple-primary hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit experience"><Edit3 className="h-4.5 w-4.5" strokeWidth={2.5} /></button>
                 </div>
                 <div className="mt-6 space-y-3">
-                  {experience.length === 0 && <p className="text-sm text-slate-400">No experience added yet.</p>}
+                  {experience.length === 0 && <p className="text-sm text-muted-foreground">No experience added yet.</p>}
                   {experience.map((entry, idx) => (
                     <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-violet-50/40 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
                       <div className="flex">
                         <div className="w-1.5 shrink-0 bg-linear-to-b from-violet-500 to-fuchsia-500 transition-all duration-300 group-hover/entry:w-2" />
                         <div className="flex-1 px-6 py-4">
                           <div className="flex flex-col gap-1.5">
-                            <p className="text-[17px] font-bold leading-5.5 text-slate-800">{entry.role}</p>
+                            <p className="text-[17px] font-bold leading-5.5 text-foreground">{entry.role}</p>
                             <p className="text-[15px] font-semibold leading-4.75 text-violet-600">
                               {entry.company}{entry.employmentType ? ` · ${entry.employmentType}` : ""}
                             </p>
-                            <p className="text-[14px] font-medium leading-4.5 text-slate-400">
+                            <p className="text-[14px] font-medium leading-4.5 text-muted-foreground">
                               {entry.startMonth && entry.startYear ? `${entry.startMonth.slice(0, 3)} ${entry.startYear}` : ""}{entry.startYear && entry.endYear ? " – " : ""}{entry.endMonth && entry.endYear ? `${entry.endMonth.slice(0, 3)} ${entry.endYear}` : entry.endYear ? entry.endYear : "Present"}
                             </p>
-                            {entry.location && <p className="text-[13px] font-medium text-slate-400">{entry.location}</p>}
+                            {entry.location && <p className="text-[13px] font-medium text-muted-foreground">{entry.location}</p>}
                             {entry.description && <p className="mt-1 text-[14px] leading-[160%] text-slate-500">{entry.description}</p>}
                             {(entry.skills ?? []).length > 0 && (
                               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -1530,7 +1530,7 @@ export default function ProfilePage() {
                   <button type="button" onClick={() => openModal("skills")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit skills"><Edit3 className="h-4.5 w-4.5" strokeWidth={2.5} /></button>
                 </div>
                 <div className="mt-6 flex flex-wrap gap-2.5">
-                  {skills.length === 0 && <p className="text-sm text-slate-400">No skills added yet.</p>}
+                  {skills.length === 0 && <p className="text-sm text-muted-foreground">No skills added yet.</p>}
                   {skills.map((skill) => (
                     <span key={skill} className="inline-flex items-center justify-center rounded-xl border-[1.5px] border-violet-200/80 bg-linear-to-r from-violet-50/80 to-fuchsia-50/40 px-4 py-1.75 text-[14px] font-semibold leading-4.5 text-[#6322BF] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#842DFF] hover:shadow-lg hover:shadow-violet-200/40">
                       {skill}
@@ -1552,21 +1552,21 @@ export default function ProfilePage() {
                   <button type="button" onClick={() => openModal("education")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit education"><Edit3 className="h-4.5 w-4.5" strokeWidth={2.5} /></button>
                 </div>
                 <div className="mt-6 space-y-3">
-                  {education.length === 0 && <p className="text-sm text-slate-400">No education added yet.</p>}
+                  {education.length === 0 && <p className="text-sm text-muted-foreground">No education added yet.</p>}
                   {education.map((entry, idx) => (
                     <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-amber-50/30 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
                       <div className="flex">
                         <div className="w-1.5 shrink-0 bg-linear-to-b from-amber-400 to-orange-500 transition-all duration-300 group-hover/entry:w-2" />
                         <div className="flex-1 px-6 py-4">
                           <div className="flex flex-col gap-1.5">
-                            <p className="text-[17px] font-bold leading-5.5 text-slate-800">{entry.school}</p>
+                            <p className="text-[17px] font-bold leading-5.5 text-foreground">{entry.school}</p>
                             <p className="text-[15px] font-semibold leading-4.75 text-amber-600">
                               {entry.degree}{entry.fieldOfStudy ? `, ${entry.fieldOfStudy}` : ""}
                             </p>
-                            <p className="text-[14px] font-medium leading-4.5 text-slate-400">
+                            <p className="text-[14px] font-medium leading-4.5 text-muted-foreground">
                               {entry.startYear}{entry.startYear && entry.endYear ? " – " : ""}{entry.endYear || ""}
                             </p>
-                            {entry.grade && <p className="text-[13px] font-medium text-slate-400">Grade: {entry.grade}</p>}
+                            {entry.grade && <p className="text-[13px] font-medium text-muted-foreground">Grade: {entry.grade}</p>}
                             {entry.activities && <p className="mt-1 text-[14px] leading-[160%] text-slate-500">{entry.activities}</p>}
                             {entry.description && <p className="mt-1 text-[14px] leading-[160%] text-slate-500">{entry.description}</p>}
                             {(entry.skills ?? []).length > 0 && (
@@ -1595,20 +1595,20 @@ export default function ProfilePage() {
                   <button type="button" onClick={() => openModal("certifications")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit certifications"><Edit3 className="h-4.5 w-4.5" strokeWidth={2.5} /></button>
                 </div>
                 <div className="mt-6 space-y-3">
-                  {certifications.length === 0 && <p className="text-sm text-slate-400">No certifications added yet.</p>}
+                  {certifications.length === 0 && <p className="text-sm text-muted-foreground">No certifications added yet.</p>}
                   {certifications.map((entry, idx) => (
                     <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-emerald-50/30 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
                       <div className="flex">
                         <div className="w-1.5 shrink-0 bg-linear-to-b from-emerald-500 to-teal-500 transition-all duration-300 group-hover/entry:w-2" />
                         <div className="flex-1 px-6 py-4">
                           <div className="flex flex-col gap-1.5">
-                            <p className="text-[17px] font-bold leading-5.5 text-slate-800">{entry.name}</p>
+                            <p className="text-[17px] font-bold leading-5.5 text-foreground">{entry.name}</p>
                             <p className="text-[15px] font-semibold leading-4.75 text-emerald-600">{entry.organization}</p>
-                            <p className="text-[14px] font-medium leading-4.5 text-slate-400">
+                            <p className="text-[14px] font-medium leading-4.5 text-muted-foreground">
                               {entry.issueMonth && entry.issueYear ? `Issued ${entry.issueMonth.slice(0, 3)} ${entry.issueYear}` : ""}
                               {entry.expirationYear ? ` · Expires ${entry.expirationMonth ? entry.expirationMonth.slice(0, 3) + " " : ""}${entry.expirationYear}` : ""}
                             </p>
-                            {entry.credentialId && <p className="text-[13px] font-medium text-slate-400">Credential ID {entry.credentialId}</p>}
+                            {entry.credentialId && <p className="text-[13px] font-medium text-muted-foreground">Credential ID {entry.credentialId}</p>}
                             {entry.credentialUrl && (
                               <a href={entry.credentialUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#842DFF] transition hover:underline">
                                 <Link2 className="h-3.5 w-3.5" /> Show credential
@@ -1640,14 +1640,14 @@ export default function ProfilePage() {
                   <button type="button" onClick={() => openModal("languages")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit languages"><Edit3 className="h-4.5 w-4.5" strokeWidth={2.5} /></button>
                 </div>
                 <div className="mt-6 space-y-3">
-                  {languages.length === 0 && <p className="text-sm text-slate-400">No languages added yet.</p>}
+                  {languages.length === 0 && <p className="text-sm text-muted-foreground">No languages added yet.</p>}
                   {languages.map((entry, idx) => (
                     <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-sky-50/30 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
                       <div className="flex">
                         <div className="w-1.5 shrink-0 bg-linear-to-b from-cyan-500 to-sky-500 transition-all duration-300 group-hover/entry:w-2" />
                         <div className="flex-1 px-6 py-4">
                           <div className="flex flex-col gap-1.5">
-                            <p className="text-[17px] font-bold leading-5.5 text-slate-800">{entry.language}</p>
+                            <p className="text-[17px] font-bold leading-5.5 text-foreground">{entry.language}</p>
                             <p className="text-[15px] font-semibold leading-4.75 text-cyan-600 capitalize">{entry.proficiency}</p>
                           </div>
                         </div>
@@ -1670,17 +1670,17 @@ export default function ProfilePage() {
                   <button type="button" onClick={() => openModal("military")} className="flex h-9 w-9 items-center justify-center rounded-2xl text-violet-400 transition-all duration-300 hover:scale-110 hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-lg hover:shadow-violet-100/50" aria-label="Edit military service"><Edit3 className="h-4.5 w-4.5" strokeWidth={2.5} /></button>
                 </div>
                 <div className="mt-6 space-y-3">
-                  {military.length === 0 && <p className="text-sm text-slate-400">No military service added yet.</p>}
+                  {military.length === 0 && <p className="text-sm text-muted-foreground">No military service added yet.</p>}
                   {military.map((entry, idx) => (
                     <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-amber-50/30 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
                       <div className="flex">
                         <div className="w-1.5 shrink-0 bg-linear-to-b from-amber-500 to-orange-600 transition-all duration-300 group-hover/entry:w-2" />
                         <div className="flex-1 px-6 py-4">
                           <div className="flex flex-col gap-1.5">
-                            <p className="text-[17px] font-bold leading-5.5 text-slate-800">{entry.rank}</p>
+                            <p className="text-[17px] font-bold leading-5.5 text-foreground">{entry.rank}</p>
                             <p className="text-[15px] font-semibold leading-4.75 text-amber-600">{entry.branch}</p>
-                            {entry.role && <p className="text-[14px] font-medium leading-4.5 text-slate-600">{entry.role}</p>}
-                            <p className="text-[14px] font-medium leading-4.5 text-slate-400">
+                            {entry.role && <p className="text-[14px] font-medium leading-4.5 text-muted-foreground">{entry.role}</p>}
+                            <p className="text-[14px] font-medium leading-4.5 text-muted-foreground">
                               {entry.startMonth && entry.startYear ? `${entry.startMonth.slice(0, 3)} ${entry.startYear}` : ""}{entry.startYear && entry.endYear ? " – " : ""}{entry.endMonth && entry.endYear ? `${entry.endMonth.slice(0, 3)} ${entry.endYear}` : entry.endYear ? entry.endYear : "Present"}
                             </p>
                             {entry.description && <p className="mt-1 text-[14px] leading-[160%] text-slate-500">{entry.description}</p>}
@@ -1715,7 +1715,7 @@ export default function ProfilePage() {
                   </div>
                   {completion < 100 && (
                     <Link
-                      href={sections.find((s) => (itemCounts[s.id] ?? 0) === 0)?.href ?? "/profile"}
+                      href={sections.find((s) => (itemCounts[s.id] ?? 0) === 0)?.href ?? "/student/profile"}
                       className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-white px-7 py-3.5 text-sm font-bold text-violet-700 shadow-[0_8px_32px_rgba(255,255,255,0.2)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(255,255,255,0.3)]"
                     >
                       Continue
@@ -1735,85 +1735,85 @@ export default function ProfilePage() {
 
       {/* ── Experience Modal ── */}
       <ProfileModal open={modalOpen === "experience"} onClose={closeModal} title="Edit Experience">
-        <p className="mb-4 text-xs font-medium text-slate-400"><span className="text-red-400">*</span> Indicates required</p>
+        <p className="mb-4 text-xs font-medium text-muted-foreground"><span className="text-error">*</span> Indicates required</p>
         <div className="space-y-6">
           {draftExperience.map((entry, idx) => (
-            <div key={idx} className="rounded-2xl border border-violet-100 bg-violet-50/20 p-5">
+            <div key={idx} className="rounded-2xl border border-border bg-muted/20 p-5">
               <div className="flex flex-col gap-4">
                 <div className="flex justify-end">
-                  <button type="button" onClick={() => setDraftExperience((prev) => prev.filter((_, i) => i !== idx))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => setDraftExperience((prev) => prev.filter((_, i) => i !== idx))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-error transition hover:bg-error/10"><Trash2 className="h-4 w-4" /></button>
                 </div>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Title <span className="text-red-400">*</span></span>
-                  <input type="text" value={entry.role} onChange={(e) => updateExp(idx, "role", e.target.value)} placeholder="Ex: Retail Sales Manager" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-foreground">Title <span className="text-error">*</span></span>
+                  <input type="text" value={entry.role} onChange={(e) => updateExp(idx, "role", e.target.value)} placeholder="Ex: Retail Sales Manager" className="rounded-lg border border-border bg-background px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Company name <span className="text-red-400">*</span></span>
-                  <input type="text" value={entry.company} onChange={(e) => updateExp(idx, "company", e.target.value)} placeholder="Ex: Microsoft" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-foreground">Company name <span className="text-error">*</span></span>
+                  <input type="text" value={entry.company} onChange={(e) => updateExp(idx, "company", e.target.value)} placeholder="Ex: Microsoft" className="rounded-lg border border-border bg-background px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Employment type</span>
-                  <select value={entry.employmentType} onChange={(e) => updateExp(idx, "employmentType", e.target.value)} className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                  <span className="text-[13px] font-semibold text-foreground">Employment type</span>
+                  <select value={entry.employmentType} onChange={(e) => updateExp(idx, "employmentType", e.target.value)} className="rounded-lg border border-border bg-background px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20">
                     <option value="">Please select</option>
                     <option>Full-time</option><option>Part-time</option><option>Self-employed</option><option>Freelance</option><option>Contract</option><option>Internship</option><option>Apprenticeship</option><option>Seasonal</option>
                   </select>
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Location</span>
-                  <input type="text" value={entry.location} onChange={(e) => updateExp(idx, "location", e.target.value)} placeholder="Ex: London, United Kingdom" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-foreground">Location</span>
+                  <input type="text" value={entry.location} onChange={(e) => updateExp(idx, "location", e.target.value)} placeholder="Ex: London, United Kingdom" className="rounded-lg border border-border bg-background px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20" />
                 </label>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Start date <span className="text-red-400">*</span></span>
+                  <span className="text-[13px] font-semibold text-foreground">Start date <span className="text-error">*</span></span>
                   <div className="flex gap-3">
-                    <select value={entry.startMonth} onChange={(e) => updateExp(idx, "startMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.startMonth} onChange={(e) => updateExp(idx, "startMonth", e.target.value)} className="flex-1 rounded-lg border border-border bg-background px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20">
                       <option value="">Month</option>
                       {months.filter(Boolean).map((m) => <option key={m}>{m}</option>)}
                     </select>
-                    <select value={entry.startYear} onChange={(e) => updateExp(idx, "startYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.startYear} onChange={(e) => updateExp(idx, "startYear", e.target.value)} className="flex-1 rounded-lg border border-border bg-background px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20">
                       <option value="">Year</option>
                       {years.map((y) => <option key={y}>{y}</option>)}
                     </select>
                   </div>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">End date</span>
+                  <span className="text-[13px] font-semibold text-foreground">End date</span>
                   <div className="flex gap-3">
-                    <select value={entry.endMonth} onChange={(e) => updateExp(idx, "endMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.endMonth} onChange={(e) => updateExp(idx, "endMonth", e.target.value)} className="flex-1 rounded-lg border border-border bg-background px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20">
                       <option value="">Month</option>
                       {months.filter(Boolean).map((m) => <option key={m}>{m}</option>)}
                     </select>
-                    <select value={entry.endYear} onChange={(e) => updateExp(idx, "endYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.endYear} onChange={(e) => updateExp(idx, "endYear", e.target.value)} className="flex-1 rounded-lg border border-border bg-background px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20">
                       <option value="">Year</option>
                       {years.map((y) => <option key={y}>{y}</option>)}
                     </select>
                   </div>
                 </div>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Description</span>
-                  <textarea value={entry.description} onChange={(e) => updateExp(idx, "description", e.target.value)} rows={3} maxLength={2000} placeholder="Describe your role, responsibilities, and achievements…" className="resize-none rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[14px] text-slate-700 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
-                  <span className="self-end text-[12px] text-slate-400">{(entry.description ?? "").length}/2,000</span>
+                  <span className="text-[13px] font-semibold text-foreground">Description</span>
+                  <textarea value={entry.description} onChange={(e) => updateExp(idx, "description", e.target.value)} rows={3} maxLength={2000} placeholder="Describe your role, responsibilities, and achievements…" className="resize-none rounded-lg border border-border bg-background px-3 py-2.5 text-[14px] text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20" />
+                  <span className="self-end text-[12px] text-muted-foreground">{(entry.description ?? "").length}/2,000</span>
                 </label>
                 <div className="flex flex-col gap-2">
-                  <span className="text-[13px] font-semibold text-slate-600">Skills</span>
+                  <span className="text-[13px] font-semibold text-foreground">Skills</span>
                   <div className="flex flex-wrap gap-2">
                     {(entry.skills ?? []).map((s, si) => (
-                      <span key={si} className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-[13px] font-medium text-[#6322BF]">
+                      <span key={si} className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[13px] font-medium text-primary">
                         {s}
-                        <button type="button" onClick={() => updateExp(idx, "skills", (entry.skills ?? []).filter((_, k) => k !== si))} className="text-red-400 hover:text-red-600"><X className="h-3 w-3" /></button>
+                        <button type="button" onClick={() => updateExp(idx, "skills", (entry.skills ?? []).filter((_, k) => k !== si))} className="text-error hover:text-error"><X className="h-3 w-3" /></button>
                       </span>
                     ))}
                   </div>
-                  <input type="text" placeholder="Add a skill and press Enter" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const v = (e.target as HTMLInputElement).value.trim(); if (v && !(entry.skills ?? []).includes(v)) { updateExp(idx, "skills", [...(entry.skills ?? []), v]); (e.target as HTMLInputElement).value = ""; } } }} className="rounded-lg border border-violet-200 bg-white px-3 py-2 text-[14px] outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <input type="text" placeholder="Add a skill and press Enter" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const v = (e.target as HTMLInputElement).value.trim(); if (v && !(entry.skills ?? []).includes(v)) { updateExp(idx, "skills", [...(entry.skills ?? []), v]); (e.target as HTMLInputElement).value = ""; } } }} className="rounded-lg border border-border bg-background px-3 py-2 text-[14px] text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20" />
                 </div>
               </div>
             </div>
           ))}
-          <button type="button" onClick={addExperience} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-violet-200 py-4 text-sm font-bold text-[#842DFF] transition-all hover:border-violet-300 hover:bg-violet-50 hover:shadow-md">
+          <button type="button" onClick={addExperience} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border py-4 text-sm font-bold text-primary transition-all hover:border-primary/50 hover:bg-primary/5 hover:shadow-md">
             <Plus className="h-4 w-4" /> Add Experience
           </button>
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
-            <button type="button" onClick={saveExperience} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
+            <button type="button" onClick={closeModal} className="rounded-xl border border-border bg-background px-6 py-2.5 text-sm font-semibold text-muted-foreground shadow-sm transition hover:bg-muted">Cancel</button>
+            <button type="button" onClick={saveExperience} className="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-primary/90">Save</button>
           </div>
         </div>
       </ProfileModal>
@@ -1823,25 +1823,25 @@ export default function ProfilePage() {
         <div className="space-y-5">
           <div className="flex flex-wrap gap-2.5">
             {draftSkills.map((skill, idx) => (
-              <span key={skill} className="inline-flex items-center justify-center gap-1.5 rounded-full border-[1.5px] border-violet-200 bg-linear-to-r from-violet-50/80 to-fuchsia-50/40 px-4 py-1.75 text-[14px] font-semibold leading-4.5 text-[#6322BF] shadow-sm">
+              <span key={skill} className="inline-flex items-center justify-center gap-1.5 rounded-full border-[1.5px] border-primary/30 bg-primary/10 px-4 py-1.75 text-[14px] font-semibold leading-4.5 text-primary shadow-sm">
                 {skill}
-                <button type="button" onClick={() => setDraftSkills((prev) => prev.filter((_, i) => i !== idx))} className="ml-0.5 text-red-400 transition hover:text-red-600" aria-label={`Remove ${skill}`}><X className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => setDraftSkills((prev) => prev.filter((_, i) => i !== idx))} className="ml-0.5 text-error transition hover:text-error" aria-label={`Remove ${skill}`}><X className="h-3.5 w-3.5" /></button>
               </span>
             ))}
           </div>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-semibold text-slate-600">Skill <span className="text-red-400">*</span></span>
+            <span className="text-[13px] font-semibold text-foreground">Skill <span className="text-error">*</span></span>
             <div className="flex items-center gap-2.5">
-              <input type="text" value={newSkill} onChange={(e) => setNewSkill(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(); } }} placeholder="Ex: Project Management" className="flex-1 rounded-xl border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-4 py-2.5 text-sm font-medium outline-none shadow-sm transition-all focus:border-[#842DFF] focus:shadow-md focus:shadow-violet-200/40 focus:ring-1 focus:ring-[#842DFF]/20" />
-              <button type="button" onClick={addSkill} className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] text-white shadow-md shadow-violet-500/25 transition-all hover:scale-105 hover:shadow-lg"><Plus className="h-4 w-4" /></button>
+              <input type="text" value={newSkill} onChange={(e) => setNewSkill(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(); } }} placeholder="Ex: Project Management" className="flex-1 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground outline-none shadow-sm transition-all focus:border-ring focus:shadow-md focus:ring-1 focus:ring-ring/20" />
+              <button type="button" onClick={addSkill} className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-all hover:scale-105 hover:bg-primary/90"><Plus className="h-4 w-4" /></button>
             </div>
           </label>
           {suggestedSkills.filter((s) => !draftSkills.includes(s)).length > 0 && (
-            <div className="flex flex-col gap-2 rounded-xl border border-violet-100 bg-violet-50/30 p-4">
-              <span className="text-[13px] font-semibold text-slate-500">Suggested based on your profile</span>
+            <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/30 p-4">
+              <span className="text-[13px] font-semibold text-muted-foreground">Suggested based on your profile</span>
               <div className="flex flex-wrap gap-2">
                 {suggestedSkills.filter((s) => !draftSkills.includes(s)).map((s) => (
-                  <button key={s} type="button" onClick={() => setDraftSkills((prev) => [...prev, s])} className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-white px-3.5 py-1.5 text-[13px] font-semibold text-slate-600 shadow-sm transition-all hover:border-[#842DFF] hover:bg-violet-50 hover:text-[#842DFF] hover:shadow-md">
+                  <button key={s} type="button" onClick={() => setDraftSkills((prev) => [...prev, s])} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-[13px] font-semibold text-muted-foreground shadow-sm transition-all hover:border-primary/50 hover:bg-primary/5 hover:text-primary hover:shadow-md">
                     <Plus className="h-3 w-3" /> {s}
                   </button>
                 ))}
@@ -1849,7 +1849,7 @@ export default function ProfilePage() {
             </div>
           )}
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={closeModal} className="rounded-xl border border-border bg-background px-6 py-2.5 text-sm font-semibold text-muted-foreground shadow-sm transition hover:bg-muted">Cancel</button>
             <button type="button" onClick={saveSkills} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
           </div>
         </div>
@@ -1857,73 +1857,73 @@ export default function ProfilePage() {
 
       {/* ── Education Modal ── */}
       <ProfileModal open={modalOpen === "education"} onClose={closeModal} title="Edit Education">
-        <p className="mb-4 text-xs font-medium text-slate-400"><span className="text-red-400">*</span> Indicates required</p>
+        <p className="mb-4 text-xs font-medium text-muted-foreground"><span className="text-error">*</span> Indicates required</p>
         <div className="space-y-6">
           {draftEducation.map((entry, idx) => (
-            <div key={idx} className="rounded-2xl border border-violet-100 bg-amber-50/20 p-5">
+            <div key={idx} className="rounded-2xl border border-border bg-muted/20 p-5">
               <div className="flex flex-col gap-4">
                 <div className="flex justify-end">
-                  <button type="button" onClick={() => setDraftEducation((prev) => prev.filter((_, i) => i !== idx))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => setDraftEducation((prev) => prev.filter((_, i) => i !== idx))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-error transition hover:bg-error/10 hover:text-error"><Trash2 className="h-4 w-4" /></button>
                 </div>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">School <span className="text-red-400">*</span></span>
-                  <input type="text" value={entry.school} onChange={(e) => updateEdu(idx, "school", e.target.value)} placeholder="Ex: Boston University" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">School <span className="text-error">*</span></span>
+                  <input type="text" value={entry.school} onChange={(e) => updateEdu(idx, "school", e.target.value)} placeholder="Ex: Boston University" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Degree</span>
-                  <input type="text" value={entry.degree} onChange={(e) => updateEdu(idx, "degree", e.target.value)} placeholder="Ex: Bachelor's" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Degree</span>
+                  <input type="text" value={entry.degree} onChange={(e) => updateEdu(idx, "degree", e.target.value)} placeholder="Ex: Bachelor's" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Field of study</span>
-                  <input type="text" value={entry.fieldOfStudy} onChange={(e) => updateEdu(idx, "fieldOfStudy", e.target.value)} placeholder="Ex: Business" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Field of study</span>
+                  <input type="text" value={entry.fieldOfStudy} onChange={(e) => updateEdu(idx, "fieldOfStudy", e.target.value)} placeholder="Ex: Business" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Start date</span>
+                  <span className="text-[13px] font-semibold text-muted-foreground">Start date</span>
                   <div className="flex gap-3">
-                    <select value={entry.startMonth} onChange={(e) => updateEdu(idx, "startMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.startMonth} onChange={(e) => updateEdu(idx, "startMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="">Month</option>
                       {months.filter(Boolean).map((m) => <option key={m}>{m}</option>)}
                     </select>
-                    <select value={entry.startYear} onChange={(e) => updateEdu(idx, "startYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.startYear} onChange={(e) => updateEdu(idx, "startYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="">Year</option>
                       {years.map((y) => <option key={y}>{y}</option>)}
                     </select>
                   </div>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">End date (or expected)</span>
+                  <span className="text-[13px] font-semibold text-muted-foreground">End date (or expected)</span>
                   <div className="flex gap-3">
-                    <select value={entry.endMonth} onChange={(e) => updateEdu(idx, "endMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.endMonth} onChange={(e) => updateEdu(idx, "endMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="">Month</option>
                       {months.filter(Boolean).map((m) => <option key={m}>{m}</option>)}
                     </select>
-                    <select value={entry.endYear} onChange={(e) => updateEdu(idx, "endYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.endYear} onChange={(e) => updateEdu(idx, "endYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="">Year</option>
                       {years.map((y) => <option key={y}>{y}</option>)}
                     </select>
                   </div>
                 </div>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Grade</span>
-                  <input type="text" value={entry.grade} onChange={(e) => updateEdu(idx, "grade", e.target.value)} placeholder="Ex: 3.8 GPA" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Grade</span>
+                  <input type="text" value={entry.grade} onChange={(e) => updateEdu(idx, "grade", e.target.value)} placeholder="Ex: 3.8 GPA" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Activities and societies</span>
-                  <textarea value={entry.activities} onChange={(e) => { if (e.target.value.length <= 500) updateEdu(idx, "activities", e.target.value); }} rows={3} maxLength={500} placeholder="Ex: Volleyball, Dean's List, Phi Beta Kappa" className="resize-none rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[14px] text-slate-700 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
-                  <span className="self-end text-[12px] text-slate-400">{(entry.activities ?? "").length}/500</span>
+                  <span className="text-[13px] font-semibold text-muted-foreground">Activities and societies</span>
+                  <textarea value={entry.activities} onChange={(e) => { if (e.target.value.length <= 500) updateEdu(idx, "activities", e.target.value); }} rows={3} maxLength={500} placeholder="Ex: Volleyball, Dean's List, Phi Beta Kappa" className="resize-none rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[14px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="self-end text-[12px] text-muted-foreground">{(entry.activities ?? "").length}/500</span>
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Description</span>
-                  <textarea value={entry.description} onChange={(e) => { if (e.target.value.length <= 1000) updateEdu(idx, "description", e.target.value); }} rows={3} maxLength={1000} placeholder="Describe your studies, achievements, and extracurricular activities…" className="resize-none rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[14px] text-slate-700 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
-                  <span className="self-end text-[12px] text-slate-400">{(entry.description ?? "").length}/1,000</span>
+                  <span className="text-[13px] font-semibold text-muted-foreground">Description</span>
+                  <textarea value={entry.description} onChange={(e) => { if (e.target.value.length <= 1000) updateEdu(idx, "description", e.target.value); }} rows={3} maxLength={1000} placeholder="Describe your studies, achievements, and extracurricular activities…" className="resize-none rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[14px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="self-end text-[12px] text-muted-foreground">{(entry.description ?? "").length}/1,000</span>
                 </label>
                 <div className="flex flex-col gap-2">
-                  <span className="text-[13px] font-semibold text-slate-600">Skills</span>
+                  <span className="text-[13px] font-semibold text-muted-foreground">Skills</span>
                   <div className="flex flex-wrap gap-2">
                     {(entry.skills ?? []).map((s, si) => (
-                      <span key={si} className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[13px] font-medium text-amber-700">
+                      <span key={si} className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-3 py-1 text-[13px] font-medium text-warning">
                         {s}
-                        <button type="button" onClick={() => updateEdu(idx, "skills", (entry.skills ?? []).filter((_, k) => k !== si))} className="text-red-400 hover:text-red-600"><X className="h-3 w-3" /></button>
+                        <button type="button" onClick={() => updateEdu(idx, "skills", (entry.skills ?? []).filter((_, k) => k !== si))} className="text-error hover:text-error"><X className="h-3 w-3" /></button>
                       </span>
                     ))}
                   </div>
@@ -1936,7 +1936,7 @@ export default function ProfilePage() {
             <Plus className="h-4 w-4" /> Add Education
           </button>
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={closeModal} className="rounded-xl border border-border bg-background px-6 py-2.5 text-sm font-semibold text-muted-foreground shadow-sm transition hover:bg-muted">Cancel</button>
             <button type="button" onClick={saveEducation} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
           </div>
         </div>
@@ -1944,64 +1944,64 @@ export default function ProfilePage() {
 
       {/* ── Certifications Modal ── */}
       <ProfileModal open={modalOpen === "certifications"} onClose={closeModal} title="Edit Licenses & Certifications">
-        <p className="mb-4 text-xs font-medium text-slate-400"><span className="text-red-400">*</span> Indicates required</p>
+        <p className="mb-4 text-xs font-medium text-muted-foreground"><span className="text-error">*</span> Indicates required</p>
         <div className="space-y-6">
           {draftCertifications.map((entry, idx) => (
-            <div key={idx} className="rounded-2xl border border-violet-100 bg-emerald-50/20 p-5">
+            <div key={idx} className="rounded-2xl border border-border bg-muted/20 p-5">
               <div className="flex flex-col gap-4">
                 <div className="flex justify-end">
-                  <button type="button" onClick={() => setDraftCertifications((prev) => prev.filter((_, i) => i !== idx))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => setDraftCertifications((prev) => prev.filter((_, i) => i !== idx))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-error transition hover:bg-error/10 hover:text-error"><Trash2 className="h-4 w-4" /></button>
                 </div>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Name <span className="text-red-400">*</span></span>
-                  <input type="text" value={entry.name} onChange={(e) => updateCert(idx, "name", e.target.value)} placeholder="Ex: AWS Certified Solutions Architect" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Name <span className="text-error">*</span></span>
+                  <input type="text" value={entry.name} onChange={(e) => updateCert(idx, "name", e.target.value)} placeholder="Ex: AWS Certified Solutions Architect" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Issuing organization <span className="text-red-400">*</span></span>
-                  <input type="text" value={entry.organization} onChange={(e) => updateCert(idx, "organization", e.target.value)} placeholder="Ex: Amazon Web Services (AWS)" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Issuing organization <span className="text-error">*</span></span>
+                  <input type="text" value={entry.organization} onChange={(e) => updateCert(idx, "organization", e.target.value)} placeholder="Ex: Amazon Web Services (AWS)" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Issue date</span>
+                  <span className="text-[13px] font-semibold text-muted-foreground">Issue date</span>
                   <div className="flex gap-3">
-                    <select value={entry.issueMonth} onChange={(e) => updateCert(idx, "issueMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.issueMonth} onChange={(e) => updateCert(idx, "issueMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="">Month</option>
                       {months.filter(Boolean).map((m) => <option key={m}>{m}</option>)}
                     </select>
-                    <select value={entry.issueYear} onChange={(e) => updateCert(idx, "issueYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.issueYear} onChange={(e) => updateCert(idx, "issueYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="">Year</option>
                       {years.map((y) => <option key={y}>{y}</option>)}
                     </select>
                   </div>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Expiration date</span>
+                  <span className="text-[13px] font-semibold text-muted-foreground">Expiration date</span>
                   <div className="flex gap-3">
-                    <select value={entry.expirationMonth} onChange={(e) => updateCert(idx, "expirationMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.expirationMonth} onChange={(e) => updateCert(idx, "expirationMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="">Month</option>
                       {months.filter(Boolean).map((m) => <option key={m}>{m}</option>)}
                     </select>
-                    <select value={entry.expirationYear} onChange={(e) => updateCert(idx, "expirationYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.expirationYear} onChange={(e) => updateCert(idx, "expirationYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="">Year</option>
                       {years.map((y) => <option key={y}>{y}</option>)}
                     </select>
                   </div>
                 </div>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Credential ID</span>
-                  <input type="text" value={entry.credentialId} onChange={(e) => updateCert(idx, "credentialId", e.target.value)} placeholder="Ex: ABC123XYZ" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Credential ID</span>
+                  <input type="text" value={entry.credentialId} onChange={(e) => updateCert(idx, "credentialId", e.target.value)} placeholder="Ex: ABC123XYZ" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Credential URL</span>
-                  <input type="url" value={entry.credentialUrl} onChange={(e) => updateCert(idx, "credentialUrl", e.target.value)} placeholder="https://" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Credential URL</span>
+                  <input type="url" value={entry.credentialUrl} onChange={(e) => updateCert(idx, "credentialUrl", e.target.value)} placeholder="https://" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <div className="flex flex-col gap-2">
-                  <span className="text-[13px] font-semibold text-slate-600">Skills</span>
-                  <p className="text-[12px] text-slate-400">Associate at least 1 skill with this certification</p>
+                  <span className="text-[13px] font-semibold text-muted-foreground">Skills</span>
+                  <p className="text-[12px] text-muted-foreground">Associate at least 1 skill with this certification</p>
                   <div className="flex flex-wrap gap-2">
                     {(entry.skills ?? []).map((s, si) => (
-                      <span key={si} className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[13px] font-medium text-emerald-700">
+                      <span key={si} className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-[13px] font-medium text-success">
                         {s}
-                        <button type="button" onClick={() => updateCert(idx, "skills", (entry.skills ?? []).filter((_, k) => k !== si))} className="text-red-400 hover:text-red-600"><X className="h-3 w-3" /></button>
+                        <button type="button" onClick={() => updateCert(idx, "skills", (entry.skills ?? []).filter((_, k) => k !== si))} className="text-error hover:text-error"><X className="h-3 w-3" /></button>
                       </span>
                     ))}
                   </div>
@@ -2014,7 +2014,7 @@ export default function ProfilePage() {
             <Plus className="h-4 w-4" /> Add Certification
           </button>
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={closeModal} className="rounded-xl border border-border bg-background px-6 py-2.5 text-sm font-semibold text-muted-foreground shadow-sm transition hover:bg-muted">Cancel</button>
             <button type="button" onClick={saveCertifications} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
           </div>
         </div>
@@ -2022,19 +2022,19 @@ export default function ProfilePage() {
 
       {/* ── Languages Modal ── */}
       <ProfileModal open={modalOpen === "languages"} onClose={closeModal} title="Edit Languages">
-        <p className="mb-4 text-xs font-medium text-slate-400"><span className="text-red-400">*</span> Indicates required</p>
+        <p className="mb-4 text-xs font-medium text-muted-foreground"><span className="text-error">*</span> Indicates required</p>
         <div className="space-y-4">
           {draftLanguages.map((entry, idx) => (
-            <div key={idx} className="rounded-2xl border border-violet-100 bg-sky-50/20 p-4">
+            <div key={idx} className="rounded-2xl border border-border bg-muted/20 p-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 space-y-3">
                   <label className="flex flex-col gap-1.5">
-                    <span className="text-[13px] font-semibold text-slate-600">Language <span className="text-red-400">*</span></span>
-                    <input type="text" value={entry.language} onChange={(e) => updateLanguage(idx, "language", e.target.value)} placeholder="Ex: English, Spanish, Arabic" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                    <span className="text-[13px] font-semibold text-muted-foreground">Language <span className="text-error">*</span></span>
+                    <input type="text" value={entry.language} onChange={(e) => updateLanguage(idx, "language", e.target.value)} placeholder="Ex: English, Spanish, Arabic" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                   </label>
                   <label className="flex flex-col gap-1.5">
-                    <span className="text-[13px] font-semibold text-slate-600">Proficiency</span>
-                    <select value={entry.proficiency} onChange={(e) => updateLanguage(idx, "proficiency", e.target.value)} className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <span className="text-[13px] font-semibold text-muted-foreground">Proficiency</span>
+                    <select value={entry.proficiency} onChange={(e) => updateLanguage(idx, "proficiency", e.target.value)} className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="native">Native</option>
                       <option value="fluent">Fluent</option>
                       <option value="intermediate">Intermediate</option>
@@ -2042,7 +2042,7 @@ export default function ProfilePage() {
                     </select>
                   </label>
                 </div>
-                <button type="button" onClick={() => deleteLanguage(idx)} className="mt-6 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                <button type="button" onClick={() => deleteLanguage(idx)} className="mt-6 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-error transition hover:bg-error/10 hover:text-error"><Trash2 className="h-4 w-4" /></button>
               </div>
             </div>
           ))}
@@ -2050,7 +2050,7 @@ export default function ProfilePage() {
             <Plus className="h-4 w-4" /> Add Language
           </button>
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={closeModal} className="rounded-xl border border-border bg-background px-6 py-2.5 text-sm font-semibold text-muted-foreground shadow-sm transition hover:bg-muted">Cancel</button>
             <button type="button" onClick={saveLanguages} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
           </div>
         </div>
@@ -2058,30 +2058,30 @@ export default function ProfilePage() {
 
       {/* ── Volunteering Modal ── */}
       <ProfileModal open={modalOpen === "volunteering"} onClose={closeModal} title="Edit Volunteering Experience">
-        <p className="mb-4 text-xs font-medium text-slate-400"><span className="text-red-400">*</span> Indicates required</p>
+        <p className="mb-4 text-xs font-medium text-muted-foreground"><span className="text-error">*</span> Indicates required</p>
         <div className="space-y-6">
           {draftVolunteering.map((entry, idx) => (
-            <div key={idx} className="rounded-2xl border border-violet-100 bg-emerald-50/20 p-5">
+            <div key={idx} className="rounded-2xl border border-border bg-muted/20 p-5">
               <div className="flex flex-col gap-4">
                 <div className="flex justify-end">
-                  <button type="button" onClick={() => deleteVolunteeringEntry(idx)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => deleteVolunteeringEntry(idx)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-error transition hover:bg-error/10 hover:text-error"><Trash2 className="h-4 w-4" /></button>
                 </div>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Organization <span className="text-red-400">*</span></span>
-                  <input type="text" value={entry.organization} onChange={(e) => updateVolunteeringEntry(idx, "organization", e.target.value)} placeholder="Ex: Red Cross, Habitat for Humanity, United Nations" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Organization <span className="text-error">*</span></span>
+                  <input type="text" value={entry.organization} onChange={(e) => updateVolunteeringEntry(idx, "organization", e.target.value)} placeholder="Ex: Red Cross, Habitat for Humanity, United Nations" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Role <span className="text-red-400">*</span></span>
-                  <input type="text" value={entry.role} onChange={(e) => updateVolunteeringEntry(idx, "role", e.target.value)} placeholder="Ex: Project Lead, Volunteer Coordinator, Community Organizer" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Role <span className="text-error">*</span></span>
+                  <input type="text" value={entry.role} onChange={(e) => updateVolunteeringEntry(idx, "role", e.target.value)} placeholder="Ex: Project Lead, Volunteer Coordinator, Community Organizer" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Period</span>
-                  <input type="text" value={entry.period} onChange={(e) => updateVolunteeringEntry(idx, "period", e.target.value)} placeholder="Ex: January 2023 - June 2023" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Period</span>
+                  <input type="text" value={entry.period} onChange={(e) => updateVolunteeringEntry(idx, "period", e.target.value)} placeholder="Ex: January 2023 - June 2023" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Description</span>
-                  <textarea value={entry.description} onChange={(e) => { if (e.target.value.length <= 1000) updateVolunteeringEntry(idx, "description", e.target.value); }} rows={3} maxLength={1000} placeholder="Describe your responsibilities, achievements, and impact…" className="resize-none rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[14px] text-slate-700 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
-                  <span className="self-end text-[12px] text-slate-400">{(entry.description ?? "").length}/1,000</span>
+                  <span className="text-[13px] font-semibold text-muted-foreground">Description</span>
+                  <textarea value={entry.description} onChange={(e) => { if (e.target.value.length <= 1000) updateVolunteeringEntry(idx, "description", e.target.value); }} rows={3} maxLength={1000} placeholder="Describe your responsibilities, achievements, and impact…" className="resize-none rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[14px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="self-end text-[12px] text-muted-foreground">{(entry.description ?? "").length}/1,000</span>
                 </label>
               </div>
             </div>
@@ -2090,7 +2090,7 @@ export default function ProfilePage() {
             <Plus className="h-4 w-4" /> Add Volunteering Experience
           </button>
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={closeModal} className="rounded-xl border border-border bg-background px-6 py-2.5 text-sm font-semibold text-muted-foreground shadow-sm transition hover:bg-muted">Cancel</button>
             <button type="button" onClick={saveVolunteering} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
           </div>
         </div>
@@ -2098,55 +2098,55 @@ export default function ProfilePage() {
 
       {/* ── Military Modal ── */}
       <ProfileModal open={modalOpen === "military"} onClose={closeModal} title="Edit Military Service">
-        <p className="mb-4 text-xs font-medium text-slate-400"><span className="text-red-400">*</span> Indicates required</p>
+        <p className="mb-4 text-xs font-medium text-muted-foreground"><span className="text-error">*</span> Indicates required</p>
         <div className="space-y-6">
           {draftMilitary.map((entry, idx) => (
-            <div key={idx} className="rounded-2xl border border-violet-100 bg-amber-50/20 p-5">
+            <div key={idx} className="rounded-2xl border border-border bg-muted/20 p-5">
               <div className="flex flex-col gap-4">
                 <div className="flex justify-end">
-                  <button type="button" onClick={() => deleteMilitary(idx)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => deleteMilitary(idx)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-error transition hover:bg-error/10 hover:text-error"><Trash2 className="h-4 w-4" /></button>
                 </div>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Branch <span className="text-red-400">*</span></span>
-                  <input type="text" value={entry.branch} onChange={(e) => updateMilitary(idx, "branch", e.target.value)} placeholder="Ex: U.S. Army, Navy, etc." className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Branch <span className="text-error">*</span></span>
+                  <input type="text" value={entry.branch} onChange={(e) => updateMilitary(idx, "branch", e.target.value)} placeholder="Ex: U.S. Army, Navy, etc." className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Rank <span className="text-red-400">*</span></span>
-                  <input type="text" value={entry.rank} onChange={(e) => updateMilitary(idx, "rank", e.target.value)} placeholder="Ex: Sergeant, Captain, etc." className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Rank <span className="text-error">*</span></span>
+                  <input type="text" value={entry.rank} onChange={(e) => updateMilitary(idx, "rank", e.target.value)} placeholder="Ex: Sergeant, Captain, etc." className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Role</span>
-                  <input type="text" value={entry.role} onChange={(e) => updateMilitary(idx, "role", e.target.value)} placeholder="Ex: Infantry Specialist" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Role</span>
+                  <input type="text" value={entry.role} onChange={(e) => updateMilitary(idx, "role", e.target.value)} placeholder="Ex: Infantry Specialist" className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20" />
                 </label>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Service period</span>
+                  <span className="text-[13px] font-semibold text-muted-foreground">Service period</span>
                   <div className="flex gap-3">
-                    <select value={entry.startMonth} onChange={(e) => updateMilitary(idx, "startMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.startMonth} onChange={(e) => updateMilitary(idx, "startMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="">Start Month</option>
                       {months.filter(Boolean).map((m) => <option key={m}>{m}</option>)}
                     </select>
-                    <select value={entry.startYear} onChange={(e) => updateMilitary(idx, "startYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.startYear} onChange={(e) => updateMilitary(idx, "startYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="">Year</option>
                       {years.map((y) => <option key={y}>{y}</option>)}
                     </select>
                   </div>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">End date (leave blank if ongoing)</span>
+                  <span className="text-[13px] font-semibold text-muted-foreground">End date (leave blank if ongoing)</span>
                   <div className="flex gap-3">
-                    <select value={entry.endMonth} onChange={(e) => updateMilitary(idx, "endMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.endMonth} onChange={(e) => updateMilitary(idx, "endMonth", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="">End Month</option>
                       {months.filter(Boolean).map((m) => <option key={m}>{m}</option>)}
                     </select>
-                    <select value={entry.endYear} onChange={(e) => updateMilitary(idx, "endYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
+                    <select value={entry.endYear} onChange={(e) => updateMilitary(idx, "endYear", e.target.value)} className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20">
                       <option value="">Year</option>
                       {years.map((y) => <option key={y}>{y}</option>)}
                     </select>
                   </div>
                 </div>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-slate-600">Description</span>
-                  <textarea value={entry.description} onChange={(e) => updateMilitary(idx, "description", e.target.value)} placeholder="Describe your responsibilities and achievements..." rows={3} className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20 resize-none" />
+                  <span className="text-[13px] font-semibold text-muted-foreground">Description</span>
+                  <textarea value={entry.description} onChange={(e) => updateMilitary(idx, "description", e.target.value)} placeholder="Describe your responsibilities and achievements..." rows={3} className="rounded-lg border border-violet-200 bg-white px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-[#842DFF] focus:ring-2 focus:ring-[#842DFF]/20 resize-none" />
                 </label>
               </div>
             </div>
@@ -2155,7 +2155,7 @@ export default function ProfilePage() {
             <Plus className="h-4 w-4" /> Add Military Service
           </button>
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={closeModal} className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={closeModal} className="rounded-xl border border-border bg-background px-6 py-2.5 text-sm font-semibold text-muted-foreground shadow-sm transition hover:bg-muted">Cancel</button>
             <button type="button" onClick={saveMilitary} className="rounded-xl bg-linear-to-r from-[#842DFF] to-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition hover:shadow-xl">Save</button>
           </div>
         </div>

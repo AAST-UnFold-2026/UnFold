@@ -61,7 +61,7 @@ export default function BrowseSections() {
   ];
 
   return (
-    <div className="bg-[#020008] space-y-0 relative">
+    <div className="space-y-0 relative" style={{ backgroundColor: 'var(--marketing-bg)' }}>
       {/* Global Section Entrance Line */}
       <motion.div 
         initial={{ scaleX: 0 }}
@@ -114,7 +114,7 @@ export default function BrowseSections() {
                   background: 'radial-gradient(800px circle at var(--mouse-x) var(--mouse-y), rgba(255,255,255,0.1), transparent 40%)'
                 }}
               >
-                <div className="absolute inset-px rounded-[39px] bg-[#020008] z-0 transition-colors duration-500 group-hover/grid:bg-[#020008]/90" />
+                <div className="absolute inset-px rounded-[39px] z-0 transition-colors duration-500 group-hover/grid:opacity-90" style={{ backgroundColor: 'var(--marketing-bg)' }} />
                 
                 <div className="relative z-10 p-8 flex flex-col h-full bg-linear-to-b from-white/[0.02] to-transparent rounded-[39px]">
                   <div className={`w-14 h-14 rounded-2xl bg-linear-to-br ${feature.color} flex items-center justify-center text-white mb-8 group-hover:scale-110 transition-transform duration-500 shadow-lg`}>
