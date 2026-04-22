@@ -6,7 +6,8 @@ on:
   push:
     branches:
       - main
-      - refactor/core-v1 # This allows you to test deployment on your current branch
+      - refactor/core-v1
+      - backup/old-messy-work
 jobs:
   Deploy-Production:
     runs-on: ubuntu-latest
