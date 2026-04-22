@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -58,6 +59,11 @@ const SOCIAL_LINKS = [
 export default function UnfoldFooter() {
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const pathname = usePathname();
+
+  if (pathname?.startsWith('/student') || pathname?.startsWith('/company/dashboard')) {
+    return null;
+  }
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +78,7 @@ export default function UnfoldFooter() {
   };
 
   return (
-    <footer className="relative w-full bg-[#020008] border-t border-white/5 pt-16 pb-8 overflow-hidden">
+    <footer id="global-footer" className="relative w-full bg-[#020008] border-t border-white/5 pt-16 pb-8 overflow-hidden">
       {/* Background Accents */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-violet-600/5 blur-[120px] pointer-events-none" />
       <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-blue-500/5 blur-[100px] pointer-events-none" />

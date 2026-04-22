@@ -65,7 +65,7 @@ const COMPANY_DATA = {
   ]
 };
 
-const EASE = [0.16, 1, 0.3, 1];
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 export default function UnifiedFeatureSection() {
   const [activeTab, setActiveTab] = useState<'student' | 'company'>('student');
@@ -144,7 +144,7 @@ export default function UnifiedFeatureSection() {
           <div className="inline-flex p-1.5 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-3xl relative shadow-2xl">
             <motion.div
               layoutId="activeTab"
-              transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+              transition={{ type: "spring", bounce: 0.2 }}
               className="absolute inset-y-1.5 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,0.3)]"
               style={{
                 width: 'calc(50% - 6px)',

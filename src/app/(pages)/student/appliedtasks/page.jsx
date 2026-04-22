@@ -42,57 +42,9 @@ export default function AppliedTasksPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Primary Navbar */}
-      <nav className="fixed top-0 w-full h-20 bg-gradient-to-r from-[#842DFF] to-[#842DFF] text-white z-50 shadow-md">
-        <div className="h-full flex items-center px-8">
-          {/* Left: Logo */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center font-bold text-xl border border-white/30 hover:bg-white/30 transition-all duration-200">
-              ⚡
-            </div>
-            <span className="font-bold text-lg tracking-tight">UNFOLD</span>
-          </div>
-
-          {/* Center: Navigation Icons */}
-          <div className="flex items-center gap-3 absolute left-1/2 transform -translate-x-1/2">
-            <button className="w-10 h-10 border-2 border-white rounded-full hover:bg-white/10 transition-all duration-200 flex items-center justify-center group" title="Home">
-              <Home className="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
-            </button>
-            <button className="w-10 h-10 border-2 border-white rounded-full hover:bg-white/10 transition-all duration-200 flex items-center justify-center group" title="Building">
-              <LayoutGrid className="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
-            </button>
-            <button className="w-10 h-10 border-2 border-white rounded-full hover:bg-white/10 transition-all duration-200 flex items-center justify-center group" title="Browse">
-              <ChevronDown className="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
-            </button>
-            <button className="w-10 h-10 border-2 border-white rounded-full hover:bg-white/10 transition-all duration-200 flex items-center justify-center group" title="Calendar">
-              <Calendar className="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
-            </button>
-          </div>
-
-          {/* Right: Actions */}
-          <div className="flex items-center gap-3 ml-auto">
-            <button className="p-2 hover:bg-white/10 rounded-lg transition-colors duration-200 hover:scale-110 transform" title="Settings">
-              <Settings className="w-5 h-5 text-white" />
-            </button>
-            <button className="p-2 hover:bg-white/10 rounded-lg transition-colors duration-200 hover:scale-110 transform" title="Menu">
-              <Menu className="w-5 h-5 text-white" />
-            </button>
-            <div className="w-10 h-10 rounded-full bg-white/90 overflow-hidden flex-shrink-0 hover:shadow-lg transition-all duration-200">
-              <Image
-                src="/assets/graduatePerson.jpg"
-                alt="Profile"
-                width={40}
-                height={40}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {/* Secondary Navbar */}
-      <nav className="fixed top-20 w-full bg-white border-b border-gray-200 z-40 shadow-sm">
-        <div className="px-8 py-3 flex items-center justify-between gap-8">
+      {/* Toolbar / Filters */}
+      <nav className="w-full bg-white border-b border-gray-200 z-30 mb-6 sticky top-0 shadow-sm">
+        <div className="px-6 py-3 flex items-center justify-between gap-8 max-w-7xl mx-auto">
           {/* Left: Filter Dropdown */}
           <div className="relative flex-shrink-0">
             <button 
@@ -151,7 +103,7 @@ export default function AppliedTasksPage() {
       </nav>
 
       {/* Main Content */}
-      <div className="pt-32 px-8 pb-8 flex justify-center">
+      <div className="px-8 pb-8 flex justify-center">
         {/* Table Container */}
         <div className="w-full max-w-6xl">
           {/* Table Header */}

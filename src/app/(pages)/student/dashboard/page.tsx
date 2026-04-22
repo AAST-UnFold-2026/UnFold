@@ -1,46 +1,85 @@
-"use client";
+'use client';
 
-import React from "react";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { LayoutGrid, Target, Clock, ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import React, { useState, useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
+import { getDashboardData, type DashboardData } from '@/services/dashboard.services';
+import { useSession } from 'next-auth/react';
+import WelcomeBanner from '../_components/WelcomeBanner';
+import StatCards from '../_components/StatCards';
+import TaskPerformanceChart from '../_components/TaskPerformanceChart';
+import TaskOverviewDonut from '../_components/TaskOverviewDonut';
+import TaskList from '../_components/TaskList';
+import CompletedProjects from '../_components/CompletedProjects';
 
 export default function StudentDashboard() {
-  return (
-    <ProtectedRoute requiredRoles={["student"]}>
-      <div className="min-h-screen bg-[#020008] text-white flex flex-col items-center justify-center p-6">
-        {/* Minimalist Hero Section */}
-        <div className="w-full max-w-2xl text-center space-y-10">
-          <div className="space-y-4">
-            <h1 className="text-5xl md:text-6xl font-black tracking-tighter bg-linear-to-b from-white to-white/40 bg-clip-text text-transparent">
-              Student Dashboard
-            </h1>
-            <p className="text-slate-500 font-medium text-lg max-w-lg mx-auto">
-              Your personal interface for micro-internships and skill progression.
-            </p>
-          </div>
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const { data: session } = useSession();
 
-          <div className="flex items-center justify-center gap-12 py-10 border-y border-white/5">
-            <Stat label="Active Tasks" value="0" />
-            <div className="w-px h-8 bg-white/10" />
-            <Stat label="Applications" value="0" />
-          </div>
+  useEffect(() => {
+    getDashboardData()
+      .then(setData)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
 
-          <Button className="h-16 px-10 bg-white hover:bg-slate-100 text-black font-black rounded-2xl transition-all shadow-[0_20px_40px_rgba(255,255,255,0.1)] text-lg group">
-            Browse New Tasks
-            <ArrowUpRight size={20} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-          </Button>
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="w-8 h-8 text-[#7c3aed] animate-spin" />
+          <span className="text-sm text-[#6b7280]" style={{ fontFamily: 'Sora, sans-serif' }}>
+            Loading dashboard...
+          </span>
         </div>
       </div>
-    </ProtectedRoute>
-  );
-}
+    );
+  }
 
-function Stat({ label, value }: { label: string; value: string }) {
+  const apiFirstName = data?.profile.firstName;
+  const firstName = (apiFirstName && apiFirstName !== 'Student') ? apiFirstName : (session?.user?.name?.split(' ')[0] || 'Student');
+  const rankName = data?.rank.currentRank.name || 'Newcomer';
+  const completedTasks = data?.rank.completedTasks || 0;
+  const progress = data?.rank.progress || 0;
+  const totalProjects = data?.projects.length || 0;
+  const certCount = data?.certCount || 0;
+
   return (
-    <div className="text-center space-y-1">
-      <p className="text-3xl font-black tracking-tight">{value}</p>
-      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-600">{label}</p>
+    <div className="max-w-[1200px] mx-auto space-y-6">
+      {/* 1. Welcome Banner */}
+      <WelcomeBanner
+        userName={firstName}
+        rankName={rankName}
+        completedTasks={completedTasks}
+        progress={progress}
+      />
+
+      {/* 2. Stat Cards */}
+      <StatCards
+        completedTasks={completedTasks}
+        totalProjects={totalProjects}
+        certCount={certCount}
+      />
+
+      {/* 3. Two-column Grid: Chart + Task Overview / Task List */}
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        {/* Left — Bar Chart (spans 3 cols) */}
+        <div className="lg:col-span-3">
+          <TaskPerformanceChart />
+        </div>
+
+        {/* Right — Donut + Task List (spans 2 cols) */}
+        <div className="lg:col-span-2 flex flex-col gap-4">
+          <TaskOverviewDonut
+            completedTasks={completedTasks}
+            totalProjects={totalProjects}
+          />
+          <TaskList />
+        </div>
+      </div>
+
+      {/* 4. Completed Projects */}
+      <CompletedProjects projects={data?.projects} />
     </div>
   );
 }
