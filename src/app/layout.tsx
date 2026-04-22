@@ -3,6 +3,10 @@ import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import AuthProvider from "@/providers/auth-provider";
+<<<<<<< Updated upstream
+=======
+import { ThemeProvider } from "@/providers/theme-provider";
+>>>>>>> Stashed changes
 
 const inter = Inter({
   variable: "--font-inter",
@@ -31,6 +35,7 @@ export type RootLayoutProps = {
 
 export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
   return (
+<<<<<<< Updated upstream
     <html lang="en">
       <body
         className={`${inter.variable} ${cormorantGaramond.variable} antialiased`}
@@ -60,6 +65,22 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
             <Toaster position="top-center" richColors />
 
         </AuthProvider>
+=======
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${inter.variable} ${cormorantGaramond.variable} antialiased`}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          storageKey="unfold-theme"
+          disableTransitionOnChange={false}
+        >
+          <AuthProvider>
+            {children}
+            <Toaster position="top-center" richColors />
+          </AuthProvider>
+        </ThemeProvider>
+>>>>>>> Stashed changes
       </body>
     </html>
   );

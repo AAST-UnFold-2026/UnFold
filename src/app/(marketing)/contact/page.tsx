@@ -13,7 +13,10 @@ export default function ContactPage() {
         <p className="text-xl text-slate-400 leading-relaxed font-medium mb-12">
           Have questions about partnering with us or joining as a student? Our team is ready to help.
         </p>
-        <a href="mailto:hello@unfold.com" className="inline-flex h-14 px-8 rounded-full bg-white text-black font-bold text-sm tracking-widest uppercase items-center justify-center hover:scale-[1.02] active:scale-[0.98] transition-all">
+        <a
+          href="mailto:hello@unfold.com"
+          className="inline-flex h-14 px-8 rounded-full bg-white text-black font-bold text-sm tracking-widest uppercase items-center justify-center hover:scale-[1.02] active:scale-[0.98] transition-all"
+        >
           Email Us
         </a>
       </div>

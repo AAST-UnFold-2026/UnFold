@@ -6,30 +6,33 @@
 @import "shadcn/tailwind.css";
 
 /* ==========================
-   Design System Foundations
+   Light Mode (Default)
 ========================== */
 :root {
-  /* Colors - Industrial Luxury */
-  --background: #020008;
-  --foreground: #ffffff;
-  
-  --surface-raised: #0A0A0C;
-  --surface-floating: #121214;
-  
+  /* Colors - HyperSaaS Light */
+  --background: #F8F9FC;
+  --foreground: #0F172A;
+
+  --surface-raised: #FFFFFF;
+  --surface-floating: #FFFFFF;
+
   --primary: #842DFF;
   --primary-foreground: #ffffff;
-  
-  --muted: #1A1A1E;
-  --muted-foreground: #a1a1aa;
-  
-  --accent: #C79FFF;
-  --accent-foreground: #020008;
-  
-  --border: rgba(255, 255, 255, 0.08);
+
+  --muted: #F1F5F9;
+  --muted-foreground: #64748B;
+
+  --accent: #7C3AED;
+  --accent-foreground: #ffffff;
+
+  --border: rgba(15, 23, 42, 0.08);
   --border-focus: rgba(132, 45, 255, 0.4);
-  
-  --input: rgba(255, 255, 255, 0.05);
+
+  --input: rgba(15, 23, 42, 0.04);
   --ring: #842DFF;
+
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
 
   /* Semantic */
   --success: #10B981;
@@ -46,6 +49,39 @@
 
   /* Motion - Industrial Ease */
   --ease-industrial: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================
+   Dark Mode
+========================== */
+.dark {
+  --background: #020008;
+  --foreground: #ffffff;
+
+  --surface-raised: #0A0A0C;
+  --surface-floating: #121214;
+
+  --primary: #842DFF;
+  --primary-foreground: #ffffff;
+
+  --muted: #1A1A1E;
+  --muted-foreground: #a1a1aa;
+
+  --accent: #C79FFF;
+  --accent-foreground: #020008;
+
+  --border: rgba(255, 255, 255, 0.08);
+  --border-focus: rgba(132, 45, 255, 0.4);
+
+  --input: rgba(255, 255, 255, 0.05);
+  --ring: #842DFF;
+
+  --card: #0A0A0C;
+  --card-foreground: #ffffff;
+
+  --success: #10B981;
+  --warning: #F59E0B;
+  --error: #EF4444;
 }
 
 @theme inline {
@@ -67,6 +103,13 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-floating: var(--surface-floating);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
 
   --font-inter: var(--font-inter), sans-serif;
   --font-cg: var(--font-cormorant-garamond), serif;
@@ -76,26 +119,26 @@
    Base Styles
 ========================== */
 @layer base {
-  * { 
-    @apply border-border outline-ring/50 box-border; 
+  * {
+    @apply border-border outline-ring/50 box-border;
     margin: 0;
     padding: 0;
     box-sizing: border-box;
   }
-  
+
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  
-  body { 
+
+  body {
     @apply bg-background text-foreground font-inter;
     background-color: var(--background);
     color: var(--foreground);
     line-height: 1.5;
   }
-  
+
   h1, h2, h3, h4, h5, h6 {
     @apply tracking-tight font-black;
     line-height: 1.1;
@@ -105,7 +148,7 @@
   h1 { font-size: clamp(3rem, 8vw, 6rem); letter-spacing: -0.04em; }
   h2 { font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -0.03em; }
   h3 { font-size: clamp(1.5rem, 3vw, 2.5rem); letter-spacing: -0.02em; }
-  
+
   p { @apply text-muted-foreground; }
 
   ul, li { list-style: none; }
@@ -117,24 +160,43 @@
 @layer components {
   /* Stripe-style Inputs */
   .input-premium {
-    @apply h-12 bg-white/5 border border-white/10 rounded-xl px-4 text-white placeholder:text-slate-600 transition-all duration-300 outline-none;
+    @apply h-12 rounded-xl px-4 transition-all duration-300 outline-none;
+    background: var(--input);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+  }
+  .input-premium::placeholder {
+    color: var(--muted-foreground);
   }
   .input-premium:focus {
-    @apply border-primary/40 shadow-[0_0_20px_rgba(132,45,255,0.15)] bg-white/8;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 20px rgba(132, 45, 255, 0.15);
+    background: var(--input);
   }
 
   /* Vercel-style Cards */
   .card-premium {
-    @apply relative overflow-hidden rounded-3xl bg-white/5 border border-white/10 backdrop-blur-xl transition-all duration-500 hover:border-white/20 hover:bg-white/[0.07];
+    @apply relative overflow-hidden rounded-3xl backdrop-blur-xl transition-all duration-500;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+  }
+  .card-premium:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
   }
 
   /* Professional Buttons */
   .btn-primary {
-    @apply h-12 px-8 rounded-xl bg-primary text-white font-bold transition-all duration-300 hover:brightness-110 active:scale-95 flex items-center justify-center gap-2;
+    @apply h-12 px-8 rounded-xl bg-primary text-primary-foreground font-bold transition-all duration-300 hover:brightness-110 active:scale-95 flex items-center justify-center gap-2;
   }
-  
+
   .btn-ghost {
-    @apply h-12 px-8 rounded-xl bg-white/5 border border-white/10 text-white font-medium transition-all duration-300 hover:bg-white/10 active:scale-95 flex items-center justify-center gap-2;
+    @apply h-12 px-8 rounded-xl font-medium transition-all duration-300 active:scale-95 flex items-center justify-center gap-2;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+  }
+  .btn-ghost:hover {
+    background: var(--surface-raised);
   }
 }
 
@@ -155,7 +217,7 @@
 }
 
 /* ==========================
-   Global Custom Scrollbar
+   Scrollbar — Light Mode
 ========================== */
 ::-webkit-scrollbar {
   width: 10px;
@@ -167,12 +229,22 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(15, 23, 42, 0.12);
   border-radius: 10px;
-  border: 3px solid #020008; /* Match body background */
+  border: 3px solid var(--background);
 }
 
 ::-webkit-scrollbar-thumb:hover {
+  background: rgba(132, 45, 255, 0.3);
+}
+
+/* Scrollbar — Dark Mode override */
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border: 3px solid #020008;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
   background: rgba(139, 92, 246, 0.4);
   border: 3px solid #020008;
 }

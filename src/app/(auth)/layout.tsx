@@ -1,20 +1,21 @@
 "use client";
 
 import React from "react";
-import { Toaster } from "sonner";
+import Navbar from "@/components/common/navbar";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#000000] selection:bg-violet-500/30 overflow-x-hidden">
-      {/* 
-        This layout is used for login, register, and forgetPass.
-        We deliberately do NOT include the global Navbar or UnfoldFooter here 
-        to maintain a focused conversion environment and prevent layout shifts.
+    <>
+      <Navbar />
+      {/*
+        Auth pages (login, register, forgetPass) get the marketing navbar
+        for brand continuity, but no footer — keep the conversion focused.
       */}
-      <main className="w-full h-full">
-        {children}
-      </main>
-      <Toaster position="top-center" richColors />
-    </div>
+      <div className="min-h-screen bg-[#020008] selection:bg-violet-500/30 overflow-x-hidden">
+        <main className="w-full h-full">
+          {children}
+        </main>
+      </div>
+    </>
   );
 }
