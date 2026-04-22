@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Loader2, Sparkles, Building2, User, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import CompanyMarquee from "@/app/_components/common/CompanyMarquee";
+import CompanyMarquee from "@/components/common/CompanyMarquee";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),

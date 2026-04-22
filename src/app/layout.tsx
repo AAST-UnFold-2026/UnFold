@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
-import Navbar from "./_components/common/navbar";
-import UnfoldFooter from "./_components/common/footer";
 import { Toaster } from "sonner";
 import AuthProvider from "@/providers/auth-provider";
-import CustomCursor from "./_components/common/custom-cursor";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -40,7 +37,6 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
         style={{ background: '#000000', margin: 0, padding: 0 }}
       >
         <AuthProvider>
-            <CustomCursor />
             {/* Global SVG Noise Overlay */}
             <svg 
               className="pointer-events-none fixed isolate z-[99999] opacity-[0.035] mix-blend-overlay w-full h-full"
@@ -52,9 +48,6 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
               <rect width="100%" height="100%" filter="url(#global-noise)" />
             </svg>
             
-            {/* Sticky navbar — sits above everything */}
-            <Navbar />
-
             {/* 
               NO min-h-screen here — let each page control its own height.
               NO space-y — the hero has its own internal spacing.
@@ -65,9 +58,6 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
             </main>
 
             <Toaster position="top-center" richColors />
-
-            <UnfoldFooter />
-
 
         </AuthProvider>
       </body>

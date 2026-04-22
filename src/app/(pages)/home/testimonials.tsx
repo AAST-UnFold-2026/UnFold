@@ -146,6 +146,12 @@ const testimonials: Testimonial[] = [
 
 // Advanced metrics display with animations
 const MetricsDisplay = ({ metrics }: { metrics: TestimonialMetrics }) => {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const metricsData = [
     {
       label: 'Satisfaction',
@@ -169,6 +175,12 @@ const MetricsDisplay = ({ metrics }: { metrics: TestimonialMetrics }) => {
       gradient: 'from-emerald-500 to-teal-500',
     },
   ];
+
+  if (!mounted) {
+    return (
+      <div className="grid grid-cols-3 gap-4 my-8 h-[100px]" />
+    );
+  }
 
   return (
     <div className="grid grid-cols-3 gap-4 my-8">
@@ -236,7 +248,15 @@ const generateStableParticles = () => {
 
 // Lightweight static background
 const StableBackground = () => {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const particles = useMemo(() => generateStableParticles(), []);
+
+  if (!mounted) return null;
 
   return (
     <>

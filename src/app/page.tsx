@@ -1,13 +1,13 @@
-import Hero from '@/app/_components/home/hero';
-import CompanyTicker from '@/app/_components/home/company-ticker';
-import StatsSection from '@/app/_components/home/stats-section';
-import UnifiedFeatureSection from '@/app/_components/home/unified-feature-section';
-import HowItWorks from '@/app/_components/home/how-it-works';
-import LatestTasks from '@/app/_components/home/latest-tasks';
-import BrowseSections from '@/app/_components/home/browse-sections';
-import Testimonial from '@/app/_components/home/testimonials';
+import Hero from '@/app/(pages)/home/hero';
+import CompanyTicker from '@/app/(pages)/home/company-ticker';
+import StatsSection from '@/app/(pages)/home/stats-section';
+import UnifiedFeatureSection from '@/app/(pages)/home/unified-feature-section';
+import HowItWorks from '@/app/(pages)/home/how-it-works';
+import LatestTasks from '@/app/(pages)/home/latest-tasks';
+import BrowseSections from '@/app/(pages)/home/browse-sections';
+import Testimonial from '@/app/(pages)/home/testimonials';
 
-import BottomCTA from '@/app/_components/home/bottom-cta';
+import BottomCTA from '@/app/(pages)/home/bottom-cta';
 
 export default function Home() {
   return (
