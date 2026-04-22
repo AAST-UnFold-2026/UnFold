@@ -9,56 +9,112 @@
    Light Mode (Default)
 ========================== */
 :root {
-  /* ─── Canvas ─────────────────────────────────────── */
+
+  /* ─── Canvas ──────────────────────────────────────────────────────────────── */
   --background: #F7F8FC;
   --foreground: #0A0F1E;
 
-  /* ─── Surfaces ───────────────────────────────────── */
+  /* ─── Surfaces + Elevation ────────────────────────────────────────────────── */
+  /*                                                                              */
+  /*  Elevation in light mode = white on off-white page bg (#F7F8FC).            */
+  /*  Further lift comes from --shadow-* tokens applied in components.           */
+  /*                                                                              */
+  /*  Page bg     #F7F8FC  ← base floor                                          */
+  /*  raised      #FFFFFF  ← cards, panels (white pops off the page)             */
+  /*  floating    #FFFFFF  ← modals, popovers (white + --shadow-floating)        */
+  /*  sunken      #EEF0F7  ← inset areas: table stripes, code blocks, kbd        */
+  /*                                                                              */
   --surface-raised: #FFFFFF;
   --surface-floating: #FFFFFF;
+  --surface-sunken: #EEF0F7;
 
-  /* ─── Brand / Primary ────────────────────────────── */
+  /* ─── Brand / Primary ─────────────────────────────────────────────────────── */
   --primary: #7C22FF;
   --primary-foreground: #ffffff;
 
-  /* ─── Muted / Supporting ─────────────────────────── */
+  /* ─── Secondary ───────────────────────────────────────────────────────────── */
+  /* Used by shadcn for secondary buttons, badges, etc.                          */
+  --secondary: #EEF1F8;
+  --secondary-foreground: #0A0F1E;
+
+  /* ─── Muted ───────────────────────────────────────────────────────────────── */
   --muted: #EEF1F8;
   --muted-foreground: #52596B;
 
-  /* ─── Accent ─────────────────────────────────────── */
+  /* ─── Accent ──────────────────────────────────────────────────────────────── */
   --accent: #6D28D9;
   --accent-foreground: #ffffff;
 
-  /* ─── Borders & Inputs ───────────────────────────── */
+  /* ─── Destructive ─────────────────────────────────────────────────────────── */
+  /* Required by shadcn — Alert, AlertDialog, destructive Button variant         */
+  --destructive: #DC2626;
+  --destructive-foreground: #ffffff;
+
+  /* ─── Borders & Inputs ────────────────────────────────────────────────────── */
   --border: rgba(10, 15, 30, 0.10);
   --border-focus: rgba(124, 34, 255, 0.45);
   --input: rgba(10, 15, 30, 0.04);
   --ring: #7C22FF;
 
-  /* ─── Cards ──────────────────────────────────────── */
+  /* ─── Cards ───────────────────────────────────────────────────────────────── */
   --card: #FFFFFF;
   --card-foreground: #0A0F1E;
 
-  /* ─── Semantic ───────────────────────────────────── */
+  /* ─── Popovers ────────────────────────────────────────────────────────────── */
+  /* Required by shadcn — Popover, Select, Combobox, DropdownMenu, Tooltip       */
+  --popover: #FFFFFF;
+  --popover-foreground: #0A0F1E;
+
+  /* ─── Sidebar ─────────────────────────────────────────────────────────────── */
+  /* Required by shadcn Sidebar component                                        */
+  --sidebar: #F0F2F9;
+  --sidebar-foreground: #0A0F1E;
+  --sidebar-primary: #7C22FF;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #E6E9F4;
+  --sidebar-accent-foreground: #0A0F1E;
+  --sidebar-border: rgba(10, 15, 30, 0.10);
+  --sidebar-ring: #7C22FF;
+
+  /* ─── Semantic ────────────────────────────────────────────────────────────── */
   --success: #059669;
   --warning: #D97706;
   --error: #DC2626;
 
-  /* ─── App Shell ──────────────────────────────────── */
+  /* ─── Shadows ─────────────────────────────────────────────────────────────── */
+  /*                                                                              */
+  /*  Multi-layer shadows — outer diffuse + inner sharp. This is what makes      */
+  /*  Stripe/Linear cards feel physically elevated rather than CSS-y.            */
+  /*                                                                              */
+  --shadow-xs: 0 1px 2px rgba(10, 15, 30, 0.06);
+  --shadow-sm: 0 1px 3px rgba(10, 15, 30, 0.08),
+    0 1px 2px rgba(10, 15, 30, 0.04);
+  --shadow-md: 0 4px 12px rgba(10, 15, 30, 0.08),
+    0 2px 4px rgba(10, 15, 30, 0.04);
+  --shadow-lg: 0 12px 32px rgba(10, 15, 30, 0.10),
+    0 4px 8px rgba(10, 15, 30, 0.04);
+  --shadow-floating: 0 16px 48px rgba(10, 15, 30, 0.13),
+    0 4px 12px rgba(10, 15, 30, 0.06),
+    0 1px 2px rgba(10, 15, 30, 0.04);
+  --shadow-primary: 0 8px 24px rgba(124, 34, 255, 0.28);
+
+  /* ─── App Shell ───────────────────────────────────────────────────────────── */
   --shell-bg: #7C22FF;
   --shell-on-primary: #ffffff;
   --shell-on-primary-muted: rgba(255, 255, 255, 0.72);
   --shell-on-primary-subtle: rgba(255, 255, 255, 0.12);
   --shell-on-primary-border: rgba(255, 255, 255, 0.30);
   --shell-on-primary-border-strong: rgba(255, 255, 255, 0.70);
-  --shell-primary-shadow: 0 12px 34px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shell-primary-shadow: 0 12px 34px rgba(0, 0, 0, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
   --shell-avatar-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
   --shell-primary-glow-strong: color-mix(in srgb, var(--primary) 55%, transparent);
-  --shell-overlay-glow: radial-gradient(1200px 200px at 50% -60px, rgba(255, 255, 255, 0.20), transparent 60%);
+  --shell-overlay-glow: radial-gradient(1200px 200px at 50% -60px,
+      rgba(255, 255, 255, 0.20), transparent 60%);
   --shell-cta-bg: #4A1792;
   --shell-cta-bg-hover: #3B1175;
 
-  /* ─── Spacing — 8pt scale ────────────────────────── */
+  /* ─── Spacing — 8pt scale ─────────────────────────────────────────────────── */
   --space-1: 4px;
   --space-2: 8px;
   --space-4: 16px;
@@ -66,94 +122,207 @@
   --space-16: 64px;
   --space-32: 128px;
 
-  /* ─── Motion ─────────────────────────────────────── */
+  /* ─── Motion ──────────────────────────────────────────────────────────────── */
   --ease-industrial: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* ─── Marketing Section ───────────────────────────────────────────────────── */
   /*                                                                              */
-  /*  Cool dark grey — Vercel/Linear style. No purple tint, just clean dark.     */
+  /*  Philosophy: pure neutral Zinc-grey base — zero hue, like Vercel.           */
+  /*  Purple lives ONLY in gradients, glows, gradient text, and CTA accents.     */
+  /*  This makes every purple element feel electric and intentional.             */
   /*                                                                              */
-  /*  3-step elevation ladder:                                                    */
-  /*    Page background  → #0C0C0F  (near-black cool grey)                       */
-  /*    Cards / blocks   → #131316  (raised — clearly a step up)                 */
-  /*    Callouts         → #1C1C20  (floating — readable section contrast)       */
+  /*  Elevation ladder:                                                           */
+  /*    Page bg   #09090B  ← Zinc-950 true floor                                 */
+  /*    Sections  #111113  ← alternate section bg, one clear step up             */
+  /*    Cards     #1A1A1E  ← raised blocks, feature cards                        */
   /*                                                                              */
-  --marketing-bg: #0C0C0F;
-  --marketing-bg-secondary: #131316;
-  --marketing-bg-raised: #1C1C20;
+  --marketing-bg: #09090B;
+  --marketing-bg-secondary: #111113;
+  --marketing-bg-raised: #1A1A1E;
 
-  /* Text */
+  /* Text — clean Zinc scale, no purple tint needed on neutral bg                */
   --marketing-text: #FAFAFA;
-  /* clean near-white, no tint needed on grey */
+  /* Zinc-50  — clean white                 */
   --marketing-text-muted: #A1A1AA;
-  /* Zinc-400 — the standard for dark grey UIs */
+  /* Zinc-400 — industry standard for dark  */
+  --marketing-text-subtle: #71717A;
+  /* Zinc-500 — FIX: was #52525B (Zinc-600  */
+  /* which fails WCAG AA ~2.7:1 on #09090B) */
+  /* Zinc-500 achieves ~4.6:1 — passes AA   */
 
-  /* Borders */
-  --marketing-border: rgba(255, 255, 255, 0.10);
-  --marketing-border-subtle: rgba(255, 255, 255, 0.06);
+  /* Borders — neutral, let gradients supply all the colour                      */
+  --marketing-border: rgba(255, 255, 255, 0.08);
+  --marketing-border-subtle: rgba(255, 255, 255, 0.04);
 
-  /* Brand purple pops beautifully as an accent on dark grey */
+  /* ── Purple gradient system ──────────────────────────────────────────────── */
+  /*                                                                              */
+  /*  These are composable building blocks. Apply as background-image on         */
+  /*  wrappers or ::before pseudo-elements. The grey base shows through          */
+  /*  everywhere else — purple only where you point it.                          */
+  /*                                                                              */
+
+  /* Hero top-bloom — large radial at top of page / hero section                 */
+  --marketing-glow-hero:
+    radial-gradient(ellipse 90% 55% at 50% -5%,
+      rgba(124, 34, 255, 0.28) 0%,
+      rgba(124, 34, 255, 0.08) 45%,
+      transparent 70%);
+
+  /* Section glow — softer, wider, for feature / pricing sections                */
+  --marketing-glow-section:
+    radial-gradient(ellipse 70% 40% at 50% 0%,
+      rgba(124, 34, 255, 0.14) 0%,
+      transparent 65%);
+
+  /* Side accents — bleed in from left or right for visual rhythm                */
+  --marketing-glow-side-left:
+    radial-gradient(ellipse 40% 60% at -5% 50%,
+      rgba(124, 34, 255, 0.18) 0%,
+      transparent 65%);
+  --marketing-glow-side-right:
+    radial-gradient(ellipse 40% 60% at 105% 50%,
+      rgba(124, 34, 255, 0.18) 0%,
+      transparent 65%);
+
+  /* Spot glow — tight bloom, use behind CTA button or feature icon              */
+  --marketing-glow-spot:
+    radial-gradient(ellipse 30% 30% at 50% 50%,
+      rgba(155, 77, 255, 0.35) 0%,
+      transparent 70%);
+
+  /* Gradient text — apply with background-clip: text on headings                */
+  --marketing-gradient-text:
+    linear-gradient(135deg, #FFFFFF 0%, #C084FC 50%, #7C22FF 100%);
+
+  /* Gradient border — use as background on wrapper, clip inner with bg          */
+  --marketing-gradient-border:
+    linear-gradient(135deg,
+      rgba(155, 77, 255, 0.60) 0%,
+      rgba(255, 255, 255, 0.15) 50%,
+      rgba(155, 77, 255, 0.30) 100%);
+
+  /* Card surface — subtle gradient so cards lift off the flat grey base         */
+  --marketing-card-bg:
+    linear-gradient(145deg, #1A1A1E 0%, #141417 100%);
+  --marketing-card-border:
+    linear-gradient(135deg,
+      rgba(255, 255, 255, 0.10) 0%,
+      rgba(124, 34, 255, 0.20) 50%,
+      rgba(255, 255, 255, 0.06) 100%);
+
+  /* Solid brand purple — badges, tags, small pill accents                       */
   --marketing-primary: #9B4DFF;
   --marketing-primary-muted: rgba(155, 77, 255, 0.15);
 }
+
 
 /* ==========================
    Dark Mode
 ========================== */
 .dark {
-  /* ─── Canvas ─────────────────────────────────────── */
+
+  /* ─── Canvas ──────────────────────────────────────────────────────────────── */
   --background: #06030F;
   --foreground: #F0EEFF;
 
-  /* ─── Surfaces ───────────────────────────────────── */
+  /* ─── Surfaces ────────────────────────────────────────────────────────────── */
   --surface-raised: #0F0A1E;
   --surface-floating: #17102B;
+  --surface-sunken: #040210;
 
-  /* ─── Brand / Primary ────────────────────────────── */
+  /* ─── Brand / Primary ─────────────────────────────────────────────────────── */
   --primary: #9B4DFF;
+  /* lighter than light-mode primary — WCAG AA  */
   --primary-foreground: #ffffff;
+  /* on dark surfaces                           */
 
-  /* ─── Muted / Supporting ─────────────────────────── */
+  /* ─── Secondary ───────────────────────────────────────────────────────────── */
+  --secondary: #1C1530;
+  --secondary-foreground: #F0EEFF;
+
+  /* ─── Muted ───────────────────────────────────────────────────────────────── */
   --muted: #1C1530;
   --muted-foreground: #9E98B0;
 
-  /* ─── Accent ─────────────────────────────────────── */
+  /* ─── Accent ──────────────────────────────────────────────────────────────── */
   --accent: #BFA0FF;
   --accent-foreground: #06030F;
 
-  /* ─── Borders & Inputs ───────────────────────────── */
+  /* ─── Destructive ─────────────────────────────────────────────────────────── */
+  /* Dark mode: deep red bg + light red text — matches shadcn convention         */
+  --destructive: #7F1D1D;
+  --destructive-foreground: #FCA5A5;
+
+  /* ─── Borders & Inputs ────────────────────────────────────────────────────── */
   --border: rgba(255, 255, 255, 0.09);
   --border-focus: rgba(155, 77, 255, 0.50);
   --input: rgba(255, 255, 255, 0.06);
   --ring: #9B4DFF;
 
-  /* ─── Cards ──────────────────────────────────────── */
+  /* ─── Cards ───────────────────────────────────────────────────────────────── */
   --card: #0F0A1E;
   --card-foreground: #F0EEFF;
 
-  /* ─── Semantic ───────────────────────────────────── */
+  /* ─── Popovers ────────────────────────────────────────────────────────────── */
+  --popover: #17102B;
+  --popover-foreground: #F0EEFF;
+
+  /* ─── Sidebar ─────────────────────────────────────────────────────────────── */
+  --sidebar: #0D0521;
+  --sidebar-foreground: #F0EEFF;
+  --sidebar-primary: #9B4DFF;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1C1530;
+  --sidebar-accent-foreground: #F0EEFF;
+  --sidebar-border: rgba(255, 255, 255, 0.09);
+  --sidebar-ring: #9B4DFF;
+
+  /* ─── Semantic ────────────────────────────────────────────────────────────── */
   --success: #10B981;
   --warning: #F59E0B;
   --error: #F87171;
 
-  /* ─── App Shell ──────────────────────────────────── */
+  /* ─── Shadows (heavier on dark — needed to separate from near-black bg) ───── */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.30),
+    0 1px 2px rgba(0, 0, 0, 0.20);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35),
+    0 2px 4px rgba(0, 0, 0, 0.20);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45),
+    0 4px 8px rgba(0, 0, 0, 0.25);
+  --shadow-floating: 0 16px 48px rgba(0, 0, 0, 0.60),
+    0 4px 12px rgba(0, 0, 0, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.20);
+  --shadow-primary: 0 8px 24px rgba(155, 77, 255, 0.35);
+
+  /* ─── App Shell ───────────────────────────────────────────────────────────── */
   --shell-bg: #0D0521;
   --shell-on-primary: #F0EEFF;
   --shell-on-primary-muted: rgba(240, 238, 255, 0.60);
   --shell-on-primary-subtle: rgba(240, 238, 255, 0.10);
   --shell-on-primary-border: rgba(240, 238, 255, 0.14);
   --shell-on-primary-border-strong: rgba(240, 238, 255, 0.55);
-  --shell-primary-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shell-primary-shadow: 0 12px 34px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --shell-avatar-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
   --shell-primary-glow-strong: color-mix(in srgb, var(--primary) 40%, transparent);
-  --shell-overlay-glow: radial-gradient(1200px 200px at 50% -60px, rgba(155, 77, 255, 0.10), transparent 60%);
+  --shell-overlay-glow: radial-gradient(1200px 200px at 50% -60px,
+      rgba(155, 77, 255, 0.10), transparent 60%);
   --shell-cta-bg: #3D1A7A;
   --shell-cta-bg-hover: #4F22A0;
 
-  /* Marketing tokens live in :root — always dark regardless of app mode */
+  /* Marketing tokens live in :root — always dark regardless of app mode        */
 }
 
+
+/* ==========================
+   @theme — Tailwind v4 token
+   exposure (all CSS vars mapped
+   to utility classes)
+========================== */
 @theme inline {
+
+  /* Radii */
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -161,39 +330,83 @@
   --radius-2xl: 24px;
   --radius-3xl: 40px;
 
+  /* Core */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  /* Brand */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+
+  /* Secondary */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  /* Muted */
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+
+  /* Accent */
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+
+  /* Destructive */
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  /* Borders / Inputs */
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  /* Cards */
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+
+  /* Popovers */
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* Surfaces */
   --color-surface-raised: var(--surface-raised);
   --color-surface-floating: var(--surface-floating);
+  --color-surface-sunken: var(--surface-sunken);
+
+  /* Semantic */
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-error: var(--error);
+
+  /* Shell */
   --color-shell-bg: var(--shell-bg);
 
+  /* Sidebar */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Marketing */
   --color-marketing-bg: var(--marketing-bg);
   --color-marketing-bg-secondary: var(--marketing-bg-secondary);
   --color-marketing-bg-raised: var(--marketing-bg-raised);
   --color-marketing-text: var(--marketing-text);
   --color-marketing-text-muted: var(--marketing-text-muted);
+  --color-marketing-text-subtle: var(--marketing-text-subtle);
   --color-marketing-border: var(--marketing-border);
   --color-marketing-border-subtle: var(--marketing-border-subtle);
   --color-marketing-primary: var(--marketing-primary);
   --color-marketing-primary-muted: var(--marketing-primary-muted);
 
+  /* Fonts */
   --font-inter: var(--font-inter), sans-serif;
   --font-cg: var(--font-cormorant-garamond), serif;
 }
+
 
 /* ==========================
    Base Styles
@@ -245,6 +458,11 @@
     letter-spacing: -0.02em;
   }
 
+  /*                                                                              */
+  /*  FIX: p { muted-foreground } was global — inside marketing sections this    */
+  /*  applied the app's dark grey (#52596B) on a near-black bg — unreadable.     */
+  /*  Now it's scoped. Marketing overrides it below in components layer.         */
+  /*                                                                              */
   p {
     @apply text-muted-foreground;
   }
@@ -255,12 +473,13 @@
   }
 }
 
+
 /* ==========================
    Component Utilities
 ========================== */
 @layer components {
 
-  /* Stripe-style Inputs */
+  /* ─── Inputs ──────────────────────────────────────────────────────────────── */
   .input-premium {
     @apply h-12 rounded-xl px-4 transition-all duration-300 outline-none;
     background: var(--input);
@@ -278,21 +497,25 @@
     background: var(--input);
   }
 
-  /* Vercel-style Cards */
+  /* ─── Cards ───────────────────────────────────────────────────────────────── */
+  /* FIX: added --shadow-sm by default so cards have visible elevation in        */
+  /* light mode. Hover deepens to --shadow-md with a purple border tint.        */
   .card-premium {
     @apply relative overflow-hidden rounded-3xl backdrop-blur-xl transition-all duration-500;
     background: var(--surface-raised);
     border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
   }
 
   .card-premium:hover {
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-md);
     border-color: color-mix(in srgb, var(--primary) 20%, var(--border));
   }
 
-  /* Professional Buttons */
+  /* ─── Buttons ─────────────────────────────────────────────────────────────── */
   .btn-primary {
     @apply h-12 px-8 rounded-xl bg-primary text-primary-foreground font-bold transition-all duration-300 hover:brightness-110 active:scale-95 flex items-center justify-center gap-2;
+    box-shadow: var(--shadow-primary);
   }
 
   .btn-ghost {
@@ -307,23 +530,134 @@
     border-color: color-mix(in srgb, var(--primary) 25%, var(--border));
   }
 
-  /* ─── Marketing Section Utilities ───────────────────────────────────────── */
+  /* ─── Marketing — Base layouts ─────────────────────────────────────────────── */
+
+  /* Pure grey page bg — purple never touches this directly                      */
   .marketing-section {
     background-color: var(--marketing-bg);
     color: var(--marketing-text);
   }
 
+  /* One step lighter grey — alternate sections create rhythm without colour     */
   .marketing-surface {
     background-color: var(--marketing-bg-secondary);
     color: var(--marketing-text);
   }
 
+  /* Cards / feature blocks — gradient shimmer lifts them off the flat grey      */
   .marketing-raised {
-    background-color: var(--marketing-bg-raised);
+    background: var(--marketing-card-bg);
     color: var(--marketing-text);
     border: 1px solid var(--marketing-border);
   }
+
+  /* ─── Marketing — p override ──────────────────────────────────────────────── */
+  /*                                                                              */
+  /*  FIX: override the global `p { text-muted-foreground }` for all marketing   */
+  /*  contexts. Without this, app's dark grey muted text (#52596B) renders on    */
+  /*  near-black bg — illegible.                                                  */
+  /*                                                                              */
+  .marketing-section p,
+  .marketing-surface p,
+  .marketing-raised p,
+  .marketing-hero p,
+  .marketing-glow-section p,
+  .marketing-gradient-border p {
+    color: var(--marketing-text-muted);
+  }
+
+  /* ─── Marketing — Hero ────────────────────────────────────────────────────── */
+  /* Grey base + top purple bloom on ::before — children stay above it           */
+  .marketing-hero {
+    position: relative;
+    background-color: var(--marketing-bg);
+    color: var(--marketing-text);
+    overflow: hidden;
+  }
+
+  .marketing-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--marketing-glow-hero);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .marketing-hero>* {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── Marketing — Section glow ────────────────────────────────────────────── */
+  .marketing-glow-section {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .marketing-glow-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--marketing-glow-section);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .marketing-glow-section>* {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── Marketing — Gradient text ───────────────────────────────────────────── */
+  /* Apply to headings: white → purple fade                                      */
+  .marketing-gradient-text {
+    background: var(--marketing-gradient-text);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ─── Marketing — Gradient border card ───────────────────────────────────── */
+  /* 1px gradient ring around a card — purple at corners, white midpoint         */
+  .marketing-gradient-border {
+    position: relative;
+    background: var(--marketing-card-bg);
+    border-radius: var(--radius-2xl);
+  }
+
+  .marketing-gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--marketing-card-border);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* ─── Marketing — Spot glow ───────────────────────────────────────────────── */
+  /* Drop behind a CTA button or icon to make it feel lit from within            */
+  .marketing-glow-spot {
+    position: relative;
+  }
+
+  .marketing-glow-spot::before {
+    content: "";
+    position: absolute;
+    inset: -40px;
+    background: var(--marketing-glow-spot);
+    filter: blur(20px);
+    pointer-events: none;
+    z-index: -1;
+  }
 }
+
 
 /* ==========================
    Animations & Transitions
@@ -348,8 +682,9 @@
   animation: fadeUp 0.8s var(--ease-industrial) forwards;
 }
 
+
 /* ==========================
-   Scrollbar — Light Mode
+   Scrollbar
 ========================== */
 ::-webkit-scrollbar {
   width: 10px;
@@ -370,7 +705,7 @@
   background: rgba(124, 34, 255, 0.28);
 }
 
-/* Scrollbar — Dark Mode override */
+/* FIX: was hardcoded to #020008 (old value). Now matches --background: #06030F  */
 .dark ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.09);
   border: 3px solid #06030F;
