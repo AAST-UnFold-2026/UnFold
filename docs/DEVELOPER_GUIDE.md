@@ -13,10 +13,10 @@ UnFold is a **talent marketplace** that connects students with companies via tas
 | Framework | **Next.js 16** (App Router) | Server Components + Server Actions collapse the BFF layer; ISR gives free caching for public pages |
 | Language | **TypeScript 5** | Two-sided platform requires strict interfaces between student/company data shapes |
 | Styling | **Tailwind CSS 4 + Shadcn/UI** | Utility-first keeps component-level styles collocated; Shadcn gives accessible primitives without a full component library lock-in |
-| Animation | **Framer Motion + GSAP** | Framer Motion handles declarative scroll/mount animations; GSAP reserved for complex timeline sequences |
+| Animation | **Framer Motion + GSAP** | Framer Motion handles declarative scroll/mount and hover micro-interactions; GSAP + ScrollTrigger is used for complex, scroll-pinned timelines and 3D choreography. |
 | Forms | **React Hook Form + Zod** | RHF avoids re-renders on every keystroke; Zod schemas are shared between client validation and (eventually) server-side API validation |
 | Auth | **NextAuth v4 (JWT strategy)** | Backend already owns the JWT; NextAuth wraps it so `useSession()` works universally without rebuilding session infra |
-| 3D | **Three.js / @react-three/fiber** | Hero section uses 3D particle canvas for visual differentiation — isolated to one component so the dependency doesn't bleed |
+| 3D | **Three.js / GSAP 3D** | Hero section uses a particle canvas (Three.js) + GSAP for perspective transforms and depth-layered parallax. |
 | PDF | **html2canvas + jsPDF** | Student ATS resume must export client-side without a server roundtrip |
 
 **Design tokens** live in `src/app/globals.css` as CSS custom properties (`--primary`, `--background`, etc.). Tailwind consumes them, keeping the visual language consistent across the UI. Light app mode keeps `--primary: #842DFF`; dark app mode now overrides the primary token to `#C39DFF` for Stripe/Vercel-style consistency across app-shell surfaces.
@@ -32,8 +32,18 @@ src/
 │   ├── (marketing)/       # Public marketing route group (always dark, HyperSaaS)
 │   │   ├── layout.tsx     # Marketing Navbar + Footer + CustomCursor
 │   │   ├── page.tsx       # Landing page (URL: /)
-│   │   ├── _components/   # Marketing-specific components (navbar, footer, cursor, buttons)
-│   │   ├── home/          # Landing page sections (hero, stats, CTA, etc.)
+│   │   ├── _components/   # Marketing-specific components (navbar, footer, cursor, magnetic-button)
+│   │   ├── home/          # Landing page sections:
+│   │   │   ├── _lib/              # Marketing-specific libraries (gsap-init.ts)
+│   │   │   ├── hero.tsx               # Cinematic hero (GSAP scrub exit + 3D reveal)
+│   │   │   ├── company-ticker.tsx     # Staggered entry + dual-track CSS marquee
+│   │   │   ├── github-cv-section.tsx  # GSAP scrub timeline + 3D card choreography
+│   │   │   ├── gamification-section.tsx # GSAP stagger cascade + XP orb particles
+│   │   │   ├── how-it-works.tsx       # GSAP pinned 3-step sequence
+│   │   │   ├── stats-counter.tsx      # GSAP-linked counting + 3D cards
+│   │   │   ├── testimonials.tsx       # 3D transition deck + word-by-word reveal
+│   │   │   ├── bottom-cta.tsx         # GSAP scrub entrance + ripple pulse
+│   │   │   └── _components/           # Section sub-components (particle-canvas)
 │   │   ├── about/         # URL: /about
 │   │   └── contact/       # URL: /contact
 │   ├── (auth)/            # Auth route group (minimal, brand-consistent with marketing)
@@ -77,7 +87,10 @@ Next.js App Router owns all routing. Three **route groups** create layout bounda
 - Auth components used only in `(auth)/` → move to `(auth)/_components/`
 - Truly shared across multiple route groups → stay in `components/common/`
 
-The **`home/`** directory is a collection of landing page *sections* (hero, stats, testimonials, etc.), not a route itself. Each section is a self-contained client component so animations are isolated.
+The **`home/`** directory is a collection of landing page *sections* (hero, github-cv, gamification, how-it-works, etc.), not a route itself. Each section is a self-contained client component so animations are isolated. The page flow is curated for narrative impact:
+1. Hero → 2. Trust logos → 3. GitHub→CV (differentiator) → 4. Badges/XP (differentiator) → 5. How It Works → 6. Stats → 7. Testimonials → 8. CTA.
+
+**Key architectural note:** The two core differentiator sections (`github-cv-section.tsx` and `gamification-section.tsx`) replaced the previous `why-unfold.tsx` and `unified-feature-section/` which were generic feature grids. The current structure spotlights the product's actual winning features instead of listing generic benefits.
 
 **API routes** (`app/api/`) are minimal:
 - `/api/auth/[...nextauth]` — NextAuth catch-all; do not touch without understanding the JWT callback chain in `lib/auth.ts`.
@@ -266,7 +279,11 @@ Role is stored in the NextAuth JWT and session. The `ProtectedRoute` component i
 
 3. **`(auth)/` layout excludes navbar intentionally.** Do not add the navbar to the auth layout — auth pages are designed as full-screen focused flows.
 
-4. **`home/` sections are client components with no data fetching.** All landing page data is currently static/hardcoded in component files. When real data is needed, convert to Server Components and fetch in the parent `page.tsx`.
+4. **Landing page sections use a hybrid Framer Motion + GSAP model.** 
+   - **GSAP ScrollTrigger:** Manages scroll-driven choreography (scrub, pin, section entry staggers). Shared utilities live in `home/_lib/gsap-init.ts`.
+   - **Framer Motion:** Handles interactive hover effects (like card tilting/glow) and AnimatePresence transitions.
+   - **3D Depth:** Managed via `globals.css` utilities (`.perspective-hero`, `.preserve-3d`) and `rotateX/Y` transforms.
+   - All landing page data is currently static in component files. When real data is needed, convert to Server Components.
 
 5. **Backend base URL:** `process.env.NEXT_PUBLIC_BASE_URL` defaults to `http://localhost:5001/api`. Remote image patterns in `next.config.ts` whitelist `localhost:5000` — there may be a port inconsistency to reconcile when deploying.
 

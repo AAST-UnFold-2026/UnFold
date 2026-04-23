@@ -164,6 +164,116 @@ Validation snapshot:
 ---
 
 ## Timeline
+---
+
+### 2026-04-23 — Cinematic Landing Page: Artistic Synthesis (v10.1)
+
+**Successfully merged the "Digital Masterpiece" aesthetic of v10.0 with the highly-stable and preferred functional layouts of v9.0.**
+
+**Key Updates:**
+- **Restored GitHub Synthesis**: Brought back the side-by-side card choreography and "Synthesize" beam from v9.0, as it provides superior narrative clarity for the core product value.
+- **Restored Testimonial Marquee**: Brought back the dual-track CSS infinite marquee for better information density and visual interest.
+- **Aesthetic Preservation**: Maintained the Three.js Shader Singularity, character-level 3D reveals, and noise grain overlay from the "Awwwards" grade refactor.
+- **Comprehensive Review**: Conducted a full page audit; identified chromatic aberration and scroll-linked perspective as future polish opportunities.
+
+---
+
+### 2026-04-23 — Cinematic Landing Page: Pixel-Perfect Finality (v9.0)
+
+**Successfully delivered the production-hardened version of the UnFold Cinematic Landing.** This version prioritizes stability, performance, and accessibility while maintaining a high-end HyperSaaS aesthetic.
+
+**Key Architectural Shifts:**
+- **Natural Scroll Narrative**: Moved away from complex GSAP pinning/locking which caused "dead scroll" artifacts on mobile and erratic scrollbar behavior. The page now uses a fluid, standard document flow with scroll-triggered entrance animations.
+- **Infinite CSS Marquees**: Replaced JS-driven carousels with highly performant, dual-track CSS infinite marquees for Testimonials and Trusted Partners.
+- **Root-Cause Layout Fixes**: 
+  - Hardcoded 64px navbar offset in the Hero section.
+  - Explicit background persistence (`#07070A`) on every section to prevent black voids.
+  - Monumental typographic stats grid (zero animation jitter).
+- **Legacy Preservation**: The original experimental GSAP-pinned implementation has been preserved at `src/app/(marketing)/home/legacy/`. Use this only for reference regarding complex scroll-locking patterns.
+- **Custom Cursor 2.0**: Hardened the custom cursor with `mix-blend-mode: difference` and a high z-index (`99999`) to ensure visibility across all cinematic sections and overlays.
+
+---
+
+### 2026-04-23 — Cinematic Landing Page: GSAP & 3D ScrollTrigger Overhaul
+
+**Transitioned the entire marketing landing page from Framer Motion-only to a high-fidelity GSAP + 3D architecture.** This pass focused on "Award-Winning" cinematic motion and deep scroll-linked choreography.
+
+**What was updated:**
+- **GSAP ScrollTrigger Architecture:** Replaced `whileInView` triggers with GSAP timelines for all major sections. This allows for complex, scrub-linked "movie-like" transitions that respond directly to scroll velocity.
+- **3D Perspective Integration:** Injected `perspective` and `preserve-3d` utilities globally. Every section now features Z-axis depth (e.g., cards flying in from "behind" the camera or rotating in 3D space).
+- **Hero "Dissolve" Exit:** Implemented a GSAP scrub on the Hero section that scales, blurs, and pushes content back in Z-space as the user scrolls away, creating a "lens pull" effect.
+- **How It Works "Scroll Pinning":** Converted the auto-play carousel into a **pinned scroll experience**. The section now locks to the viewport while the user scrolls through the 3 steps, with 3D dashboard mockups rotating to face the user as they become active.
+- **Character-Level Text Reveals:** headlines across all sections now use a custom `splitText` utility to stagger characters/words with 3D rotations (`rotateX`), making text feel like it's "unfolding" into view.
+- **GitHub → CV Card Choreography:** Rebuilt the core differentiator with a GSAP timeline that coordinates the GitHub card entrance, beam illumination, and CV card generation in one seamless scroll sequence.
+- **Ambient 3D FX:** Added rising XP orb particles in Gamification, floating wireframe shapes in Hero, and scroll-linked track parallax in Company Ticker.
+- **Performance & Polish:** Optimized all GSAP animations for 60fps; verified zero regressions in `next.config.ts` or `globals.css` variable contracts.
+
+**Validation:**
+- `npx tsc --noEmit` passed.
+- Visual QA confirmed pinning and scrub behavior on Desktop.
+- All auth-aware CTAs and mobile responsiveness preserved.
+
+---
+
+### 2026-04-23 — Cinematic Marketing Page Overhaul: Core Differentiator Spotlights
+
+**Strategic restructure** of the marketing landing page to spotlight UnFold's two core winning features and eliminate content fatigue.
+
+**What changed:**
+
+- **Deleted `why-unfold.tsx` and `unified-feature-section/`** — These were generic feature grids that made people go "I'll read this later" (they won't). Their content was redundant with each other.
+
+- **NEW `github-cv-section.tsx`** — Dedicated cinematic section for the GitHub→ATS CV pipeline. Features two side-by-side animated cards:
+  - Left: GitHub profile mockup with repos, language indicators, star counts, and a full contribution heatmap (animated cell-by-cell)
+  - Right: Generated ATS CV card with auto-extracted skills, imported projects, and a 94% ATS compatibility score bar
+  - Center: Animated connecting beam with a light sweep and "Auto" badge
+  - Bottom: Proof-point pills (auto-extracts tech stack, parses READMEs, ATS keyword optimization, professional formatting)
+
+- **NEW `gamification-section.tsx`** — Dedicated cinematic section for the badge/XP system. Features:
+  - 6-card badge grid (Common → Rare → Epic → Legendary) with mouse-reactive radial glow, rarity labels, and hover shine sweeps
+  - XP Progress Preview card showing level, animated XP bar with glowing endpoint, and recent achievement feed
+  - Parallax depth between the badge grid and XP card columns
+
+- **Rebuilt `hero.tsx`** — Full cinematic overhaul:
+  - 3D perspective text reveal (rotateX -80° → 0° with overflow clip)
+  - AuroraBackground component with mouse-reactive radial gradients (useMotionTemplate)
+  - SparkleField canvas (twinkling stars with 15% violet accents)
+  - Scroll-driven parallax dissolve (scale, blur, opacity, Y offset all transform with scrollY)
+  - Shimmer gradient on "unfolded." text with 200% background-size animation
+
+- **Rebuilt `how-it-works.tsx`** — 3-step process with animated dashboard mockups:
+  - Each step renders a different wireframe UI inside a "browser window" mockup
+  - Auto-play with SVG progress ring indicator per step (pathLength 0→1 over 7s)
+  - 3D perspective hover on the mockup container
+  - Parallax depth between text column and mockup column
+
+- **Rebuilt `testimonials.tsx`** — Cleaned up from 737 lines of visual clutter to a focused 2-column layout:
+  - Full-height image cards with gradient overlays, rating stars, and verified badges
+  - Spring-animated slide transitions with blur filter
+  - Auto-play carousel with expanding dot indicator (layoutId)
+
+- **Rebuilt `bottom-cta.tsx`** — Scroll-driven "grow into view" entrance:
+  - Scale 0.92→1, opacity 0→1, Y 80→0 as user scrolls into view
+  - Mouse-reactive gradient orb background
+  - Dot-grid pattern overlay
+
+- **Rebuilt `stats-counter.tsx`** — Minimal breathing section:
+  - Animated counters with locale formatting
+  - Vertical separators between columns
+  - Ambient dual-color glow backdrop
+
+- **Rebuilt `company-ticker.tsx`** — Refined dual-track logo marquee:
+  - Opposite-direction scrolling tracks
+  - Hover-to-pause with cubic-bezier color bloom
+  - Edge mask gradients
+
+**New page flow:** Hero → Trust logos → GitHub→CV → Badges/XP → How It Works → Stats → Testimonials → CTA
+
+**Design rationale:** Fewer sections = every section gets read. The two core differentiators (GitHub→CV and Gamification) now get cinematic spotlight treatment instead of being buried in generic feature card grids.
+
+**Motion patterns established:** 3D tilt cards, mouse-reactive radial glow (useMotionTemplate), parallax depth layers, animated wireframe mockups, connecting beam, shine sweep on hover, SVG progress ring auto-play.
+
+**Validation:** `npx tsc --noEmit` passes with zero errors.
 
 ### 2026-04-23 — HyperSaaS Events Calendar UI Upgrade
 Refactored `EventsCalendar.tsx` to align strictly with the Vercel/Linear enterprise visual standard.
