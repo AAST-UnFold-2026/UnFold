@@ -1,9 +1,20 @@
 import { getTokenCookie } from "@/lib/cookie-token";
 
 const API_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5001/api";
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001";
 
 function getUrl(path: string) {
   return `${API_URL.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
+}
+
+/** Resolves a potentially-relative avatar URL from the backend to a full URL */
+export function resolveAvatarUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("blob:")) {
+    return url;
+  }
+  // Relative path like /uploads/avatars/xyz.png — prepend backend origin
+  return `${BACKEND_URL.replace(/\/+$/, "")}${url.startsWith("/") ? url : "/" + url}`;
 }
 
 function getToken(): string | null {
@@ -72,7 +83,8 @@ export async function uploadAvatar(file: File) {
   
   const data = await res.json();
   console.log('Upload response:', data);
-  return data as Promise<{ avatarUrl: string }>;
+  // Resolve the avatar URL to an absolute URL for the frontend
+  return { avatarUrl: resolveAvatarUrl(data.avatarUrl) ?? data.avatarUrl } as { avatarUrl: string };
 }
 
 export async function deleteAvatar() {

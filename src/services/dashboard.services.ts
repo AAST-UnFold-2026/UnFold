@@ -1,4 +1,5 @@
 import { getTokenCookie } from "@/lib/cookie-token";
+import { resolveAvatarUrl } from "@/services/profile.services";
 
 const API_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5001/api";
 
@@ -91,7 +92,10 @@ export async function getDashboardData(): Promise<DashboardData> {
     ]);
 
   return {
-    profile: profileRes,
+    profile: {
+      ...profileRes,
+      avatarUrl: resolveAvatarUrl(profileRes.avatarUrl),
+    },
     rank: rankRes,
     projects: projectsRes.projects ?? [],
     skills: skillsRes.skills ?? [],

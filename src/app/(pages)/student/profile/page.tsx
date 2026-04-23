@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import {
@@ -49,7 +50,10 @@ import {
   getLanguages as apiGetLanguages, updateLanguages as apiUpdateLanguages,
   getMilitary as apiGetMilitary, updateMilitary as apiUpdateMilitary,
   getRank as apiGetRank, incrementRank as apiIncrementRank, resetRank as apiResetRank,
+  resolveAvatarUrl,
 } from "@/services/profile.services";
+import Cropper from 'react-easy-crop';
+import getCroppedImg from '@/lib/cropImage';
 
 const graduatePerson = "/assets/graduatePerson.jpg";
 
@@ -294,6 +298,13 @@ export default function ProfilePage() {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
+  /* ── Cropper State ── */
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [imageToCrop, setImageToCrop] = useState<string | null>(null);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+
   /* ── Card-level editable state ── */
   const [skills, setSkills] = useState(defaultSkills);
   const [draftSkills, setDraftSkills] = useState(defaultSkills);
@@ -369,7 +380,7 @@ export default function ProfilePage() {
           console.log('📍 Contact state after load:', contact);
           setEditableContact(contact);
           setDraftContact(contact);
-          if (p.avatarUrl) setAvatarUrl(p.avatarUrl);
+          if (p.avatarUrl) setAvatarUrl(resolveAvatarUrl(p.avatarUrl));
         } else if (profileRes.status === "rejected") {
           console.error('❌ Failed to load profile:', profileRes.reason);
         }
@@ -502,21 +513,49 @@ export default function ProfilePage() {
       return;
     }
 
-    // Show optimistic preview
-    const previewUrl = URL.createObjectURL(file);
-    setAvatarUrl(previewUrl);
+    // Read the file and open the cropper modal
+    const reader = new FileReader();
+    reader.addEventListener("load", () => {
+      setImageToCrop(reader.result?.toString() || null);
+      setCropModalOpen(true);
+    });
+    reader.readAsDataURL(file);
     
-    // Upload to backend
-    console.log('📤 Uploading avatar:', file.name, file.type, file.size);
-    apiUploadAvatar(file)
-      .then((res) => {
-        console.log('✅ Avatar uploaded successfully:', res);
-        if (res.avatarUrl) setAvatarUrl(res.avatarUrl);
-      })
-      .catch((err) => {
-        console.error('❌ Avatar upload failed:', err);
-        alert(`Upload failed: ${err.message}`);
-      });
+    // Clear the input value so the same file can be selected again
+    if (avatarInputRef.current) {
+      avatarInputRef.current.value = "";
+    }
+  }
+
+  const onCropComplete = useCallback((croppedArea: any, croppedAreaPixels: any) => {
+    setCroppedAreaPixels(croppedAreaPixels);
+  }, []);
+
+  async function handleCropAccept() {
+    if (!imageToCrop || !croppedAreaPixels) {
+      alert("Please wait for the image to load or try moving the crop area.");
+      return;
+    }
+    
+    try {
+      const croppedImageFile = await getCroppedImg(imageToCrop, croppedAreaPixels);
+      if (!croppedImageFile) throw new Error("Failed to crop image");
+
+      // Show optimistic preview
+      const previewUrl = URL.createObjectURL(croppedImageFile);
+      setAvatarUrl(previewUrl);
+      setCropModalOpen(false);
+
+      // Upload to backend
+      console.log('📤 Uploading avatar:', croppedImageFile.name, croppedImageFile.type, croppedImageFile.size);
+      const res = await apiUploadAvatar(croppedImageFile);
+      console.log('✅ Avatar uploaded successfully:', res);
+      if (res.avatarUrl) setAvatarUrl(res.avatarUrl);
+      
+    } catch (err: any) {
+      console.error('❌ Avatar upload failed:', err);
+      alert(`Upload failed: ${err.message}`);
+    }
   }
 
   /* Skills helpers */
@@ -698,6 +737,101 @@ export default function ProfilePage() {
 
   return (
     <ProtectedRoute requiredRoles={["student"]}>
+      <AnimatePresence>
+        {cropModalOpen && imageToCrop && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[9999] flex items-start justify-center bg-slate-900/40 backdrop-blur-md p-4 pt-20"
+          >
+            <motion.div 
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              className="relative w-full max-w-lg overflow-hidden rounded-[32px] bg-white/95 shadow-[0_32px_128px_rgba(76,29,149,0.25)] border border-white/50 backdrop-blur-xl flex flex-col max-h-[90vh]"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-violet-100/50 bg-linear-to-r from-violet-50/80 to-fuchsia-50/80 px-8 py-5">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/80 shadow-sm">
+                    <Camera className="h-5 w-5 text-violet-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-800 leading-none">Perfect your profile</h3>
+                    <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-violet-500/80">Crop & Position</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setCropModalOpen(false)}
+                  className="rounded-full p-2.5 text-slate-400 hover:bg-white hover:text-slate-600 transition-all hover:rotate-90 duration-300"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              
+              {/* Cropper Container */}
+              <div className="relative w-full h-[380px] bg-slate-950">
+                <Cropper
+                  image={imageToCrop}
+                  crop={crop}
+                  zoom={zoom}
+                  aspect={1}
+                  cropShape="round"
+                  showGrid={false}
+                  onCropChange={setCrop}
+                  onCropComplete={onCropComplete}
+                  onZoomChange={setZoom}
+                />
+                <div className="absolute inset-x-0 bottom-4 flex justify-center pointer-events-none">
+                  <div className="px-4 py-1.5 rounded-full bg-black/40 backdrop-blur-md text-[10px] font-bold text-white/90 uppercase tracking-[0.2em] border border-white/10">
+                    Drag to Reposition
+                  </div>
+                </div>
+              </div>
+
+              {/* Controls & Actions */}
+              <div className="p-8 bg-white/50">
+                <div className="flex flex-col gap-6">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Zoom Level</span>
+                      <span className="text-xs font-bold text-violet-600 bg-violet-50 px-2 py-0.5 rounded-md">{Math.round(zoom * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      value={zoom}
+                      min={1}
+                      max={3}
+                      step={0.1}
+                      aria-labelledby="Zoom"
+                      onChange={(e) => setZoom(Number(e.target.value))}
+                      className="w-full h-1.5 bg-violet-100 rounded-lg appearance-none cursor-pointer accent-violet-600 transition-all hover:accent-fuchsia-500"
+                    />
+                  </div>
+                  
+                  <div className="flex gap-4">
+                    <button
+                      onClick={() => setCropModalOpen(false)}
+                      className="flex-1 rounded-2xl border border-slate-200 bg-white py-3.5 text-sm font-bold text-slate-500 transition-all hover:bg-slate-50 hover:text-slate-700 active:scale-95"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleCropAccept}
+                      className="flex-[2] relative group overflow-hidden rounded-2xl bg-linear-to-r from-violet-600 to-fuchsia-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition-all hover:shadow-xl hover:shadow-violet-500/40 active:scale-95"
+                    >
+                      <span className="relative z-10">Set Profile Picture</span>
+                      <div className="absolute inset-0 bg-linear-to-r from-fuchsia-600 to-violet-600 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div className="min-h-screen bg-background text-foreground -mt-20">
         {/* ── Cover banner ── */}
         <div className="relative h-85 w-full overflow-hidden sm:h-95 lg:h-105 pt-20">
@@ -741,7 +875,12 @@ export default function ProfilePage() {
                   <div className="absolute -inset-3 rounded-full opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ background: "radial-gradient(circle, rgba(139,92,246,0.15), transparent 70%)", animation: "profileRingPulse 2s infinite" }} />
                   <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-white shadow-[0_8px_40px_rgba(76,29,149,0.15)] transition-shadow duration-500 group-hover:shadow-[0_12px_50px_rgba(76,29,149,0.25)]">
                     {avatarUrl ? (
-                      <Image src={avatarUrl} alt={fullName} fill className="object-cover" sizes="140px" loading="eager" unoptimized />
+                      <img
+                        src={avatarUrl}
+                        alt={fullName}
+                        className="h-full w-full object-cover"
+                        crossOrigin="anonymous"
+                      />
                     ) : (
                       <Image
                         src={graduatePerson}
@@ -856,7 +995,7 @@ export default function ProfilePage() {
                         {/* ── Magnet ATS button ── */}
                         <MagnetButton
                           className="group relative inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-2xl border border-violet-400/30 bg-linear-to-r from-violet-600 via-purple-primary to-purple-dark px-7 py-3.5 text-sm font-bold text-white"
-                          onClick={() => router.push("/profile/ats")}
+                          onClick={() => router.push("/student/profile/ats")}
                         >
                           {/* Electric sweep */}
                           <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
@@ -892,7 +1031,7 @@ export default function ProfilePage() {
 
                       <MagnetButton
                         className="group relative inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-2xl border border-violet-400/30 bg-linear-to-r from-violet-600 via-purple-primary to-purple-dark px-7 py-3.5 text-sm font-bold text-white"
-                        onClick={() => router.push("/profile/ats")}
+                        onClick={() => router.push("/student/profile/ats")}
                       >
                         {/* Electric sweep */}
                         <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
@@ -920,7 +1059,7 @@ export default function ProfilePage() {
                 {isEditing ? (
                   <div className="space-y-3 bg-linear-to-b from-white/50 to-violet-50/30 p-6">
                     {/* Location */}
-                    <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.1s" }}>
+                    <label className="flex flex-col gap-2 " style={{ animationDelay: "0.1s" }}>
                       <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Location</span>
                       <div className="flex items-center gap-3 rounded-lg border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-4 py-3 transition-all duration-300 focus-within:border-purple-primary focus-within:shadow-lg focus-within:shadow-violet-200/40 focus-within:scale-[1.02]">
                         <MapPin className="h-5 w-5 text-violet-500 shrink-0" />
@@ -935,7 +1074,7 @@ export default function ProfilePage() {
                     </label>
 
                     {/* Phone */}
-                    <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.15s" }}>
+                    <label className="flex flex-col gap-2 " style={{ animationDelay: "0.15s" }}>
                       <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Phone</span>
                       <div className="flex items-center gap-3 rounded-lg border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-4 py-3 transition-all duration-300 focus-within:border-purple-primary focus-within:shadow-lg focus-within:shadow-violet-200/40 focus-within:scale-[1.02]">
                         <Phone className="h-5 w-5 text-violet-500 shrink-0" />
@@ -950,7 +1089,7 @@ export default function ProfilePage() {
                     </label>
 
                     {/* Email */}
-                    <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.2s" }}>
+                    <label className="flex flex-col gap-2 " style={{ animationDelay: "0.2s" }}>
                       <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Email</span>
                       <div className="flex items-center gap-3 rounded-lg border border-violet-200 bg-linear-to-r from-violet-50/80 to-white px-4 py-3 transition-all duration-300 focus-within:border-purple-primary focus-within:shadow-lg focus-within:shadow-violet-200/40 focus-within:scale-[1.02]">
                         <Mail className="h-5 w-5 text-violet-500 shrink-0" />
@@ -965,7 +1104,7 @@ export default function ProfilePage() {
                     </label>
 
                     {/* LinkedIn */}
-                    <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.25s" }}>
+                    <label className="flex flex-col gap-2 " style={{ animationDelay: "0.25s" }}>
                       <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">LinkedIn</span>
                       <div className="flex items-center gap-3 rounded-lg border border-[#0A66C2]/20 bg-linear-to-r from-[#0A66C2]/10 to-[#0A66C2]/5 px-4 py-3 transition-all duration-300 focus-within:border-[#0A66C2] focus-within:shadow-lg focus-within:shadow-[#0A66C2]/20 focus-within:scale-[1.02]">
                         <Linkedin className="h-5 w-5 text-[#0A66C2] shrink-0" />
@@ -980,7 +1119,7 @@ export default function ProfilePage() {
                     </label>
 
                     {/* GitHub */}
-                    <label className="flex flex-col gap-2 animate-[fadeInUp_0.5s_ease-out_forwards] opacity-0" style={{ animationDelay: "0.3s" }}>
+                    <label className="flex flex-col gap-2 " style={{ animationDelay: "0.3s" }}>
                       <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">GitHub</span>
                       <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-linear-to-r from-slate-50 to-white px-4 py-3 transition-all duration-300 focus-within:border-slate-800 focus-within:shadow-lg focus-within:shadow-slate-200/40 focus-within:scale-[1.02]">
                         <Github className="h-5 w-5 text-foreground shrink-0" />
@@ -1001,7 +1140,7 @@ export default function ProfilePage() {
                         {/* Location */}
                         {contactDetails.location && (
                           <div 
-                            className="group relative animate-[slideInLeft_0.6s_ease-out_forwards] opacity-0 overflow-hidden rounded-xl border border-violet-100/60 bg-linear-to-br from-violet-500/5 via-white to-violet-400/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-violet-200/30 hover:-translate-y-1 hover:border-violet-200 cursor-default"
+                            className="group relative  overflow-hidden rounded-xl border border-violet-100/60 bg-linear-to-br from-violet-500/5 via-white to-violet-400/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-violet-200/30 hover:-translate-y-1 hover:border-violet-200 cursor-default"
                             style={{ animationDelay: "0.1s" }}
                           >
                             <div className="absolute inset-0 bg-linear-to-br from-violet-400/0 to-violet-500/0 group-hover:from-violet-400/10 group-hover:to-violet-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -1020,7 +1159,7 @@ export default function ProfilePage() {
                         {/* Phone */}
                         {contactDetails.phone && (
                           <div 
-                            className="group relative animate-[slideInLeft_0.6s_ease-out_forwards] opacity-0 overflow-hidden rounded-xl border border-violet-100/60 bg-linear-to-br from-cyan-500/5 via-white to-cyan-400/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-200/30 hover:-translate-y-1 hover:border-cyan-200 cursor-default"
+                            className="group relative  overflow-hidden rounded-xl border border-violet-100/60 bg-linear-to-br from-cyan-500/5 via-white to-cyan-400/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-200/30 hover:-translate-y-1 hover:border-cyan-200 cursor-default"
                             style={{ animationDelay: "0.15s" }}
                           >
                             <div className="absolute inset-0 bg-linear-to-br from-cyan-400/0 to-cyan-500/0 group-hover:from-cyan-400/10 group-hover:to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -1039,7 +1178,7 @@ export default function ProfilePage() {
                         {/* Email */}
                         {contactDetails.email && (
                           <div 
-                            className="group relative animate-[slideInLeft_0.6s_ease-out_forwards] opacity-0 overflow-hidden rounded-xl border border-violet-100/60 bg-linear-to-br from-amber-500/5 via-white to-amber-400/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-amber-200/30 hover:-translate-y-1 hover:border-amber-200 cursor-default"
+                            className="group relative  overflow-hidden rounded-xl border border-violet-100/60 bg-linear-to-br from-amber-500/5 via-white to-amber-400/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-amber-200/30 hover:-translate-y-1 hover:border-amber-200 cursor-default"
                             style={{ animationDelay: "0.2s" }}
                           >
                             <div className="absolute inset-0 bg-linear-to-br from-amber-400/0 to-amber-500/0 group-hover:from-amber-400/10 group-hover:to-amber-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -1058,10 +1197,13 @@ export default function ProfilePage() {
                         {/* LinkedIn */}
                         {contactDetails.linkedin && (
                           <div 
-                            className="group relative animate-[slideInLeft_0.6s_ease-out_forwards] opacity-0 overflow-hidden rounded-xl border border-[#0A66C2]/20 bg-linear-to-br from-[#0A66C2]/5 via-white to-[#0A66C2]/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-[#0A66C2]/20 hover:-translate-y-1 hover:border-[#0A66C2]/40 cursor-pointer"
+                            className="group relative  overflow-hidden rounded-xl border border-[#0A66C2]/20 bg-linear-to-br from-[#0A66C2]/5 via-white to-[#0A66C2]/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-[#0A66C2]/20 hover:-translate-y-1 hover:border-[#0A66C2]/40 cursor-pointer"
                             style={{ animationDelay: "0.25s" }}
                             onClick={() => {
-                              const url = `https://${contactDetails.linkedin}`;
+                              let url = contactDetails.linkedin;
+                              if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                                url = `https://${url}`;
+                              }
                               window.open(url, '_blank');
                             }}
                           >
@@ -1084,10 +1226,13 @@ export default function ProfilePage() {
                         {/* GitHub */}
                         {contactDetails.github && (
                           <div 
-                            className="group relative animate-[slideInLeft_0.6s_ease-out_forwards] opacity-0 overflow-hidden rounded-xl border border-slate-200/60 bg-linear-to-br from-slate-500/5 via-white to-slate-400/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-slate-200/30 hover:-translate-y-1 hover:border-slate-300 cursor-pointer"
+                            className="group relative  overflow-hidden rounded-xl border border-slate-200/60 bg-linear-to-br from-slate-500/5 via-white to-slate-400/5 p-4 transition-all duration-300 hover:shadow-lg hover:shadow-slate-200/30 hover:-translate-y-1 hover:border-slate-300 cursor-pointer"
                             style={{ animationDelay: "0.3s" }}
                             onClick={() => {
-                              const url = `https://${contactDetails.github}`;
+                              let url = contactDetails.github;
+                              if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                                url = `https://${url}`;
+                              }
                               window.open(url, '_blank');
                             }}
                           >
@@ -1226,23 +1371,32 @@ export default function ProfilePage() {
                     Rank: <Trophy className="h-4 w-4" />,
                     More: <Sparkles className="h-4 w-4" />,
                   };
+                  const isActive = activeTab === tab;
                   return (
-                    <button
+                    <motion.button
                       key={tab}
                       type="button"
+                      whileHover={{ y: isActive ? 0 : -2, scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
                       onClick={() => setActiveTab(tab)}
-                      className={`relative flex items-center gap-2 rounded-2xl px-5 py-3 text-[15px] font-bold tracking-wide transition-all duration-300 ${
-                        activeTab === tab
-                          ? "bg-linear-to-r from-purple-primary to-purple-dark text-white shadow-[0_8px_24px_rgba(132,45,255,0.3)]"
-                          : "text-muted-foreground hover:bg-violet-50/80 hover:text-violet-600"
+                      className={`relative flex items-center gap-2 rounded-2xl px-5 py-3 text-[15px] font-bold tracking-wide transition-colors duration-300 ${
+                        isActive
+                          ? "text-white"
+                          : "text-muted-foreground hover:text-violet-600"
                       }`}
                     >
-                      {tabIcons[tab]}
-                      {tab}
-                      {activeTab === tab && (
-                        <span className="absolute -bottom-0.5 left-1/2 h-1 w-6 -translate-x-1/2 rounded-full bg-white/50" />
+                      {isActive && (
+                        <motion.div
+                          layoutId="activeTab"
+                          className="absolute inset-0 rounded-2xl bg-linear-to-r from-purple-primary to-purple-dark shadow-[0_8px_24px_rgba(132,45,255,0.3)]"
+                          transition={{ type: "spring", bounce: 0.25, duration: 0.5 }}
+                        />
                       )}
-                    </button>
+                      <span className="relative z-10 flex items-center gap-2">
+                        {tabIcons[tab]}
+                        {tab}
+                      </span>
+                    </motion.button>
                   );
                 })}
               </nav>
@@ -1490,7 +1644,14 @@ export default function ProfilePage() {
                 <div className="mt-6 space-y-3">
                   {experience.length === 0 && <p className="text-sm text-muted-foreground">No experience added yet.</p>}
                   {experience.map((entry, idx) => (
-                    <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-violet-50/40 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
+                    <motion.div
+                      key={idx}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.1, duration: 0.5, ease: "easeOut" }}
+                      whileHover={{ scale: 1.005, backgroundColor: "rgba(245, 243, 255, 0.6)" }}
+                      className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-violet-50/40 to-transparent transition-all duration-300 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50"
+                    >
                       <div className="flex">
                         <div className="w-1.5 shrink-0 bg-linear-to-b from-violet-500 to-fuchsia-500 transition-all duration-300 group-hover/entry:w-2" />
                         <div className="flex-1 px-6 py-4">
@@ -1512,7 +1673,7 @@ export default function ProfilePage() {
                           </div>
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </section>
@@ -1531,10 +1692,18 @@ export default function ProfilePage() {
                 </div>
                 <div className="mt-6 flex flex-wrap gap-2.5">
                   {skills.length === 0 && <p className="text-sm text-muted-foreground">No skills added yet.</p>}
-                  {skills.map((skill) => (
-                    <span key={skill} className="inline-flex items-center justify-center rounded-xl border-[1.5px] border-violet-200/80 bg-linear-to-r from-violet-50/80 to-fuchsia-50/40 px-4 py-1.75 text-[14px] font-semibold leading-4.5 text-[#6322BF] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#842DFF] hover:shadow-lg hover:shadow-violet-200/40">
+                  {skills.map((skill, idx) => (
+                    <motion.span
+                      key={skill}
+                      initial={{ scale: 0.8, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ delay: idx * 0.05, type: "spring", stiffness: 300, damping: 15 }}
+                      whileHover={{ scale: 1.08, rotate: 1, backgroundColor: "#fdf4ff" }}
+                      whileTap={{ scale: 0.95 }}
+                      className="cursor-default inline-flex items-center justify-center rounded-xl border-[1.5px] border-violet-200/80 bg-linear-to-r from-violet-50/80 to-fuchsia-50/40 px-4 py-1.75 text-[14px] font-semibold leading-4.5 text-[#6322BF] shadow-sm transition-colors duration-300 hover:border-[#842DFF] hover:shadow-lg hover:shadow-violet-200/40"
+                    >
                       {skill}
-                    </span>
+                    </motion.span>
                   ))}
                 </div>
               </section>
@@ -1554,7 +1723,14 @@ export default function ProfilePage() {
                 <div className="mt-6 space-y-3">
                   {education.length === 0 && <p className="text-sm text-muted-foreground">No education added yet.</p>}
                   {education.map((entry, idx) => (
-                    <div key={idx} className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-amber-50/30 to-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-200/80 hover:shadow-lg hover:shadow-violet-100/50">
+                    <motion.div
+                      key={idx}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.1, duration: 0.5, ease: "easeOut" }}
+                      whileHover={{ scale: 1.005, backgroundColor: "rgba(255, 251, 235, 0.4)" }}
+                      className="group/entry overflow-hidden rounded-2xl border border-violet-100/80 bg-linear-to-r from-amber-50/30 to-transparent transition-all duration-300 hover:border-amber-200/80 hover:shadow-lg hover:shadow-amber-100/50"
+                    >
                       <div className="flex">
                         <div className="w-1.5 shrink-0 bg-linear-to-b from-amber-400 to-orange-500 transition-all duration-300 group-hover/entry:w-2" />
                         <div className="flex-1 px-6 py-4">
@@ -1577,7 +1753,7 @@ export default function ProfilePage() {
                           </div>
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </section>
@@ -2160,6 +2336,7 @@ export default function ProfilePage() {
           </div>
         </div>
       </ProfileModal>
+
     </ProtectedRoute>
   );
 }

@@ -4,7 +4,18 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
-      // Local development backend
+      // Local development backend (port 5001)
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "5001",
+      },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "5001",
+      },
+      // Legacy port fallback
       {
         protocol: "http",
         hostname: "localhost",

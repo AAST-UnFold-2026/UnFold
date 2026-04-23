@@ -58,7 +58,7 @@ export default function DashboardTopNav({ userName, avatarUrl }: Props) {
           <Menu size={16} className="text-[#374151]" />
         </button>
         {avatarUrl ? (
-          <img src={avatarUrl} alt={userName || 'Avatar'} className="w-9 h-9 rounded-full object-cover ml-1" />
+          <img src={avatarUrl} alt={userName || 'Avatar'} className="w-9 h-9 rounded-full object-cover ml-1" crossOrigin="anonymous" />
         ) : (
           <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7c3aed] to-[#a855f7] flex items-center justify-center text-white text-sm font-bold ml-1">
             {initial}

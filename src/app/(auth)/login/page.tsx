@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import CompanyMarquee from "@/app/(auth)/_components/CompanyMarquee";
 import MetricCard from "@/app/(auth)/_components/MetricCard";
 import { getDashboardRoute } from "@/lib/routes";
+import { setTokenCookie } from "@/lib/cookie-token";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -67,6 +68,10 @@ export default function LoginPage() {
 
     if (result?.ok) {
       toast.success("Welcome back!");
+      const session = await getSession();
+      if (session?.accessToken) {
+        setTokenCookie(session.accessToken);
+      }
       const callbackUrl = searchParams.get("callbackUrl");
       if (callbackUrl) {
         router.push(callbackUrl);
