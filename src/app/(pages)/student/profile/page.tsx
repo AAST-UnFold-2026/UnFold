@@ -1280,7 +1280,7 @@ export default function ProfilePage() {
 
                         <div className="text-center">
                           <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-300/70">Current Phase</p>
-                          <h2 className={`mt-2 bg-linear-to-r ${rankInfo.current.gradient} bg-clip-text text-4xl font-black tracking-tight text-transparent`}>
+                          <h2 className={`mt-2 bg-linear-to-r ${rankInfo.current.gradient} bg-clip-text text-4xl font-bold tracking-tight text-transparent`}>
                             {rankInfo.current.name}
                           </h2>
                           <p className="mt-2 max-w-xs text-sm leading-relaxed text-violet-200/70">{rankInfo.current.description}</p>
@@ -1289,14 +1289,14 @@ export default function ProfilePage() {
                         {/* Task counter */}
                         <div className="flex items-center gap-6">
                           <div className="text-center">
-                            <p className="text-3xl font-black tabular-nums text-white">{completedTasks}</p>
+                            <p className="text-3xl font-bold tabular-nums text-white">{completedTasks}</p>
                             <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-300/60">Tasks Done</p>
                           </div>
                           {rankInfo.next && (
                             <>
                               <div className="h-10 w-px bg-linear-to-b from-transparent via-violet-400/30 to-transparent" />
                               <div className="text-center">
-                                <p className="text-3xl font-black tabular-nums text-white/50">{rankInfo.next.tasksRequired - completedTasks}</p>
+                                <p className="text-3xl font-bold tabular-nums text-white/50">{rankInfo.next.tasksRequired - completedTasks}</p>
                                 <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-300/60">To Next Phase</p>
                               </div>
                             </>
@@ -1463,7 +1463,7 @@ export default function ProfilePage() {
                     ].map((stat) => (
                       <div key={stat.label} className="group/stat relative overflow-hidden rounded-[24px] border border-white/60 bg-white/90 p-5 text-center shadow-[0_16px_60px_rgba(76,29,149,0.1),0_0_0_1px_rgba(132,45,255,0.06)] backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_80px_rgba(76,29,149,0.15)]">
                         <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-violet-300/30 to-transparent transition-opacity duration-300 group-hover/stat:via-violet-400/50" />
-                        <p className={`bg-linear-to-r ${stat.gradient} bg-clip-text text-2xl font-black tabular-nums text-transparent`}>{stat.value}</p>
+                        <p className={`bg-linear-to-r ${stat.gradient} bg-clip-text text-2xl font-bold tabular-nums text-transparent`}>{stat.value}</p>
                         <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{stat.label}</p>
                       </div>
                     ))}

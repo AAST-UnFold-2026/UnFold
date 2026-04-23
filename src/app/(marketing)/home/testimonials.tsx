@@ -712,7 +712,7 @@ export default function Testimonials() {
               <div
                 className="pt-8 border-t border-white/10"
               >
-                <p className="text-xs text-white/40 uppercase tracking-[3px] font-semibold flex items-center gap-2">
+                <p className="text-xs text-zinc-300 uppercase tracking-[3px] font-semibold flex items-center gap-2">
                   <span>
                     <ArrowRight className="w-3 h-3" />
                   </span>

@@ -72,7 +72,7 @@ export default function HowItWorks() {
   }, [isAutoPlaying]);
 
   return (
-    <section id="how-it-works" ref={containerRef} className="relative w-full py-24 md:py-32 bg-[#020203] overflow-hidden">
+    <section id="how-it-works" ref={containerRef} className="relative w-full py-16 md:py-20 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
       {/* Background Ambience */}
       <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/[0.05] to-transparent" />
       <div className="absolute -top-[20%] left-[10%] w-[40%] h-[40%] bg-violet-900/10 blur-[150px] rounded-full" />
@@ -113,7 +113,7 @@ export default function HowItWorks() {
                     </h2>
                     <div className="flex gap-6 items-start">
                        <div className="w-1 h-20 bg-linear-to-b from-violet-500/50 to-transparent rounded-full" />
-                       <p className="text-white/40 text-xl font-medium leading-tight tracking-tight max-w-sm">
+                       <p className="text-zinc-100 text-xl font-medium leading-tight tracking-tight max-w-sm">
                          {STEPS[currentStep].description}
                        </p>
                     </div>
@@ -140,7 +140,7 @@ export default function HowItWorks() {
                         {step.id}
                       </span>
                       <div className="text-left">
-                        <span className={`block text-[10px] font-black uppercase tracking-[0.5em] mb-1 ${i === currentStep ? 'text-white/40' : 'text-white/10'}`}>
+                        <span className={`block text-xs font-black uppercase tracking-[0.5em] mb-1 ${i === currentStep ? 'text-zinc-300' : 'text-zinc-500'}`}>
                           Step {step.id}
                         </span>
                         <span className={`text-2xl font-black uppercase italic tracking-tighter ${i === currentStep ? 'text-white' : 'text-white/20'}`}>
@@ -181,10 +181,11 @@ export default function HowItWorks() {
                   animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                   exit={{ opacity: 0, scale: 1.05, filter: 'blur(20px)' }}
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative w-full h-full rounded-[40px] overflow-hidden border border-white/10 bg-[#070708]"
+                  className="relative w-full h-full rounded-[40px] overflow-hidden border border-white/10"
+                  style={{ backgroundColor: 'var(--marketing-bg-secondary)' }}
                 >
                   {/* Dynamic CSS/HTML Dashboard Mockup (Hyper-SaaS) */}
-                  <div className="absolute inset-0 bg-[#0A0A0C] flex items-center justify-center p-8 overflow-hidden">
+                  <div className="absolute inset-0 flex items-center justify-center p-8 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg-raised)' }}>
                     <motion.div 
                       key={`mockup-${currentStep}`}
                       initial={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -343,7 +344,7 @@ export default function HowItWorks() {
                     </motion.div>
                   </div>
                   
-                  <div className="absolute inset-0 bg-linear-to-t from-[#020203] via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to top, var(--marketing-bg), transparent)' }} />
                   
                   <div 
                     className="absolute inset-0 opacity-20"

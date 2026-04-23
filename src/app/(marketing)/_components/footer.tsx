@@ -81,8 +81,10 @@ export default function UnfoldFooter() {
         {/* Top Section: Brand + Newsletter */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-12">
           <div className="lg:col-span-4 space-y-8">
-            <Link href="/" className="inline-block">
-              <span className="text-3xl font-black tracking-tighter text-white">UNFOLD</span>
+            <Link href="/" className="inline-block select-none w-fit">
+              <span className="font-black uppercase tracking-[0.16em] text-white" style={{ fontFamily: "var(--font-satoshi), sans-serif", fontSize: "28px" }}>
+                UNFOLD
+              </span>
             </Link>
             <p className="text-slate-400 text-lg leading-relaxed max-w-sm">
               Empowering the next generation of talent through real-world micro-internships and expert mentorship.

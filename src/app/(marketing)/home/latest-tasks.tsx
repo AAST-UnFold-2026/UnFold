@@ -110,7 +110,7 @@ export default function LatestTasks() {
   const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   return (
-    <section id="latest-tasks" className="relative w-full py-32 bg-[#020203] border-t border-white/5 overflow-hidden">
+    <section id="latest-tasks" className="relative w-full py-16 border-t border-white/5 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
       {/* Background Orbs */}
       <div className="absolute top-0 right-[20%] w-[600px] h-[600px] bg-violet-600/5 blur-[120px] rounded-full pointer-events-none" />
       <div className="absolute bottom-0 left-[10%] w-[600px] h-[600px] bg-cyan-600/5 blur-[120px] rounded-full pointer-events-none" />
@@ -118,7 +118,7 @@ export default function LatestTasks() {
       <div className="max-w-7xl mx-auto px-6 relative z-10">
 
         {/* Header - Enterprise Clean */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12">
           <div className="space-y-4">
             <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white/[0.03] border border-white/5">
               <CircleDot size={12} className="text-emerald-500 animate-pulse" />
@@ -129,7 +129,7 @@ export default function LatestTasks() {
             </h2>
           </div>
           <div className="max-w-sm">
-            <p className="text-white/40 text-sm leading-relaxed">
+            <p className="text-zinc-200 text-base leading-relaxed">
               Real-time micro-internships from top engineering teams. Hand-picked based on your verified skill stack.
             </p>
           </div>
@@ -164,7 +164,7 @@ export default function LatestTasks() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-white tracking-tight mb-1">{card.title}</h3>
-                  <div className="flex items-center gap-3 text-xs font-medium text-white/40">
+                  <div className="flex items-center gap-3 text-sm font-medium text-zinc-300">
                     <span>{card.company}</span>
                     <span className="w-1 h-1 rounded-full bg-white/20" />
                     <span className="flex items-center gap-1"><MapPin size={12} /> {card.location}</span>
@@ -178,7 +178,7 @@ export default function LatestTasks() {
               <div className="hidden md:flex flex-col gap-3 md:w-1/3">
                 <div className="flex flex-wrap gap-2">
                   {card.skills.map(skill => (
-                    <span key={skill} className="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[10px] font-bold text-white/60 tracking-wider uppercase">
+                    <span key={skill} className="px-2.5 py-1 rounded-md bg-white/10 border border-white/10 text-xs font-bold text-white tracking-wider uppercase">
                       {skill}
                     </span>
                   ))}
@@ -219,7 +219,7 @@ export default function LatestTasks() {
 
         {/* View All */}
         <div className="mt-16 flex justify-center">
-          <Link href="students/tasks" className="group text-xs font-bold text-white/40 hover:text-white uppercase tracking-widest transition-colors flex items-center gap-2">
+          <Link href="students/tasks" className="group text-xs font-bold text-zinc-300 hover:text-white uppercase tracking-widest transition-colors flex items-center gap-2">
             View All Opportunities <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>

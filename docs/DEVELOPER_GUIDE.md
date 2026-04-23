@@ -1,8 +1,4 @@
-# UnFold — Architecture Reference
-
-> This document explains **why** the project is structured the way it is. It is written for a fresh AI or engineer who needs system-level understanding without re-scanning the codebase.
-
----
+# UnFold Core Developer Guide
 
 ## What UnFold Is
 
@@ -24,25 +20,6 @@ UnFold is a **talent marketplace** that connects students with companies via tas
 | PDF | **html2canvas + jsPDF** | Student ATS resume must export client-side without a server roundtrip |
 
 **Design tokens** live in `src/app/globals.css` as CSS custom properties (`--primary`, `--background`, etc.). Tailwind consumes them, keeping the visual language consistent across the UI. Light app mode keeps `--primary: #842DFF`; dark app mode now overrides the primary token to `#C39DFF` for Stripe/Vercel-style consistency across app-shell surfaces.
-
----
-
-## Theme System
-
-The app uses `next-themes` with `attribute="class"` and `defaultTheme="dark"`. The `.dark` class is applied to `<html>` and drives CSS variable overrides in `globals.css`.
-
-| Context | Mode | Navbar |
-|---|---|---|
-| `/`, `/about`, `/contact` | Always dark (explicit colors) | `(marketing)/_components/navbar.tsx` |
-| `/login`, `/register`, `/forgetPass` | Always dark, no navbar | None (minimal auth layout) |
-| `/student/*`, `/company/*` | Theme-aware (light default → toggle) | `components/common/navbar.tsx` |
-
-**Color tokens** — defined in `globals.css` as CSS custom properties on `:root` (light) and `.dark`:
-- Light: `#F8F9FC` background, `#0F172A` foreground, `#FFFFFF` card
-- Dark: `#020008` background, `#ffffff` foreground, `#0A0A0C` card
-- Primary is mode-aware: light app mode uses `#842DFF`, dark app mode uses `#C39DFF`, while semantic colors (`--success`, `--warning`, `--error`) stay shared.
-
-The `ThemeToggle` component lives in `app-navbar.tsx` only — marketing pages are intentionally always dark and have no toggle.
 
 ---
 
@@ -144,14 +121,23 @@ Utility classes in components layer:
 .marketing-surface { background: var(--marketing-bg-secondary); color: var(--marketing-text); }
 ```
 
+### Typography (HyperSaaS Standard)
+
+True HyperSaaS typography relies on subtle weights, tight tracking for standard text, and ultra-bold, wide-tracked text for primary brand marks.
+- **Body & Labels**: Use `font-medium` (500) for body text and `font-semibold` (600) for standard labels and sub-navigation.
+- **Brand Logo (Option 04 - Y Combinator Clean)**: The wordmark "UNFOLD" strictly uses the custom local font **Satoshi Black** (`var(--font-satoshi)`) combined with `font-black`, `uppercase`, and `tracking-[0.16em]` to create a highly rigid, confident enterprise SaaS aesthetic.
+- **Logo SVG Mark**: The geometric origami logo must remain static and pristine. Do **not** use pulsing filters or continuous animations (like drop-shadow pulses) on the SVG to avoid distracting visual clutter. It only animates via a bouncy `spring` interaction on user hover or tap.
+- **Headings**: Use `font-bold` (700) and `tracking-tight` for top-level page headers (`h1`, `h2`) alongside the standard `Inter` font.
+
 ### `components/` — UI Primitives vs. Shared Layout
 
 Split into two buckets for a reason:
 
 - **`ui/`** — Shadcn/UI components (Button, Card, Input, etc.). These are copied-in and owned; modify them freely to match the design system. Do not add business logic here.
-- **`common/`** — Only truly shared components: **`navbar.tsx`** (app navbar for authenticated routes, ~35KB) and **`theme-toggle.tsx`** (light/dark toggle). These are the only components that cross multiple route groups. The Navbar handles sticky behavior, role-aware dropdowns, and theme-aware styling.
+- **`common/`** — Only truly shared components like **`theme-toggle.tsx`** (light/dark toggle).
 
 Marketing-specific components (marketing navbar, footer, cursor) live in `(marketing)/_components/`.
+App-specific shell components (app-navbar, app-footer) live in `(pages)/_components/`. The app-navbar features a HyperSaaS standard scroll behavior where it remains 100% transparent at scroll 0 and transitions to a frosted glass backdrop with a subtle border on scroll.
 Auth-specific components (marquee, login layouts) live in `(auth)/_components/`.
 
 `ProtectedRoute.tsx` lives at the root of `components/` because it is a structural component used to gate every role-specific page, not a UI primitive.
@@ -291,3 +277,35 @@ Currently we have 3 roles
 admin
 student
 role
+
+# 3. HyperSaaS Agent Review
+
+Purpose: handoff document for any coding agent to close the highest-impact gaps and align UnFold with Stripe/Vercel/Linear execution standards.
+
+Last updated: 2026-04-22
+
+---
+
+## Open Questions / Tech Debt
+
+1. **Hardcoded dashboard data** — Both student and company dashboards render mock arrays. Needs wiring to the Express backend.
+2. **No middleware-level route protection** — `ProtectedRoute` is the only gate, and it runs client-side. Any direct request to `/student/*` will still render before the redirect kicks in.
+3. **Port inconsistency** — `NEXT_PUBLIC_BASE_URL` defaults to `localhost:5001`, but `next.config.ts` whitelists `localhost:5000` for remote images. Reconcile before deploying.
+4. **Mobile Lighthouse at 50/100** — Further reduction of the animation bundle is likely the highest-impact next step.
+5. **Recharts integration** — Task performance chart component added but may need optimization for LCP.
+
+
+We removed the custom cursor from all but kept the code incase we need it later
+
+---
+
+## Dev Credentials (local only)
+
+| Field | Value |
+|---|---|
+| Email | `admin@admin.com` |
+| Password | `admin123` |
+| Role | `admin` (bypasses all role guards) |
+
+---
+

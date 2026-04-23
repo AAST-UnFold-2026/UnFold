@@ -65,7 +65,7 @@ export default function BottomCTA() {
             <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-cyan-400 italic">your career?</span>
           </h2>
 
-          <p className="text-xl text-slate-400 font-medium max-w-2xl mx-auto leading-relaxed pt-4 pb-8">
+          <p className="text-xl text-zinc-100 font-medium max-w-2xl mx-auto leading-relaxed pt-4 pb-8">
             Join thousands of students building their verified portfolios and top companies discovering the next generation of engineering talent.
           </p>
 

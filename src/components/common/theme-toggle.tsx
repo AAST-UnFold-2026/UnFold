@@ -4,6 +4,7 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 type Props = {
   variant?: "navbar" | "ghost";
@@ -63,55 +64,25 @@ export function ThemeToggle({ variant = "navbar" }: Props) {
     );
   }
 
-  // Navbar variant — premium morphing toggle
+  // Navbar variant — Vercel sliding pill switch
   return (
-    <motion.button
+    <button
       onClick={handleToggle}
       aria-label="Toggle theme"
-      whileTap={{ scale: 0.92 }}
-      transition={{ type: "spring", stiffness: 400, damping: 20 }}
-      className="relative w-10 h-10 rounded-full flex items-center justify-center overflow-hidden group"
-      style={{
-        background: "color-mix(in srgb, var(--foreground) 4%, transparent)",
-        border: "1px solid color-mix(in srgb, var(--foreground) 10%, transparent)",
-      }}
+      className="relative flex items-center w-[54px] h-[28px] rounded-full border border-border/80 bg-muted/30 p-[2px] cursor-pointer transition-colors hover:bg-muted/50 outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
     >
-      {/* Hover radial */}
-      <span
-        aria-hidden
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-        style={{
-          background:
-            "radial-gradient(circle at center, rgba(132,45,255,0.20) 0%, transparent 70%)",
-        }}
-      />
-
-      {/* Icon morph */}
-      <AnimatePresence mode="wait" initial={false}>
-        {isDark ? (
-          <motion.span
-            key="sun"
-            initial={{ rotate: -90, opacity: 0, scale: 0.5 }}
-            animate={{ rotate: 0, opacity: 1, scale: 1 }}
-            exit={{ rotate: 90, opacity: 0, scale: 0.5 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 text-foreground"
-          >
-            <Sun size={16} strokeWidth={2} />
-          </motion.span>
-        ) : (
-          <motion.span
-            key="moon"
-            initial={{ rotate: 90, opacity: 0, scale: 0.5 }}
-            animate={{ rotate: 0, opacity: 1, scale: 1 }}
-            exit={{ rotate: -90, opacity: 0, scale: 0.5 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 text-foreground"
-          >
-            <Moon size={16} strokeWidth={2} />
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </motion.button>
+      <div className="absolute inset-0 flex justify-between items-center px-[7px] pointer-events-none">
+        <Sun size={12} strokeWidth={2.5} className={cn("transition-colors", isDark ? "text-muted-foreground/40" : "opacity-0")} />
+        <Moon size={12} strokeWidth={2.5} className={cn("transition-colors", isDark ? "opacity-0" : "text-muted-foreground/40")} />
+      </div>
+      <motion.div
+        initial={false}
+        animate={{ x: isDark ? 26 : 0 }}
+        transition={{ type: "spring", stiffness: 500, damping: 35 }}
+        className="w-6 h-6 rounded-full bg-background border border-border/50 shadow-sm flex items-center justify-center z-10"
+      >
+        {isDark ? <Moon size={12} strokeWidth={2.5} className="text-foreground" /> : <Sun size={12} strokeWidth={2.5} className="text-foreground" />}
+      </motion.div>
+    </button>
   );
 }

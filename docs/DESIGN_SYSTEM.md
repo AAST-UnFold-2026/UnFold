@@ -1,4 +1,10 @@
-# UnFold Design System v1.0
+# UnFold Design System & HyperSaaS Guidelines
+
+# UnFold Developer Guide
+
+This document is a unified reference for the UnFold project containing design tokens, architecture details, agent handoffs, and project history.
+
+# 1. Design System
 ## Aesthetic: Industrial Luxury
 
 This document defines the visual language and structural foundations for the **UnFold** project. Our goal is to achieve the "industrial luxury" aesthetic synonymous with Vercel and Stripe—focusing on mathematical precision, high-contrast typography, and refined depth.
@@ -110,3 +116,105 @@ All animations must use the **Industrial Ease**:
 3. **Typography First:** If a section feels "off," it's usually the tracking or line-height. Check the scale.
 4. **Subtle Over Obvious:** A 1px border is better than a thick background color shift.
 5. **Consistency = Professionalism:** If you use a `12px` radius for a button, use it for inputs and small cards too.
+
+
+# 2. Architecture Reference
+
+> This document explains **why** the project is structured the way it is. It is written for a fresh AI or engineer who needs system-level understanding without re-scanning the codebase.
+
+---
+
+## Theme System
+
+The app uses `next-themes` with `attribute="class"` and `defaultTheme="dark"`. The `.dark` class is applied to `<html>` and drives CSS variable overrides in `globals.css`.
+
+| Context | Mode | Navbar |
+|---|---|---|
+| `/`, `/about`, `/contact` | Always dark (explicit colors) | `(marketing)/_components/navbar.tsx` |
+| `/login`, `/register`, `/forgetPass` | Always dark, no navbar | None (minimal auth layout) |
+| `/student/*`, `/company/*` | Theme-aware (light default → toggle) | `components/common/navbar.tsx` |
+
+**Color tokens** — defined in `globals.css` as CSS custom properties on `:root` (light) and `.dark`:
+- Light: `#F8F9FC` background, `#0F172A` foreground, `#FFFFFF` card
+- Dark: `#020008` background, `#ffffff` foreground, `#0A0A0C` card
+- Primary is mode-aware: light app mode uses `#842DFF`, dark app mode uses `#C39DFF`, while semantic colors (`--success`, `--warning`, `--error`) stay shared.
+
+The `ThemeToggle` component lives in `app-navbar.tsx` only — marketing pages are intentionally always dark and have no toggle.
+
+---
+
+## Agent Operating Rules For This Work
+
+1. Do not make broad refactors and security changes in one PR.
+2. Ship in small slices:
+   - Slice A: security/access
+   - Slice B: route/layout integrity
+   - Slice C: theme/perf/CI
+3. For every slice:
+   - include before/after behavior notes,
+   - include risk and rollback notes,
+   - update docs in same change.
+
+---
+
+## Definition of "HyperSaaS Pass"
+
+The project can be considered HyperSaaS-ready when:
+
+- protected namespaces are enforced server-side,
+- role routing is centralized and consistent,
+- auth tokens are not exposed to JS runtime storage,
+- layout ownership has no pathname/CSS hide hacks,
+- token-first styling is consistent,
+- CI quality gates exist and run on every PR.
+
+
+# 4. Project History
+
+> Running log of major decisions, refactors, and milestones. Each entry is dated and briefly explains the **why**, not just the **what**. Append new entries at the top.
+
+---
+
+## Current Status
+
+- **Project:** UnFold — graduation project, two-sided talent marketplace (students ↔ companies)
+- **Stack:** Next.js 16 (App Router) · TypeScript 5 · Tailwind CSS 4 · NextAuth v4 (JWT) · custom Express backend at `localhost:5001`
+- **Team:** Shared project (multiple contributors working on different sections)
+- **Recent work:** HyperSaaS theme system + folder restructure → production-ready
+- **Branch:** `feature/home-page`
+
+---
+
+## Key Decisions (HyperSaaS Standard)
+
+### Marketing Pages (Always Dark)
+- Color palette: `#020008` bg, `#ffffff` text
+- No theme switching
+- Optimized for conversion (focus)
+- Variables prevent future rebranding pain
+
+### App Pages (Light by Default)
+- Color palette: `#F8F9FC` bg, `#0F172A` text
+- Theme toggle (light/dark) on app navbar only
+- Completely separate from marketing
+- Uses different CSS variables (not marketing ones)
+
+### Folder Structure (Stripe/Vercel Pattern)
+```
+src/app/
+├── (marketing)/     ← Public, SEO, conversion
+│   ├── page.tsx     ← Landing home
+│   ├── about/
+│   ├── contact/
+│   ├── home/        ← All home sections
+│   └── layout.tsx   ← navbar + footer (marketing-only)
+├── (auth)/          ← Login, signup, forgot-pass
+│   └── layout.tsx   ← Uses marketing navbar
+├── (pages)/         ← Authenticated app
+│   ├── student/     ← Protected routes
+│   ├── company/     ← Protected routes
+│   └── layout.tsx   ← app-navbar (different)
+```
+
+---
+

@@ -396,7 +396,7 @@ export default function AllTasksPage() {
         <div className="max-w-7xl mx-auto px-8">
           {/* Header Section */}
           <div className="text-center mb-8 pb-8 border-b border-white/30">
-            <h2 className="text-5xl font-black mb-4">UNFOLD</h2>
+            <h2 className="text-5xl font-bold mb-4">UNFOLD</h2>
             <p className="text-lg">
               <span className="font-semibold">Bridging</span> <span className="font-light">Education and</span> <span className="font-semibold">Industry</span> <span className="font-light">through real-world experience</span>
             </p>

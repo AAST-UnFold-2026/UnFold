@@ -38,7 +38,7 @@ export default function WelcomeBanner({
       </div>
 
       <div className="hidden xl:flex items-center justify-center w-[140px] h-[80px] rounded-xl bg-primary/10 relative overflow-hidden shrink-0">
-        <span className="text-[42px] font-black text-primary/20 leading-none select-none">W</span>
+        <span className="text-[42px] font-bold text-primary/20 leading-none select-none">W</span>
         <div className="absolute bottom-1 right-2">
           <svg width="36" height="48" viewBox="0 0 36 48" fill="none">
             <circle cx="18" cy="10" r="7" fill="currentColor" opacity="0.7" className="text-primary" />
