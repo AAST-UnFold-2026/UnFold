@@ -49,13 +49,13 @@ Mathematical scaling ensures a hierarchy that feels intentional.
 
 | Level | Size | Weight | Tracking | Usage |
 | :--- | :--- | :--- | :--- | :--- |
-| **Display** | 96px | 900 (Black) | `-0.05em` | Hero headings |
-| **Heading 1** | 64px | 800 (Extra Bold) | `-0.04em` | Main section titles |
-| **Heading 2** | 48px | 700 (Bold) | `-0.03em` | Sub-sections |
-| **Heading 3** | 32px | 600 (Semi Bold) | `-0.02em` | Card titles |
-| **Body (LG)** | 18px | 400 (Regular) | `normal` | Featured text |
-| **Body (MD)** | 16px | 400 (Regular) | `normal` | Default paragraph |
-| **Caption** | 12px | 600 (Semi Bold) | `0.1em` | Labels / Badges |
+| **Display** | 128px | 800 (ExtraBold) | `-0.04em` | Hero headings |
+| **Heading 1** | 96px | 800 (ExtraBold) | `-0.03em` | Main section titles |
+| **Heading 2** | 64px | 700 (Bold) | `-0.02em` | Sub-sections |
+| **Heading 3** | 32px | 600 (Semi Bold) | `-0.01em` | Card titles |
+| **Body (LG)** | 18px | 200 (Light) | `-0.01em` | Featured text |
+| **Body (MD)** | 16px | 200 (Light) | `normal` | Default paragraph |
+| **Caption** | 10px | 800 (ExtraBold) | `0.4em` | MODULE // Labels |
 
 ---
 

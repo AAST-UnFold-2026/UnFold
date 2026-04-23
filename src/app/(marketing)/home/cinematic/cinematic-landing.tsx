@@ -15,6 +15,7 @@ import React, { useEffect, useLayoutEffect, useRef, useMemo, useState } from 're
 import * as THREE from 'three';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger, EASE_INDUSTRIAL, splitText } from '../_lib/gsap-init';
+import { ShieldCheck, Trophy, Sparkles, Zap, Award, Hexagon } from 'lucide-react';
 
 const ACCENT = '#8B5CF6';
 const ACCENT_HOT = '#C4B5FD';
@@ -147,16 +148,16 @@ function HeroScene() {
       <HeroSingularity />
       <div className="relative z-10 w-full max-w-[1400px] px-8 text-center hero-parallax">
         <div className="hero-meta mb-10 flex items-center justify-center gap-4 text-[11px] uppercase tracking-[0.6em] text-white/40">
-          <span className="w-12 h-[1px] bg-white/10" /> Industrial Narrative 01 <span className="w-12 h-[1px] bg-white/10" />
+          <span className="w-12 h-[1px] bg-white/10" /> Industrial Excellence <span className="w-12 h-[1px] bg-white/10" />
         </div>
-        <h1 ref={titleRef} className="font-editorial leading-[0.8] tracking-tighter text-white">
-          <span className="block text-[clamp(4rem,14vw,14rem)] font-[200]">Don&apos;t write</span>
-          <span className="block text-[clamp(4rem,14vw,14rem)] font-bold gradient-text pb-4">résumés.</span>
-          <span className="block text-[clamp(4rem,14vw,14rem)] font-[200] italic text-white/50">Ship proof.</span>
+        <h1 ref={titleRef} className="font-editorial leading-[1.1] tracking-[-0.04em] text-white">
+          <span className="block text-[clamp(3.5rem,12vw,12rem)] font-[100] opacity-90">Don&apos;t write</span>
+          <span className="block text-[clamp(3.5rem,12vw,12rem)] font-[800] gradient-text py-2">résumés.</span>
+          <span className="block text-[clamp(3.5rem,12vw,12rem)] font-[100] italic text-white/60">Ship proof.</span>
         </h1>
-        <div className="hero-meta mt-16 flex flex-col items-center gap-12">
-          <p className="max-w-xl text-xl text-white/40 font-light leading-relaxed">Bridging the chasm between raw talent and industrial demand. We turn commits into career equity.</p>
-          <Magnetic><button className="group relative bg-white text-black px-16 py-7 rounded-full font-bold overflow-hidden transition-transform hover:scale-105 active:scale-95"><span className="relative z-10">Start Shipping →</span><div className="absolute inset-0 bg-violet-400 translate-y-full group-hover:translate-y-0 transition-transform duration-500" /></button></Magnetic>
+        <div className="hero-meta mt-12 flex flex-col items-center gap-12">
+          <p className="max-w-2xl text-xl md:text-2xl text-white/70 font-[200] leading-relaxed tracking-tight">Bridging the chasm between raw talent and industrial demand. We turn commits into career equity.</p>
+          <Magnetic><button className="group relative bg-white text-black px-16 py-7 rounded-full font-bold overflow-hidden transition-transform hover:scale-105 active:scale-95 shadow-[0_20px_50px_rgba(139,92,246,0.3)]"><span className="relative z-10">Start Shipping →</span><div className="absolute inset-0 bg-violet-400 translate-y-full group-hover:translate-y-0 transition-transform duration-500" /></button></Magnetic>
         </div>
       </div>
       <div className="absolute bottom-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 opacity-30">
@@ -187,53 +188,135 @@ function CompanyTrack() {
 /* ─────────────────────────────────────────────────────────────────────
  *  Scene 03 — The Synthesis (WebGL Depth)
  * ───────────────────────────────────────────────────────────────────── */
+/* ─────────────────────────────────────────────────────────────────────
+ *  Scrambled Text Helper
+ * ───────────────────────────────────────────────────────────────────── */
+function ScrambledWord({ word }: { word: string }) {
+  const [display, setDisplay] = useState('');
+  const chars = "01/";
+  useIsoLayoutEffect(() => {
+    let iteration = 0;
+    const interval = setInterval(() => {
+      setDisplay(word.split("").map((letter, index) => {
+        if (index < iteration) return word[index];
+        return chars[Math.floor(Math.random() * 3)];
+      }).join(""));
+      if (iteration >= word.length) clearInterval(interval);
+      iteration += 1/3;
+    }, 50);
+    return () => clearInterval(interval);
+  }, [word]);
+  return <span className="font-mono text-violet-400">{display}</span>;
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+ *  Scene 03 — Automatic Extraction (Editorial Layout)
+ * ───────────────────────────────────────────────────────────────────── */
 function CVTransformScene() {
   const rootRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const [startScramble, setStartScramble] = useState(false);
+
   useIsoLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const chars = splitText(titleRef.current as HTMLElement, { type: 'chars' });
+      
       const tl = gsap.timeline({ 
         scrollTrigger: { 
           trigger: rootRef.current, 
-          start: 'top 80%', 
+          start: 'top 70%', 
           toggleActions: "play none none none",
-          invalidateOnRefresh: true 
         } 
       });
-      gsap.set('.cv-output', { opacity: 0, xPercent: 20, rotate: 5, scale: 0.9 }); 
+
+      gsap.set(chars, { rotateX: 90, opacity: 0, filter: 'blur(10px)' });
+      gsap.set('.cv-output', { opacity: 0, xPercent: 15, rotate: 3, scale: 0.95 }); 
       gsap.set('.cv-line-inner', { scaleX: 0 });
       
-      tl.from(chars, { rotateX: -90, opacity: 0, y: 30, stagger: 0.01, duration: 1, ease: "power4.out" })
-        .fromTo('.cv-commit', { y: 60, opacity: 0 }, { y: -100, opacity: 1, stagger: 0.05, duration: 1.5, ease: "power4.out" }, 0.5)
-        .to('.cv-github', { xPercent: -12, rotate: -6, scale: 0.9, duration: 1 }, 0.8)
-        .to('.cv-line-inner', { scaleX: 1, duration: 0.8 }, 1.1)
-        .to('.cv-output', { opacity: 1, xPercent: 0, rotate: 0, scale: 1, duration: 1.2, ease: "elastic.out(1, 0.75)" }, 1.3)
-        .fromTo('.cv-meta-row', { y: 20, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, duration: 0.8 }, 1.7)
-        .fromTo('.cv-seal', { scale: 0, rotate: -60 }, { scale: 1, rotate: 0, duration: 0.8, ease: "back.out(1.7)" }, 2.0);
+      tl.to(chars, { 
+        rotateX: 0, 
+        opacity: 1, 
+        filter: 'blur(0px)', 
+        stagger: 0.02, 
+        duration: 1.2, 
+        ease: "power4.out",
+        onComplete: () => setStartScramble(true)
+      })
+      .fromTo('.cv-commit', { y: 40, opacity: 0 }, { y: -80, opacity: 1, stagger: 0.04, duration: 1.2, ease: "power4.out" }, 0.4)
+      .to('.cv-github', { xPercent: -8, rotate: -4, scale: 0.95, duration: 1.2, ease: "power3.inOut" }, 0.6)
+      .to('.cv-line-inner', { scaleX: 1, duration: 0.8 }, 1.0)
+      .to('.cv-output', { opacity: 1, xPercent: 0, rotate: 0, scale: 1, duration: 1.4, ease: "expo.out" }, 1.2)
+      .fromTo('.cv-meta-row', { y: 15, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, duration: 0.8 }, 1.6);
     }, rootRef);
     return () => ctx.revert();
   }, []);
+
   return (
-    <section ref={rootRef} className="relative bg-black flex flex-col justify-center py-60 px-8 z-10 overflow-hidden">
-      <div className="absolute inset-0 bg-black -z-10" />
-      <div className="max-w-[1400px] mx-auto w-full">
-        <div className="mb-24 grid grid-cols-1 md:grid-cols-2 gap-20 items-end">
-          <div>
-            <div className="text-[10px] tracking-[0.8em] text-violet-400 uppercase mb-8 font-bold">Scene 03 / Synthesis</div>
-            <h2 ref={titleRef} className="font-editorial text-[clamp(2.5rem,7vw,7rem)] leading-[0.85] text-white tracking-tighter">GitHub activity<br /><span className="gradient-text font-bold">becomes your CV.</span></h2>
+    <section ref={rootRef} className="relative bg-[#07070A] py-80 px-8 z-10 overflow-hidden">
+      <div className="max-w-[1400px] mx-auto w-full relative grid grid-cols-1 lg:grid-cols-12 gap-24 items-center">
+        
+        {/* Left: Editorial Text Block */}
+        <div className="lg:col-span-5 relative z-20 lg:pl-12">
+          <div className="text-[10px] tracking-[0.4em] text-violet-400 font-bold mb-8 uppercase opacity-60">MODULE // 02</div>
+          
+          <h2 ref={titleRef} className="text-[clamp(3.5rem,8vw,8rem)] font-[800] leading-[0.95] text-white tracking-[-0.03em] mb-8 drop-shadow-[0_0_30px_rgba(139,92,246,0.2)]">
+            Automatic<br />Extraction
+          </h2>
+
+          <div className="font-editorial text-[clamp(1.8rem,3vw,3rem)] font-[200] leading-[1.1] text-white/90 tracking-[-0.01em] italic mb-10 [text-wrap:balance]">
+            Your GitHub is your CV.
           </div>
-          <p className="max-w-md text-xl text-white/40 leading-relaxed font-light">The UnFold engine distilled raw code into human-readable achievements that recruiters trust.</p>
+
+          <p className="max-w-md text-lg text-white/40 leading-[1.6] font-[200] tracking-[-0.01em]">
+            The UnFold engine distills raw commits into {startScramble ? <ScrambledWord word="human-readable" /> : "human-readable"} proof. <span className="text-white/60">No writing, just shipping.</span>
+          </p>
         </div>
-        <div className="relative grid grid-cols-1 md:grid-cols-[1fr_180px_1fr] items-center gap-16">
-          <div className="cv-github bg-white/[0.02] border border-white/10 rounded-2xl p-10 backdrop-blur-3xl shadow-2xl">
-            <div className="flex justify-between border-b border-white/5 pb-6 mb-10"><div className="flex gap-2">{[1,2,3].map(i => <div key={i} className="h-2.5 w-2.5 rounded-full bg-white/20" />)}</div><span className="text-[10px] font-mono text-white/30 tracking-[0.3em] uppercase tracking-widest">COMMIT LOG</span></div>
-            <div className="h-[280px] overflow-hidden space-y-4"> {['feat: task marketplace', 'fix: race condition', 'refactor: CV engine', 'perf: 42% boost', 'test: golden path', 'feat: badges'].map((c, i) => ( <div key={i} className="cv-commit flex items-center gap-5 bg-white/[0.02] border border-white/5 p-5 rounded-2xl font-mono text-[12px] text-white/50"><div className="h-2 w-2 rounded-full bg-violet-500 shadow-[0_0_8px_#8B5CF6]" /><span className="text-white/20">#{420+i}</span><span className="truncate">{c}</span></div> ))} </div>
-          </div>
-          <div className="relative flex flex-col items-center"><div className="h-[1px] w-full bg-white/15 overflow-hidden"><div className="cv-line-inner h-full w-full origin-left bg-gradient-to-r from-transparent to-violet-500" /></div><div className="mt-6 text-[10px] tracking-[0.5em] text-white/50 uppercase font-bold">Synthesize</div></div>
-          <div className="cv-output w-full max-w-[450px] min-h-[580px] bg-[#fdfdfc] rounded-3xl p-10 text-black shadow-2xl relative">
-            <div className="flex justify-between border-b border-black/10 pb-8 mb-10"><div><div className="text-[10px] font-bold tracking-[0.3em] text-black/40 mb-3 uppercase italic font-mono">UnFold Verified Talent</div><div className="font-editorial text-4xl font-bold tracking-tighter">Alex Morgan</div></div><div className="cv-seal h-20 w-20 flex items-center justify-center rounded-full border-2 border-black font-editorial text-[10px] font-bold text-center italic leading-tight p-2 uppercase shrink-0">UnFold<br />Verified</div></div>
-            <div className="space-y-8"> {[{l:'RECENT OUTCOME',v:'Built Stripe Pipeline'}, {l:'COMPLEXITY',v:'High · Systems'}, {l:'BADGES EARNED',v:'14 Verified Badges'}].map((r, i) => ( <div key={i} className="cv-meta-row"><div className="text-[10px] font-bold text-black/30 tracking-[0.3em] mb-2">{r.l}</div><div className="text-base font-semibold tracking-tight">{r.v}</div></div> ))} </div>
+
+        {/* Right: The 3D Scene */}
+        <div className="lg:col-span-7 relative flex items-center justify-center">
+          <div className="relative grid grid-cols-1 md:grid-cols-[1fr_120px_1fr] items-center gap-12 w-full">
+            <div className="cv-github bg-white/[0.02] border border-white/5 rounded-3xl p-8 backdrop-blur-3xl shadow-2xl">
+              <div className="flex justify-between border-b border-white/5 pb-5 mb-8">
+                <div className="flex gap-1.5">{[1,2,3].map(i => <div key={i} className="h-2 w-2 rounded-full bg-white/10" />)}</div>
+                <span className="text-[9px] font-mono text-white/20 tracking-[0.4em] uppercase">REPOSITORY_FEED</span>
+              </div>
+              <div className="h-[240px] overflow-hidden space-y-3"> 
+                {['feat: auth system', 'fix: hydration error', 'refactor: cv engine', 'perf: 60fps locked', 'test: edge cases', 'feat: webgl hero'].map((c, i) => ( 
+                  <div key={i} className="cv-commit flex items-center gap-4 bg-white/[0.01] border border-white/5 p-4 rounded-xl font-mono text-[11px] text-white/40">
+                    <div className="h-1.5 w-1.5 rounded-full bg-violet-500 shadow-[0_0_10px_#8B5CF6]" />
+                    <span className="truncate">{c}</span>
+                  </div> 
+                ))} 
+              </div>
+            </div>
+
+            <div className="relative flex flex-col items-center">
+              <div className="h-[1px] w-full bg-white/10 overflow-hidden">
+                <div className="cv-line-inner h-full w-full origin-left bg-gradient-to-r from-violet-500/20 to-violet-500" />
+              </div>
+            </div>
+
+            <div className="cv-output w-full max-w-[420px] min-h-[520px] bg-[#fdfdfc] rounded-[2.5rem] p-12 text-black shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] relative">
+              <div className="flex justify-between border-b border-black/5 pb-10 mb-10">
+                <div>
+                  <div className="text-[9px] font-bold tracking-[0.4em] text-black/30 mb-3 uppercase font-mono">UNFOLD_IDENTITY_VERIFIED</div>
+                  <div className="font-editorial text-4xl font-[800] tracking-[-0.04em]">Alex Morgan</div>
+                </div>
+                <div className="cv-seal h-20 w-20 flex items-center justify-center rounded-full border border-black/10 font-editorial text-[9px] font-bold text-center italic leading-tight p-2 uppercase shrink-0">Official<br />Transcript</div>
+              </div>
+              <div className="space-y-8"> 
+                {[{l:'CONTRIBUTION_PEAK',v:'Engineered Auth Flow'}, {l:'COMPLEXITY_INDEX',v:'High (Industrial)'}, {l:'PROOF_TIER',v:'Senior Developer'}].map((r, i) => ( 
+                  <div key={i} className="cv-meta-row">
+                    <div className="text-[9px] font-bold text-black/20 tracking-[0.4em] mb-2">{r.l}</div>
+                    <div className="text-lg font-[800] tracking-[-0.02em]">{r.v}</div>
+                  </div> 
+                ))} 
+              </div>
+              <div className="absolute bottom-10 left-12 right-12 flex justify-between items-center opacity-20 grayscale scale-75">
+                <div className="h-6 w-20 bg-black/10 rounded" />
+                <div className="h-6 w-20 bg-black/10 rounded" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -242,35 +325,162 @@ function CVTransformScene() {
 }
 
 /* ─────────────────────────────────────────────────────────────────────
- *  Scene 04 — The Badges (Physical Simulation)
+ *  Scene 04 — The Rarity Vault (Digital Masterpiece)
  * ───────────────────────────────────────────────────────────────────── */
-function BadgeScene() {
+/* ─────────────────────────────────────────────────────────────────────
+ *  Scene 04 — The Rarity Vault (Digital Masterpiece)
+ * ───────────────────────────────────────────────────────────────────── */
+function RarityVault() {
+  const rootRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const [activeBadge, setActiveBadge] = useState<any>(null);
+  const [hudPos, setHudPos] = useState({ x: 0, y: 0 });
+
   const badges = [
-    { n: 'First Ship', r: 'Common', c: '#94A3B8' }, { n: 'Code Warrior', r: 'Rare', c: '#8B5CF6' },
-    { n: 'Rising Star', r: 'Epic', c: '#C4B5FD' }, { n: 'Merge Mage', r: 'Legendary', c: '#FCD34D' }
+    { n: 'First Ship', r: 'Common', h: '0xCF...A1', d: '23 APR 2026', c: '#94A3B8', g: 'rgba(255,255,255,0.05)', s: 'matte' },
+    { n: 'Code Warrior', r: 'Rare', h: '0x8B...F6', d: '15 MAY 2026', c: '#8B5CF6', g: 'rgba(139,92,246,0.3)', s: 'glow' },
+    { n: 'Rising Star', r: 'Epic', h: '0xC4...FD', d: '02 JUN 2026', c: '#C4B5FD', g: 'rgba(196,181,253,0.4)', s: 'glass' },
+    { n: 'Merge Mage', r: 'Legendary', h: '0xFC...4D', d: '12 JUL 2026', c: '#FCD34D', g: 'rgba(252,211,77,0.6)', s: 'iridescent' },
+    { n: 'Zero Bugs', r: 'Legendary', h: '0xFF...00', d: '20 JUL 2026', c: '#FCD34D', g: 'rgba(252,211,77,0.6)', s: 'iridescent' }
   ];
+
+  useIsoLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      const chars = splitText(titleRef.current as HTMLElement, { type: 'chars' });
+      gsap.from(chars, { rotateX: -90, opacity: 0, y: 30, stagger: 0.01, duration: 1, ease: "power4.out", scrollTrigger: { trigger: titleRef.current, start: "top 90%" } });
+
+      // Deal the cards into the scene from 3D space
+      gsap.from('.vault-card', {
+        z: -1200,
+        rotateX: -45,
+        rotateY: 20,
+        opacity: 0,
+        stagger: 0.15,
+        duration: 2,
+        ease: "expo.out",
+        scrollTrigger: { trigger: '.vault-grid', start: "top 75%" }
+      });
+
+      // Grid floor parallax
+      gsap.to('.vault-floor', {
+        backgroundPosition: '0% 120%',
+        ease: 'none',
+        scrollTrigger: { trigger: rootRef.current, start: "top bottom", end: "bottom top", scrub: true }
+      });
+    }, rootRef);
+
+    const onMove = (e: MouseEvent) => {
+      const x = e.clientX, y = e.clientY;
+      setHudPos({ x, y });
+
+      const cards = document.querySelectorAll('.vault-card');
+      cards.forEach((card: any) => {
+        const rect = card.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        // High-precision magnetic tilt & parallax
+        const rotateY = (x - centerX) / 12;
+        const rotateX = -(y - centerY) / 12;
+        const moveX = (x - centerX) / 20;
+        const moveY = (y - centerY) / 20;
+
+        gsap.to(card, {
+          rotateY,
+          rotateX,
+          x: moveX,
+          y: moveY,
+          duration: 0.8,
+          ease: 'power3.out',
+          overwrite: 'auto'
+        });
+
+        // Update iridescent shimmer for legendary
+        const shimmer = card.querySelector('.iridescent-shimmer');
+        if (shimmer) {
+          const shimmerX = (x - rect.left) / rect.width * 100;
+          const shimmerY = (y - rect.top) / rect.height * 100;
+          shimmer.style.background = `radial-gradient(circle at ${shimmerX}% ${shimmerY}%, rgba(255,255,255,0.4) 0%, transparent 60%)`;
+        }
+      });
+    };
+
+    window.addEventListener('mousemove', onMove);
+    return () => { window.removeEventListener('mousemove', onMove); ctx.revert(); };
+  }, []);
+
   return (
-    <section className="relative py-48 px-8 bg-black z-10 overflow-hidden">
-      <div className="max-w-[1400px] mx-auto">
-        <div className="text-center mb-32">
-          <h2 className="font-editorial text-[clamp(2.5rem,6vw,6rem)] text-white tracking-tighter mb-8">Proof that counts.</h2>
-          <p className="text-white/40 max-w-2xl mx-auto text-lg font-light">Badges aren&apos;t just pixels. They are cryptographically verified milestones of your engineering journey.</p>
+    <section ref={rootRef} className="relative py-60 px-8 bg-black z-10 overflow-hidden perspective-[2500px]">
+      {/* 3D Grid Floor */}
+      <div className="vault-floor absolute inset-0 opacity-10 pointer-events-none" style={{
+        backgroundImage: `linear-gradient(rgba(139,92,246,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,0.3) 1px, transparent 1px)`,
+        backgroundSize: '100px 100px',
+        transform: 'rotateX(70deg) translateY(-10%) scale(2.5)',
+        transformOrigin: 'top center'
+      }} />
+
+      <div className="max-w-[1400px] mx-auto relative z-10">
+        <div className="mb-48 text-center">
+          <div className="text-[10px] tracking-[0.4em] text-violet-400 font-bold mb-10 uppercase opacity-60">MODULE // 03</div>
+          <h2 ref={titleRef} className="font-editorial text-[clamp(4rem,10vw,12rem)] font-[800] text-white leading-[0.85] tracking-[-0.03em] italic">Tasks <span className="gradient-text not-italic">Gamified.</span></h2>
+          <p className="mt-12 text-white/40 max-w-2xl mx-auto text-xl font-[200] leading-[1.6] tracking-[-0.01em]">Turn every contribution into an achievement. Earn XP, unlock legendary badges, and climb the industrial ranks.</p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+
+        <div className="vault-grid grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-10 items-center justify-center">
           {badges.map((b, i) => (
-            <div key={i} className="badge-card group relative aspect-[3/4] bg-white/[0.03] border border-white/10 rounded-[2.5rem] p-10 transition-all duration-700 hover:border-white/30 hover:scale-[1.02] cursor-none" data-cursor-label="View Badge">
-              <div className="relative z-10 h-full flex flex-col justify-between">
-                <div>
-                  <div className="text-[10px] font-bold tracking-[0.4em] uppercase mb-4" style={{ color: b.c }}>{b.r}</div>
-                  <div className="font-editorial text-3xl text-white leading-tight">{b.n}</div>
+            <div
+              key={i}
+              className={`vault-card group relative aspect-[3/4.8] rounded-[2.5rem] border border-white/10 bg-white/[0.02] backdrop-blur-3xl p-10 transition-shadow duration-1000 preserve-3d cursor-none`}
+              onMouseEnter={() => {
+                setActiveBadge(b);
+              }}
+              onMouseLeave={() => {
+                setActiveBadge(null);
+              }}
+              style={{ boxShadow: activeBadge === b ? `0 40px 100px -20px ${b.g}` : 'none' }}
+            >
+              {/* Iridescent Layer for Legendary */}
+              {b.s === 'iridescent' && (
+                <div className="iridescent-shimmer absolute inset-0 opacity-0 group-hover:opacity-40 transition-opacity duration-700 pointer-events-none rounded-[2.5rem] mix-blend-overlay" />
+              )}
+
+              {/* Glass reflection for Epic */}
+              {b.s === 'glass' && (
+                <div className="absolute inset-0 bg-gradient-to-tr from-white/10 via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 rounded-[2.5rem]" />
+              )}
+
+              <div className="h-full flex flex-col justify-between relative z-10 pointer-events-none">
+                <div className="space-y-4">
+                  <div className={`text-[10px] font-bold tracking-[0.5em] uppercase ${b.r === 'Legendary' ? 'animate-pulse' : ''}`} style={{ color: b.c }}>{b.r}</div>
+                  <div className="font-editorial text-3xl text-white leading-none tracking-tight">{b.n}</div>
                 </div>
-                <div className="relative h-32 w-32 mx-auto">
-                  <div className="absolute inset-0 bg-white/5 rounded-full blur-2xl group-hover:bg-white/20 transition-colors" />
-                  <div className="relative z-10 w-full h-full border-2 border-white/20 rounded-full flex items-center justify-center font-editorial text-4xl opacity-40 group-hover:opacity-100 transition-opacity">UF</div>
+
+                <div className="relative flex-1 flex items-center justify-center">
+                  <div className={`absolute w-36 h-36 rounded-full border border-dashed border-white/5 ${b.r === 'Legendary' ? 'animate-spin-slow' : ''}`} />
+
+                  {/* Badge Icon Synthesis */}
+                  <div className="relative z-10 group-hover:scale-110 transition-all duration-1000">
+                    {b.r === 'Legendary' ? (
+                      <Trophy className="w-16 h-16 text-white/10 group-hover:text-white/80 transition-colors" />
+                    ) : b.r === 'Epic' ? (
+                      <ShieldCheck className="w-14 h-14 text-white/10 group-hover:text-white/70 transition-colors" />
+                    ) : (
+                      <Award className="w-12 h-12 text-white/10 group-hover:text-white/60 transition-colors" />
+                    )}
+                  </div>
+
+                  {/* Light Leak Aura */}
+                  <div className="absolute inset-0 blur-[80px] opacity-0 group-hover:opacity-40 transition-all duration-1000 scale-50 group-hover:scale-125" style={{ background: b.c }} />
                 </div>
-                <div className="flex justify-between text-[10px] uppercase tracking-widest text-white/20"><span>Verified</span><span>#00{i+1}</span></div>
+
+                <div className="flex justify-between items-end border-t border-white/5 pt-8">
+                  <div>
+                    <div className="text-[8px] font-bold text-white/20 uppercase tracking-widest mb-1">XP Reward</div>
+                    <div className="text-xl font-editorial text-white/60 font-bold tracking-tighter">+{2500 * (i + 1)} XP</div>
+                  </div>
+                  <div className="text-[10px] font-black text-white/10 italic tracking-tighter">UNFOLD</div>
+                </div>
               </div>
-              <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
             </div>
           ))}
         </div>
@@ -283,7 +493,7 @@ function BadgeScene() {
  *  Scene 05 — Stats (Monumental)
  * ───────────────────────────────────────────────────────────────────── */
 function StatsScene() {
-  const items = [ {n:'41K',l:'TASKS SHIPPED'}, {n:'1.2K',l:'PARTNER ORGS'}, {n:'94%',l:'PLACEMENT'}, {n:'$140K',l:'AVG SALARY'} ];
+  const items = [{ n: '41K', l: 'TASKS SHIPPED' }, { n: '1.2K', l: 'PARTNER ORGS' }, { n: '94%', l: 'PLACEMENT' }, { n: '$140K', l: 'AVG SALARY' }];
   return (
     <section className="py-60 bg-black z-10 border-y border-white/5">
       <div className="max-w-[1400px] mx-auto px-8">
@@ -305,12 +515,12 @@ function StatsScene() {
  * ───────────────────────────────────────────────────────────────────── */
 function OutcomesScene() {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const stories = [ 
-    {w:'Sara · Cairo',c:'Stripe',q:'Hired before my final year ended.'}, 
-    {w:'Mahmoud · Giza',c:'Linear',q:'The code spoke louder than my CV.'}, 
-    {w:'Yasmin · Alex',c:'Ramp',q:'A living portfolio recruiters trust.'}, 
-    {w:'Omar · Cairo',c:'Figma',q:'Profile was more than enough.'}, 
-    {w:'Laila · Tanta',c:'Vercel',q:'Direct access to the best teams.'} 
+  const stories = [
+    { w: 'Sara · Cairo', c: 'Stripe', q: 'Hired before my final year ended.' },
+    { w: 'Mahmoud · Giza', c: 'Linear', q: 'The code spoke louder than my CV.' },
+    { w: 'Yasmin · Alex', c: 'Ramp', q: 'A living portfolio recruiters trust.' },
+    { w: 'Omar · Cairo', c: 'Figma', q: 'Profile was more than enough.' },
+    { w: 'Laila · Tanta', c: 'Vercel', q: 'Direct access to the best teams.' }
   ];
   const row1 = [...stories, ...stories];
   const row2 = [...stories, ...stories].reverse();
@@ -326,11 +536,11 @@ function OutcomesScene() {
   return (
     <section className="relative py-60 bg-black z-10 overflow-hidden">
       <div className="absolute inset-0 bg-black -z-10" />
-      <div className="max-w-[1400px] mx-auto px-8 mb-24">
-        <div className="text-[10px] tracking-[0.8em] text-white/30 uppercase mb-8 font-bold">Outcome 03 / Stories</div>
-        <h2 ref={titleRef} className="font-editorial text-[clamp(3rem,7vw,7rem)] text-white tracking-tighter italic leading-none">Real Outcomes.</h2>
+      <div className="max-w-[1400px] mx-auto px-8 mb-32">
+        <div className="text-[10px] tracking-[0.4em] text-white/30 font-bold mb-10 uppercase">MODULE // 04</div>
+        <h2 ref={titleRef} className="font-editorial text-[clamp(3.5rem,8vw,8rem)] font-[800] text-white tracking-[-0.03em] italic leading-[0.9]">Verified <span className="gradient-text not-italic">Outcomes.</span></h2>
       </div>
-      
+
       <div className="flex flex-col gap-10">
         <div className="flex animate-marquee-slow gap-8 whitespace-nowrap px-4">
           {row1.map((s, i) => (
@@ -346,7 +556,7 @@ function OutcomesScene() {
             </article>
           ))}
         </div>
-        
+
         <div className="flex animate-marquee-reverse-slow gap-8 whitespace-nowrap px-4">
           {row2.map((s, i) => (
             <article key={i} className="flex flex-col justify-between min-h-[340px] w-[440px] shrink-0 bg-white/[0.03] border border-white/10 rounded-[2.5rem] p-10 backdrop-blur-md whitespace-normal group hover:bg-white/[0.05] transition-colors duration-700">
@@ -407,7 +617,7 @@ export default function CinematicLanding() {
       <HeroScene />
       <CompanyTrack />
       <CVTransformScene />
-      <BadgeScene />
+      <RarityVault />
       <StatsScene />
       <OutcomesScene />
       <ClosingScene />
@@ -424,11 +634,14 @@ export default function CinematicLanding() {
         @keyframes marquee-no-rotate { from { transform: translateX(0); } to { transform: translateX(-50%); } }
         @keyframes marquee-reverse { from { transform: translateX(-50%); } to { transform: translateX(0); } }
         .animate-noise-grain { animation: noise 0.2s infinite steps(4); }
+        .animate-spin-slow { animation: spin 12s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         @keyframes noise { 0% { transform: translate(0,0) } 10% { transform: translate(-5%,-5%) } 20% { transform: translate(-10%,5%) } 30% { transform: translate(5%,-10%) } 40% { transform: translate(-5%,15%) } 50% { transform: translate(-10%,5%) } 60% { transform: translate(15%,0) } 70% { transform: translate(0,10%) } 80% { transform: translate(-15%,0) } 90% { transform: translate(10%,5%) } 100% { transform: translate(5%,0) } }
         
         .cursor-dot { position: fixed; top: 0; left: 0; width: 6px; height: 6px; background: #fff; border-radius: 50%; z-index: 100000; pointer-events: none; mix-blend-mode: difference; }
         .cursor-ring { position: fixed; top: 0; left: 0; width: 40px; height: 40px; border: 1.5px solid rgba(255,255,255,0.8); border-radius: 50%; z-index: 99999; pointer-events: none; will-change: transform; mix-blend-mode: difference; transition: width 0.3s cubic-bezier(0.23, 1, 0.32, 1), height 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
         .cursor-ring--active { width: 100px; height: 100px; background: rgba(255,255,255,0.15); border-color: transparent; backdrop-blur: 5px; }
+        .cursor-ring--scan { width: 120px; height: 120px; border: 2px dashed rgba(139,92,246,0.6); background: rgba(139,92,246,0.05); }
         .cursor-label { position: fixed; top: 0; left: 0; z-index: 100001; pointer-events: none; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5em; color: #fff; opacity: 0; transition: opacity 0.3s; white-space: nowrap; font-weight: bold; mix-blend-mode: difference; }
         .cursor-label--show { opacity: 1; }
 
