@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect } from 'react';
-import { gsap, ScrollTrigger } from '../_lib/gsap-init';
+import { gsap, ScrollTrigger } from './_lib/gsap-init';
 
 const STATS = [
   { label: 'Active Students', value: 1200, suffix: '+', color: 'from-violet-500 to-purple-600' },

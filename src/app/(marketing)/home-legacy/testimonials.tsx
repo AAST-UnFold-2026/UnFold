@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { Quote, ChevronLeft, ChevronRight, Star } from 'lucide-react';
-import { gsap } from '../_lib/gsap-init';
+import { gsap } from './_lib/gsap-init';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const TESTIMONIALS = [

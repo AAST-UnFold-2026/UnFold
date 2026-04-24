@@ -5,7 +5,7 @@ import { motion, useMotionValue, useSpring, useMotionTemplate } from 'framer-mot
 import { ArrowRight, Sparkles } from 'lucide-react';
 import MagneticButton from '@/app/(marketing)/_components/magnetic-button';
 import { playClick } from '@/utils/audio';
-import { gsap, ScrollTrigger } from '../_lib/gsap-init';
+import { gsap, ScrollTrigger } from './_lib/gsap-init';
 
 /* ──────────────────────── Constants ──────────────────────── */
 const EASE = [0.16, 1, 0.3, 1] as const;

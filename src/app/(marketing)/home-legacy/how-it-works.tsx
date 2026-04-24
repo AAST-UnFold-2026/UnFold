@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Zap, Shield } from 'lucide-react';
-import { gsap, ScrollTrigger } from '../_lib/gsap-init';
+import { gsap, ScrollTrigger } from './_lib/gsap-init';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const STEPS = [

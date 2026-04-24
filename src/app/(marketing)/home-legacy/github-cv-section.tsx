@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect } from 'react';
 import { Github, FileText, CheckCircle2, Sparkles, Code2, GitBranch, Star } from 'lucide-react';
-import { gsap, ScrollTrigger } from '../_lib/gsap-init';
+import { gsap, ScrollTrigger } from './_lib/gsap-init';
 import { motion, useMotionValue, useSpring, useMotionTemplate } from 'framer-motion';
 
 const EASE = [0.16, 1, 0.3, 1] as const;

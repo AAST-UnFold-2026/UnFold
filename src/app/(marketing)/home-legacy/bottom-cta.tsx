@@ -4,7 +4,7 @@ import React, { useRef, useEffect } from 'react';
 import { ArrowRight, Sparkles, Rocket } from 'lucide-react';
 import MagneticButton from '@/app/(marketing)/_components/magnetic-button';
 import { playClick } from '@/utils/audio';
-import { gsap, ScrollTrigger } from '../_lib/gsap-init';
+import { gsap, ScrollTrigger } from './_lib/gsap-init';
 
 export default function BottomCTA() {
   const sectionRef = useRef<HTMLElement>(null);

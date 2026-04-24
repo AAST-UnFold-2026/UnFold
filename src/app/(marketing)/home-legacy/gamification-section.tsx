@@ -3,7 +3,7 @@
 import React, { useRef, useEffect } from 'react';
 import { Trophy, Flame, Target, Zap, Shield, Star, TrendingUp } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { gsap, ScrollTrigger } from '../_lib/gsap-init';
+import { gsap, ScrollTrigger } from './_lib/gsap-init';
 import { motion, useMotionValue, useSpring, useMotionTemplate } from 'framer-motion';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
