@@ -68,7 +68,7 @@ export default function DashboardSidebar() {
 
       {!isCollapsed && (
         <div className="mt-6 mb-2 px-4">
-          <span className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground/50">
+          <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-muted-foreground/50">
             Workspace
           </span>
         </div>

@@ -16,7 +16,7 @@ export default function CompanyProfile() {
               <Building2 size={48} className="text-white/20" />
             </div>
             <div className="flex-1 text-center md:text-left space-y-2">
-              <h1 className="text-5xl font-black tracking-tighter">Corporate Profile</h1>
+              <h1 className="text-5xl font-bold tracking-tighter">Corporate Profile</h1>
               <p className="text-slate-500 font-medium text-lg">San Francisco, CA • Professional Services</p>
             </div>
             <Button className="h-14 px-8 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-2xl font-bold transition-all">
@@ -27,14 +27,14 @@ export default function CompanyProfile() {
           {/* Clean Content Sections */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-16 pt-10 border-t border-white/5">
             <div className="space-y-6">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">Our Mission</h3>
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-600">Our Mission</h3>
               <p className="text-slate-400 leading-relaxed text-lg font-medium">
                 This is a refined prototype of your company's presence on UnFold. We prioritize clarity, weighted typography, and ambient space to ensure your brand feels premium to prospective talent.
               </p>
             </div>
             
             <div className="space-y-8">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">Direct Contact</h3>
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-600">Direct Contact</h3>
               <div className="grid grid-cols-1 gap-6">
                 <DetailItem label="Corporate Email" value="hr@unfold.io" />
                 <DetailItem label="Website" value="unfold.io" />
@@ -50,7 +50,7 @@ export default function CompanyProfile() {
 function DetailItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-1">
-      <p className="text-[9px] font-black uppercase tracking-widest text-slate-700">{label}</p>
+      <p className="text-[9px] font-bold uppercase tracking-widest text-slate-700">{label}</p>
       <p className="text-lg font-bold text-white/80">{value}</p>
     </div>
   );

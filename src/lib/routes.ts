@@ -1,14 +1,17 @@
 export type AppRole = "student" | "company" | "admin" | string | null | undefined;
 
 export function getDashboardRoute(role: AppRole): string {
-  return role === "company" ? "/company/dashboard" : "/student/dashboard";
+  if (role === "admin") return "/admin/dashboard";
+  if (role === "company") return "/company/dashboard";
+  return "/student/dashboard";
 }
 
 export function getProfileRoute(role: AppRole): string {
-  return role === "company" ? "/company/profile" : "/student/profile";
+  if (role === "admin") return "/admin/profile";
+  if (role === "company") return "/company/profile";
+  return "/student/profile";
 }
 
 export function getSettingsRoute(role: AppRole): string {
-  // Settings route does not exist yet; route to profile for now.
-  return getProfileRoute(role);
+  return "/settings";
 }

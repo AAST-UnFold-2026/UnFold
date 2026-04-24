@@ -24,7 +24,7 @@ const STUDENT_CARDS = [
 
 export default function ForStudentsSection() {
   return (
-    <section className="relative w-full py-24 bg-[#020008] overflow-hidden">
+    <section className="relative w-full py-12 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
       <div className="relative z-10 max-w-7xl mx-auto px-6">
         {/* Header */}
         <div className="mb-16">
@@ -57,7 +57,7 @@ export default function ForStudentsSection() {
                 {card.icon}
               </div>
               <h3 className="text-2xl font-bold text-white mb-4">{card.title}</h3>
-              <p className="text-slate-400 leading-relaxed mb-8 flex-grow">
+              <p className="text-zinc-200 leading-relaxed mb-8 flex-grow">
                 {card.description}
               </p>
               <button className="flex items-center gap-2 text-white font-bold text-sm hover:text-violet-400 transition-colors group/btn">

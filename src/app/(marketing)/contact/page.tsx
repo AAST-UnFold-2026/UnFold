@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen bg-[#020008] pt-40 pb-20 px-6 flex flex-col items-center justify-center">
+    <main className="min-h-screen pt-40 pb-20 px-6 flex flex-col items-center justify-center" style={{ backgroundColor: 'var(--marketing-bg)' }}>
       <div className="absolute inset-0 z-0 pointer-events-none">
         <div className="absolute top-[-20%] right-[-10%] w-[800px] h-[800px] bg-cyan-600/20 blur-[150px] rounded-full" />
       </div>

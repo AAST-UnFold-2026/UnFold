@@ -24,7 +24,7 @@ const COMPANY_CARDS = [
 
 export default function ForCompanySection() {
   return (
-    <section className="relative w-full py-32 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
+    <section className="relative w-full py-16 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
       {/* Background Accent */}
       <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-600/5 blur-[120px] rounded-full pointer-events-none" />
 
@@ -63,7 +63,7 @@ export default function ForCompanySection() {
                 {card.icon}
               </div>
               <h3 className="text-2xl font-black text-white mb-4 tracking-tight">{card.title}</h3>
-              <p className="text-slate-400 text-base font-medium leading-relaxed mb-10 flex-grow">
+              <p className="text-zinc-200 text-base font-medium leading-relaxed mb-10 flex-grow">
                 {card.description}
               </p>
               <button className="flex items-center gap-2 text-white font-black text-sm hover:text-cyan-400 transition-all group/btn">

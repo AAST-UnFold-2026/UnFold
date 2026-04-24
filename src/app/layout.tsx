@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "sonner";
 import AuthProvider from "@/providers/auth-provider";
@@ -15,6 +16,13 @@ const cormorantGaramond = Cormorant_Garamond({
   variable: "--font-cormorant-garamond",
   subsets: ["latin"],
   display: "optional",
+});
+
+const satoshi = localFont({
+  src: "../../public/fonts/satoshi-black.woff2",
+  variable: "--font-satoshi",
+  display: "swap",
+  weight: "900",
 });
 
 export const metadata: Metadata = {
@@ -51,7 +59,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
           }}
         />
       </head>
-      <body className={`${inter.variable} ${cormorantGaramond.variable} antialiased`}>
+      <body className={`${inter.variable} ${cormorantGaramond.variable} ${satoshi.variable} antialiased`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

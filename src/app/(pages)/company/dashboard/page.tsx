@@ -42,7 +42,7 @@ export default function CompanyDashboard() {
               <div className="absolute -top-24 -left-24 w-48 h-48 bg-purple-500/10 rounded-full blur-[80px] pointer-events-none group-hover/sidebar:bg-purple-500/20 transition-colors duration-500" />
               
               <div className="relative space-y-2">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 px-4 pb-2">Main Menu</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 px-4 pb-2">Main Menu</p>
                 <NavButton 
                   isActive={activeTab === "dashboard"} 
                   onClick={() => setActiveTab("dashboard")} 
@@ -61,7 +61,7 @@ export default function CompanyDashboard() {
               <div className="my-6 h-px bg-white/5 mx-2" />
 
               <div className="relative space-y-2">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 px-4 pb-2">Management</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 px-4 pb-2">Management</p>
                 <SubNavButton icon={<Users size={16} />} label="Applicants" count={12} />
                 <SubNavButton icon={<Briefcase size={16} />} label="Tasks" count={6} />
                 <SubNavButton icon={<FileText size={16} />} label="Reports" />
@@ -70,7 +70,7 @@ export default function CompanyDashboard() {
               <div className="my-6 h-px bg-white/5 mx-2" />
 
               <div className="relative space-y-2">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 px-4 pb-2">Community</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 px-4 pb-2">Community</p>
                 <SubNavButton icon={<MessageSquare size={16} />} label="Messages" />
                 <SubNavButton icon={<Calendar size={16} />} label="Events" />
               </div>
@@ -169,7 +169,7 @@ export default function CompanyDashboard() {
                         i === 5 ? "bg-purple-500 shadow-[0_0_20px_rgba(168,85,247,0.3)]" : "bg-white/10 group-hover/chart:bg-white/[0.15]"
                       )}
                     >
-                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover/bar:opacity-100 transition-opacity bg-white text-black text-[10px] font-black px-2 py-1 rounded pointer-events-none">
+                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover/bar:opacity-100 transition-opacity bg-white text-black text-[10px] font-bold px-2 py-1 rounded pointer-events-none">
                         {Math.round(height/3)}%
                       </div>
                     </motion.div>
@@ -256,7 +256,7 @@ function SubNavButton({ icon, label, count }: any) {
       <span className="group-hover:scale-110 transition-transform">{icon}</span>
       <span className="text-[13px] font-semibold">{label}</span>
       {count !== undefined && (
-        <span className="ml-auto text-[10px] font-black bg-white/10 px-2 py-0.5 rounded-full text-slate-300">
+        <span className="ml-auto text-[10px] font-bold bg-white/10 px-2 py-0.5 rounded-full text-slate-300">
           {count}
         </span>
       )}
@@ -303,7 +303,7 @@ function PerformerItem({ name, score }: any) {
         <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-tighter">Engagement Score</p>
       </div>
       <div className="text-right">
-        <span className="text-sm font-black text-emerald-400">{score}%</span>
+        <span className="text-sm font-bold text-emerald-400">{score}%</span>
       </div>
     </div>
   );
@@ -322,7 +322,7 @@ function TaskItem({ title, status }: any) {
         <div className="w-2 h-2 rounded-full bg-purple-500 group-hover:scale-150 transition-transform" />
         <span className="text-xs font-bold text-slate-300 truncate max-w-[120px]">{title}</span>
       </div>
-      <span className={cn("text-[8px] font-black uppercase tracking-widest px-2 py-1 rounded-lg border", statusColors[status])}>
+      <span className={cn("text-[8px] font-bold uppercase tracking-widest px-2 py-1 rounded-lg border", statusColors[status])}>
         {status}
       </span>
     </div>

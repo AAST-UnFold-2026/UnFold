@@ -20,7 +20,7 @@ export default function ForgetPasswordPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+
     // Simulate API call
     setTimeout(() => {
       toast.success("Security link dispatched to your inbox.");
@@ -33,13 +33,13 @@ export default function ForgetPasswordPage() {
     <div className="relative min-h-screen w-full bg-[#020008] flex items-center justify-center p-6 overflow-hidden text-white">
       {/* ── Background Elements ── */}
       <div className="absolute inset-0 z-0">
-        <div className="absolute top-[-20%] left-[-10%] w-[800px] h-[800px] bg-amber-500/5 blur-[160px] rounded-full opacity-50" />
-        <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-violet-600/5 blur-[140px] rounded-full opacity-30" />
-        <div 
+        <div className="absolute top-[-20%] left-[-10%] w-[800px] h-[800px] bg-violet-600/5 blur-[160px] rounded-full opacity-50" />
+        <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-cyan-500/5 blur-[140px] rounded-full opacity-30" />
+        <div
           className="absolute inset-0 opacity-[0.02]"
-          style={{ 
+          style={{
             backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
-            backgroundSize: '40px 40px' 
+            backgroundSize: '40px 40px'
           }}
         />
       </div>
@@ -51,9 +51,9 @@ export default function ForgetPasswordPage() {
         transition={{ duration: 1, ease: EASE }}
         className="relative z-10 w-full max-w-md"
       >
-        {/* Back to Home */}
-        <Link 
-          href="/login" 
+        {/* Back to Login */}
+        <Link
+          href="/login"
           className="group flex items-center gap-3 text-slate-500 hover:text-white transition-all mb-12 w-fit"
         >
           <div className="p-2 rounded-full bg-white/5 border border-white/10 group-hover:border-white/20 group-hover:bg-white/10 transition-all">
@@ -65,18 +65,21 @@ export default function ForgetPasswordPage() {
         {/* Auth Card */}
         <div className="relative p-10 rounded-[40px] bg-white/[0.03] border border-white/10 backdrop-blur-3xl shadow-2xl overflow-hidden">
           {/* Subtle Glow */}
-          <div className="absolute -top-24 -right-24 w-64 h-64 bg-amber-500/10 blur-[80px] rounded-full pointer-events-none" />
-          
+          <div className="absolute -top-24 -right-24 w-64 h-64 bg-violet-500/10 blur-[80px] rounded-full pointer-events-none" />
+
           <div className="relative z-10">
             {/* Header */}
             <div className="mb-10 text-center">
-              <motion.h1 
+              <motion.h1
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.2, duration: 0.8, ease: EASE }}
                 className="text-4xl font-black text-white tracking-tighter mb-4"
               >
-                Access <span className="bg-linear-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">Recovery.</span>
+                Reset{" "}
+                <span className="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+                  Access.
+                </span>
               </motion.h1>
               <p className="text-slate-400 font-medium leading-relaxed">
                 Enter your verified email address to receive a secure password reset protocol.
@@ -91,8 +94,12 @@ export default function ForgetPasswordPage() {
                   Verified Email
                 </label>
                 <div className="relative group/input">
-                  <Mail className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors duration-300 ${focusedField ? 'text-amber-400' : 'text-slate-600'}`} />
-                  <Input 
+                  <Mail
+                    className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors duration-300 ${
+                      focusedField ? 'text-violet-400' : 'text-slate-600'
+                    }`}
+                  />
+                  <Input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -100,9 +107,9 @@ export default function ForgetPasswordPage() {
                     onFocus={() => setFocusedField(true)}
                     onBlur={() => setFocusedField(false)}
                     required
-                    className="h-14 pl-12 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-700 rounded-2xl focus-visible:ring-amber-500/50 focus-visible:border-amber-500/50 transition-all font-medium"
+                    className="h-14 pl-12 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-700 rounded-2xl focus-visible:ring-violet-500/50 focus-visible:border-violet-500/50 transition-all font-medium"
                   />
-                  <div className="absolute inset-0 rounded-2xl border border-amber-500/0 group-focus-within/input:border-amber-500/20 transition-all pointer-events-none" />
+                  <div className="absolute inset-0 rounded-2xl border border-violet-500/0 group-focus-within/input:border-violet-500/20 transition-all pointer-events-none" />
                 </div>
               </div>
 

@@ -1,4 +1,10 @@
-# UnFold Design System v1.0
+# UnFold Design System & HyperSaaS Guidelines
+
+# UnFold Developer Guide
+
+This document is a unified reference for the UnFold project containing design tokens, architecture details, agent handoffs, and project history.
+
+# 1. Design System
 ## Aesthetic: Industrial Luxury
 
 This document defines the visual language and structural foundations for the **UnFold** project. Our goal is to achieve the "industrial luxury" aesthetic synonymous with Vercel and Stripe—focusing on mathematical precision, high-contrast typography, and refined depth.
@@ -12,14 +18,13 @@ We use a monochromatic core with a high-saturation **Violet** accent.
 
 | Layer | HEX | Usage |
 | :--- | :--- | :--- |
-| **Background (Base)** | `#020008` | Primary background for dark mode. |
-| **Surface (Raised)** | `#0A0A0C` | Card and modal surfaces. |
-| **Surface (Floating)** | `#121214` | High-elevation overlays. |
-| **Accent (Primary - Light/App Default)** | `#842DFF` | Brand color, primary actions in light mode. |
-| **Accent (Primary - Dark/App Mode)** | `#C39DFF` | Brand color override for dark app-shell surfaces. |
-| **Accent (Muted)** | `#C79FFF` | Secondary accents, badges. |
-| **Border (Subtle)** | `rgba(255,255,255,0.06)` | Standard 1px borders. |
-| **Border (Focus)** | `rgba(132,45,255,0.4)` | Active/Focus states. |
+| **Marketing BG (Base)** | `#09090B` | Zinc-950 base for all marketing sections. |
+| **Marketing BG (Surface)**| `#111113` | One step up — used for alternating sections. |
+| **Marketing BG (Raised)** | `#1A1A1E` | Card surfaces and feature blocks. |
+| **Accent (Primary)** | `#9B4DFF` | "Electric Violet" for interactive accents. |
+| **Accent (Glow)** | `rgba(124,34,255,0.28)` | Hero/Section radial bloom. |
+| **Border (Subtle)** | `rgba(255,255,255,0.08)` | Standard 1px marketing borders. |
+| **Border (Gradient)** | `linear-gradient` | Premium 3D-ring effect for cards. |
 
 **Semantic States:**
 - **Success:** `#10B981` (Emerald)
@@ -44,13 +49,13 @@ Mathematical scaling ensures a hierarchy that feels intentional.
 
 | Level | Size | Weight | Tracking | Usage |
 | :--- | :--- | :--- | :--- | :--- |
-| **Display** | 96px | 900 (Black) | `-0.05em` | Hero headings |
-| **Heading 1** | 64px | 800 (Extra Bold) | `-0.04em` | Main section titles |
-| **Heading 2** | 48px | 700 (Bold) | `-0.03em` | Sub-sections |
-| **Heading 3** | 32px | 600 (Semi Bold) | `-0.02em` | Card titles |
-| **Body (LG)** | 18px | 400 (Regular) | `normal` | Featured text |
-| **Body (MD)** | 16px | 400 (Regular) | `normal` | Default paragraph |
-| **Caption** | 12px | 600 (Semi Bold) | `0.1em` | Labels / Badges |
+| **Display** | 128px | 800 (ExtraBold) | `-0.04em` | Hero headings |
+| **Heading 1** | 96px | 800 (ExtraBold) | `-0.03em` | Main section titles |
+| **Heading 2** | 64px | 700 (Bold) | `-0.02em` | Sub-sections |
+| **Heading 3** | 32px | 600 (Semi Bold) | `-0.01em` | Card titles |
+| **Body (LG)** | 18px | 200 (Light) | `-0.01em` | Featured text |
+| **Body (MD)** | 16px | 200 (Light) | `normal` | Default paragraph |
+| **Caption** | 10px | 800 (ExtraBold) | `0.4em` | MODULE // Labels |
 
 ---
 
@@ -92,21 +97,175 @@ Interactive "containers" for information.
 
 ## 5. Motion & Interaction
 
-### Easing Curve
-All animations must use the **Industrial Ease**:
-`cubic-bezier(0.16, 1, 0.3, 1)` (The "Apple/Stripe" quint-ease).
+### Motion Libraries
+- **GSAP + ScrollTrigger:** Used for all scroll-driven choreography (scrub, pin, stagger, 3D card entry).
+- **Framer Motion:** Used for hover/tap micro-interactions, layout transitions, and simple `AnimatePresence`.
 
-### Page Entry
-1. **Opacity 0 → 1**
-2. **TranslateY 20px → 0px**
-3. **Stagger delay of 0.1s** between child elements.
+### Easing Curves
+- **Industrial Ease:** `cubic-bezier(0.16, 1, 0.3, 1)` (Standard).
+- **GSAP Smooth:** `power4.out` (For reveals).
+- **GSAP Snap:** `back.out(1.7)` (For bouncy entries).
+
+### 3D Perspective Standards
+We use CSS 3D transforms coupled with GSAP for depth:
+- **Hero Perspective:** `1200px` (Deeper focus).
+- **Section Perspective:** `1000px` (Standard depth).
+- **Card Tilt:** `rotateX`/`rotateY` max `10deg` with `translateZ(20px)` on hover.
+
+### Page Entry (GSAP Character Reveal)
+1. **Per-character stagger:** Words reveal with `rotateX(-80deg) → 0` and `y: 110% → 0`.
+2. **Scrub Exit:** As user scrolls away, Hero content dissolves with `scale`, `blur`, and `z-push`.
 
 ---
 
 ## 6. Implementation Guide (The "UnFold" Rulebook)
 
-1. **Avoid Pure Black:** Use `#020008` as the base. It feels "deeper" and more premium.
-2. **Respect the Grid:** If you are adding margin/padding, ask yourself: "Is this a multiple of 8?"
-3. **Typography First:** If a section feels "off," it's usually the tracking or line-height. Check the scale.
-4. **Subtle Over Obvious:** A 1px border is better than a thick background color shift.
-5. **Consistency = Professionalism:** If you use a `12px` radius for a button, use it for inputs and small cards too.
+1. **Avoid Pure Black:** Use `#09090B` (Zinc-950) as the marketing base. It feels cleaner and more modern.
+2. **Respect the Grid:** All spacing (margin/padding) must be a multiple of 8px.
+3. **3D Choreography:** Use GSAP ScrollTrigger to coordinate multi-element entrances.
+4. **Text as Motion:** Headlines should be split into characters/words for staggered reveals.
+5. **Subtle Depth:** Use `perspective` and `preserve-3d` to make cards feel physical, not flat.
+6. **Interaction Feedback:** Every button should have a `MagneticButton` wrapper or a haptic scale effect.
+
+
+# 2. Architecture Reference
+
+> This document explains **why** the project is structured the way it is. It is written for a fresh AI or engineer who needs system-level understanding without re-scanning the codebase.
+
+---
+
+## Theme System
+
+The app uses `next-themes` with `attribute="class"` and `defaultTheme="dark"`. The `.dark` class is applied to `<html>` and drives CSS variable overrides in `globals.css`.
+
+| Context | Mode | Navbar |
+|---|---|---|
+| `/`, `/about`, `/contact` | Always dark (explicit colors) | `(marketing)/_components/navbar.tsx` |
+| `/login`, `/register`, `/forgetPass` | Always dark, no navbar | None (minimal auth layout) |
+| `/student/*`, `/company/*` | Theme-aware (light default → toggle) | `components/common/navbar.tsx` |
+
+**Color tokens** — defined in `globals.css` as CSS custom properties on `:root` (light) and `.dark`:
+- Light: `#F8F9FC` background, `#0F172A` foreground, `#FFFFFF` card
+- Dark: `#020008` background, `#ffffff` foreground, `#0A0A0C` card
+- Primary is mode-aware: light app mode uses `#842DFF`, dark app mode uses `#C39DFF`, while semantic colors (`--success`, `--warning`, `--error`) stay shared.
+
+The `ThemeToggle` component lives in `app-navbar.tsx` only — marketing pages are intentionally always dark and have no toggle.
+
+---
+
+## Agent Operating Rules For This Work
+
+1. Do not make broad refactors and security changes in one PR.
+2. Ship in small slices:
+   - Slice A: security/access
+   - Slice B: route/layout integrity
+   - Slice C: theme/perf/CI
+3. For every slice:
+   - include before/after behavior notes,
+   - include risk and rollback notes,
+   - update docs in same change.
+
+---
+
+## Definition of "HyperSaaS Pass"
+
+The project can be considered HyperSaaS-ready when:
+
+- protected namespaces are enforced server-side,
+- role routing is centralized and consistent,
+- auth tokens are not exposed to JS runtime storage,
+- layout ownership has no pathname/CSS hide hacks,
+- token-first styling is consistent,
+- CI quality gates exist and run on every PR.
+
+
+# 4. Project History
+
+> Running log of major decisions, refactors, and milestones. Each entry is dated and briefly explains the **why**, not just the **what**. Append new entries at the top.
+
+---
+
+## Current Status
+
+- **Project:** UnFold — graduation project, two-sided talent marketplace (students ↔ companies)
+- **Stack:** Next.js 16 (App Router) · TypeScript 5 · Tailwind CSS 4 · NextAuth v4 (JWT) · custom Express backend at `localhost:5001`
+- **Team:** Shared project (multiple contributors working on different sections)
+- **Recent work:** HyperSaaS theme system + folder restructure → production-ready
+- **Branch:** `feature/home-page`
+
+---
+
+## Key Decisions (HyperSaaS Standard)
+
+### Marketing Pages (Always Dark)
+- Color palette: `#020008` bg, `#ffffff` text
+- No theme switching
+- Optimized for conversion (focus)
+- Variables prevent future rebranding pain
+
+### Marketing Landing Page — Section Flow (Current)
+
+The landing page follows a deliberately curated narrative arc. Every section earns its place:
+
+| # | Section | File | Purpose |
+|---|---|---|---|
+| 1 | **Hero** | `hero.tsx` | Cinematic first impression — 3D text reveal, parallax scroll, sparkle canvas, aurora mouse glow |
+| 2 | **Company Ticker** | `company-ticker.tsx` | Trust signal — dual-track CSS marquee logos, zero reading required |
+| 3 | **GitHub → CV** | `github-cv-section.tsx` | **Core differentiator #1** — animated GitHub profile card → ATS-ready CV card with connecting beam |
+| 4 | **Gamification** | `gamification-section.tsx` | **Core differentiator #2** — badge grid (Common→Legendary), XP progress preview, rarity labels |
+| 5 | **How It Works** | `how-it-works.tsx` | 3-step process — animated dashboard mockups, auto-play with progress rings |
+| 6 | **Stats** | `stats-counter.tsx` | Social proof numbers — animated counters, breathing space |
+| 7 | **Testimonials** | `testimonials.tsx` | Social proof stories — carousel with image cards, spring slide transitions |
+| 8 | **Bottom CTA** | `bottom-cta.tsx` | Conversion — scroll-driven scale entrance, mouse-reactive gradient orb |
+
+**Removed sections:** `why-unfold.tsx` and `unified-feature-section/` were consolidated — their content was redundant with the two new spotlight sections. Fewer sections = every section gets read.
+
+### Marketing Motion Patterns (Cinematic Standard)
+
+| Pattern | Usage | Implementation |
+|---|---|---|
+| **3D Scroll Pinning** | How It Works | `ScrollTrigger.create({ pin: true, scrub: 1 })` with manual step logic |
+| **Character 3D Reveal** | Headlines | GSAP `splitText` util + stagger `rotateX(-80)` and `y: 110%` |
+| **3D Card Choreography** | GitHub→CV | GSAP timeline with `x`/`rotateY` scrub linked to scroll |
+| **3D Tilt Cards** | Bento grids, badges | Framer Motion `useMotionValue` → `rotateX`/`rotateY` (Interactive) |
+| **Word-by-Word Reveal** | Testimonials | GSAP `.quote-word` stagger with `filter: blur` + `y` offset |
+| **Scrub-Linked Count** | Stats Counter | GSAP `val` tween with `onUpdate` scroll-scrubbed (or auto-play) |
+| **Ambient 3D Float** | Hero backgrounds | CSS `@keyframes float-3d` with `translateZ` and `rotate` |
+| **XP Orb Particles** | Gamification | GSAP `setInterval` spawning + `y` translation + `opacity` fade |
+| **Ripple Pulse** | Bottom CTA | CSS `@keyframes ripple-pulse` triggered by `onEnter` |
+
+### App Pages (Light by Default)
+- Color palette: `#F8F9FC` bg, `#0F172A` text
+- Theme toggle (light/dark) on app navbar only
+- Completely separate from marketing
+- Uses different CSS variables (not marketing ones)
+
+### Folder Structure (Stripe/Vercel Pattern)
+```
+src/app/
+├── (marketing)/          ← Public, SEO, conversion
+│   ├── page.tsx          ← Landing page (composes sections)
+│   ├── about/
+│   ├── contact/
+│   ├── _components/      ← Marketing-only UI (navbar, footer, cursor, magnetic-button)
+│   ├── home/             ← Landing page sections
+│   │   ├── hero.tsx               ← Cinematic hero with 3D text reveal + sparkle canvas
+│   │   ├── company-ticker.tsx     ← Dual-track CSS logo marquee
+│   │   ├── github-cv-section.tsx  ← ★ Core feature: GitHub→ATS CV side-by-side
+│   │   ├── gamification-section.tsx ← ★ Core feature: Badges + XP progress
+│   │   ├── how-it-works.tsx       ← 3-step process with animated dashboard mockups
+│   │   ├── stats-counter.tsx      ← Animated metric counters
+│   │   ├── testimonials.tsx       ← Image carousel with spring transitions
+│   │   ├── bottom-cta.tsx         ← Scroll-driven CTA with mouse-reactive orb
+│   │   └── _components/           ← Section sub-components (particle-canvas)
+│   └── layout.tsx        ← navbar + footer (marketing-only)
+├── (auth)/               ← Login, signup, forgot-pass
+│   └── layout.tsx        ← Uses marketing navbar
+├── (pages)/              ← Authenticated app
+│   ├── student/          ← Protected routes
+│   ├── company/          ← Protected routes
+│   └── layout.tsx        ← app-navbar (different)
+```
+
+---
+
