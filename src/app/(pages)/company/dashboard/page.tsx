@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 export default function CompanyDashboard() {
   const [activeTab, setActiveTab] = useState("dashboard");
@@ -99,10 +100,12 @@ export default function CompanyDashboard() {
                 </p>
                 
                 <div className="mt-8 flex flex-wrap gap-4">
-                  <Button className="bg-white hover:bg-slate-100 text-purple-600 font-bold px-8 h-12 rounded-full transition-all hover:translate-y-[-2px] hover:shadow-lg">
-                    <Plus size={18} className="mr-2" />
-                    Post New Task
-                  </Button>
+                  <Link href="/company/post-task">
+                    <Button className="bg-white hover:bg-slate-100 text-purple-600 font-bold px-8 h-12 rounded-full transition-all hover:translate-y-[-2px] hover:shadow-lg">
+                      <Plus size={18} className="mr-2" />
+                      Post New Task
+                    </Button>
+                  </Link>
                   <Button variant="outline" className="border-white/20 hover:bg-white/10 text-white font-medium px-8 h-12 rounded-full backdrop-blur-sm">
                     View Reports
                   </Button>

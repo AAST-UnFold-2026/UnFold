@@ -1,0 +1,79 @@
+import { getTokenCookie } from "@/lib/cookie-token";
+
+const API_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5001/api";
+
+function getUrl(path: string) {
+  return `${API_URL.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
+}
+
+function getToken(): string | null {
+  return getTokenCookie();
+}
+
+function authHeaders(extra?: Record<string, string>): Record<string, string> {
+  const token = getToken();
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extra,
+  };
+}
+
+export interface TaskRubric {
+  criterion: string;
+  weight: number;
+  description: string;
+}
+
+export interface TaskData {
+  title: string;
+  description: string;
+  careerField: string;
+  storyPoints: number;
+  tags: string[];
+  rubric: TaskRubric[];
+  deadline: string;
+  education?: string;
+  certifications?: string;
+  languages?: string;
+  linkedin?: string;
+  github?: string;
+  portfolio?: string;
+}
+
+export async function apiCreateTask(taskData: TaskData) {
+  const res = await fetch(getUrl("tasks"), {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify(taskData),
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to create task: ${res.status}`);
+  }
+
+  return res.json();
+}
+
+export async function apiGetTasks(filters?: { careerField?: string; status?: string }) {
+  const params = new URLSearchParams();
+  if (filters?.careerField) params.append("careerField", filters.careerField);
+  if (filters?.status) params.append("status", filters.status);
+
+  const res = await fetch(`${getUrl("tasks")}?${params.toString()}`, {
+    headers: authHeaders(),
+  });
+
+  if (!res.ok) throw new Error(`Failed to fetch tasks: ${res.status}`);
+  return res.json();
+}
+
+export async function apiGetTaskById(id: string) {
+  const res = await fetch(getUrl(`tasks/${id}`), {
+    headers: authHeaders(),
+  });
+
+  if (!res.ok) throw new Error(`Failed to fetch task: ${res.status}`);
+  return res.json();
+}

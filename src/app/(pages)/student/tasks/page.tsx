@@ -1,367 +1,219 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { ChevronDown, Search, Settings, List, Info, Clock, Users, AlertCircle, Home, LayoutGrid, Bell, Menu, Calendar, Share2, Bookmark } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { 
+  Search, 
+  Filter, 
+  Briefcase, 
+  Clock, 
+  Target, 
+  ChevronRight,
+  Sparkles,
+  Calendar,
+  MapPin,
+  CheckCircle2,
+  Share2,
+  Download,
+  MoreHorizontal,
+  Bot
+} from "lucide-react";
+import { apiGetTasks } from "@/services/task.services";
+import Link from "next/link";
+import Image from "next/image";
 
-interface Task {
-  id: number;
-  title: string;
-  company: string;
-  logo: string;
-  badge: string;
-  isNew?: boolean;
-  logoImage?: any;
-}
+export default function BrowseTasksPage() {
+  const [tasks, setTasks] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState("");
 
-const tasksData: Task[] = [
-  { id: 1, title: 'AI Data Cleaning & Preprocessing', company: 'Valeo Company', logo: '🟢', badge: 'Internship', isNew: true },
-  { id: 2, title: 'Design Landing Page Mockup', company: 'TechCorp', logo: '🟠', badge: 'Internship' },
-  { id: 3, title: 'Frontend UI Fix & Enhancement', company: 'Vodafone Egypt', logo: '🔴', badge: 'Internship' },
-  { id: 4, title: 'Backend API Documentation', company: 'Fawry', logo: '⭐', badge: 'Internship' },
-  { id: 5, title: 'Mobile App Prototype', company: 'Avelabs', logo: '🟡', badge: 'Internship' },
-  { id: 6, title: 'React Component Library', company: 'Orange Egypt', logo: '🟠', badge: 'Internship' },
-  { id: 7, title: 'Database Schema Design', company: 'Oracle', logo: '🔵', badge: 'Internship' },
-  { id: 8, title: 'Social Media Content Calendar', company: 'Talabat Egypt', logo: '🟠', badge: 'Internship' },
-  { id: 9, title: 'Website Accessibility & UX Review', company: 'ITWorx', logo: '🟢', badge: 'Internship' },
-  { id: 10, title: 'User Behavior Data Analysis Task', company: 'Vezeeta', logo: '🔵', badge: 'Internship' },
-  { id: 11, title: 'Payment Gateway Integration Testing', company: 'Fawry', logo: '⭐', badge: 'Internship' },
-  { id: 12, title: 'Mobile App Bug Fixing & UI Enhancements', company: 'Orange Egypt', logo: '🟠', badge: 'Internship' },
-  { id: 13, title: 'Landing Page UX Redesign Task', company: 'Jumia Egypt', logo: '🔴', badge: 'Internship' },
-  { id: 14, title: 'AI Model Evaluation & Perform...', company: 'Siemens Egypt', logo: '🟡', badge: 'Internship' },
-  { id: 15, title: 'Microservice Logging & Error Han...', company: 'Raya Information Technology', logo: '🟠', badge: 'Internship' },
-];
+  useEffect(() => {
+    async function loadTasks() {
+      try {
+        const data = await apiGetTasks({ status: "open" });
+        setTasks(data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadTasks();
+  }, []);
 
-export default function StudentTasksPage() {
-  const [selectedTaskId, setSelectedTaskId] = useState(tasksData[0].id);
-  const [isAboutFlipped, setIsAboutFlipped] = useState(false);
-  const [isLevelDropdownOpen, setIsLevelDropdownOpen] = useState(false);
-  const [selectedLevel, setSelectedLevel] = useState('All Levels');
-  const selectedTask = tasksData.find(task => task.id === selectedTaskId) || tasksData[0];
+  const filteredTasks = tasks.filter(t => 
+    t.title.toLowerCase().includes(filter.toLowerCase()) ||
+    t.careerField.toLowerCase().includes(filter.toLowerCase())
+  );
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Toolbar / Filters */}
-      <nav className="w-full bg-white border-b border-gray-200 z-30 mb-6 sticky top-0 shadow-sm">
-        <div className="px-6 py-3 flex items-center justify-between gap-8 max-w-7xl mx-auto">
-          {/* Left: Filter Dropdown */}
-          <div className="relative flex-shrink-0">
-            <button 
-              onClick={() => setIsLevelDropdownOpen(!isLevelDropdownOpen)}
-              className="flex items-center gap-2 px-4 py-2 border-2 border-purple-400 rounded-full text-sm text-purple-600 font-medium hover:bg-purple-50 hover:border-purple-500 transition-all duration-200 hover:shadow-md"
-            >
-              <span>{selectedLevel}</span>
-              <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isLevelDropdownOpen ? 'rotate-180' : ''}`} />
-            </button>
-            
-            {/* Dropdown Menu */}
-            {isLevelDropdownOpen && (
-              <div className="absolute top-full mt-2 left-0 bg-white border-2 border-purple-300 rounded-xl shadow-2xl z-50 min-w-max overflow-hidden">
-                {['All Levels', 'Beginner', 'Intermediate', 'Professional'].map((level, index) => (
-                  <button
-                    key={level}
-                    onClick={() => {
-                      setSelectedLevel(level);
-                      setIsLevelDropdownOpen(false);
-                    }}
-                    className={`w-full text-left px-4 py-2 text-xs font-medium transition-all duration-300 ${
-                      selectedLevel === level
-                        ? 'bg-gradient-to-r from-purple-600 to-purple-700 text-white'
-                        : 'text-gray-700 hover:bg-purple-50 hover:text-purple-600'
-                    } ${index !== 0 ? 'border-t border-gray-100' : ''}`}
-                  >
-                    <span className="flex items-center gap-2">
-                      {level === 'All Levels' && '🎯'}
-                      {level === 'Beginner' && '🌱'}
-                      {level === 'Intermediate' && '⚡'}
-                      {level === 'Professional' && '🏆'}
-                      {level}
-                    </span>
-                  </button>
-                ))}
+    <div className="min-h-screen bg-[#FBF9FF] p-6 lg:p-12 relative overflow-hidden">
+      {/* Background Dot Pattern */}
+      <div className="absolute inset-0 pointer-events-none opacity-30" style={{
+        backgroundImage: 'url("https://framerusercontent.com/images/wGAHOWhVswEtWkOKTJN6s2CW0.svg?width=96&height=96")',
+        backgroundRepeat: 'repeat',
+        backgroundPosition: 'left top',
+        backgroundSize: '14.5px auto'
+      }} />
+
+      <div className="max-w-[1000px] mx-auto space-y-12 relative z-10">
+        {/* Premium Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="bg-[#842DFF] p-2.5 rounded-2xl shadow-lg shadow-purple-500/20">
+                <Sparkles className="text-white w-6 h-6" />
               </div>
-            )}
-          </div>
-
-          {/* Center: Navigation Tabs */}
-          <div className="flex items-center gap-10 absolute left-1/2 transform -translate-x-1/2">
-            <button className="text-sm font-semibold text-purple-600 pb-0.5 border-b-2 border-purple-600 transition-all duration-200">
-              All Tasks
-            </button>
-            <button className="text-sm font-semibold text-gray-600 pb-0.5 border-b-2 border-transparent hover:text-purple-600 hover:border-purple-400 transition-all duration-200">
-              Recommended Tasks
-            </button>
-            <button className="text-sm font-semibold text-gray-600 pb-0.5 border-b-2 border-transparent hover:text-purple-600 hover:border-purple-400 transition-all duration-200">
-              Applied Tasks
-            </button>
-          </div>
-
-          {/* Right: Search */}
-          <div className="max-w-xs flex-shrink-0">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search for Tasks..."
-                className="w-full pl-9 pr-4 py-2 border-2 border-purple-400 rounded-full text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-purple-500 hover:border-purple-400 transition-all duration-200"
-              />
+              <span className="text-[11px] font-black uppercase tracking-[3px] text-[#842DFF]">Professional Marketplace</span>
             </div>
+            <h1 className="text-5xl font-black text-[#3B1473] tracking-tight">
+              Explore Opportunities
+            </h1>
+            <p className="text-[#3B1473]/50 text-lg font-medium max-w-xl">
+              Connect with top-tier companies and work on high-impact micro-tasks designed for your growth.
+            </p>
+          </div>
+
+          <div className="relative flex-1 max-w-md group">
+            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-[#3B1473]/30 group-focus-within:text-[#842DFF] transition-colors w-5 h-5" />
+            <input 
+              type="text"
+              placeholder="Search by title, skills, or company..."
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              className="w-full pl-16 pr-6 py-5 rounded-[28px] bg-white border-2 border-[#842DFF]/5 focus:border-[#842DFF]/20 focus:outline-none transition-all shadow-[0_8px_30px_rgb(0,0,0,0.02)] font-bold text-[#3B1473] placeholder:text-[#3B1473]/20"
+            />
           </div>
         </div>
-      </nav>
 
-      {/* Main Content */}
-      <div className="px-4 pb-12 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Left Sidebar - More Tasks */}
-          <div className="lg:col-span-1">
-            <h2 className="text-lg font-bold text-gray-900 mb-4">More Tasks</h2>
-            <div className="space-y-3 max-h-[800px] overflow-y-auto pr-2">
-              {tasksData.map((task) => (
-                <div
-                  key={task.id}
-                  onClick={() => setSelectedTaskId(task.id)}
-                  className={`rounded-xl p-3 border transition cursor-pointer ${
-                    selectedTaskId === task.id
-                      ? 'bg-purple-50 border-purple-400 shadow-md border-2'
-                      : 'bg-white border-gray-200 hover:shadow-md hover:border-purple-400 hover:border-2'
-                  }`}
-                >
-                  <div className="flex items-start gap-2">
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 overflow-hidden bg-white border-2 border-gray-200 shadow-sm">
-                      {task.logoImage ? (
-                        <Image
-                          src={task.logoImage}
-                          alt={task.company}
-                          width={40}
-                          height={40}
-                          className="w-full h-full object-contain p-1"
-                        />
-                      ) : (
-                        <div className="w-full h-full rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-white">
-                          {task.logo}
-                        </div>
-                      )}
+        {/* Categories Bar */}
+        <div className="flex items-center gap-3 overflow-x-auto pb-4 scrollbar-hide">
+          <div className="bg-[#F2EBFE] p-3 rounded-2xl mr-2">
+            <Filter className="text-[#842DFF] w-5 h-5" />
+          </div>
+          {["All Tasks", "Data Analysis", "Frontend", "Backend", "UI/UX", "AI & ML", "Marketing"].map((f) => (
+            <button 
+              key={f}
+              className={`px-8 py-3.5 rounded-2xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap ${
+                f === "All Tasks" 
+                ? "bg-[#3B1473] text-white shadow-xl shadow-purple-900/20" 
+                : "bg-white text-[#3B1473]/60 border-2 border-[#842DFF]/5 hover:border-[#842DFF]/20 hover:text-[#842DFF]"
+              }`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
+        {/* Task List */}
+        <div className="flex flex-col items-center gap-8">
+          {loading ? (
+            [1, 2, 3].map(i => (
+              <div key={i} className="w-full max-w-[860px] h-[274px] rounded-[20px] bg-white border border-[#842DFF]/10 animate-pulse shadow-sm" />
+            ))
+          ) : filteredTasks.length === 0 ? (
+            <div className="w-full max-w-[860px] text-center py-24 bg-white rounded-[40px] border-2 border-dashed border-[#842DFF]/10">
+              <Bot className="text-[#842DFF]/20 w-16 h-16 mx-auto mb-6" />
+              <h3 className="text-2xl font-black text-[#3B1473]">No matching tasks</h3>
+              <p className="text-[#3B1473]/40 font-bold mt-2 uppercase tracking-widest text-xs">Try adjusting your filters</p>
+            </div>
+          ) : (
+            filteredTasks.map((task, idx) => (
+              <motion.div
+                key={task._id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.1 }}
+                className="w-full max-w-[860px] bg-white border border-[#842DFF]/30 rounded-[20px] p-[22px] flex flex-col md:flex-row gap-[24px] relative group hover:shadow-[0_20px_60px_-15px_rgba(132,45,255,0.1)] transition-all duration-500"
+              >
+                {/* Logo Section */}
+                <div className="relative shrink-0">
+                  <div className="w-[109px] h-[109px] rounded-full overflow-hidden bg-[#FBF9FF] border border-[#842DFF]/10 flex items-center justify-center p-4">
+                    {/* Fallback to initials or a generic logo for now */}
+                    <span className="text-3xl font-black text-[#842DFF]">V</span>
+                  </div>
+                  <div className="absolute -bottom-1 -right-1 bg-white p-1 rounded-full border border-[#842DFF]/10">
+                    <CheckCircle2 className="text-blue-500 w-5 h-5 fill-current" />
+                  </div>
+                </div>
+
+                {/* Content Section */}
+                <div className="flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="flex justify-between items-start mb-1">
+                      <h3 className="text-[24px] font-bold text-[#4F1B99] leading-tight group-hover:text-[#842DFF] transition-colors cursor-pointer">
+                        {task.title}
+                      </h3>
+                      <div className="bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100 flex items-center gap-1.5 shrink-0">
+                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        Posted 1 day ago
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-xs text-gray-800 line-clamp-2">{task.title}</h4>
-                      <p className="text-xs text-gray-500 mt-1">{task.company}</p>
-                      <button className="mt-2 w-full bg-gradient-to-r from-purple-600 to-purple-700 text-white text-xs font-semibold py-1.5 rounded-full hover:shadow-md transition">
-                        Apply
+
+                    <div className="flex items-center gap-4 text-[#3B1473]/40 font-bold text-[13px] mb-4">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[#3B1473]">Valeo</span>
+                        <div className="w-1 h-1 rounded-full bg-[#3B1473]/20" />
+                        <div className="flex items-center gap-1">
+                          <MapPin size={14} className="text-[#842DFF]" />
+                          Cairo, Egypt
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-blue-500 bg-blue-50 px-2.5 py-0.5 rounded-md text-[11px] uppercase tracking-tighter">
+                        <Clock size={12} />
+                        Full Time
+                      </div>
+                    </div>
+
+                    <p className="text-[#3B1473]/60 text-sm font-medium line-clamp-2 leading-relaxed mb-6">
+                      {task.description}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between mt-auto">
+                    {/* Action Buttons */}
+                    <div className="flex items-center gap-3">
+                      <Link 
+                        href={`/student/tasks/${task._id}`}
+                        className="bg-[#3B1473] text-white px-8 py-3.5 rounded-[12px] text-xs font-black uppercase tracking-[1px] hover:bg-[#842DFF] transition-all shadow-lg shadow-purple-900/10 active:scale-[0.98]"
+                      >
+                        Apply For Task
+                      </Link>
+                      <button className="flex items-center gap-2 bg-[#F2EBFE] text-[#842DFF] px-6 py-3.5 rounded-[12px] text-xs font-black uppercase tracking-[1px] hover:bg-[#842DFF] hover:text-white transition-all active:scale-[0.98]">
+                        <Bot size={16} />
+                        AI Summarize
+                      </button>
+                    </div>
+
+                    {/* Secondary Actions */}
+                    <div className="flex items-center gap-2">
+                      <button className="p-3.5 rounded-[12px] border border-[#842DFF]/10 text-[#3B1473]/40 hover:text-[#842DFF] hover:bg-[#F2EBFE] transition-all">
+                        <Share2 size={18} />
+                      </button>
+                      <button className="p-3.5 rounded-[12px] border border-[#842DFF]/10 text-[#3B1473]/40 hover:text-[#842DFF] hover:bg-[#F2EBFE] transition-all">
+                        <Download size={18} />
+                      </button>
+                      <button className="p-3.5 rounded-[12px] border border-[#842DFF]/10 text-[#3B1473]/40 hover:text-[#842DFF] hover:bg-[#F2EBFE] transition-all">
+                        <MoreHorizontal size={18} />
                       </button>
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Center - Featured Task */}
-          <div className="lg:col-span-2 space-y-4">
-            {/* Main Featured Task Card */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition">
-              {/* Status Badges */}
-              <div className="flex items-center gap-3 mb-4">
-                <span className="inline-block bg-gradient-to-r from-purple-600 to-purple-700 text-white text-xs font-bold px-3 py-1 rounded-full">
-                  FEATURED
-                </span>
-                <span className="inline-block bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">
-                  Internship
-                </span>
-                <button className="ml-auto p-1.5 hover:bg-gray-100 rounded-lg transition">
-                  <Info className="w-4 h-4 text-gray-600" />
-                </button>
-              </div>
-
-              {/* Task Title */}
-              <h1 className="text-2xl font-bold text-gray-900 mb-4">{selectedTask.title}</h1>
-              
-              {/* Company Info */}
-              <div className="flex items-center gap-3 mb-6 pb-6 border-b border-gray-200">
-                <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0 bg-white border-2 border-gray-200 shadow-md flex items-center justify-center">
-                  {selectedTask.logoImage ? (
-                    <Image
-                      src={selectedTask.logoImage}
-                      alt={selectedTask.company}
-                      width={64}
-                      height={64}
-                      className="w-full h-full object-contain p-2"
-                    />
-                  ) : (
-                    <div className="w-full h-full rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-2xl text-white">
-                      {selectedTask.logo}
-                    </div>
-                  )}
-                </div>
-                <div>
-                  <p className="font-bold text-gray-900">{selectedTask.company}</p>
-                  <p className="text-sm text-gray-600">Cairo, Egypt</p>
-                </div>
-              </div>
-
-              {/* Task Overview Grid */}
-              <div className="grid grid-cols-3 gap-4 mb-6 pb-6 border-b border-gray-200">
-                <div className="text-center">
-                  <p className="text-xs text-gray-600">Duration</p>
-                  <p className="font-bold text-gray-900 mt-1">1 Week</p>
-                </div>
-                <div className="text-center border-l border-r border-gray-200">
-                  <p className="text-xs text-gray-600">Applicants</p>
-                  <p className="font-bold text-gray-900 mt-1">105</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-xs text-gray-600">Deadline</p>
-                  <p className="font-bold text-gray-900 mt-1">27/1/2026</p>
-                </div>
-              </div>
-
-              {/* Apply Button */}
-              <button className="w-full bg-gradient-to-r from-purple-600 to-purple-700 text-white font-bold py-3 rounded-xl hover:shadow-lg transition mb-4">
-                Apply For Task
-              </button>
-
-              {/* Task Description */}
-              <div className="mb-6 pb-6 border-b border-gray-200">
-                <h3 className="font-bold text-gray-900 mb-3">Task Description</h3>
-                <ul className="text-sm text-gray-700 space-y-2 list-disc list-inside">
-                  <li>Prepare automotive sensor datasets for machine learning models</li>
-                  <li>Clean, preprocess, and structure raw sensor data</li>
-                  <li>Handle missing values, outliers, and noisy data</li>
-                  <li>Follow Valeo's internal data standards and guidelines</li>
-                  <li>Document preprocessing steps and data quality improvements</li>
-                </ul>
-              </div>
-
-              {/* Skills Required */}
-              <div className="mb-6 pb-6 border-b border-gray-200">
-                <h3 className="font-bold text-gray-900 mb-3">Skills Required</h3>
-                <div className="flex flex-wrap gap-2">
-                  {['Python', 'Data Analysis', 'Machine Learning', 'Problem-Solving', 'Data Visualization'].map((skill) => (
-                    <span key={skill} className="px-3 py-1 border border-purple-300 text-purple-700 text-xs font-semibold rounded-full hover:bg-purple-50 transition">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Deliverables */}
-              <div className="mb-6 pb-6 border-b border-gray-200">
-                <h3 className="font-bold text-gray-900 mb-3">📦 Deliverables</h3>
-                <ul className="text-sm text-gray-700 space-y-2 list-disc list-inside">
-                  <li>Cleaned and well-structured dataset</li>
-                  <li>Python preprocessing scripts</li>
-                  <li>Data quality report with analysis</li>
-                  <li>Documentation of preprocessing steps</li>
-                </ul>
-              </div>
-
-              {/* Mentorship */}
-              <div className="mb-6 pb-6 border-b border-gray-200 bg-purple-50 p-4 rounded-lg">
-                <h3 className="font-bold text-gray-900 mb-2">👤 Mentorship</h3>
-                <p className="text-sm text-gray-700">Assigned Mentor: Junior AI Engineer – Valeo Egypt</p>
-                <p className="text-sm text-gray-700">Weekly feedback and revision support</p>
-              </div>
-
-              {/* Payment */}
-              <div className="bg-green-50 p-4 rounded-lg">
-                <h3 className="font-bold text-gray-900 mb-2">💳 Payment</h3>
-                <p className="text-sm text-gray-700">Compensation: $400-$600 based on quality</p>
-                <p className="text-sm text-gray-700">Payment processed upon task approval</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Sidebar - About Company */}
-          <div className="lg:col-span-1">
-            <div className="relative h-fit sticky top-48" style={{ perspective: '1000px' }}>
-              <div
-                className="transition-transform duration-500 ease-in-out"
-                style={{
-                  transformStyle: 'preserve-3d',
-                  transform: isAboutFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-                }}
-              >
-                {/* Front of card */}
-                <div
-                  style={{ backfaceVisibility: 'hidden' }}
-                  className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm"
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <h3 className="font-bold text-gray-900">About Valeo</h3>
-                    <button
-                      onClick={() => setIsAboutFlipped(true)}
-                      className="p-2 hover:bg-purple-100 rounded-lg transition-all duration-200 hover:scale-110"
-                      title="View Location"
-                    >
-                      <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </svg>
-                    </button>
-                  </div>
-                  <p className="text-sm text-gray-700 mb-4">
-                    Valeo is a global automotive supplier providing innovative technologies for a sustainable future in automotive mobility.
-                  </p>
-                  <div className="space-y-3 mb-4 pb-4 border-b border-gray-200">
-                    <div className="flex items-center gap-2 text-sm text-gray-700">
-                      <span className="font-semibold">Company Size:</span>
-                      <span>50,000+ employees</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-700">
-                      <span className="font-semibold">Industry:</span>
-                      <span>Automotive</span>
-                    </div>
-                  </div>
-                  <button className="w-full border-2 border-purple-600 text-purple-600 font-bold py-2 rounded-lg hover:bg-purple-50 transition">
-                    View Company Profile →
-                  </button>
-                </div>
-
-                {/* Back of card - Map */}
-                <div
-                  style={{
-                    backfaceVisibility: 'hidden',
-                    transform: 'rotateY(180deg)',
-                  }}
-                  className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm absolute top-0 left-0 right-0"
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <h3 className="font-bold text-gray-900">Location</h3>
-                    <button
-                      onClick={() => setIsAboutFlipped(false)}
-                      className="p-2 hover:bg-purple-100 rounded-lg transition-all duration-200 hover:scale-110"
-                      title="Back to Info"
-                    >
-                      <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
-                  </div>
-                  <div className="w-full h-64 rounded-xl overflow-hidden mb-4">
-                    <iframe
-                      width="100%"
-                      height="100%"
-                      frameBorder="0"
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3454.1234567890123!2d30.0444!3d31.2357!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1sValeo%20Egypt!2sEgypt!5e0!3m2!1sen!2s!4v1234567890"
-                      allowFullScreen
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      className="rounded-xl"
-                    ></iframe>
-                  </div>
-                  <div className="space-y-2 text-sm text-gray-700">
-                    <p className="font-semibold">Valeo Egypt</p>
-                    <p>Cairo, Egypt</p>
-                    <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" className="text-purple-600 font-semibold hover:underline">
-                      Open in Google Maps →
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+              </motion.div>
+            ))
+          )}
         </div>
+
+        {/* Pagination/Load More */}
+        {!loading && filteredTasks.length > 0 && (
+          <div className="flex justify-center pt-8">
+            <button className="flex items-center gap-3 px-12 py-5 rounded-[24px] bg-white border-2 border-[#842DFF]/10 text-[#3B1473] font-black uppercase tracking-[2px] text-xs hover:border-[#842DFF] hover:text-[#842DFF] transition-all shadow-sm">
+              Load More Tasks
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
