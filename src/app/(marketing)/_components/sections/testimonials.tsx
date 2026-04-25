@@ -80,8 +80,8 @@ const testimonials: Testimonial[] = [
       growth: 275,
       revenue: 0,
     },
-    color_accent: 'from-emerald-500 to-teal-500',
-    color_secondary: 'from-emerald-400 to-teal-400',
+    color_accent: 'from-violet-500 to-purple-500',
+    color_secondary: 'from-violet-400 to-purple-400',
     verified: true,
     rating: 5,
     testimonial_type: 'client',
@@ -163,15 +163,15 @@ const MetricsDisplay = ({ metrics }: { metrics: TestimonialMetrics }) => {
       label: 'Engagement',
       value: metrics.engagement,
       icon: TrendingUp,
-      color: 'text-cyan-400',
-      gradient: 'from-cyan-500 to-blue-500',
+      color: 'text-violet-400',
+      gradient: 'from-violet-500 to-purple-500',
     },
     {
       label: 'Growth',
       value: metrics.growth,
       icon: Zap,
       color: 'text-emerald-400',
-      gradient: 'from-emerald-500 to-teal-500',
+      gradient: 'from-emerald-500 to-green-500',
     },
   ];
 
@@ -304,8 +304,8 @@ const StableBackground = () => {
           size: 96,
           duration: 25,
           delay: 0,
-          color: 'from-cyan-500',
-          secondary: 'to-blue-500',
+          color: 'from-violet-500',
+          secondary: 'to-purple-500',
         },
         {
           x: 0,
@@ -323,7 +323,7 @@ const StableBackground = () => {
           duration: 20,
           delay: 4,
           color: 'from-emerald-500',
-          secondary: 'to-teal-500',
+          secondary: 'to-green-500',
         },
         {
           x: 0,
@@ -352,7 +352,7 @@ const StableBackground = () => {
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(circle at 50% 32%, rgba(6, 182, 212, 0.12) 0%, rgba(139, 92, 246, 0.06) 24%, transparent 48%)',
+          background: 'radial-gradient(circle at 50% 32%, rgba(139, 92, 246, 0.12) 0%, rgba(139, 92, 246, 0.06) 24%, transparent 48%)',
         }}
       />
 
@@ -413,7 +413,7 @@ export default function Testimonials() {
   };
 
   return (
-    <div className="relative w-full min-h-screen overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
+    <div className="relative w-full min-h-screen overflow-hidden bg-marketing-bg">
       <StableBackground />
 
       {/* Main Content */}
@@ -430,14 +430,14 @@ export default function Testimonials() {
             viewport={{ once: true }}
           >
             <div
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-violet-400 text-xs font-bold uppercase tracking-[0.25em] mb-10 shadow-2xl"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-violet-400 text-[10px] font-black uppercase tracking-[0.4em] mb-10 shadow-2xl"
             >
               <Sparkles className="w-4 h-4 fill-current" />
               Trusted by Industry Leaders
             </div>
 
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-white mb-6 tracking-tighter leading-tight">
-              <span className="bg-linear-to-r from-violet-400 via-white to-cyan-400 bg-clip-text text-transparent italic">
+            <h1 className="text-5xl md:text-7xl lg:text-8xl font-black font-display text-white mb-6 tracking-[-0.04em] leading-tight">
+              <span className="bg-gradient-to-r from-violet-400 via-white to-violet-300 bg-clip-text text-transparent italic">
                 Exceptional Results
               </span>
             </h1>
@@ -471,12 +471,12 @@ export default function Testimonials() {
               >
                 <motion.div className="relative group" whileHover={{ y: -10 }} transition={{ duration: 0.3 }}>
                   {/* Glow effect */}
-                  <div className="absolute -inset-3 bg-linear-to-r from-cyan-500/30 via-purple-500/20 to-emerald-500/30 rounded-3xl blur-3xl opacity-0 group-hover:opacity-100 transition duration-700" />
+                  <div className="absolute -inset-3 bg-gradient-to-r from-violet-500/30 via-purple-500/20 to-violet-500/30 rounded-3xl blur-3xl opacity-0 group-hover:opacity-100 transition duration-700" />
 
                   {/* Animated gradient border */}
                   <div
                     className="absolute -inset-1 rounded-3xl opacity-0 group-hover:opacity-100 transition duration-700"
-                    style={{ background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.35), rgba(139, 92, 246, 0.28), rgba(16, 185, 129, 0.35))' }}
+                    style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(139, 92, 246, 0.28), rgba(16, 185, 129, 0.35))' }}
                   />
 
                   {/* Image card */}
@@ -501,7 +501,7 @@ export default function Testimonials() {
                       <div className="absolute inset-0 bg-linear-to-b from-black/50 via-transparent to-transparent" />
 
                       <div
-                        className={`absolute inset-0 bg-linear-to-r ${current.color_accent || 'from-cyan-500/0 to-emerald-500/0'}`}
+                        className={`absolute inset-0 bg-gradient-to-r ${current.color_accent || 'from-violet-500/0 to-emerald-500/0'}`}
                         style={{ opacity: 0.18 }}
                       />
                     </motion.div>
@@ -509,7 +509,7 @@ export default function Testimonials() {
                     {/* Verified badge */}
                     {current.verified && (
                       <div
-                        className="absolute top-6 right-6 z-20 flex items-center gap-2 px-5 py-2.5 rounded-full bg-linear-to-r from-emerald-500/25 to-cyan-500/25 backdrop-blur-xl border border-white/30"
+                        className="absolute top-6 right-6 z-20 flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500/25 to-violet-500/25 backdrop-blur-xl border border-white/30"
                       >
                         <Sparkles className="w-4 h-4 text-emerald-300" />
                         <span className="text-xs font-bold text-white">Premium Client</span>
@@ -537,7 +537,7 @@ export default function Testimonials() {
                         transition={{ delay: 0.2 }}
                       >
                         <div className="flex-1">
-                          <h3 className="text-4xl md:text-5xl font-black text-white mb-2 tracking-tight">
+                          <h3 className="text-4xl md:text-5xl font-black font-display text-white mb-2 tracking-tight">
                             {current.name}
                           </h3>
                           <p className="text-white/80 text-sm md:text-base font-semibold mb-3">
@@ -567,8 +567,8 @@ export default function Testimonials() {
                         <motion.div
                           className="shrink-0 w-24 h-24 rounded-full border-3 border-white/40 flex flex-col items-center justify-center backdrop-blur-xl bg-white/8 hover:bg-white/15 transition duration-300 relative group/counter"
                           whileHover={{
-                            boxShadow: '0 0 40px rgba(6,182,212,0.4)',
-                            borderColor: 'rgba(6,182,212,0.8)',
+                            boxShadow: '0 0 40px rgba(139,92,246,0.4)',
+                            borderColor: 'rgba(139,92,246,0.8)',
                           }}
                         >
                           <span className="text-xl font-black text-white relative">
@@ -610,7 +610,7 @@ export default function Testimonials() {
                         <span key={idx}>
                           {part}
                           {idx === 0 && current.quote_accent && (
-                            <span className={`bg-linear-to-r ${current.color_accent || 'from-cyan-400 to-emerald-400'} bg-clip-text text-transparent font-semibold`}>
+                            <span className={`bg-gradient-to-r ${current.color_accent || 'from-violet-400 to-emerald-400'} bg-clip-text text-transparent font-semibold`}>
                               {current.quote_accent}
                             </span>
                           )}
@@ -640,22 +640,22 @@ export default function Testimonials() {
                 transition={{ delay: 0.4 }}
               >
                 <div className="flex items-center gap-3">
-                  <motion.button
+                    <motion.button
                     onClick={() => paginate(-1)}
                     className="relative group w-14 h-14 rounded-full border border-white/30 hover:border-white/70 transition duration-300 flex items-center justify-center overflow-hidden"
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
                   >
-                    <div className="absolute inset-0 bg-linear-to-r from-cyan-500/0 via-cyan-500/20 to-cyan-500/0 opacity-0 group-hover:opacity-100 transition" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-violet-500/0 via-violet-500/20 to-violet-500/0 opacity-0 group-hover:opacity-100 transition" />
                     <ChevronLeft className="w-5 h-5 text-white/70 group-hover:text-white transition relative z-10" />
                   </motion.button>
 
                   <motion.button
                     onClick={() => paginate(1)}
-                    className="relative group w-14 h-14 rounded-full bg-linear-to-r from-cyan-500 to-emerald-500 transition duration-300 flex items-center justify-center shadow-xl hover:shadow-2xl hover:shadow-cyan-500/60"
+                    className="relative group w-14 h-14 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 transition duration-300 flex items-center justify-center shadow-xl hover:shadow-2xl hover:shadow-violet-500/60"
                     whileHover={{
                       scale: 1.1,
-                      boxShadow: '0 0 40px rgba(6,182,212,0.8)',
+                      boxShadow: '0 0 40px rgba(139,92,246,0.8)',
                     }}
                     whileTap={{ scale: 0.9 }}
                   >
@@ -688,9 +688,9 @@ export default function Testimonials() {
                     >
                       {idx === currentIndex && (
                         <motion.div
-                          className="absolute inset-0 rounded-full bg-linear-to-r from-cyan-400 to-emerald-400"
+                          className="absolute inset-0 rounded-full bg-gradient-to-r from-violet-400 to-purple-400"
                           layoutId="indicator"
-                          style={{ boxShadow: '0 0 24px rgba(6,182,212,0.45)' }}
+                          style={{ boxShadow: '0 0 24px rgba(139,92,246,0.45)' }}
                         />
                       )}
                     </motion.button>
@@ -698,7 +698,7 @@ export default function Testimonials() {
                 </motion.div>
 
                 <motion.div
-                  className="text-sm text-white/60 font-semibold tracking-wider whitespace-nowrap"
+                  className="text-sm text-white/60 font-semibold tracking-[0.4em] whitespace-nowrap"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                 >

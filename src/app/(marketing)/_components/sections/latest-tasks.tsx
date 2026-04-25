@@ -32,7 +32,7 @@ const cards: CardItem[] = [
     location: 'London, UK',
     timeAgo: '55m ago',
     status: 'open',
-    accentColor: '#8B5CF6',
+    accentColor: 'var(--marketing-primary)',
     image: 'https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=1200&q=100',
     difficulty: 'intermediate',
     matchPercentage: 94,
@@ -48,7 +48,7 @@ const cards: CardItem[] = [
     location: 'Seattle, US',
     timeAgo: '2h ago',
     status: 'open',
-    accentColor: '#3B82F6',
+    accentColor: 'var(--marketing-primary)',
     image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=100',
     difficulty: 'advanced',
     matchPercentage: 88,
@@ -64,7 +64,7 @@ const cards: CardItem[] = [
     location: 'Cairo, EG',
     timeAgo: '5h ago',
     status: 'open',
-    accentColor: '#10B981',
+    accentColor: 'var(--marketing-primary)',
     image: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=100',
     difficulty: 'intermediate',
     matchPercentage: 91,
@@ -80,7 +80,7 @@ const cards: CardItem[] = [
     location: 'Mountain View, US',
     timeAgo: '12h ago',
     status: 'open',
-    accentColor: '#F59E0B',
+    accentColor: 'var(--marketing-primary)',
     image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=100',
     difficulty: 'advanced',
     matchPercentage: 76,
@@ -96,7 +96,7 @@ const cards: CardItem[] = [
     location: 'Newbury, UK',
     timeAgo: '1d ago',
     status: 'open',
-    accentColor: '#EF4444',
+    accentColor: 'var(--marketing-primary)',
     image: 'https://images.unsplash.com/photo-1551703599-6b3e8379aa8c?auto=format&fit=crop&w=1200&q=100',
     difficulty: 'beginner',
     matchPercentage: 98,
@@ -110,10 +110,10 @@ export default function LatestTasks() {
   const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   return (
-    <section id="latest-tasks" className="relative w-full py-32 bg-[#020203] border-t border-white/5 overflow-hidden">
+    <section id="latest-tasks" className="relative w-full py-32 bg-marketing-bg border-t border-white/5 overflow-hidden">
       {/* Background Orbs */}
       <div className="absolute top-0 right-[20%] w-[600px] h-[600px] bg-violet-600/5 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-0 left-[10%] w-[600px] h-[600px] bg-cyan-600/5 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-0 left-[10%] w-[600px] h-[600px] bg-violet-600/5 blur-[120px] rounded-full pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
 
@@ -122,9 +122,9 @@ export default function LatestTasks() {
           <div className="space-y-4">
             <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white/[0.03] border border-white/5">
               <CircleDot size={12} className="text-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Live Feed</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/60">Live Feed</span>
             </div>
-            <h2 className="text-5xl md:text-6xl font-black text-white tracking-tighter">
+            <h2 className="text-5xl md:text-6xl font-black font-display text-white tracking-[-0.04em]">
               Latest Opportunities
             </h2>
           </div>
@@ -149,7 +149,7 @@ export default function LatestTasks() {
                 import('@/utils/audio').then(m => m.playTick());
               }}
               onMouseLeave={() => setHoveredId(null)}
-              className="group relative w-full rounded-2xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] hover:border-white/10 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col md:flex-row md:items-center justify-between p-6 gap-6"
+              className="group relative w-full rounded-3xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] hover:border-white/10 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col md:flex-row md:items-center justify-between p-6 gap-6"
             >
               {/* Dynamic Accent Line */}
               <div
@@ -178,7 +178,7 @@ export default function LatestTasks() {
               <div className="hidden md:flex flex-col gap-3 md:w-1/3">
                 <div className="flex flex-wrap gap-2">
                   {card.skills.map(skill => (
-                    <span key={skill} className="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[10px] font-bold text-white/60 tracking-wider uppercase">
+                    <span key={skill} className="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[10px] font-bold text-white/60 tracking-[0.4em] uppercase">
                       {skill}
                     </span>
                   ))}
@@ -188,15 +188,15 @@ export default function LatestTasks() {
               {/* Right: Meta & CTA */}
               <div className="flex items-center justify-between md:justify-end gap-12 md:w-1/3 relative">
                 <div className="flex flex-col items-start md:items-end gap-1">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-white/30">Budget</span>
-                  <span className="text-xl font-black text-white tracking-tight">{card.price}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/30">Budget</span>
+                  <span className="text-xl font-black font-display text-white tracking-tight">{card.price}</span>
                 </div>
 
                 {/* The "Apply" CTA slides in from the right, replacing the chevron */}
                 <div className="relative w-24 h-10 flex items-center justify-end">
                   <button
                     onClick={(e) => { e.stopPropagation(); import('@/utils/audio').then(m => m.playClick()); }}
-                    className="absolute right-0 h-10 px-5 rounded-lg bg-white text-black text-[10px] font-black tracking-widest uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10"
+                    className="absolute right-0 h-10 px-5 rounded-lg bg-white text-black text-[10px] font-black tracking-[0.4em] uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10"
                   >
                     Apply <ArrowRight size={14} />
                   </button>
@@ -219,7 +219,7 @@ export default function LatestTasks() {
 
         {/* View All */}
         <div className="mt-16 flex justify-center">
-          <Link href="students/tasks" className="group text-xs font-bold text-white/40 hover:text-white uppercase tracking-widest transition-colors flex items-center gap-2">
+          <Link href="students/tasks" className="group text-[10px] font-black text-white/40 hover:text-white uppercase tracking-[0.4em] transition-colors flex items-center gap-2">
             View All Opportunities <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>

@@ -73,10 +73,10 @@ export default function MarketingFooter() {
   };
 
   return (
-    <footer className="relative w-full border-t border-white/5 pt-16 pb-8 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
+    <footer className="relative w-full border-t border-white/5 pt-16 pb-8 bg-marketing-bg overflow-hidden">
       {/* Background Accents */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-violet-600/5 blur-[120px] pointer-events-none" />
-      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-blue-500/5 blur-[100px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-violet-600/5 blur-[100px] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6">
         {/* Top Section: Brand + Newsletter */}
@@ -111,8 +111,8 @@ export default function MarketingFooter() {
 
               <div className="relative z-10 space-y-8">
                 <div className="space-y-3">
-                  <h3 className="text-3xl md:text-4xl font-black text-white tracking-tighter leading-tight">
-                    Stay ahead of the <span className="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">curve.</span>
+                  <h3 className="text-3xl md:text-4xl font-black font-display text-white tracking-[-0.02em] leading-tight">
+                    Stay ahead of the <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">curve.</span>
                   </h3>
                   <p className="text-slate-400 text-lg font-medium leading-relaxed max-w-xl">
                     Get the latest tasks, industry insights, and career-accelerating tips delivered to your inbox weekly.
@@ -140,7 +140,7 @@ export default function MarketingFooter() {
                   </Button>
                 </form>
 
-                <p className="text-[10px] text-slate-600 font-bold uppercase tracking-[0.2em]">
+                <p className="text-[10px] text-slate-600 font-bold uppercase tracking-[0.4em]">
                   No spam. Just value. Unsubscribe anytime.
                 </p>
               </div>
@@ -151,7 +151,7 @@ export default function MarketingFooter() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-12 py-16 border-y border-white/5">
           {FOOTER_LINKS.map((column) => (
             <div key={column.title} className="space-y-8">
-              <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
                 {column.title}
               </h4>
               <ul className="space-y-4">
