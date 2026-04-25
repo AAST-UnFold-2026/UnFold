@@ -26,7 +26,7 @@ export default function DashboardSidebar() {
 
   return (
     <aside
-      className={`relative hidden lg:flex shrink-0 flex-col border-r border-border bg-background/50 py-6 transition-all duration-500 ease-[0.22,1,0.36,1] backdrop-blur-xl ${isCollapsed ? 'w-24' : 'w-72'
+      className={`relative hidden lg:flex shrink-0 flex-col border-r border-t border-border bg-background/50 py-6 transition-all duration-500 ease-[0.22,1,0.36,1] backdrop-blur-xl ${isCollapsed ? 'w-24' : 'w-72'
         }`}
     >
       <div className={`mb-10 px-6 flex items-center justify-between ${isCollapsed ? 'justify-center px-0' : ''}`}>

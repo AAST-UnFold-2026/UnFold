@@ -39,6 +39,8 @@ export async function getProfile() {
 }
 
 export async function updateProfile(data: {
+  firstName?: string;
+  lastName?: string;
   username?: string;
   title?: string;
   bio?: string;
@@ -417,4 +419,16 @@ export async function resetRank() {
   });
   if (!res.ok) throw new Error(`POST /profile/rank/reset failed: ${res.status}`);
   return res.json() as Promise<RankResponse>;
+}
+export async function updatePassword(data: { currentPassword: string; newPassword: string }) {
+  const res = await fetch(getUrl("auth/update-password"), {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Password update failed: ${res.status}`);
+  }
+  return res.json();
 }

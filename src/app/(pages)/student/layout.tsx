@@ -1,7 +1,6 @@
 import StudentNavbar from "./_components/student-navbar";
 import StudentFooter from "./_components/student-footer";
 import StudentPageWrapper from "./_components/student-page-wrapper";
-import CommandPalette from "./_components/command-palette";
 
 export default function StudentDashboardLayout({
   children,
@@ -15,7 +14,6 @@ export default function StudentDashboardLayout({
         <StudentPageWrapper>{children}</StudentPageWrapper>
       </div>
       <StudentFooter />
-      <CommandPalette />
     </div>
   );
 }
