@@ -6,6 +6,21 @@
 @import "shadcn/tailwind.css";
 
 /* ==========================
+   CLS Prevention — Cabinet Grotesk fallback
+   size-adjust prevents layout shift when the
+   variable font swaps in from FOUT/FOIT.
+   Tune ascent/descent if CLS != 0 in DevTools.
+========================== */
+@font-face {
+  font-family: 'CabinetGroteskFallback';
+  src: local('Arial');
+  size-adjust: 105%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+/* ==========================
    Light Mode (Default)
 ========================== */
 :root {
@@ -164,8 +179,8 @@
   /* Hero top-bloom — large radial at top of page / hero section                 */
   --marketing-glow-hero:
     radial-gradient(ellipse 90% 55% at 50% -5%,
-      rgba(124, 34, 255, 0.28) 0%,
-      rgba(124, 34, 255, 0.08) 45%,
+      rgba(124, 34, 255, 0.38) 0%,
+      rgba(124, 34, 255, 0.12) 45%,
       transparent 70%);
 
   /* Section glow — softer, wider, for feature / pricing sections                */
@@ -402,9 +417,11 @@
   --color-marketing-primary: var(--marketing-primary);
   --color-marketing-primary-muted: var(--marketing-primary-muted);
 
-  /* Fonts */
-  --font-inter: var(--font-inter), sans-serif;
-  --font-cg: var(--font-cormorant-garamond), serif;
+  /* Fonts — full fallback stacks match tailwind.config.ts fontFamily entries */
+  --font-display: var(--font-display), CabinetGroteskFallback, Arial, sans-serif;
+  --font-body: var(--font-body), system-ui, sans-serif;
+  --font-serif-accent: var(--font-serif-accent), Georgia, serif;
+  --font-wordmark: var(--font-wordmark), sans-serif;
 }
 
 
@@ -464,10 +481,11 @@
   }
 
   body {
-    @apply bg-background text-foreground font-inter;
+    @apply bg-background text-foreground font-body;
     background-color: var(--background);
     color: var(--foreground);
     line-height: 1.5;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1, "ss01" 1;
   }
 
   h1,
@@ -480,14 +498,33 @@
     line-height: 1.1;
   }
 
+  /* Display headings use Cabinet Grotesk — all headings below h2 inherit Inter from body */
+  h1,
+  h2 {
+    font-family: var(--font-display), CabinetGroteskFallback, Arial, sans-serif;
+    font-feature-settings: "kern" 1, "liga" 1, "ss01" 1, "case" 1;
+  }
+
+  .font-display,
+  [data-display] {
+    font-family: var(--font-display), CabinetGroteskFallback, Arial, sans-serif;
+    font-feature-settings: "kern" 1, "liga" 1, "ss01" 1, "case" 1;
+  }
+
+  .font-serif-accent,
+  em[data-accent] {
+    font-family: var(--font-serif-accent), Georgia, serif;
+    font-feature-settings: "kern" 1, "liga" 1, "dlig" 1, "onum" 1;
+  }
+
   /* Typography Scale - 1.250 Major Third */
   h1 {
-    font-size: clamp(3rem, 8vw, 6rem);
+    font-size: clamp(3rem, 9vw, 7rem);
     letter-spacing: -0.04em;
   }
 
   h2 {
-    font-size: clamp(2rem, 5vw, 4rem);
+    font-size: clamp(2.5rem, 6vw, 5rem);
     letter-spacing: -0.03em;
   }
 
@@ -508,6 +545,33 @@
   ul,
   li {
     list-style: none;
+  }
+
+  /* Text selection — accent purple tint, consistent across all contexts */
+  ::selection {
+    background: rgba(155, 77, 255, 0.30);
+    color: #FAFAFA;
+  }
+
+  [data-marketing-shell] ::selection {
+    background: rgba(155, 77, 255, 0.30);
+    color: #FAFAFA;
+  }
+
+  /* Accessibility — collapse all motion for users who prefer it */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+  /* Custom cursor — hide on touch devices, marketing shell only */
+  @media (hover: none) {
+    .custom-cursor {
+      display: none;
+    }
   }
 }
 
@@ -884,6 +948,29 @@
     pointer-events: none;
     z-index: -1;
   }
+
+  /* ─── Grain Overlay ───────────────────────────────────────────────────────── */
+  /* Fixed film grain over the marketing shell — present but subliminal (0.035). */
+  /* z-index: -1 (NOT 1) — bumping to 1 blocks unstacked content in some browsers */
+  /* despite pointer-events: none. Use isolation: isolate on the layout root if   */
+  /* the grain disappears under an opaque parent background.                      */
+  .grain-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.035;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .grain-overlay {
+      display: none;
+    }
+  }
 }
 
 
@@ -1022,45 +1109,31 @@
 
 
 /* ==========================
-   Scrollbar
+   Marketing Shell Scrollbar
+   5px accent-purple — canonical.
+   The global 5px scrollbar is in @layer base above (app shell).
+   This override applies only within the marketing shell.
 ========================== */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+[data-marketing-shell] ::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
 }
 
-::-webkit-scrollbar-track {
+[data-marketing-shell] ::-webkit-scrollbar-track {
   background: transparent;
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(10, 15, 30, 0.12);
-  border-radius: 10px;
-  border: 3px solid var(--background);
+[data-marketing-shell] ::-webkit-scrollbar-thumb {
+  background: rgba(155, 77, 255, 0.30);
+  border-radius: 9999px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(124, 34, 255, 0.28);
+[data-marketing-shell] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 77, 255, 0.50);
 }
 
-/* FIX: was hardcoded to #020008 (old value). Now matches --background: #06030F  */
-.dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.09);
-  border: 3px solid #06030F;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(155, 77, 255, 0.35);
-  border: 3px solid #06030F;
-}
-
-/* Marketing pages: dark scrollbar even when `html` lacks `.dark` (theme = light) */
-html:has([data-marketing-shell]) ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.09);
-  border: 3px solid var(--marketing-bg);
-}
-
-html:has([data-marketing-shell]) ::-webkit-scrollbar-thumb:hover {
-  background: rgba(155, 77, 255, 0.35);
-  border: 3px solid var(--marketing-bg);
+/* Firefox */
+[data-marketing-shell] * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 77, 255, 0.30) transparent;
 }

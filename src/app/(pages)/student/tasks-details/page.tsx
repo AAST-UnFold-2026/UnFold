@@ -1,17 +1,25 @@
 'use client';
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+
+import React, { useState, useRef, useCallback, useEffect, Suspense } from 'react';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import {
-  Search, MapPin, Users, Calendar,
-  ChevronDown, ArrowUpRight,
-  Briefcase, Star, Zap, Clock,
+  MapPin, Users, Calendar,
+  Briefcase, Star, Clock,
   Bookmark, BookmarkCheck,
-  Home, LayoutGrid, Menu, Settings,
-  CheckCircle, ArrowLeft, Send
+  ArrowLeft, Send, Loader2,
+  ChevronRight,
+  TrendingUp,
+  Target
 } from 'lucide-react';
-import Image from 'next/image';
-import { apiGetTasks } from '@/services/task.services';
+import { Button } from '@/components/ui/button';
+import { Card, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+import { apiGetTaskById, apiApplyToTask } from '@/services/task.services';
 import { resolveAvatarUrl } from '@/services/profile.services';
+import { useSearchParams } from 'next/navigation';
+import { toast } from 'sonner';
+import { tokens } from '@/lib/design-tokens';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -33,11 +41,6 @@ interface Task {
   title: string;
   company: string;
   companyInitials: string;
-  companyGradient: string;
-  accentColor: string;
-  accentSoft: string;
-  accentBorder: string;
-  accentGlow: string;
   location: string;
   category: string;
   level: 'Easy' | 'Medium' | 'Hard';
@@ -49,20 +52,10 @@ interface Task {
   logoUrl?: string;
 }
 
-// ─── Accent Palettes (one per card slot) ─────────────────────────────────────
-
-const ACCENTS = [
-  { color: '#842DFF', soft: '#f2effe', border: 'rgba(132,45,255,.22)', glow: 'rgba(176,119,255,.55)', gradient: 'linear-gradient(135deg,#7c3aed,#4c1d95)' },
-  { color: '#0EA5E9', soft: '#eff9ff', border: 'rgba(14,165,233,.22)', glow: 'rgba(14,165,233,.45)', gradient: 'linear-gradient(135deg,#0ea5e9,#0369a1)' },
-  { color: '#10B981', soft: '#ecfdf5', border: 'rgba(16,185,129,.22)', glow: 'rgba(16,185,129,.45)', gradient: 'linear-gradient(135deg,#10b981,#065f46)' },
-  { color: '#F43F5E', soft: '#fff1f2', border: 'rgba(244,63,94,.22)', glow: 'rgba(244,63,94,.45)', gradient: 'linear-gradient(135deg,#f43f5e,#9f1239)' },
-  { color: '#F59E0B', soft: '#fffbeb', border: 'rgba(245,158,11,.22)', glow: 'rgba(245,158,11,.45)', gradient: 'linear-gradient(135deg,#f59e0b,#92400e)' },
-];
-
 const LEVEL_CFG = {
-  Easy: { color: '#10B981', bg: 'rgba(16,185,129,.1)', border: 'rgba(16,185,129,.25)', label: 'Easy' },
-  Medium: { color: '#F59E0B', bg: 'rgba(245,158,11,.1)', border: 'rgba(245,158,11,.25)', label: 'Medium' },
-  Hard: { color: '#F43F5E', bg: 'rgba(244,63,94,.1)', border: 'rgba(244,63,94,.25)', label: 'Hard' },
+  Easy: { color: 'text-success', bg: 'bg-success/10', border: 'border-success/20', label: 'Easy' },
+  Medium: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/20', label: 'Medium' },
+  Hard: { color: 'text-error', bg: 'bg-error/10', border: 'border-error/20', label: 'Hard' },
 };
 
 // ─── Data Fetching Helpers ────────────────────────────────────────────────────
@@ -73,9 +66,7 @@ function deriveLevel(pts?: number): Task['level'] {
   return 'Easy';
 }
 
-function mapRaw(t: RawTask, i: number): Task {
-  const idx = i % ACCENTS.length;
-  const a = ACCENTS[idx];
+function mapRaw(t: RawTask): Task {
   const lvl = deriveLevel(t.storyPoints);
   const company = t.companyName ?? 'Company';
   const initials = company.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
@@ -83,8 +74,6 @@ function mapRaw(t: RawTask, i: number): Task {
   const logoUrl = resolveAvatarUrl(rawAvatarUrl) || undefined;
   return {
     id: t._id, title: t.title, company, companyInitials: initials,
-    companyGradient: a.gradient, accentColor: a.color, accentSoft: a.soft,
-    accentBorder: a.border, accentGlow: a.glow,
     location: t.location ?? 'Remote', category: t.careerField ?? 'General',
     level: lvl, postedTime: t.createdAt
       ? new Date(t.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—',
@@ -99,23 +88,26 @@ function mapRaw(t: RawTask, i: number): Task {
 // ─── Magnetic Button ──────────────────────────────────────────────────────────
 
 function MagBtn({
-  children, onClick, style, className,
-}: { children: React.ReactNode; onClick?: () => void; style?: React.CSSProperties; className?: string }) {
+  children, onClick, className, disabled
+}: { children: React.ReactNode; onClick?: () => void; className?: string, disabled?: boolean }) {
   const ref = useRef<HTMLButtonElement>(null);
   const x = useMotionValue(0); const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 200, damping: 20 });
-  const sy = useSpring(y, { stiffness: 200, damping: 20 });
+  const sx = useSpring(x, tokens.motion.easing.spring);
+  const sy = useSpring(y, tokens.motion.easing.spring);
+
+  const isTouchDevice = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
+
   const onMove = useCallback((e: React.MouseEvent) => {
-    if (!ref.current) return;
+    if (!ref.current || isTouchDevice) return;
     const r = ref.current.getBoundingClientRect();
     x.set((e.clientX - r.left - r.width / 2) * 0.28);
     y.set((e.clientY - r.top - r.height / 2) * 0.28);
-  }, [x, y]);
+  }, [x, y, isTouchDevice]);
+
   return (
-    <motion.button ref={ref} type="button" onClick={onClick}
-      style={{ x: sx, y: sy, ...style }} className={className}
-      onMouseMove={onMove} onMouseLeave={() => { x.set(0); y.set(0); }}
-      whileTap={{ scale: 0.95 }}>
+    <motion.button ref={ref} type="button" onClick={onClick} disabled={disabled}
+      style={{ x: sx, y: sy }} className={cn("relative transition-transform duration-300 active:scale-95", className)}
+      onMouseMove={onMove} onMouseLeave={() => { x.set(0); y.set(0); }}>
       {children}
     </motion.button>
   );
@@ -123,312 +115,343 @@ function MagBtn({
 
 // ─── Page Component ───────────────────────────────────────────────────────────
 
-export default function StudentTasksPage() {
-  const [tasksData, setTasksData] = useState<Task[]>([]);
+function TaskDetailsContent() {
+  const [task, setTask] = useState<Task | null>(null);
   const [loading, setLoading] = useState(true);
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [isAboutFlipped, setIsAboutFlipped] = useState(false);
-  const [search, setSearch] = useState('');
   const [applied, setApplied] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  const searchParams = useSearchParams();
+  const taskId = searchParams.get('id');
+
   useEffect(() => {
+    if (!taskId) return;
     (async () => {
       setLoading(true);
       try {
-        const data: RawTask[] = await apiGetTasks();
-        if (data?.length) {
-          const mapped = data.map(mapRaw);
-          setTasksData(mapped);
-          setSelectedTaskId(mapped[0].id);
+        const data = await apiGetTaskById(taskId);
+        if (data) {
+          setTask(mapRaw(data));
         }
-      } catch { }
-      finally { setLoading(false); }
+      } catch (err) {
+        console.error("Failed to fetch task details", err);
+        toast.error("Failed to load task details");
+      } finally {
+        setLoading(false);
+      }
     })();
-  }, []);
-
-  const selectedTask = tasksData.find(task => task.id === selectedTaskId) || tasksData[0];
+  }, [taskId]);
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', background: '#0d0118', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontFamily: "'Inter',sans-serif" }}>
-        Loading tasks...
+      <div className="min-h-[80vh] flex flex-col items-center justify-center gap-4 text-muted-foreground font-body">
+        <Loader2 className="animate-spin text-primary" size={32} />
+        <p className="text-[10px] font-black uppercase tracking-[0.4em]">Initializing Core Experience...</p>
       </div>
     );
   }
 
-  if (tasksData.length === 0 || !selectedTask) {
+  if (!task) {
     return (
-      <div style={{ minHeight: '100vh', background: '#0d0118', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontFamily: "'Inter',sans-serif" }}>
-        No tasks available.
+      <div className="min-h-[80vh] flex flex-col items-center justify-center gap-6 text-foreground font-body">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-destructive/10 border border-destructive/20">
+          <Target size={32} className="text-destructive" />
+        </div>
+        <div className="text-center space-y-2">
+          <h2 className="text-2xl font-display font-black uppercase tracking-tight">Task Not Found</h2>
+          <p className="text-muted-foreground font-medium">The requested mission parameters are unavailable.</p>
+        </div>
+        <Button variant="outline" className="h-12 rounded-xl px-8 font-bold border-border/40" onClick={() => window.history.back()}>
+          <ArrowLeft size={18} className="mr-2" /> Return to HQ
+        </Button>
       </div>
     );
   }
 
-  const lvl = LEVEL_CFG[selectedTask.level];
+  const lvl = LEVEL_CFG[task.level];
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(145deg,#0d0118 0%,#130a2a 42%,#0a0d1f 100%)', fontFamily: "'Inter',sans-serif", paddingBottom: 64 }}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-        *{box-sizing:border-box}
-        body{font-family:'Inter',sans-serif!important}
-        input::placeholder{color:rgba(255,255,255,0.25)!important}
-        ::-webkit-scrollbar{width:4px}
-        ::-webkit-scrollbar-track{background:transparent}
-        ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:4px}
-      `}</style>
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 items-start">
+      
+      {/* Center: Featured Task Detail */}
+      <motion.div
+        initial={{ opacity: 0, y: 15 }} 
+        animate={{ opacity: 1, y: 0 }} 
+        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+        className="relative overflow-hidden rounded-3xl border border-border bg-card/30 p-8 md:p-12 shadow-2xl backdrop-blur-xl group"
+      >
+        {/* Subtle top gradient glow based on primary accent */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-64 bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
 
-      {/* Animated blobs */}
-      <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0, overflow: 'hidden' }}>
-        <motion.div animate={{ scale: [1, 1.14, 1], opacity: [0.5, 0.7, 0.5] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ position: 'absolute', width: 700, height: 700, borderRadius: '50%', background: 'radial-gradient(circle,rgba(132,45,255,0.17) 0%,transparent 70%)', top: '-18%', left: '-10%' }} />
-        <motion.div animate={{ scale: [1, 1.1, 1], opacity: [0.35, 0.55, 0.35] }} transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-          style={{ position: 'absolute', width: 500, height: 500, borderRadius: '50%', background: 'radial-gradient(circle,rgba(14,165,233,0.11) 0%,transparent 70%)', top: '-8%', right: '2%' }} />
-        <div style={{
-          position: 'absolute', inset: 0,
-          backgroundImage: 'radial-gradient(rgba(255,255,255,0.05) 1px,transparent 1px)',
-          backgroundSize: '32px 32px',
-          WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%)'
-        }} />
-      </div>
-
-
-
-      {/* ── Main Layout ── */}
-      <div style={{ maxWidth: 1400, margin: '0 auto', padding: '32px 28px', display: 'flex', gap: 24, position: 'relative', zIndex: 10, alignItems: 'flex-start' }}>
-
-        {/* Left Sidebar: More Tasks */}
-        <div style={{ width: 340, flexShrink: 0, position: 'sticky', top: 32, maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column' }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, color: '#fff', marginBottom: 16, letterSpacing: '-0.01em' }}>More Tasks</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, overflowY: 'auto', paddingRight: 8 }}>
-            {tasksData.filter(t => t.title.toLowerCase().includes(search.toLowerCase()) || t.company.toLowerCase().includes(search.toLowerCase())).map((task, idx) => {
-              const isSel = selectedTaskId === task.id;
-              return (
-                <motion.div key={task.id} onClick={() => { setSelectedTaskId(task.id); setApplied(false); setSaved(false); setIsAboutFlipped(false); }}
-                  initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.05 }}
-                  style={{
-                    padding: 16, borderRadius: 16, cursor: 'pointer', position: 'relative', overflow: 'hidden',
-                    background: isSel ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)',
-                    border: `1px solid ${isSel ? task.accentColor : 'rgba(255,255,255,0.06)'}`,
-                  }}
-                  whileHover={{ background: 'rgba(255,255,255,0.06)', borderColor: isSel ? task.accentColor : 'rgba(255,255,255,0.15)' }}>
-
-                  {isSel && (
-                    <motion.div layoutId="activeTaskBg" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, background: task.accentColor }} />
-                  )}
-
-                  <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-                    <div style={{ width: 44, height: 44, borderRadius: 12, background: task.companyGradient, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 14, flexShrink: 0, overflow: 'hidden' }}>
-                      {task.logoUrl ? <img src={task.logoUrl} alt={task.company} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : task.companyInitials}
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <h4 style={{ fontSize: 14, fontWeight: 600, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: 4 }}>{task.title}</h4>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>
-                        <span>{task.company}</span>
-                        <span style={{ width: 3, height: 3, borderRadius: '50%', background: 'rgba(255,255,255,0.3)' }} />
-                        <span>{task.postedTime}</span>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
+        {/* Header Row */}
+        <div className="flex flex-col md:flex-row justify-between items-start gap-6 mb-10 relative z-10">
+          <div className="flex flex-wrap gap-2.5">
+            <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase tracking-[0.4em] px-4 py-2 rounded-full">
+              Featured
+            </Badge>
+            <Badge variant="outline" className="bg-muted/30 border-border/40 text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em] px-4 py-2 rounded-full">
+              {task.category}
+            </Badge>
+            <Badge className={cn("text-[10px] font-black uppercase tracking-[0.4em] px-4 py-2 rounded-full border", lvl.bg, lvl.color, lvl.border)}>
+              {lvl.label}
+            </Badge>
+          </div>
+          <div className="flex gap-3">
+            <Button 
+              variant="outline" 
+              size="icon"
+              onClick={() => setSaved(!saved)}
+              className={cn(
+                "w-12 h-12 rounded-xl transition-all duration-300 active:scale-95",
+                saved ? "bg-primary/10 border-primary/40 text-primary" : "bg-muted/20 border-border/40 text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {saved ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}
+            </Button>
           </div>
         </div>
 
-        {/* Center: Featured Task Detail */}
-        <motion.div
-          key={selectedTaskId}
-          initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-          style={{ flex: 1, minWidth: 0, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 24, padding: 40, backdropFilter: 'blur(16px)', position: 'relative', overflow: 'hidden' }}>
+        <h1 className="text-4xl md:text-5xl font-display font-black text-foreground tracking-tight leading-[0.95] mb-8 relative z-10">
+          {task.title}
+        </h1>
 
-          {/* Subtle top gradient glow based on accent */}
-          <div style={{ position: 'absolute', top: 0, left: '20%', right: '20%', height: 150, background: selectedTask.accentColor, filter: 'blur(100px)', opacity: 0.15, pointerEvents: 'none' }} />
-
-          {/* Header Row */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <span style={{ padding: '6px 14px', borderRadius: 99, background: 'rgba(132,45,255,0.15)', color: '#C4B5FD', fontSize: 12, fontWeight: 700, border: '1px solid rgba(132,45,255,0.3)' }}>
-                FEATURED
-              </span>
-              <span style={{ padding: '6px 14px', borderRadius: 99, background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: 600, border: '1px solid rgba(255,255,255,0.1)' }}>
-                Internship
-              </span>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={() => setSaved(!saved)} style={{ width: 40, height: 40, borderRadius: 12, background: saved ? selectedTask.accentSoft : 'rgba(255,255,255,0.05)', border: `1px solid ${saved ? selectedTask.accentBorder : 'rgba(255,255,255,0.1)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: saved ? selectedTask.accentColor : 'rgba(255,255,255,0.6)', cursor: 'pointer', transition: 'all 0.2s' }}>
-                {saved ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
-              </button>
+        {/* Company + Meta row */}
+        <div className="flex items-center gap-6 mb-10 pb-10 border-b border-border/40 relative z-10">
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-2xl font-black text-primary overflow-hidden shadow-inner">
+            {task.logoUrl ? <img src={task.logoUrl} alt={task.company} className="w-full h-full object-cover" /> : task.companyInitials}
+          </div>
+          <div className="space-y-1">
+            <div className="text-xl font-display font-black text-foreground uppercase tracking-tight">{task.company}</div>
+            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <MapPin size={14} className="text-primary/60" /> {task.location}
             </div>
           </div>
+        </div>
 
-          <h1 style={{ fontSize: 36, fontWeight: 900, color: '#fff', letterSpacing: '-0.03em', lineHeight: 1.1, marginBottom: 24 }}>{selectedTask.title}</h1>
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10 pb-10 border-b border-border/40 relative z-10">
+          {[
+            { label: 'Duration', value: '1 Week', icon: <Clock size={16} /> },
+            { label: 'Applicants', value: task.applicants, icon: <Users size={16} /> },
+            { label: 'Deadline', value: task.deadline, icon: <Calendar size={16} /> },
+          ].map((stat, i) => (
+            <div key={i} className="bg-muted/20 p-5 rounded-2xl border border-border/40 group/stat hover:border-primary/20 transition-colors">
+              <div className="flex items-center gap-2 text-muted-foreground/60 text-[10px] font-black uppercase tracking-[0.4em] mb-2 group-hover/stat:text-primary/60 transition-colors">
+                {stat.icon} {stat.label}
+              </div>
+              <div className="text-lg font-display font-black text-foreground">{stat.value}</div>
+            </div>
+          ))}
+        </div>
 
-          {/* Company + Meta row */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 32, paddingBottom: 32, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-            <div style={{ width: 64, height: 64, borderRadius: '50%', background: selectedTask.companyGradient, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 800, color: '#fff', overflow: 'hidden' }}>
-              {selectedTask.logoUrl ? <img src={selectedTask.logoUrl} alt={selectedTask.company} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : selectedTask.companyInitials}
-            </div>
-            <div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: '#fff', marginBottom: 4 }}>{selectedTask.company}</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: 'rgba(255,255,255,0.5)' }}>
-                <MapPin size={14} /> {selectedTask.location}
-              </div>
-            </div>
-          </div>
-
-          {/* Stats Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 32, paddingBottom: 32, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-            <div style={{ background: 'rgba(255,255,255,0.03)', padding: 20, borderRadius: 16, border: '1px solid rgba(255,255,255,0.05)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'rgba(255,255,255,0.5)', fontSize: 13, marginBottom: 8 }}>
-                <Clock size={16} /> Duration
-              </div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>1 Week</div>
-            </div>
-            <div style={{ background: 'rgba(255,255,255,0.03)', padding: 20, borderRadius: 16, border: '1px solid rgba(255,255,255,0.05)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'rgba(255,255,255,0.5)', fontSize: 13, marginBottom: 8 }}>
-                <Users size={16} /> Applicants
-              </div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>{selectedTask.applicants}</div>
-            </div>
-            <div style={{ background: 'rgba(255,255,255,0.03)', padding: 20, borderRadius: 16, border: '1px solid rgba(255,255,255,0.05)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'rgba(255,255,255,0.5)', fontSize: 13, marginBottom: 8 }}>
-                <Calendar size={16} /> Deadline
-              </div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>{selectedTask.deadline}</div>
-            </div>
-          </div>
-
-          {/* Apply Button */}
+        {/* Apply Button */}
+        <div className="mb-12 relative z-10">
           <AnimatePresence mode="wait">
             {applied ? (
               <motion.div key="done"
-                initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-                style={{ width: '100%', padding: '18px', borderRadius: 16, background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, color: '#10B981', fontSize: 16, fontWeight: 700, marginBottom: 32 }}>
-                <CheckCircle size={20} /> Application Submitted Successfully!
+                initial={{ scale: 0.95, opacity: 0 }} 
+                animate={{ scale: 1, opacity: 1 }}
+                className="w-full h-14 rounded-full bg-success/10 border border-success/30 flex items-center justify-center gap-3 text-success font-black text-[10px] uppercase tracking-[0.4em]"
+              >
+                <div className="w-5 h-5 rounded-full bg-success text-white flex items-center justify-center">
+                  <Send size={12} strokeWidth={3} />
+                </div>
+                Application Deployed Successfully
               </motion.div>
             ) : (
-              <MagBtn key="apply" onClick={() => setApplied(true)}
-                style={{ width: '100%', padding: '18px', borderRadius: 16, background: selectedTask.accentColor, boxShadow: `0 8px 32px ${selectedTask.accentGlow}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, color: '#fff', fontSize: 16, fontWeight: 700, border: 'none', cursor: 'pointer', marginBottom: 32 }}>
-                Apply For Task <Send size={18} />
-              </MagBtn>
+              <Button 
+                onClick={async () => {
+                  try {
+                    await apiApplyToTask(task.id);
+                    setApplied(true);
+                    toast.success("Applied successfully!");
+                  } catch (err: any) {
+                    toast.error(err.message || "Failed to apply");
+                  }
+                }}
+                className="w-full h-14 rounded-full bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.4em] shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 active:scale-[0.98] group"
+              >
+                Launch Application Protocol
+                <Send size={14} className="ml-2 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" strokeWidth={3} />
+              </Button>
             )}
           </AnimatePresence>
+        </div>
 
-          {/* Description & Details */}
-          <div style={{ marginBottom: 32 }}>
-            <h3 style={{ fontSize: 18, fontWeight: 700, color: '#fff', marginBottom: 16 }}>Task Description</h3>
-            <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.6)', lineHeight: 1.7 }}>
-              {selectedTask.description}
+        {/* Description & Details */}
+        <div className="space-y-10 relative z-10">
+          <div className="space-y-4">
+            <h3 className="text-lg font-display font-black text-foreground uppercase tracking-tight flex items-center gap-2">
+              <Briefcase size={18} className="text-primary" /> Task Mission Brief
+            </h3>
+            <p className="text-[15px] font-medium text-muted-foreground leading-relaxed">
+              {task.description}
             </p>
           </div>
 
-          <div style={{ marginBottom: 32 }}>
-            <h3 style={{ fontSize: 18, fontWeight: 700, color: '#fff', marginBottom: 16 }}>Skills Required</h3>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-              {selectedTask.skills.map((skill, i) => (
-                <span key={i} style={{ padding: '8px 16px', borderRadius: 99, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.8)', fontSize: 13, fontWeight: 600 }}>
+          <div className="space-y-4">
+            <h3 className="text-lg font-display font-black text-foreground uppercase tracking-tight flex items-center gap-2">
+              <Star size={18} className="text-primary" /> Technical Requirements
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {task.skills.map((skill, i) => (
+                <Badge key={i} variant="secondary" className="bg-muted/30 border-border/40 text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em] px-4 py-2 rounded-xl hover:bg-primary/5 hover:text-primary transition-colors">
                   {skill}
-                </span>
+                </Badge>
               ))}
             </div>
           </div>
 
           {/* Footer Highlights */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-            <div style={{ background: 'rgba(132,45,255,0.05)', border: '1px solid rgba(132,45,255,0.15)', padding: 24, borderRadius: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                <span style={{ fontSize: 20 }}>📦</span>
-                <h4 style={{ fontSize: 16, fontWeight: 700, color: '#C4B5FD' }}>Deliverables</h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6">
+            <div className="bg-primary/5 border border-primary/10 p-6 rounded-2xl space-y-3 group/deliver">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-primary/10 rounded-lg group-hover/deliver:bg-primary/20 transition-colors">
+                  <Target size={18} className="text-primary" />
+                </div>
+                <h4 className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">Deliverables</h4>
               </div>
-              <ul style={{ paddingLeft: 20, color: 'rgba(255,255,255,0.6)', fontSize: 14, lineHeight: 1.6, margin: 0 }}>
-                <li>Cleaned and well-structured dataset</li>
-                <li>Python preprocessing scripts</li>
+              <ul className="space-y-2 text-sm font-medium text-muted-foreground/80">
+                <li className="flex items-center gap-2">
+                  <div className="w-1 h-1 rounded-full bg-primary/40" /> Cleaned and well-structured dataset
+                </li>
+                <li className="flex items-center gap-2">
+                  <div className="w-1 h-1 rounded-full bg-primary/40" /> Python preprocessing scripts
+                </li>
               </ul>
             </div>
-            <div style={{ background: 'rgba(16,185,129,0.05)', border: '1px solid rgba(16,185,129,0.15)', padding: 24, borderRadius: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                <span style={{ fontSize: 20 }}>💳</span>
-                <h4 style={{ fontSize: 16, fontWeight: 700, color: '#6EE7B7' }}>Payment</h4>
+            
+            <div className="bg-success/5 border border-success/10 p-6 rounded-2xl space-y-3 group/payment">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-success/10 rounded-lg group-hover/payment:bg-success/20 transition-colors">
+                  <TrendingUp size={18} className="text-success" />
+                </div>
+                <h4 className="text-[10px] font-black text-success uppercase tracking-[0.4em]">Payment</h4>
               </div>
-              <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14, lineHeight: 1.6, margin: 0 }}>
-                Compensation: $400-$600 based on quality.<br />Processed upon task approval.
+              <p className="text-sm font-medium text-muted-foreground/80 leading-relaxed">
+                Compensation: <span className="text-foreground font-bold">$400-$600</span> based on quality.
+                Processed upon task approval via UNFOLD secure rails.
               </p>
             </div>
           </div>
-
-        </motion.div>
-
-        {/* Right Sidebar: About Company */}
-        <div style={{ width: 340, flexShrink: 0, position: 'sticky', top: 32 }}>
-          <div style={{ perspective: 1000 }}>
-            <motion.div
-              animate={{ rotateY: isAboutFlipped ? 180 : 0 }}
-              transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-              style={{ transformStyle: 'preserve-3d', position: 'relative', height: 480 }}>
-
-              {/* Front side (Info) */}
-              <div style={{ backfaceVisibility: 'hidden', position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 24, padding: 32, backdropFilter: 'blur(16px)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
-                  <h3 style={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>About {selectedTask.company}</h3>
-                  <button onClick={() => setIsAboutFlipped(true)} style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', cursor: 'pointer' }} title="View Map">
-                    <MapPin size={16} />
-                  </button>
-                </div>
-
-                <div style={{ width: 80, height: 80, borderRadius: 20, background: selectedTask.companyGradient, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 900, color: '#fff', marginBottom: 20, overflow: 'hidden' }}>
-                  {selectedTask.logoUrl ? <img src={selectedTask.logoUrl} alt={selectedTask.company} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : selectedTask.companyInitials}
-                </div>
-
-                <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.6)', lineHeight: 1.6, marginBottom: 24 }}>
-                  {selectedTask.company} is a global leader providing innovative technologies for a sustainable future in their industry.
-                </p>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 32 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 16, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                    <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>Company Size</span>
-                    <span style={{ color: '#fff', fontSize: 13, fontWeight: 600 }}>10,000+</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 16, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                    <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>Industry</span>
-                    <span style={{ color: '#fff', fontSize: 13, fontWeight: 600 }}>Technology</span>
-                  </div>
-                </div>
-
-                <button style={{ width: '100%', padding: '14px', borderRadius: 12, background: 'transparent', border: `1px solid ${selectedTask.accentColor}`, color: selectedTask.accentColor, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
-                  View Full Profile
-                </button>
-              </div>
-
-              {/* Back side (Map) */}
-              <div style={{ backfaceVisibility: 'hidden', position: 'absolute', inset: 0, transform: 'rotateY(180deg)', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 24, padding: 32, backdropFilter: 'blur(16px)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
-                  <h3 style={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>Location</h3>
-                  <button onClick={() => setIsAboutFlipped(false)} style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', cursor: 'pointer' }}>
-                    <ArrowLeft size={16} />
-                  </button>
-                </div>
-
-                <div style={{ width: '100%', height: 200, borderRadius: 16, overflow: 'hidden', marginBottom: 24, border: '1px solid rgba(255,255,255,0.1)' }}>
-                  <iframe
-                    width="100%" height="100%" frameBorder="0"
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3454.1234567890123!2d30.0444!3d31.2357!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1sEgypt!5e0!3m2!1sen!2s"
-                    allowFullScreen={false} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
-                  ></iframe>
-                </div>
-
-                <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14, lineHeight: 1.6 }}>
-                  <strong style={{ color: '#fff', display: 'block', marginBottom: 4 }}>Headquarters</strong>
-                  Cairo, Egypt<br />
-                  Smart Village, Building A2
-                </div>
-              </div>
-
-            </motion.div>
-          </div>
         </div>
+      </motion.div>
 
+      {/* Right Sidebar: About Company */}
+      <aside className="space-y-6 lg:sticky lg:top-28">
+        <div className="perspective-1000">
+          <motion.div
+            animate={{ rotateY: isAboutFlipped ? 180 : 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            style={{ transformStyle: 'preserve-3d' }}
+            className="relative min-h-[500px]"
+          >
+            {/* Front side (Info) */}
+            <Card className="backface-hidden absolute inset-0 bg-card/40 border border-border backdrop-blur-xl rounded-3xl p-8 shadow-xl flex flex-col">
+              <div className="flex items-center justify-between mb-8">
+                <h3 className="text-lg font-display font-black text-foreground uppercase tracking-tight">Organization Profile</h3>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={() => setIsAboutFlipped(true)} 
+                  className="w-10 h-10 rounded-full text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
+                >
+                  <MapPin size={18} />
+                </Button>
+              </div>
+
+              <div className="space-y-6 flex-1">
+                <div className="w-20 h-20 rounded-2xl bg-primary shadow-lg shadow-primary/20 border-4 border-card flex items-center justify-center text-3xl font-black text-white overflow-hidden">
+                  {task.logoUrl ? <img src={task.logoUrl} alt={task.company} className="w-full h-full object-cover" /> : task.companyInitials}
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="text-2xl font-display font-black text-foreground">{task.company}</h4>
+                  <p className="text-sm font-medium text-muted-foreground leading-relaxed">
+                    {task.company} is a global leader providing innovative technologies for a sustainable future in their industry.
+                  </p>
+                </div>
+
+                <div className="space-y-4 pt-4">
+                  {[
+                    { label: 'Organization Size', value: '10,000+' },
+                    { label: 'Market Segment', value: 'Technology' },
+                  ].map((meta, i) => (
+                    <div key={i} className="flex flex-col gap-1 pb-4 border-b border-border/40 last:border-0">
+                      <span className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em]">{meta.label}</span>
+                      <span className="text-sm font-bold text-foreground">{meta.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <Button 
+                variant="outline" 
+                className="w-full h-12 rounded-xl mt-8 font-black text-[10px] uppercase tracking-[0.4em] border-primary/20 text-primary hover:bg-primary/5 hover:border-primary/40 transition-all"
+              >
+                View Operations Hub
+              </Button>
+            </Card>
+
+            {/* Back side (Map) */}
+            <Card className="backface-hidden absolute inset-0 rotate-y-180 bg-card/40 border border-border backdrop-blur-xl rounded-3xl p-8 shadow-xl flex flex-col">
+              <div className="flex items-center justify-between mb-8">
+                <h3 className="text-lg font-display font-black text-foreground uppercase tracking-tight">Deployment Sector</h3>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={() => setIsAboutFlipped(false)} 
+                  className="w-10 h-10 rounded-full text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
+                >
+                  <ArrowLeft size={18} />
+                </Button>
+              </div>
+
+              <div className="w-full h-[220px] rounded-2xl overflow-hidden border border-border/40 grayscale hover:grayscale-0 transition-all duration-700">
+                <iframe
+                  width="100%" height="100%" frameBorder="0"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3454.1234567890123!2d30.0444!3d31.2357!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1sEgypt!5e0!3m2!1sen!2s"
+                  allowFullScreen={false} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
+                  className="opacity-80 hover:opacity-100 transition-opacity"
+                ></iframe>
+              </div>
+
+              <div className="mt-8 space-y-4">
+                <div className="space-y-1">
+                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">Headquarters</span>
+                  <p className="text-sm font-bold text-foreground leading-relaxed">
+                    Cairo, Egypt<br />
+                    Smart Village, Building A2
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-auto pt-8">
+                <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest text-center italic">
+                  End of Operational Brief
+                </p>
+              </div>
+            </Card>
+          </motion.div>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+export default function StudentTasksPage() {
+  return (
+    <div className="min-h-screen bg-background font-body selection:bg-primary/30 selection:text-primary">
+      <div className="pt-24 pb-20 px-6 max-w-7xl mx-auto">
+        <Suspense fallback={
+          <div className="min-h-[80vh] flex flex-col items-center justify-center gap-4 text-muted-foreground">
+            <Loader2 className="animate-spin text-primary" size={32} />
+            <p className="text-[10px] font-black uppercase tracking-[0.4em]">Syncing Data Stream...</p>
+          </div>
+        }>
+          <TaskDetailsContent />
+        </Suspense>
       </div>
     </div>
   );

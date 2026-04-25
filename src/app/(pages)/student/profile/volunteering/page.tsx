@@ -25,7 +25,7 @@ function VolunteeringModal({ open, onClose, title, children }: { open: boolean; 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-100 flex items-start justify-center overflow-y-auto bg-black/50 backdrop-blur-sm p-4 pt-[5vh]" onClick={onClose}>
-      <div className="relative w-full max-w-2xl rounded-[24px] border border-border bg-card shadow-xl animate-in fade-in slide-in-from-bottom-4 duration-200" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card shadow-xl animate-in fade-in slide-in-from-bottom-4 duration-200" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border px-7 py-5">
           <h2 className="text-[20px] font-bold text-foreground">{title}</h2>
           <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground"><X className="h-5 w-5" /></button>
@@ -94,7 +94,7 @@ export default function VolunteeringPage() {
     <ProtectedRoute requiredRoles={["student"]}>
       <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-5xl space-y-6">
-          <div className="flex items-center justify-between gap-4 rounded-[28px] border border-border bg-card px-6 py-6 shadow-sm sm:px-8">
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card px-6 py-6 shadow-elevated sm:px-8">
             <div className="flex items-center gap-4">
               <Link href="/student/profile" className="rounded-full border border-border bg-muted/50 p-3 transition hover:bg-muted">
                 <ChevronLeft className="h-5 w-5 text-foreground" />
@@ -109,7 +109,7 @@ export default function VolunteeringPage() {
             </div>
           </div>
 
-          <div className="rounded-[28px] border border-border bg-card p-6 shadow-sm sm:p-8">
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-elevated sm:p-8">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold text-foreground">Volunteering Experience</h2>
@@ -127,12 +127,12 @@ export default function VolunteeringPage() {
 
           <section className="space-y-4">
             {loading ? (
-              <div className="rounded-[28px] border border-dashed border-border bg-muted/30 p-10 text-center text-muted-foreground">Loading...</div>
+              <div className="rounded-2xl border border-dashed border-border bg-muted/30 p-10 text-center text-muted-foreground">Loading...</div>
             ) : items.length === 0 ? (
-              <div className="rounded-[28px] border border-dashed border-border bg-muted/30 p-10 text-center text-muted-foreground">No volunteering entries yet. Click "Edit Volunteering" to add one.</div>
+              <div className="rounded-2xl border border-dashed border-border bg-muted/30 p-10 text-center text-muted-foreground">No volunteering entries yet. Click "Edit Volunteering" to add one.</div>
             ) : (
               items.map((item) => (
-                <div key={item.id} className="rounded-[28px] border border-border bg-card p-6 shadow-sm sm:p-8">
+                <div key={item.id} className="rounded-2xl border border-border bg-card p-6 shadow-elevated sm:p-8">
                   <h3 className="text-2xl font-bold text-foreground">{item.organization}</h3>
                   {item.role && <p className="mt-2 text-base font-semibold text-primary">{item.role}</p>}
                   {item.period && <p className="mt-1 text-sm text-muted-foreground">{item.period}</p>}
@@ -176,8 +176,8 @@ export default function VolunteeringPage() {
               <Plus className="h-4 w-4" /> Add Volunteering Experience
             </button>
             <div className="flex justify-end gap-3 pt-2">
-              <button type="button" onClick={closeModal} className="rounded-xl border border-border bg-background px-6 py-2.5 text-sm font-semibold text-muted-foreground shadow-sm transition hover:bg-muted">Cancel</button>
-              <button type="button" onClick={saveItems} className="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-primary/90">Save</button>
+              <button type="button" onClick={closeModal} className="rounded-xl border border-border bg-background px-6 py-2.5 text-sm font-semibold text-muted-foreground shadow-elevated transition hover:bg-muted">Cancel</button>
+              <button type="button" onClick={saveItems} className="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground shadow-elevated transition hover:bg-primary/90">Save</button>
             </div>
           </div>
         </VolunteeringModal>

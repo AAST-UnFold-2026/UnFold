@@ -46,7 +46,7 @@ export default function BrowseSections() {
       title: "Task-Based Growth",
       description: "Bridge the gap between theory and practice. Work on real-world micro-internships guided by industry mentors.",
       icon: Zap,
-      color: "from-cyan-500 to-blue-600",
+      color: "from-violet-500 to-purple-600",
       badge: "Real World",
       colSpan: "md:col-span-1"
     },
@@ -54,14 +54,14 @@ export default function BrowseSections() {
       title: "Verified Portfolio",
       description: "Every task you complete adds a verified project to your UnFold profile, showing companies exactly what you're capable of.",
       icon: Briefcase,
-      color: "from-emerald-500 to-teal-600",
+      color: "from-emerald-500 to-violet-600",
       badge: "Proof of Work",
       colSpan: "md:col-span-3"
     }
   ];
 
   return (
-    <div className="space-y-0 relative" style={{ backgroundColor: 'var(--marketing-bg)' }}>
+    <div className="space-y-0 relative bg-marketing-bg">
       {/* Global Section Entrance Line */}
       <motion.div 
         initial={{ scaleX: 0 }}
@@ -72,7 +72,7 @@ export default function BrowseSections() {
       />
 
       {/* Unique Value Propositions - Bento Grid with Spotlight */}
-      <section className="relative w-full py-24 md:py-32 overflow-hidden border-b border-white/5">
+      <section className="relative w-full py-32 overflow-hidden border-b border-white/5 bg-marketing-bg">
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="text-center mb-24 space-y-6">
             <motion.div 
@@ -90,10 +90,10 @@ export default function BrowseSections() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
-              className="text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tighter leading-[1.1]"
+              className="text-4xl md:text-5xl lg:text-6xl font-black font-display text-white tracking-[-0.04em] leading-[1.1]"
             >
               Bridging the gap between <br />
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-cyan-400 italic">Students & Companies.</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-violet-200 italic">Students & Companies.</span>
             </motion.h2>
           </div>
 
@@ -109,30 +109,30 @@ export default function BrowseSections() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1, duration: 0.8, ease: EASE }}
-                className={`spotlight-card group p-px rounded-[40px] relative overflow-hidden h-full flex flex-col ${feature.colSpan} bg-white/5 hover:bg-white/10 transition-colors duration-500`}
+                className={`spotlight-card group p-px rounded-3xl relative overflow-hidden h-full flex flex-col ${feature.colSpan} bg-white/5 hover:bg-white/10 transition-colors duration-500`}
                 style={{
                   background: 'radial-gradient(800px circle at var(--mouse-x) var(--mouse-y), rgba(255,255,255,0.1), transparent 40%)'
                 }}
               >
-                <div className="absolute inset-px rounded-[39px] z-0 transition-colors duration-500 group-hover/grid:opacity-90" style={{ backgroundColor: 'var(--marketing-bg)' }} />
+                <div className="absolute inset-px rounded-[23px] z-0 transition-colors duration-500 group-hover/grid:opacity-90" style={{ backgroundColor: 'var(--marketing-bg)' }} />
                 
-                <div className="relative z-10 p-8 flex flex-col h-full bg-linear-to-b from-white/[0.02] to-transparent rounded-[39px]">
+                <div className="relative z-10 p-8 flex flex-col h-full bg-linear-to-b from-white/[0.02] to-transparent rounded-[23px]">
                   <div className={`w-14 h-14 rounded-2xl bg-linear-to-br ${feature.color} flex items-center justify-center text-white mb-8 group-hover:scale-110 transition-transform duration-500 shadow-lg`}>
                     <feature.icon size={28} />
                   </div>
                   
                   <div className="flex-1 space-y-4">
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 group-hover:text-white transition-colors">
+                    <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 group-hover:text-white transition-colors">
                       {feature.badge}
                     </span>
-                    <h3 className="text-2xl md:text-3xl font-black text-white tracking-tight">{feature.title}</h3>
+                    <h3 className="text-2xl md:text-3xl font-black font-display text-white tracking-tight">{feature.title}</h3>
                     <p className="text-slate-400 leading-relaxed font-medium max-w-xl">
                       {feature.description}
                     </p>
                   </div>
 
                   <div className="mt-8 pt-8 border-t border-white/5 opacity-0 group-hover:opacity-100 transition-all duration-500">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-violet-400 flex items-center gap-2">
+                    <span className="text-[10px] font-black uppercase tracking-[0.4em] text-violet-400 flex items-center gap-2">
                       Learn more <ArrowUpRight size={14} />
                     </span>
                   </div>

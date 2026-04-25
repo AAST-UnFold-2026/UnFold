@@ -126,9 +126,8 @@ export default function RoadmapVisualizer() {
         initial={{ opacity: 0, x: 50 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 1, duration: 1, ease: EASE_INDUSTRIAL }}
-        className="fixed right-8 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-4 z-50 p-6 rounded-[2.5rem] bg-surface-raised/40 backdrop-blur-3xl border border-white/5 shadow-2xl"
+        className="fixed right-8 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-4 z-50 p-6 rounded-3xl bg-card/40 backdrop-blur-3xl border border-border shadow-modal"
       >
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 mix-blend-overlay rounded-[2.5rem]" />
         <div className="flex flex-col items-center gap-1 mb-2">
           <MapIcon size={16} className="text-primary animate-pulse" />
           <div className="w-1 h-12 rounded-full bg-linear-to-b from-primary/50 to-transparent" />
@@ -166,9 +165,9 @@ export default function RoadmapVisualizer() {
               The Architecture of Success
             </span>
           </div>
-          <h1 className="text-6xl md:text-9xl font-black tracking-tighter leading-[0.85] text-white">
+          <h1 className="font-display text-6xl md:text-8xl font-black tracking-tighter leading-none text-foreground">
             Frontend <br /> 
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-primary via-violet-300 to-cyan-400 italic">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-primary via-violet-500 to-accent italic">
               Architect.
             </span>
           </h1>
@@ -206,9 +205,9 @@ export default function RoadmapVisualizer() {
 
       <div className="relative" style={{ transformStyle: 'preserve-3d' }}>
         {/* Central Vertical Line with 3D Depth */}
-        <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-1.5 bg-white/5 -translate-x-1/2 rounded-full overflow-hidden shadow-inner">
+        <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-1.5 bg-border -translate-x-1/2 rounded-full overflow-hidden">
            <motion.div 
-             className="absolute top-0 left-0 right-0 bg-linear-to-b from-primary via-white to-cyan-400 origin-top shadow-[0_0_40px_rgba(124,34,255,0.8)]"
+             className="absolute top-0 left-0 right-0 bg-linear-to-b from-primary via-violet-500 to-accent origin-top shadow-[0_0_40px_var(--primary)]"
              style={{ scaleY }}
            />
         </div>
@@ -370,16 +369,15 @@ function MilestoneCard({ milestone, isLeft, index }: { milestone: Milestone, isL
           {/* Card Body */}
           <div 
             onClick={() => { playClick(); setIsExpanded(!isExpanded); }}
-            className={`relative overflow-hidden rounded-[3rem] border transition-all duration-1000 cursor-pointer p-10 md:p-14 ${
+            className={`relative overflow-hidden rounded-3xl border transition-all duration-normal cursor-pointer p-10 md:p-14 ${
               isExpanded 
-                ? 'bg-surface-floating border-primary/60 shadow-[0_0_80px_rgba(124,34,255,0.2)] ring-2 ring-primary/30' 
-                : 'bg-surface-raised border-white/10 hover:border-primary/40 shadow-2xl'
+                ? 'bg-card border-primary/40 shadow-overlay' 
+                : 'bg-card border-border shadow-elevated hover:shadow-floating hover:border-primary/20'
             }`}
             style={{ transformStyle: 'preserve-3d' }}
           >
             {/* Perspective Glass Layers */}
-            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 mix-blend-overlay pointer-events-none" />
-            <div className="absolute inset-0 bg-linear-to-br from-white/[0.05] to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-linear-to-br from-white/[0.02] to-transparent pointer-events-none" />
             <div className={`absolute -right-40 -top-40 w-96 h-96 rounded-full blur-[120px] transition-all duration-1000 ${
               isExpanded ? 'opacity-30 bg-primary translate-z-10' : 'opacity-0 bg-primary'
             }`} />

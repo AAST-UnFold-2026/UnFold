@@ -10,7 +10,7 @@ import BottomCTA from '@/app/(marketing)/_components/sections/bottom-cta';
 
 export default function Home() {
   return (
-    <div className="min-h-screen overflow-x-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
+    <div className="min-h-screen overflow-x-hidden bg-marketing-bg">
       <Hero />
       <CompanyTicker />
       <LatestTasks />

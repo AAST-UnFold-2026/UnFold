@@ -13,7 +13,7 @@ const STEPS = [
     description: 'Explore feed knows what you need, based on your career interests, will find you what you are searching for. And don’t worry about too many tasks, you can always save them for later.',
     image: '/assets/step1.png',
     icon: <Search className="w-5 h-5" />,
-    color: '#8B5CF6',
+    color: 'var(--marketing-primary)',
     statLabel: 'Daily Tasks',
     statValue: '2.4k+',
     statusText: 'Active Search'
@@ -25,7 +25,7 @@ const STEPS = [
     description: 'Work on real-world projects from companies and get hands-on experience that matters. You will have guidance to help you finish your tasks successfully.',
     image: '/assets/step2.png',
     icon: <Zap className="w-5 h-5" />,
-    color: '#3B82F6',
+    color: 'var(--marketing-primary)',
     statLabel: 'Success Rate',
     statValue: '98%',
     statusText: 'In Progress'
@@ -37,7 +37,7 @@ const STEPS = [
     description: 'Every task you finish is added to your profile as verified experience. Show companies what you can actually do with a strong, data-backed portfolio.',
     image: '/assets/step3.png',
     icon: <Shield className="w-5 h-5" />,
-    color: '#10B981',
+    color: 'var(--marketing-primary)',
     statLabel: 'Hiring Partners',
     statValue: '150+',
     statusText: 'Verified'
@@ -72,7 +72,7 @@ export default function HowItWorks() {
   }, [isAutoPlaying]);
 
   return (
-    <section id="how-it-works" ref={containerRef} className="relative w-full py-24 md:py-32 bg-[#020203] overflow-hidden">
+    <section id="how-it-works" ref={containerRef} className="relative w-full py-32 bg-marketing-bg overflow-hidden">
       {/* Background Ambience */}
       <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/[0.05] to-transparent" />
       <div className="absolute -top-[20%] left-[10%] w-[40%] h-[40%] bg-violet-900/10 blur-[150px] rounded-full" />
@@ -92,7 +92,7 @@ export default function HowItWorks() {
                 className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/[0.03] border border-white/5 backdrop-blur-3xl shadow-2xl"
               >
                 <div className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
-                <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/50">How it works?</span>
+                <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/50">How it works</span>
               </motion.div>
 
               <div className="space-y-8">
@@ -104,7 +104,7 @@ export default function HowItWorks() {
                     exit={{ opacity: 0, y: -20, filter: 'blur(10px)' }}
                     transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                   >
-                    <h2 className="text-5xl md:text-6xl font-black text-white tracking-tighter leading-[0.9] mb-8 uppercase italic">
+                    <h2 className="text-5xl md:text-6xl font-black font-display text-white tracking-[-0.03em] leading-[0.9] mb-8 uppercase italic">
                       {STEPS[currentStep].title.split(' ').map((word, i) => (
                         <span key={i} className={i % 3 === 0 ? 'text-white' : 'text-white/20'}>
                           {word}{' '}
@@ -131,7 +131,7 @@ export default function HowItWorks() {
                     setCurrentStep(i);
                     setIsAutoPlaying(false);
                   }}
-                  className={`relative w-full group flex items-center justify-between p-8 rounded-[40px] transition-all duration-700 overflow-hidden ${
+                  className={`relative w-full group flex items-center justify-between p-8 rounded-3xl transition-all duration-700 overflow-hidden ${
                     i === currentStep ? 'bg-white/[0.05] border-white/10 shadow-2xl' : 'bg-transparent border-transparent grayscale brightness-50'
                   } border backdrop-blur-3xl`}
                 >
@@ -140,8 +140,8 @@ export default function HowItWorks() {
                         {step.id}
                       </span>
                       <div className="text-left">
-                        <span className={`block text-[10px] font-black uppercase tracking-[0.5em] mb-1 ${i === currentStep ? 'text-white/40' : 'text-white/10'}`}>
-                          Step {step.id}
+                        <span className={`block text-[10px] font-black uppercase tracking-[0.4em] mb-1 ${i === currentStep ? 'text-white/40' : 'text-white/10'}`}>
+                          Step {i === 0 ? 'One' : i === 1 ? 'Two' : 'Three'}
                         </span>
                         <span className={`text-2xl font-black uppercase italic tracking-tighter ${i === currentStep ? 'text-white' : 'text-white/20'}`}>
                           {step.tag}
@@ -181,10 +181,10 @@ export default function HowItWorks() {
                   animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                   exit={{ opacity: 0, scale: 1.05, filter: 'blur(20px)' }}
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative w-full h-full rounded-[40px] overflow-hidden border border-white/10 bg-[#070708]"
+                  className="relative w-full h-full rounded-3xl overflow-hidden border border-white/10 bg-marketing-surface-1"
                 >
                   {/* Dynamic CSS/HTML Dashboard Mockup (Hyper-SaaS) */}
-                  <div className="absolute inset-0 bg-[#0A0A0C] flex items-center justify-center p-8 overflow-hidden">
+                  <div className="absolute inset-0 bg-marketing-surface-2 flex items-center justify-center p-8 overflow-hidden">
                     <motion.div 
                       key={`mockup-${currentStep}`}
                       initial={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -343,7 +343,7 @@ export default function HowItWorks() {
                     </motion.div>
                   </div>
                   
-                  <div className="absolute inset-0 bg-linear-to-t from-[#020203] via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-marketing-bg via-transparent to-transparent pointer-events-none" />
                   
                   <div 
                     className="absolute inset-0 opacity-20"

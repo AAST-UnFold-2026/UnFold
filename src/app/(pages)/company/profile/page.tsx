@@ -591,8 +591,8 @@ export default function CompanyProfile() {
       `}</style>
 
       {/* Main Page Background */}
-      <div className="min-h-screen text-foreground font-sans pb-20 pt-24 px-4 sm:px-6 selection:bg-primary/30">
-        <div className="max-w-[1128px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_315px] gap-6 items-start">
+      <div className="min-h-screen text-foreground font-sans pb-20 pt-32 px-6 selection:bg-primary/30">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_315px] gap-6 items-start">
 
           {/* ── LEFT COLUMN ── */}
           <div className="flex flex-col gap-5">
@@ -600,28 +600,29 @@ export default function CompanyProfile() {
             {/* PRIVATE OWNER ANALYTICS BANNER */}
             <AnimatePresence>
               {isEditing && (
-                <motion.div initial={{ opacity: 0, y: -20, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, y: -20, height: 0 }} className="bg-gradient-to-r from-[#0C0C0E] to-[#141417] border border-primary/20 rounded-[20px] p-5 shadow-[0_0_30px_rgba(139,92,246,0.1)] overflow-hidden">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-foreground font-extrabold text-[15px] flex items-center gap-2">
+                <motion.div initial={{ opacity: 0, y: -20, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, y: -20, height: 0 }} className="bg-card border border-border rounded-3xl p-6 shadow-2xl overflow-hidden relative group">
+                  <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"></div>
+                  <div className="flex items-center justify-between mb-6 relative z-10">
+                    <h3 className="text-foreground font-display font-black text-[15px] flex items-center gap-3 uppercase tracking-tight">
                       <BarChart3 className="text-primary" size={18} /> Owner Analytics Overview
                     </h3>
-                    <span className="bg-violet-500/10 text-primary text-[11px] uppercase tracking-wider font-extrabold px-2 py-1 rounded">Private to you</span>
+                    <span className="bg-primary/10 text-primary text-[10px] uppercase tracking-[0.4em] font-black px-3 py-1.5 rounded-full border border-primary/20">Private to you</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="bg-muted/20 border border-border rounded-xl p-4">
-                      <div className="flex items-center gap-2 text-foreground/50 text-[13px] font-bold mb-1"><Eye size={14} /> Page Views</div>
-                      <div className="text-foreground font-extrabold text-[22px]"><AnimatedCounter from={0} to={14291} /></div>
-                      <div className="text-emerald-400 text-[12px] font-bold mt-1 flex items-center gap-1"><TrendingUp size={12} /> +12% this week</div>
+                  <div className="grid grid-cols-3 gap-4 relative z-10">
+                    <div className="bg-muted/20 border border-border rounded-2xl p-5 hover:border-primary/20 transition-colors group/stat">
+                      <div className="flex items-center gap-2 text-muted-foreground/60 text-[10px] font-black uppercase tracking-[0.4em] mb-3"><Eye size={14} className="group-hover/stat:text-primary transition-colors" /> Page Views</div>
+                      <div className="text-foreground font-display font-black text-[28px] tracking-tight"><AnimatedCounter from={0} to={14291} /></div>
+                      <div className="text-success text-[10px] font-black uppercase tracking-[0.1em] mt-2 flex items-center gap-1"><TrendingUp size={12} /> +12% this week</div>
                     </div>
-                    <div className="bg-muted/20 border border-border rounded-xl p-4">
-                      <div className="flex items-center gap-2 text-foreground/50 text-[13px] font-bold mb-1"><Search size={14} /> Search Appearances</div>
-                      <div className="text-foreground font-extrabold text-[22px]"><AnimatedCounter from={0} to={3421} /></div>
-                      <div className="text-emerald-400 text-[12px] font-bold mt-1 flex items-center gap-1"><TrendingUp size={12} /> +5% this week</div>
+                    <div className="bg-muted/20 border border-border rounded-2xl p-5 hover:border-primary/20 transition-colors group/stat">
+                      <div className="flex items-center gap-2 text-muted-foreground/60 text-[10px] font-black uppercase tracking-[0.4em] mb-3"><Search size={14} className="group-hover/stat:text-primary transition-colors" /> Search Appearances</div>
+                      <div className="text-foreground font-display font-black text-[28px] tracking-tight"><AnimatedCounter from={0} to={3421} /></div>
+                      <div className="text-success text-[10px] font-black uppercase tracking-[0.1em] mt-2 flex items-center gap-1"><TrendingUp size={12} /> +5% this week</div>
                     </div>
-                    <div className="bg-muted/20 border border-border rounded-xl p-4">
-                      <div className="flex items-center gap-2 text-foreground/50 text-[13px] font-bold mb-1"><Users size={14} /> Unique Visitors</div>
-                      <div className="text-foreground font-extrabold text-[22px]"><AnimatedCounter from={0} to={8902} /></div>
-                      <div className="text-emerald-400 text-[12px] font-bold mt-1 flex items-center gap-1"><TrendingUp size={12} /> +18% this week</div>
+                    <div className="bg-muted/20 border border-border rounded-2xl p-5 hover:border-primary/20 transition-colors group/stat">
+                      <div className="flex items-center gap-2 text-muted-foreground/60 text-[10px] font-black uppercase tracking-[0.4em] mb-3"><Users size={14} className="group-hover/stat:text-primary transition-colors" /> Unique Visitors</div>
+                      <div className="text-foreground font-display font-black text-[28px] tracking-tight"><AnimatedCounter from={0} to={8902} /></div>
+                      <div className="text-success text-[10px] font-black uppercase tracking-[0.1em] mt-2 flex items-center gap-1"><TrendingUp size={12} /> +18% this week</div>
                     </div>
                   </div>
                 </motion.div>
@@ -630,7 +631,7 @@ export default function CompanyProfile() {
 
             {/* HERO CARD (With 3D Tilt) */}
             <TiltCard>
-              <div className="bg-card border border-border rounded-[20px] overflow-hidden shadow-2xl flex flex-col relative transition-colors duration-500 hover:border-border">
+              <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-2xl flex flex-col relative transition-colors duration-500 hover:border-border">
                 <div className="h-[220px] w-full bg-linear-to-tr from-primary via-primary/80 to-primary/60 relative">
                   <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-25 mix-blend-overlay"></div>
 
@@ -647,7 +648,7 @@ export default function CompanyProfile() {
 
                   <div className="absolute top-4 right-4 z-10">
                     {isEditing ? (
-                      <Button onClick={handleSave} disabled={isSaving} className="bg-emerald-500 hover:bg-emerald-400 text-foreground gap-2 font-bold rounded-full px-5 shadow-lg shadow-emerald-500/20 h-9 transition-all disabled:opacity-60 flex items-center">
+                      <Button onClick={handleSave} disabled={isSaving} className="bg-success hover:bg-success/90 text-success-foreground gap-2 font-bold rounded-full px-5 shadow-lg shadow-success/20 h-9 transition-all disabled:opacity-60 flex items-center">
                         {isSaving ? <><span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />Saving...</> : <><Save size={15} /> Save Changes</>}
                       </Button>
                     ) : (
@@ -663,7 +664,7 @@ export default function CompanyProfile() {
                     onClick={() => avatarInputRef.current?.click()}
                     title="Click to upload company logo"
                   >
-                    <div className="w-[144px] h-[144px] rounded-[24px] bg-card border-[6px] border-card flex items-center justify-center shadow-xl overflow-hidden relative transition-transform duration-300 group-hover:scale-105">
+                    <div className="w-[144px] h-[144px] rounded-3xl bg-card border-[6px] border-card flex items-center justify-center shadow-xl overflow-hidden relative transition-transform duration-300 group-hover:scale-105">
                       {avatarUrl ? <img src={avatarUrl} alt="Company Logo" className="w-full h-full object-cover" /> : <Building2 size={48} className="text-foreground/20" />}
                       {/* Hover overlay */}
                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
@@ -678,7 +679,7 @@ export default function CompanyProfile() {
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <h1 className="text-[28px] font-extrabold text-foreground tracking-tight flex items-center gap-2">
+                    <h1 className="text-[28px] font-display font-black text-foreground tracking-tight flex items-center gap-2 uppercase">
                       {companyName}
                     </h1>
 
@@ -689,10 +690,10 @@ export default function CompanyProfile() {
                       </div>
                     ) : (
                       <>
-                        <p className="text-[15px] font-medium text-foreground/80">
+                        <p className="text-[15px] font-medium text-muted-foreground">
                           {profileData.industry} <span className="mx-1.5 opacity-40">•</span> {profileData.location} <span className="mx-1.5 opacity-40">•</span> {profileData.followers}
                         </p>
-                        <p className="text-[14px] font-medium text-foreground/50 flex items-center gap-2 mt-0.5">
+                        <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] flex items-center gap-2 mt-2">
                           <Users size={14} className="text-primary" /> {profileData.connectionsText}
                         </p>
                       </>
@@ -701,15 +702,15 @@ export default function CompanyProfile() {
 
                   {!isEditing && (
                     <div className="flex gap-3 mt-6">
-                      <Button className="bg-primary hover:bg-primary/90 text-foreground font-bold rounded-full px-7 h-11 shadow-lg shadow-primary/20 transition-all active:scale-95"><Plus size={18} className="mr-1.5" /> Follow</Button>
-                      <Button className="bg-secondary hover:bg-secondary/80 text-foreground border border-border font-bold rounded-full px-7 h-11 transition-all active:scale-95">Learn more <ExternalLink size={15} className="ml-2 opacity-50" /></Button>
+                      <Button className="bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-[0.2em] rounded-xl px-7 h-11 shadow-lg shadow-primary/20 transition-all active:scale-95"><Plus size={18} className="mr-1.5" /> Follow</Button>
+                      <Button variant="outline" className="bg-card hover:bg-muted/40 text-foreground border border-border font-black uppercase tracking-[0.2em] rounded-xl px-7 h-11 transition-all active:scale-95">Learn more <ExternalLink size={15} className="ml-2 opacity-50" /></Button>
                     </div>
                   )}
                 </div>
 
                 <div className="flex overflow-x-auto border-t border-border px-4 hide-scrollbar">
                   {TABS.map((tab) => (
-                    <button key={tab} onClick={() => setActiveTab(tab)} className={`px-5 py-4 text-[14px] font-bold border-b-[3px] transition-all whitespace-nowrap ${activeTab === tab ? 'border-violet-500 text-foreground' : 'border-transparent text-foreground/50 hover:text-foreground/80 hover:bg-white/[0.02]'}`}>
+                    <button key={tab} onClick={() => setActiveTab(tab)} className={`px-5 py-4 text-[10px] font-black uppercase tracking-[0.4em] border-b-[3px] transition-all whitespace-nowrap ${activeTab === tab ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/10'}`}>
                       {tab}
                     </button>
                   ))}
@@ -745,25 +746,25 @@ export default function CompanyProfile() {
                   </motion.div>
                   <motion.div variants={staggerItem}>
                     <TiltCard>
-                      <div className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
-                        <h2 className="text-[18px] font-bold text-foreground mb-5 flex items-center gap-2"><Mail className="text-primary" size={20} /> Featured Newsletter</h2>
-                        <div className="border border-border rounded-[16px] p-5 bg-muted/30 transition-all hover:border-border cursor-pointer hover:bg-muted/20">
-                          <h3 className="font-bold text-foreground text-[16px]">The Monthly Tech-In</h3>
-                          <p className="text-[13px] text-foreground/50 mt-1 font-medium">Published monthly • <AnimatedCounter from={0} to={10658} /> subscribers</p>
-                          <p className="text-[14px] text-foreground/70 mt-3 mb-5 leading-relaxed">Your monthly source of "byte-sized" updates on innovations and global tech advancements.</p>
-                          <Button className="bg-secondary/50 hover:bg-secondary/80 text-foreground font-bold rounded-full px-6 h-9 text-[13px] transition-colors">Subscribe</Button>
+                      <div className="bg-card border border-border rounded-3xl p-8 shadow-xl">
+                        <h2 className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mb-6 flex items-center gap-3"><Mail className="text-primary" size={20} /> Featured Newsletter</h2>
+                        <div className="border border-border rounded-2xl p-5 bg-muted/30 transition-all hover:border-primary/20 cursor-pointer hover:bg-muted/20">
+                          <h3 className="font-display font-black text-foreground text-[16px] uppercase tracking-tight">The Monthly Tech-In</h3>
+                          <p className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60 mt-1">Published monthly • <AnimatedCounter from={0} to={10658} /> subscribers</p>
+                          <p className="text-[14px] text-muted-foreground mt-3 mb-5 leading-relaxed font-medium">Your monthly source of "byte-sized" updates on innovations and global tech advancements.</p>
+                          <Button className="bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 font-black uppercase tracking-[0.2em] rounded-xl px-6 h-9 text-[11px] transition-colors">Subscribe</Button>
                         </div>
                       </div>
                     </TiltCard>
                   </motion.div>
-                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-3xl p-8 shadow-xl">
                     <div className="flex items-center gap-4 mb-5">
                       <div className="w-12 h-12 rounded-xl bg-muted/20 flex items-center justify-center font-bold text-foreground border border-border overflow-hidden">
                         {avatarUrl ? <img src={avatarUrl} alt="Logo" className="w-full h-full object-cover" /> : companyName.charAt(0)}
                       </div>
                       <div>
-                        <p className="font-bold text-foreground text-[15px]">{companyName}</p>
-                        <p className="text-[12px] text-foreground/40 font-medium mt-0.5">1 day ago</p>
+                        <p className="font-display font-black text-foreground text-[15px] uppercase tracking-tight">{companyName}</p>
+                        <p className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.4em] mt-1">1 day ago</p>
                       </div>
                     </div>
                     <p className="text-[14.5px] text-foreground/80 leading-relaxed mb-5">
@@ -780,14 +781,14 @@ export default function CompanyProfile() {
               {/* ABOUT TAB */}
               {activeTab === 'About' && (
                 <motion.div key="about" variants={staggerContainer} initial="hidden" animate="show" exit="exit" className="space-y-5">
-                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
-                    <h2 className="text-[20px] font-extrabold text-foreground mb-5">Overview</h2>
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-3xl p-8 shadow-xl">
+                    <h2 className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mb-6">Overview</h2>
                     {isEditing ? (
                       <textarea value={profileData.overview} onChange={e => setProfileData({ ...profileData, overview: e.target.value })} className="w-full h-48 bg-muted/20 border border-border rounded-xl p-5 text-[14.5px] text-foreground outline-none focus:border-primary resize-none leading-relaxed mb-8 transition-colors" />
                     ) : (
                       <p className="text-[14.5px] text-foreground/80 leading-[1.7] whitespace-pre-wrap mb-8 font-medium">{profileData.overview}</p>
                     )}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-8 gap-x-6 bg-muted/30 p-6 rounded-[16px] border border-border">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-8 gap-x-6 bg-muted/30 p-8 rounded-3xl border border-border">
                       <DetailField isEditing={isEditing} label="Website" value={profileData.website} link onChange={v => setProfileData({ ...profileData, website: v })} />
                       <DetailField isEditing={isEditing} label="Industry" value={profileData.industry} onChange={v => setProfileData({ ...profileData, industry: v })} />
                       <DetailField isEditing={isEditing} label="Company size" value={profileData.companySize} onChange={v => setProfileData({ ...profileData, companySize: v })} subtext="229,691 associated members" />
@@ -797,7 +798,7 @@ export default function CompanyProfile() {
                           <DetailField isEditing={isEditing} label="Specialties" value={profileData.specialties} onChange={v => setProfileData({ ...profileData, specialties: v })} />
                         ) : (
                           <div className="space-y-3">
-                            <p className="text-[13px] font-bold text-foreground/40 uppercase tracking-wider">Specialties</p>
+                            <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em]">Specialties</p>
                             <div className="flex flex-wrap gap-2">
                               {profileData.specialties.split(',').map(s => s.trim()).map(spec => (
                                 <span key={spec} className="px-3 py-1.5 rounded-full border border-primary/20 bg-violet-500/10 text-primary/70 text-[13px] font-bold shadow-[0_0_15px_rgba(139,92,246,0.15)] hover:bg-primary/10 transition-colors cursor-default">
@@ -812,12 +813,12 @@ export default function CompanyProfile() {
                   </motion.div>
 
                   <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
-                    <h2 className="text-[20px] font-extrabold text-foreground mb-6">Commitments</h2>
+                    <h2 className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mb-6">Commitments</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <CommitmentCard icon={<Leaf className="text-emerald-400" />} title="Environmental sustainability" desc="Microsoft has public, time-bound commitments to become carbon negative, water positive, and zero waste." />
-                      <CommitmentCard icon={<Heart className="text-rose-400" />} title="Social impact" desc="We have an enormous opportunity and responsibility to ensure that technology benefits everyone." />
-                      <CommitmentCard icon={<Users className="text-blue-400" />} title="Diversity, equity, and inclusion" desc="We strive to create an environment where people with different backgrounds and experiences thrive." />
-                      <CommitmentCard icon={<Briefcase className="text-amber-400" />} title="Career growth and learning" desc="A career is more than a job. It’s an ongoing experience guided by a growth mindset." />
+                      <CommitmentCard icon={<Leaf className="text-success" />} title="Environmental sustainability" desc="Microsoft has public, time-bound commitments to become carbon negative, water positive, and zero waste." />
+                      <CommitmentCard icon={<Heart className="text-error" />} title="Social impact" desc="We have an enormous opportunity and responsibility to ensure that technology benefits everyone." />
+                      <CommitmentCard icon={<Users className="text-primary" />} title="Diversity, equity, and inclusion" desc="We strive to create an environment where people with different backgrounds and experiences thrive." />
+                      <CommitmentCard icon={<Briefcase className="text-warning" />} title="Career growth and learning" desc="A career is more than a job. It’s an ongoing experience guided by a growth mindset." />
                     </div>
                   </motion.div>
 
@@ -883,10 +884,10 @@ export default function CompanyProfile() {
                         <ImageIcon size={48} className="group-hover:scale-110 transition-transform duration-500" />
                         <div className="absolute bottom-4 left-4 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-[12px] font-bold text-foreground border border-border">Global Hackathon 2026</div>
                       </div>
-                      <div className="bg-gradient-to-tr from-rose-900/30 to-orange-900/30 rounded-xl h-[144px] flex items-center justify-center text-foreground/20 border border-border overflow-hidden group">
+                      <div className="bg-primary/5 rounded-2xl h-[144px] flex items-center justify-center text-muted-foreground/20 border border-border overflow-hidden group">
                         <ImageIcon size={24} className="group-hover:scale-110 transition-transform duration-500" />
                       </div>
-                      <div className="bg-gradient-to-bl from-emerald-900/30 to-teal-900/30 rounded-xl h-[144px] flex items-center justify-center text-foreground/20 border border-border overflow-hidden group">
+                      <div className="bg-primary/5 rounded-2xl h-[144px] flex items-center justify-center text-muted-foreground/20 border border-border overflow-hidden group">
                         <ImageIcon size={24} className="group-hover:scale-110 transition-transform duration-500" />
                       </div>
                     </div>
@@ -936,11 +937,11 @@ export default function CompanyProfile() {
                       <div>
                         <h3 className="font-bold text-foreground text-[15px] mb-5 flex items-center gap-2"><Briefcase size={16} className="text-foreground/40" /> What they do</h3>
                         <div className="space-y-4">
-                          <BarChartRow label="Engineering" count="85,120" percentage={95} color="bg-emerald-500" />
-                          <BarChartRow label="Information Technology" count="32,450" percentage={55} color="bg-emerald-500" />
-                          <BarChartRow label="Sales" count="28,900" percentage={45} color="bg-emerald-500" />
-                          <BarChartRow label="Business Development" count="15,200" percentage={25} color="bg-emerald-500" />
-                          <BarChartRow label="Design" count="8,500" percentage={15} color="bg-emerald-500" />
+                          <BarChartRow label="Engineering" count="85,120" percentage={95} color="bg-primary" />
+                          <BarChartRow label="Information Technology" count="32,450" percentage={55} color="bg-primary" />
+                          <BarChartRow label="Sales" count="28,900" percentage={45} color="bg-primary" />
+                          <BarChartRow label="Business Development" count="15,200" percentage={25} color="bg-primary" />
+                          <BarChartRow label="Design" count="8,500" percentage={15} color="bg-primary" />
                         </div>
                       </div>
                     </div>
@@ -1056,39 +1057,39 @@ export default function CompanyProfile() {
           {/* ── RIGHT COLUMN (Sidebar) ── */}
           <div className="flex flex-col gap-5">
 
-            <div className="bg-card border border-border rounded-[20px] p-6 shadow-xl">
+            <div className="bg-card border border-border rounded-3xl p-6 shadow-xl">
               <div className="flex items-center gap-4 mb-5 border-b border-border pb-5">
-                <div className="w-14 h-14 rounded-xl bg-muted/20 border border-border flex items-center justify-center flex-shrink-0 shadow-inner">
-                  <Building2 className="text-foreground/30" size={24} />
+                <div className="w-14 h-14 rounded-2xl bg-muted/20 border border-border flex items-center justify-center flex-shrink-0 shadow-inner">
+                  <Building2 className="text-muted-foreground/30" size={24} />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-foreground text-[16px] leading-tight mb-1">{companyName} Page</h3>
-                  <p className="text-[13px] font-medium text-foreground/50 flex items-center gap-1.5">
-                    <CheckCircle size={14} className="text-emerald-500" /> Verified page
+                  <h3 className="font-display font-black text-foreground text-[16px] leading-tight mb-1 uppercase tracking-tight">{companyName} Page</h3>
+                  <p className="text-[10px] font-black text-success uppercase tracking-[0.4em] flex items-center gap-1.5 mt-2">
+                    <CheckCircle size={14} className="text-success" /> Verified page
                   </p>
                 </div>
               </div>
-              <a href="#" className="text-[14.5px] font-bold text-foreground hover:text-primary transition-colors flex items-center justify-between group bg-muted/30 border border-border rounded-xl p-4">
+              <a href="#" className="text-[10px] font-black text-foreground hover:text-primary transition-all flex items-center justify-between group bg-muted/20 border border-border rounded-xl p-4 uppercase tracking-[0.2em]">
                 Interested in working here?
-                <ArrowUpRight size={18} className="text-foreground/40 group-hover:text-primary transition-colors" />
+                <ArrowUpRight size={18} className="text-muted-foreground/40 group-hover:text-primary transition-colors" />
               </a>
             </div>
 
-            <div className="bg-card border border-border rounded-[20px] p-6 shadow-xl">
-              <h3 className="font-extrabold text-foreground text-[18px] mb-3 flex items-center gap-2"><Smile size={20} className="text-primary" /> Hybrid workplace</h3>
-              <p className="text-[14.5px] text-foreground/70 leading-relaxed mb-5 font-medium">
+            <div className="bg-card border border-border rounded-3xl p-6 shadow-xl">
+              <h3 className="font-display font-black text-foreground text-[16px] mb-4 flex items-center gap-2 uppercase tracking-tight"><Smile size={20} className="text-primary" /> Hybrid workplace</h3>
+              <p className="text-[14px] text-muted-foreground leading-relaxed mb-6 font-medium">
                 We value and support flexibility as part of our hybrid workplace where every employee can do their best work by working the way they work best.
               </p>
-              <div className="bg-muted/20 rounded-xl p-4 text-[14px] font-bold text-foreground/80 border border-border flex items-center justify-between shadow-inner">
+              <div className="bg-muted/20 rounded-xl p-4 text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 border border-border flex items-center justify-between shadow-inner">
                 Typical time on-site
-                <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-md text-[13px]">Flexible</span>
+                <span className="bg-success/10 text-success border border-success/20 px-3 py-1 rounded text-[9px] font-black">Flexible</span>
               </div>
-              <div className="mt-6 space-y-4">
-                <h4 className="text-[12px] uppercase tracking-widest font-extrabold text-foreground/40">Featured benefits</h4>
-                <ul className="text-[14.5px] font-medium text-foreground/80 space-y-3">
-                  <li className="flex items-center gap-3"><div className="w-2 h-2 rounded-full bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.6)]"></div> Flexible Working Hours</li>
-                  <li className="flex items-center gap-3"><div className="w-2 h-2 rounded-full bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.6)]"></div> Flexible Working Location</li>
-                  <li className="flex items-center gap-3"><div className="w-2 h-2 rounded-full bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.6)]"></div> Remote Working Options</li>
+              <div className="mt-8 space-y-4">
+                <h4 className="text-[10px] uppercase tracking-[0.4em] font-black text-muted-foreground/40">Featured benefits</h4>
+                <ul className="text-[14px] font-medium text-muted-foreground space-y-4">
+                  <li className="flex items-center gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]"></div> Flexible Working Hours</li>
+                  <li className="flex items-center gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]"></div> Flexible Working Location</li>
+                  <li className="flex items-center gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]"></div> Remote Working Options</li>
                 </ul>
               </div>
             </div>
@@ -1162,15 +1163,15 @@ function AnimatedCounter({ from, to }: { from: number; to: number }) {
 function ModalWrapper({ children, onClose, title, icon }: { children: React.ReactNode, onClose: () => void, title: string, icon: React.ReactNode }) {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#000000]/80 backdrop-blur-sm p-4">
-      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} transition={{ type: "spring", damping: 25, stiffness: 300 }} className="relative w-full max-w-xl overflow-hidden rounded-[24px] bg-card border border-border shadow-2xl flex flex-col">
-        <div className="flex items-center justify-between border-b border-border bg-muted/30 px-6 py-5">
+      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} transition={{ type: "spring", damping: 25, stiffness: 300 }} className="relative w-full max-w-xl overflow-hidden rounded-3xl bg-card border border-border shadow-2xl flex flex-col">
+        <div className="flex items-center justify-between border-b border-border bg-muted/30 px-6 py-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-primary shadow-inner">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary shadow-inner">
               {icon}
             </div>
-            <h3 className="text-[16px] font-extrabold text-foreground tracking-tight">{title}</h3>
+            <h3 className="text-[16px] font-display font-black text-foreground tracking-tight uppercase">{title}</h3>
           </div>
-          <button onClick={onClose} className="rounded-full p-2 text-foreground/50 hover:bg-white/10 hover:text-foreground transition-colors">
+          <button onClick={onClose} className="rounded-full p-2 text-muted-foreground/50 hover:bg-white/10 hover:text-foreground transition-colors">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -1183,7 +1184,7 @@ function ModalWrapper({ children, onClose, title, icon }: { children: React.Reac
 function DetailField({ label, value, isEditing, onChange, link, subtext }: { label: string; value: string; isEditing: boolean; onChange: (v: string) => void, link?: boolean, subtext?: string }) {
   return (
     <div className="space-y-2">
-      <p className="text-[13px] font-bold text-foreground/40 uppercase tracking-wider">{label}</p>
+      <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em]">{label}</p>
       {isEditing ? (
         <input type="text" value={value} onChange={e => onChange(e.target.value)} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14.5px] text-foreground outline-none focus:border-primary transition-colors" />
       ) : (
@@ -1195,20 +1196,20 @@ function DetailField({ label, value, isEditing, onChange, link, subtext }: { lab
           )}
         </>
       )}
-      {subtext && !isEditing && <p className="text-[13px] text-foreground/50 mt-1 font-medium">{subtext}</p>}
+      {subtext && !isEditing && <p className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.1em] mt-2">{subtext}</p>}
     </div>
   );
 }
 
 function CommitmentCard({ icon, title, desc }: { icon: React.ReactNode; title: string, desc: string }) {
   return (
-    <div className="bg-muted/30 border border-border rounded-2xl p-6 hover:border-border hover:bg-muted/20 transition-all flex flex-col gap-4 cursor-pointer group shadow-sm">
+    <div className="bg-muted/30 border border-border rounded-3xl p-8 hover:border-primary/20 hover:bg-muted/20 transition-all flex flex-col gap-5 cursor-pointer group shadow-sm">
       <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform shadow-inner">
         {icon}
       </div>
       <div>
-        <h3 className="font-bold text-[16px] text-foreground mb-1.5">{title}</h3>
-        <p className="text-[14px] text-foreground/50 leading-relaxed line-clamp-2 font-medium">{desc}</p>
+        <h3 className="font-display font-black text-[16px] text-foreground mb-2 uppercase tracking-tight">{title}</h3>
+        <p className="text-[14px] text-muted-foreground leading-relaxed line-clamp-2 font-medium">{desc}</p>
       </div>
       <button className="text-primary hover:text-primary/70 text-[14px] font-bold flex items-center gap-1 mt-auto w-fit transition-colors">
         See more
@@ -1219,17 +1220,17 @@ function CommitmentCard({ icon, title, desc }: { icon: React.ReactNode; title: s
 
 function EventCard({ date, title, attendees, live }: { date: string, title: string, attendees: string, live?: boolean }) {
   return (
-    <div className="bg-muted/30 border border-border rounded-2xl p-5 flex gap-5 hover:bg-muted/20 hover:border-border transition-all cursor-pointer group shadow-sm">
-      <div className="w-24 h-24 rounded-xl bg-gradient-to-br from-muted/50 to-muted/30 border border-border flex items-center justify-center flex-shrink-0 shadow-inner relative overflow-hidden group-hover:scale-105 transition-transform duration-500">
+    <div className="bg-muted/30 border border-border rounded-3xl p-6 flex gap-6 hover:bg-muted/20 hover:border-primary/20 transition-all cursor-pointer group shadow-sm">
+      <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-muted/50 to-muted/30 border border-border flex items-center justify-center flex-shrink-0 shadow-inner relative overflow-hidden group-hover:scale-105 transition-transform duration-500">
         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
-        <Calendar className="text-foreground/30" size={32} />
+        <Calendar className="text-muted-foreground/30" size={32} />
       </div>
       <div className="flex flex-col justify-center flex-1">
-        <p className="text-[13px] font-bold text-primary mb-1.5 flex items-center gap-2">
-          {date} {live && <span className="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-400 text-[11px] uppercase tracking-wider font-extrabold border border-rose-500/20 shadow-[0_0_10px_rgba(244,63,94,0.3)]">Live Video</span>}
+        <p className="text-[10px] font-black text-primary mb-2 flex items-center gap-3 uppercase tracking-[0.4em]">
+          {date} {live && <span className="px-2 py-1 rounded bg-rose-500/10 text-rose-500 text-[9px] uppercase tracking-[0.2em] font-black border border-rose-500/20 shadow-[0_0_10px_rgba(244,63,94,0.3)]">Live Video</span>}
         </p>
-        <h3 className="text-[16px] font-extrabold text-foreground group-hover:text-primary/70 transition-colors tracking-tight">{title}</h3>
-        <p className="text-[13.5px] text-foreground/50 mt-1.5 flex items-center gap-1.5 font-medium"><Users size={14} /> {attendees}</p>
+        <h3 className="text-[16px] font-display font-black text-foreground group-hover:text-primary transition-colors tracking-tight uppercase">{title}</h3>
+        <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mt-3 flex items-center gap-2"><Users size={14} /> {attendees}</p>
       </div>
       <div className="flex items-center justify-center pr-2">
         <Button className="bg-secondary hover:bg-secondary/80 border border-border text-foreground font-bold rounded-full px-6 h-9 text-[13px] transition-all">View</Button>
@@ -1240,14 +1241,14 @@ function EventCard({ date, title, attendees, live }: { date: string, title: stri
 
 function LocationCard({ title, address, mapQuery }: { title: string, address: string, mapQuery: string }) {
   return (
-    <div className="bg-muted/30 border border-border rounded-2xl overflow-hidden shadow-sm hover:border-border hover:bg-muted/20 transition-all group">
+    <div className="bg-muted/30 border border-border rounded-3xl overflow-hidden shadow-sm hover:border-primary/20 hover:bg-muted/20 transition-all group">
       <div className="h-40 w-full relative bg-muted/20">
         <iframe width="100%" height="100%" style={{ border: 0, filter: 'invert(90%) hue-rotate(180deg) contrast(100%)' }} loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=&z=12&ie=UTF8&iwloc=&output=embed`}></iframe>
         <div className="absolute inset-0 bg-transparent group-hover:pointer-events-none transition-all"></div>
       </div>
-      <div className="p-5">
-        <h4 className="text-foreground font-bold text-[15px] mb-2">{title}</h4>
-        <p className="text-[13.5px] text-foreground/60 flex items-start gap-2 font-medium leading-relaxed">
+      <div className="p-6">
+        <h4 className="text-foreground font-display font-black text-[15px] mb-3 uppercase tracking-tight">{title}</h4>
+        <p className="text-[13px] text-muted-foreground flex items-start gap-2 font-medium leading-relaxed">
           <MapPin size={16} className="mt-0.5 text-primary shrink-0" />
           {address}
         </p>
@@ -1258,15 +1259,15 @@ function LocationCard({ title, address, mapQuery }: { title: string, address: st
 
 function JobCard({ title, location, type, date }: { title: string, location: string, type: string, date: string }) {
   return (
-    <div className="bg-muted/30 border border-border rounded-2xl p-5 hover:bg-muted/20 hover:border-border transition-all flex items-center justify-between group shadow-sm cursor-pointer relative overflow-hidden">
+    <div className="bg-muted/30 border border-border rounded-3xl p-6 hover:bg-muted/20 hover:border-primary/20 transition-all flex items-center justify-between group shadow-sm cursor-pointer relative overflow-hidden">
       <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
       <div className="flex items-center gap-5 relative z-10">
-        <div className="w-14 h-14 rounded-xl bg-muted/20 border border-border flex items-center justify-center text-primary shadow-inner group-hover:scale-105 group-hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transition-all duration-300">
+        <div className="w-14 h-14 rounded-2xl bg-muted/20 border border-border flex items-center justify-center text-primary shadow-inner group-hover:scale-105 group-hover:shadow-[0_0_15px_var(--primary)] transition-all duration-300">
           <Briefcase size={24} />
         </div>
         <div>
-          <h3 className="font-extrabold text-foreground text-[16px] group-hover:text-primary/70 transition-colors mb-1">{title}</h3>
-          <p className="text-[13.5px] text-foreground/50 font-medium">{location} <span className="mx-1.5 opacity-40">•</span> {type}</p>
+          <h3 className="font-display font-black text-foreground text-[16px] group-hover:text-primary transition-colors mb-1 uppercase tracking-tight">{title}</h3>
+          <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em]">{location} <span className="mx-1.5 opacity-40">•</span> {type}</p>
         </div>
       </div>
       <div className="flex flex-col items-end gap-2 relative z-10">

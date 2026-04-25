@@ -15,7 +15,7 @@ const STATS = [
     label: 'Verified Companies',
     value: 500,
     suffix: '+',
-    icon: <Building2 className="w-6 h-6 text-cyan-400" />,
+    icon: <Building2 className="w-6 h-6 text-violet-400" />,
   },
   {
     label: 'Tasks Completed',
@@ -27,7 +27,7 @@ const STATS = [
     label: 'Success Rate',
     value: 85,
     suffix: '%',
-    icon: <TrendingUp className="w-6 h-6 text-amber-400" />,
+    icon: <TrendingUp className="w-6 h-6 text-violet-500" />,
   },
 ];
 
@@ -53,7 +53,7 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
   }, [value, isInView]);
 
   return (
-    <div className="text-4xl md:text-5xl font-black text-white tracking-tighter mb-2">
+    <div className="text-4xl md:text-5xl font-black font-display text-white tracking-[-0.03em] mb-2">
       <span ref={ref}>0</span>
       {suffix}
     </div>
@@ -62,11 +62,11 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
 
 export default function StatsSection() {
   return (
-    <section className="relative w-full py-24 bg-[#020203] overflow-hidden">
+    <section className="relative w-full py-32 bg-marketing-bg overflow-hidden">
       {/* Background Ambience */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-7xl h-full z-0 opacity-20 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-violet-600/20 blur-[180px] rounded-full" />
-        <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-cyan-600/20 blur-[180px] rounded-full" />
+        <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-violet-600/10 blur-[180px] rounded-full" />
       </div>
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
@@ -95,7 +95,7 @@ export default function StatsSection() {
               
               <Counter value={stat.value} suffix={stat.suffix} />
               
-              <div className="text-slate-500 font-black uppercase tracking-[0.4em] text-[10px] md:text-[11px] mt-2">
+              <div className="text-slate-500 font-black uppercase tracking-[0.4em] text-[10px] mt-2">
                 {stat.label}
               </div>
 

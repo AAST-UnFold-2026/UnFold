@@ -4,16 +4,16 @@ import { motion } from 'framer-motion';
 
 export default function Loading() {
   return (
-    <div className="relative min-h-screen w-full bg-[#020008] flex items-center justify-center overflow-hidden">
+    <div className="relative min-h-screen w-full bg-background flex items-center justify-center overflow-hidden">
       {/* ─── ELITE BACKGROUND ACCENTS ────────────────────────────────────────── */}
       <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(132,45,255,0.06)_0%,transparent_60%)]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_50%,var(--color-primary)_0.06,transparent_60%)] opacity-20" />
 
         {/* Fine Grid Pattern */}
         <div
-          className="absolute inset-0 opacity-[0.03]"
+          className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05]"
           style={{
-            backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+            backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)',
             backgroundSize: '40px 40px'
           }}
         />
@@ -23,7 +23,7 @@ export default function Loading() {
         {/* Animated Brand Pulse */}
         <div className="relative w-24 h-24">
           <motion.div
-            className="absolute inset-0 rounded-3xl border border-violet-500/20 bg-violet-500/5 blur-xl"
+            className="absolute inset-0 rounded-3xl border border-primary/20 bg-primary/5 blur-xl"
             animate={{
               scale: [1, 1.2, 1],
               opacity: [0.3, 0.6, 0.3]
@@ -31,10 +31,10 @@ export default function Loading() {
             transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
           />
 
-          <div className="relative w-full h-full rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-2xl overflow-hidden shadow-2xl">
+          <div className="relative w-full h-full rounded-3xl bg-surface-raised/50 border border-border backdrop-blur-2xl overflow-hidden shadow-2xl">
             {/* Glossy shine */}
             <motion.div
-              className="absolute inset-0 bg-linear-to-tr from-transparent via-white/10 to-transparent"
+              className="absolute inset-0 bg-linear-to-tr from-transparent via-foreground/5 to-transparent"
               animate={{ x: ['-200%', '200%'] }}
               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
             />
@@ -43,7 +43,7 @@ export default function Loading() {
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-              className="w-10 h-10 rounded-full border-t-2 border-r-2 border-violet-400"
+              className="w-10 h-10 rounded-full border-t-2 border-r-2 border-primary"
             />
           </div>
         </div>
@@ -53,7 +53,7 @@ export default function Loading() {
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="text-white font-black tracking-[0.5em] uppercase text-[10px]"
+            className="text-foreground font-black tracking-[0.4em] uppercase text-[10px] font-display"
           >
             Unfolding your career
           </motion.p>
@@ -63,10 +63,10 @@ export default function Loading() {
             {[0, 1, 2].map((i) => (
               <motion.div
                 key={i}
-                className="w-1.5 h-1.5 rounded-full bg-violet-500/40"
+                className="w-1.5 h-1.5 rounded-full bg-primary/40"
                 animate={{
                   scale: [1, 1.5, 1],
-                  backgroundColor: ['rgba(139, 92, 246, 0.4)', 'rgba(139, 92, 246, 1)', 'rgba(139, 92, 246, 0.4)']
+                  backgroundColor: ['var(--color-primary-muted)', 'var(--color-primary)', 'var(--color-primary-muted)']
                 }}
                 transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
               />

@@ -28,8 +28,8 @@ const STUDENT_DATA = {
     {
       title: '1-on-1 Mentorship',
       description: 'Get direct guidance and feedback from industry professionals. Learn the ropes from those who are already there.',
-      icon: <Users className="w-6 h-6 text-cyan-400" />,
-      theme: 'cyan'
+      icon: <Users className="w-6 h-6 text-violet-300" />,
+      theme: 'violet'
     },
     {
       title: 'Badges & Portfolio',
@@ -41,8 +41,8 @@ const STUDENT_DATA = {
 };
 
 const COMPANY_DATA = {
-  badge: { icon: Building2, text: 'For Companies', color: 'cyan' },
-  title: <>Scale your <span className="text-cyan-400 italic">productivity</span> with top-tier talent.</>,
+  badge: { icon: Building2, text: 'For Companies', color: 'violet' },
+  title: <>Scale your <span className="text-violet-400 italic">productivity</span> with top-tier talent.</>,
   cards: [
     {
       title: 'Save Time & Resources',
@@ -72,7 +72,7 @@ export default function UnifiedFeatureSection() {
   const data = activeTab === 'student' ? STUDENT_DATA : COMPANY_DATA;
 
   return (
-    <section className="relative w-full py-32 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
+    <section className="relative w-full py-32 bg-marketing-bg overflow-hidden">
       {/* Background Glows & Animated Pipelines */}
       <AnimatePresence mode="wait">
         <motion.div
@@ -82,7 +82,7 @@ export default function UnifiedFeatureSection() {
           exit={{ opacity: 0, scale: 1.1 }}
           transition={{ duration: 1, ease: EASE }}
           className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[600px] blur-[160px] rounded-full pointer-events-none ${
-            activeTab === 'student' ? 'bg-violet-600' : 'bg-cyan-600'
+            activeTab === 'student' ? 'bg-violet-600' : 'bg-violet-800'
           }`}
         />
         
@@ -100,7 +100,7 @@ export default function UnifiedFeatureSection() {
             <motion.path 
               d="M -100 200 Q 400 100 800 400 T 1500 200" 
               fill="none" 
-              stroke={activeTab === 'student' ? '#8B5CF6' : '#22D3EE'} 
+              stroke={activeTab === 'student' ? '#8B5CF6' : '#9B4DFF'} 
               strokeWidth="1"
               strokeDasharray="4 8"
               initial={{ strokeDashoffset: 1000 }}
@@ -111,7 +111,7 @@ export default function UnifiedFeatureSection() {
             <motion.path 
               d="M -100 600 Q 300 800 700 500 T 1500 700" 
               fill="none" 
-              stroke={activeTab === 'student' ? '#8B5CF6' : '#22D3EE'} 
+              stroke={activeTab === 'student' ? '#8B5CF6' : '#9B4DFF'} 
               strokeWidth="1"
               strokeDasharray="4 8"
               initial={{ strokeDashoffset: -1000 }}
@@ -122,14 +122,14 @@ export default function UnifiedFeatureSection() {
             {/* Energy Pulses */}
             <motion.circle 
               r="3" 
-              fill={activeTab === 'student' ? '#A78BFA' : '#67E8F9'}
+              fill={activeTab === 'student' ? '#A78BFA' : '#C084FC'}
               style={{ filter: "blur(2px)" }}
             >
               <animateMotion dur="8s" repeatCount="indefinite" path="M -100 200 Q 400 100 800 400 T 1500 200" />
             </motion.circle>
             <motion.circle 
               r="3" 
-              fill={activeTab === 'student' ? '#A78BFA' : '#67E8F9'}
+              fill={activeTab === 'student' ? '#A78BFA' : '#C084FC'}
               style={{ filter: "blur(2px)" }}
             >
               <animateMotion dur="12s" repeatCount="indefinite" path="M -100 600 Q 300 800 700 500 T 1500 700" />
@@ -153,7 +153,7 @@ export default function UnifiedFeatureSection() {
             />
             <button
               onClick={() => setActiveTab('student')}
-              className={`relative px-8 py-3 rounded-full text-xs font-black uppercase tracking-[0.2em] transition-colors duration-300 z-10 ${
+              className={`relative px-8 py-3 rounded-full text-xs font-black uppercase tracking-[0.4em] transition-colors duration-300 z-10 ${
                 activeTab === 'student' ? 'text-black' : 'text-slate-500 hover:text-white'
               }`}
             >
@@ -161,7 +161,7 @@ export default function UnifiedFeatureSection() {
             </button>
             <button
               onClick={() => setActiveTab('company')}
-              className={`relative px-8 py-3 rounded-full text-xs font-black uppercase tracking-[0.2em] transition-colors duration-300 z-10 ${
+              className={`relative px-8 py-3 rounded-full text-xs font-black uppercase tracking-[0.4em] transition-colors duration-300 z-10 ${
                 activeTab === 'company' ? 'text-black' : 'text-slate-500 hover:text-white'
               }`}
             >
@@ -201,7 +201,7 @@ export default function UnifiedFeatureSection() {
                   duration: 0.6, 
                   ease: EASE 
                 }}
-                className={`group relative p-10 rounded-[40px] bg-white/[0.03] border border-white/10 hover:border-${data.badge.color}-500/30 transition-all flex flex-col h-full overflow-hidden backdrop-blur-2xl shadow-2xl`}
+                className={`group relative p-10 rounded-3xl bg-white/[0.03] border border-white/10 hover:border-${data.badge.color}-500/30 transition-all flex flex-col h-full overflow-hidden backdrop-blur-2xl shadow-2xl`}
               >
                 {/* Visual Flair */}
                 <div className={`absolute -top-12 -right-12 w-32 h-32 blur-[40px] rounded-full opacity-0 group-hover:opacity-20 transition-opacity bg-${data.badge.color}-500`} />
@@ -220,7 +220,7 @@ export default function UnifiedFeatureSection() {
 
                 <motion.button 
                   whileHover={{ x: 5 }}
-                  className={`flex items-center gap-2 text-white font-black text-xs uppercase tracking-widest group-hover:text-${data.badge.color}-400 transition-colors`}
+                  className={`flex items-center gap-2 text-white font-black text-xs uppercase tracking-[0.4em] group-hover:text-${data.badge.color}-400 transition-colors`}
                 >
                   <span>Explore Features</span>
                   <ArrowRight className="w-4 h-4" />

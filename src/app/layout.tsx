@@ -7,28 +7,46 @@ import AuthProvider from "@/providers/auth-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 
 const inter = Inter({
-  variable: "--font-inter",
+  variable: "--font-body",
   subsets: ["latin"],
-  display: "optional",
+  display: "swap",
 });
 
 const cormorantGaramond = Cormorant_Garamond({
-  variable: "--font-cormorant-garamond",
+  variable: "--font-serif-accent",
   subsets: ["latin"],
-  display: "optional",
+  weight: ["300"],
+  style: ["italic"],
+  display: "swap",
 });
 
 const satoshi = localFont({
-  src: "../../public/fonts/satoshi-black.woff2",
-  variable: "--font-satoshi",
+  src: [
+    {
+      path: "../../public/fonts/satoshi/satoshi-black.woff2",
+      weight: "900",
+      style: "normal",
+    },
+  ],
+  variable: "--font-wordmark",
   display: "swap",
-  weight: "900",
+});
+
+const cabinetGrotesk = localFont({
+  src: [
+    {
+      path: "../../public/fonts/cabinet-grotesk/CabinetGrotesk-Variable.woff2",
+      style: "normal",
+    },
+  ],
+  variable: "--font-display",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Unfold — Your Career Starts Here",
+  title: "UnFold — Your career, unfolded.",
   description:
-    "Unfold connects university students with real companies through micro-internships guided by mentors, built on real tasks, and designed to prepare you for the professional world.",
+    "The talent marketplace built for students who want real work and companies who want real talent. No noise. No middlemen.",
   icons: {
     icon: "/favicon.svg",
   },
@@ -59,7 +77,9 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
           }}
         />
       </head>
-      <body className={`${inter.variable} ${cormorantGaramond.variable} ${satoshi.variable} antialiased`}>
+      <body
+        className={`${inter.variable} ${cormorantGaramond.variable} ${satoshi.variable} ${cabinetGrotesk.variable} antialiased`}
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

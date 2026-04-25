@@ -159,26 +159,26 @@ export default function CompanySettingsPage() {
   }
 
   return (
-    <div className="relative mx-auto max-w-[1200px] px-6 py-12">
+    <div className="relative mx-auto max-w-7xl px-6 pt-32 pb-20">
       {/* ── Header ── */}
       <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <div className="mb-2 flex items-center gap-2 text-primary">
             <Settings size={14} className="animate-spin-slow" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.3em]">Organization / Portal</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.4em]">Organization / Portal</span>
           </div>
-          <h1 className="text-4xl font-black tracking-tight text-foreground uppercase">
+          <h1 className="text-4xl font-display font-black tracking-tight text-foreground uppercase">
             Management
           </h1>
-          <p className="mt-2 text-muted-foreground">Configure your corporate identity and operational settings.</p>
+          <p className="mt-2 text-muted-foreground font-medium">Configure your corporate identity and operational settings.</p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-2xl bg-muted/20 border border-border/40 backdrop-blur-xl">
+        <div className="flex items-center gap-1 p-1 rounded-2xl bg-muted/20 border border-border">
           {(["identity", "mission", "security"] as SettingsTab[]).map((tab) => (
             <button
               key={tab}
               onClick={() => { setActiveTab(tab); playTick(); }}
-              className={`relative px-6 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-300 rounded-xl ${
+              className={`relative px-6 py-2.5 text-[10px] font-black uppercase tracking-[0.4em] transition-all duration-300 rounded-xl ${
                 activeTab === tab ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -207,30 +207,30 @@ export default function CompanySettingsPage() {
                 exit={{ opacity: 0, x: 20 }}
                 className="space-y-8"
               >
-                <form onSubmit={handleSaveProfile} className="space-y-6 rounded-[32px] border border-border/40 bg-card/40 p-8 backdrop-blur-xl">
-                  <div className="flex items-center justify-between mb-2">
-                    <h2 className="text-xl font-bold tracking-tight uppercase">Corporate Identity</h2>
-                    <Building2 className="text-muted-foreground/30" size={20} />
+                <form onSubmit={handleSaveProfile} className="space-y-6 rounded-3xl border border-border bg-card p-8 shadow-xl">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Corporate Identity</h2>
+                    <Building2 className="text-primary" size={20} />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Company Name</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Company Name</label>
                       <input
                         type="text"
                         name="firstName"
                         value={formData.firstName}
                         onChange={handleInputChange}
-                        className="w-full rounded-2xl border border-border/40 bg-background/50 px-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none"
+                        className="w-full rounded-xl border border-border bg-muted/20 px-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 transition-all outline-none"
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Industry</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Industry</label>
                       <select
                         name="industry"
                         value={formData.industry}
                         onChange={handleInputChange}
-                        className="w-full rounded-2xl border border-border/40 bg-background/50 px-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none appearance-none"
+                        className="w-full rounded-xl border border-border bg-muted/20 px-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 transition-all outline-none appearance-none"
                       >
                         <option value="">Select Industry</option>
                         <option value="Technology">Technology</option>
@@ -245,7 +245,7 @@ export default function CompanySettingsPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Headquarters</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Headquarters</label>
                       <div className="relative">
                         <MapPin size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/50" />
                         <input
@@ -254,17 +254,17 @@ export default function CompanySettingsPage() {
                           value={formData.headquarters}
                           onChange={handleInputChange}
                           placeholder="e.g. San Francisco, CA"
-                          className="w-full rounded-2xl border border-border/40 bg-background/50 pl-12 pr-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none"
+                          className="w-full rounded-xl border border-border bg-muted/20 pl-12 pr-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 transition-all outline-none"
                         />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Company Size</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Company Size</label>
                       <select
                         name="companySize"
                         value={formData.companySize}
                         onChange={handleInputChange}
-                        className="w-full rounded-2xl border border-border/40 bg-background/50 px-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none appearance-none"
+                        className="w-full rounded-xl border border-border bg-muted/20 px-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 transition-all outline-none appearance-none"
                       >
                         <option value="">Select Size</option>
                         <option value="1-10">1-10 Employees</option>
@@ -278,7 +278,7 @@ export default function CompanySettingsPage() {
                   </div>
 
                   <div className="space-y-2 pt-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Corporate Website</label>
+                    <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Corporate Website</label>
                     <div className="relative group">
                       <Globe size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/50 group-focus-within:text-primary transition-colors" />
                       <input
@@ -287,16 +287,16 @@ export default function CompanySettingsPage() {
                         value={formData.website}
                         onChange={handleInputChange}
                         placeholder="https://company.com"
-                        className="w-full rounded-2xl border border-border/40 bg-background/50 pl-12 pr-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none"
+                        className="w-full rounded-xl border border-border bg-muted/20 pl-12 pr-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 transition-all outline-none"
                       />
                     </div>
                   </div>
 
-                  <div className="pt-4 flex justify-end">
+                  <div className="pt-6 flex justify-end">
                     <button
                       type="submit"
                       disabled={saving}
-                      className="flex items-center gap-2 px-8 py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 shadow-xl shadow-primary/20 uppercase tracking-widest"
+                      className="flex items-center gap-2 px-10 py-4 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 shadow-xl shadow-primary/20 uppercase tracking-[0.4em]"
                     >
                       {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
                       Deploy Changes
@@ -314,39 +314,39 @@ export default function CompanySettingsPage() {
                 exit={{ opacity: 0, x: 20 }}
                 className="space-y-8"
               >
-                <form onSubmit={handleSaveProfile} className="space-y-6 rounded-[32px] border border-border/40 bg-card/40 p-8 backdrop-blur-xl">
-                  <div className="flex items-center justify-between mb-2">
-                    <h2 className="text-xl font-bold tracking-tight uppercase">Mission & Overview</h2>
-                    <Layers className="text-muted-foreground/30" size={20} />
+                <form onSubmit={handleSaveProfile} className="space-y-6 rounded-3xl border border-border bg-card p-8 shadow-xl">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Mission & Overview</h2>
+                    <Layers className="text-primary" size={20} />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Company Overview</label>
+                    <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Company Overview</label>
                     <textarea
                       name="overview"
                       value={formData.overview}
                       onChange={handleInputChange}
                       rows={6}
                       placeholder="Describe your company's mission and culture..."
-                      className="w-full rounded-2xl border border-border/40 bg-background/50 px-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none resize-none"
+                      className="w-full rounded-xl border border-border bg-muted/20 px-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 transition-all outline-none resize-none"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Specialties</label>
+                    <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Specialties</label>
                     <input
                       type="text"
                       name="specialties"
                       value={formData.specialties}
                       onChange={handleInputChange}
                       placeholder="e.g. AI, SaaS, Fintech (comma separated)"
-                      className="w-full rounded-2xl border border-border/40 bg-background/50 px-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none"
+                      className="w-full rounded-xl border border-border bg-muted/20 px-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 transition-all outline-none"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">LinkedIn Profile</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">LinkedIn Profile</label>
                       <div className="relative group">
                         <Linkedin size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/50 group-focus-within:text-primary transition-colors" />
                         <input
@@ -354,12 +354,12 @@ export default function CompanySettingsPage() {
                           name="linkedin"
                           value={formData.linkedin}
                           onChange={handleInputChange}
-                          className="w-full rounded-2xl border border-border/40 bg-background/50 pl-12 pr-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none"
+                          className="w-full rounded-xl border border-border bg-muted/20 pl-12 pr-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 transition-all outline-none"
                         />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">GitHub Presence</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">GitHub Presence</label>
                       <div className="relative group">
                         <Github size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/50 group-focus-within:text-primary transition-colors" />
                         <input
@@ -367,17 +367,17 @@ export default function CompanySettingsPage() {
                           name="github"
                           value={formData.github}
                           onChange={handleInputChange}
-                          className="w-full rounded-2xl border border-border/40 bg-background/50 pl-12 pr-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none"
+                          className="w-full rounded-xl border border-border bg-muted/20 pl-12 pr-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 transition-all outline-none"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-4 flex justify-end">
+                  <div className="pt-6 flex justify-end">
                     <button
                       type="submit"
                       disabled={saving}
-                      className="flex items-center gap-2 px-8 py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 shadow-xl shadow-primary/20 uppercase tracking-widest"
+                      className="flex items-center gap-2 px-10 py-4 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 shadow-xl shadow-primary/20 uppercase tracking-[0.4em]"
                     >
                       {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
                       Update Mission
@@ -395,53 +395,53 @@ export default function CompanySettingsPage() {
                 exit={{ opacity: 0, x: 20 }}
                 className="space-y-8"
               >
-                <form onSubmit={handleUpdatePassword} className="space-y-6 rounded-[32px] border border-border/40 bg-card/40 p-8 backdrop-blur-xl">
-                  <div className="flex items-center justify-between mb-2">
-                    <h2 className="text-xl font-bold tracking-tight uppercase">Portal Security</h2>
-                    <Lock className="text-muted-foreground/30" size={20} />
+                <form onSubmit={handleUpdatePassword} className="space-y-6 rounded-3xl border border-border bg-card p-8 shadow-xl">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Portal Security</h2>
+                    <Lock className="text-primary" size={20} />
                   </div>
 
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Current Password</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Current Password</label>
                       <input
                         type="password"
                         name="currentPassword"
                         value={passwordData.currentPassword}
                         onChange={handlePasswordChange}
-                        className="w-full rounded-2xl border border-border/40 bg-background/50 px-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none"
+                        className="w-full rounded-xl border border-border bg-muted/20 px-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 transition-all outline-none"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">New Portal Key</label>
+                        <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">New Portal Key</label>
                         <input
                           type="password"
                           name="newPassword"
                           value={passwordData.newPassword}
                           onChange={handlePasswordChange}
-                          className="w-full rounded-2xl border border-border/40 bg-background/50 px-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none"
+                          className="w-full rounded-xl border border-border bg-muted/20 px-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 transition-all outline-none"
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Confirm New Key</label>
+                        <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Confirm New Key</label>
                         <input
                           type="password"
                           name="confirmPassword"
                           value={passwordData.confirmPassword}
                           onChange={handlePasswordChange}
-                          className="w-full rounded-2xl border border-border/40 bg-background/50 px-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none"
+                          className="w-full rounded-xl border border-border bg-muted/20 px-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 transition-all outline-none"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-4 flex justify-end">
+                  <div className="pt-6 flex justify-end">
                     <button
                       type="submit"
                       disabled={saving}
-                      className="flex items-center gap-2 px-8 py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 shadow-xl shadow-primary/20 uppercase tracking-widest"
+                      className="flex items-center gap-2 px-10 py-4 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 shadow-xl shadow-primary/20 uppercase tracking-[0.4em]"
                     >
                       {saving ? <Loader2 size={18} className="animate-spin" /> : <ShieldCheck size={18} />}
                       Update Security
@@ -456,9 +456,9 @@ export default function CompanySettingsPage() {
         {/* ── Right Content (Logo & Meta) ── */}
         <div className="lg:col-span-4 space-y-8">
           {/* Logo Card */}
-          <div className="rounded-[32px] border border-border/40 bg-card/40 p-8 backdrop-blur-xl text-center">
+          <div className="rounded-3xl border border-border bg-card p-8 shadow-xl text-center">
             <div className="relative mx-auto mb-6 h-32 w-32 group">
-              <div className="h-full w-full overflow-hidden rounded-[24px] border-4 border-background shadow-2xl">
+              <div className="h-full w-full overflow-hidden rounded-3xl border-4 border-background shadow-2xl">
                 {avatarPreview ? (
                   <Image
                     src={avatarPreview}
@@ -481,35 +481,35 @@ export default function CompanySettingsPage() {
               </label>
             </div>
 
-            <h3 className="text-lg font-bold tracking-tight uppercase">
+            <h3 className="text-lg font-display font-black tracking-tight uppercase">
               {formData.firstName}
             </h3>
-            <p className="text-[10px] text-muted-foreground mt-1 uppercase tracking-widest font-bold">
+            <p className="text-[10px] text-muted-foreground/60 mt-1 uppercase tracking-[0.4em] font-black">
               {formData.industry || "Unassigned Industry"}
             </p>
 
             <div className="mt-8 flex flex-col gap-2">
               <div className="flex items-center justify-between rounded-xl bg-muted/20 px-4 py-3">
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Entity Status</span>
-                <span className="flex items-center gap-1.5 text-[10px] font-bold text-primary uppercase">
+                <span className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em]">Entity Status</span>
+                <span className="flex items-center gap-1.5 text-[10px] font-black text-success uppercase tracking-[0.1em]">
                   <CheckCircle2 size={12} />
                   Enterprise
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl bg-muted/20 px-4 py-3">
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Hiring Tier</span>
-                <span className="text-[10px] font-bold text-foreground uppercase">Gold</span>
+                <span className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em]">Hiring Tier</span>
+                <span className="text-[10px] font-black text-primary uppercase tracking-[0.1em]">Gold</span>
               </div>
             </div>
           </div>
 
           {/* Operational Status */}
-          <div className="rounded-[32px] border border-border/40 bg-linear-to-br from-primary/10 to-transparent p-8 backdrop-blur-xl">
+          <div className="rounded-3xl border border-border bg-linear-to-br from-primary/10 to-transparent p-8 shadow-xl">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/20 text-primary mb-4">
               <Briefcase size={20} />
             </div>
-            <h4 className="font-bold text-sm uppercase tracking-widest">Global Reach</h4>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            <h4 className="font-display font-black text-[10px] uppercase tracking-[0.4em]">Global Reach</h4>
+            <p className="mt-4 text-[13px] leading-relaxed text-muted-foreground font-medium">
               Your company profile is visible to top-tier talent worldwide. Complete your mission statement to increase engagement by up to 40%.
             </p>
           </div>

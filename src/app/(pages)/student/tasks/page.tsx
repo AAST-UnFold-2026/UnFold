@@ -8,8 +8,10 @@ import {
   Sparkles, Briefcase, TrendingUp, Star, X, Zap,
   CheckCircle, Bookmark, BookmarkCheck,
 } from 'lucide-react';
-import { apiGetTasks } from '@/services/task.services';
+import { apiGetTasks, apiApplyToTask } from '@/services/task.services';
 import { resolveAvatarUrl } from '@/services/profile.services';
+import Link from 'next/link';
+import { toast } from 'sonner';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -45,11 +47,10 @@ interface ExpandedSections {
 // ─── Accent Palettes (one per card slot) ─────────────────────────────────────
 
 const ACCENTS = [
-  { color: '#842DFF', gradient: 'linear-gradient(135deg,#7c3aed,#4c1d95)' },
-  { color: '#0EA5E9', gradient: 'linear-gradient(135deg,#0ea5e9,#0369a1)' },
-  { color: '#10B981', gradient: 'linear-gradient(135deg,#10b981,#065f46)' },
-  { color: '#F43F5E', gradient: 'linear-gradient(135deg,#f43f5e,#9f1239)' },
-  { color: '#F59E0B', gradient: 'linear-gradient(135deg,#f59e0b,#92400e)' },
+  { border: 'border-primary/20', bg: 'bg-primary/5', text: 'text-primary' },
+  { border: 'border-violet-500/20', bg: 'bg-violet-500/5', text: 'text-violet-500' },
+  { border: 'border-fuchsia-500/20', bg: 'bg-fuchsia-500/5', text: 'text-fuchsia-500' },
+  { border: 'border-blue-500/20', bg: 'bg-blue-500/5', text: 'text-blue-500' },
 ];
 
 const LEVEL_CFG = {
@@ -63,8 +64,8 @@ const LEVEL_CFG = {
 const DEMO: Task[] = [
   {
     id: '1', title: 'Operation Coordinator', company: 'TechCorp', companyInitials: 'TC',
-    companyGradient: ACCENTS[0].gradient, accentColor: ACCENTS[0].color, accentSoft: ACCENTS[0].soft,
-    accentBorder: ACCENTS[0].border, accentGlow: ACCENTS[0].glow,
+    companyGradient: '#842DFF', accentColor: '#842DFF', accentSoft: '#842DFF',
+    accentBorder: '#842DFF', accentGlow: '#842DFF',
     location: 'Cairo, Egypt', category: 'Management', level: 'Medium',
     postedTime: '7 hours ago', applicants: 280, deadline: '1 Week',
     description: 'Create a modern landing page design for our new SaaS product. Should include hero section, features, pricing, and footer. Strong portfolio required.',
@@ -72,8 +73,8 @@ const DEMO: Task[] = [
   },
   {
     id: '2', title: 'Senior Full-Stack Engineer', company: 'NovaTech', companyInitials: 'NT',
-    companyGradient: ACCENTS[1].gradient, accentColor: ACCENTS[1].color, accentSoft: ACCENTS[1].soft,
-    accentBorder: ACCENTS[1].border, accentGlow: ACCENTS[1].glow,
+    companyGradient: '#0EA5E9', accentColor: '#0EA5E9', accentSoft: '#0EA5E9',
+    accentBorder: '#0EA5E9', accentGlow: '#0EA5E9',
     location: 'Remote', category: 'Engineering', level: 'Hard',
     postedTime: '2 hours ago', applicants: 143, deadline: '2 Weeks',
     description: 'Build and maintain high-performance web apps using React and Node.js. Lead architecture decisions and mentor junior developers on the team.',
@@ -81,8 +82,8 @@ const DEMO: Task[] = [
   },
   {
     id: '3', title: 'UI/UX Product Designer', company: 'PixelStudio', companyInitials: 'PS',
-    companyGradient: ACCENTS[2].gradient, accentColor: ACCENTS[2].color, accentSoft: ACCENTS[2].soft,
-    accentBorder: ACCENTS[2].border, accentGlow: ACCENTS[2].glow,
+    companyGradient: '#10B981', accentColor: '#10B981', accentSoft: '#10B981',
+    accentBorder: '#10B981', accentGlow: '#10B981',
     location: 'Dubai, UAE', category: 'Design', level: 'Easy',
     postedTime: '1 day ago', applicants: 97, deadline: '3 Days',
     description: 'Shape the visual identity and user experience of a next-gen fintech product. Own the entire design process from research to final handoff.',
@@ -90,8 +91,8 @@ const DEMO: Task[] = [
   },
   {
     id: '4', title: 'Data Scientist & ML Engineer', company: 'AILabs', companyInitials: 'AI',
-    companyGradient: ACCENTS[3].gradient, accentColor: ACCENTS[3].color, accentSoft: ACCENTS[3].soft,
-    accentBorder: ACCENTS[3].border, accentGlow: ACCENTS[3].glow,
+    companyGradient: '#F43F5E', accentColor: '#F43F5E', accentSoft: '#F43F5E',
+    accentBorder: '#F43F5E', accentGlow: '#F43F5E',
     location: 'Riyadh, KSA', category: 'Data Science', level: 'Hard',
     postedTime: '5 hours ago', applicants: 64, deadline: '1 Week',
     description: 'Design and deploy machine learning models that power personalised recommendations, fraud detection, and real-time analytics at scale.',
@@ -99,8 +100,8 @@ const DEMO: Task[] = [
   },
   {
     id: '5', title: 'Growth Marketing Specialist', company: 'ScaleUp', companyInitials: 'SU',
-    companyGradient: ACCENTS[4].gradient, accentColor: ACCENTS[4].color, accentSoft: ACCENTS[4].soft,
-    accentBorder: ACCENTS[4].border, accentGlow: ACCENTS[4].glow,
+    companyGradient: '#F59E0B', accentColor: '#F59E0B', accentSoft: '#F59E0B',
+    accentBorder: '#F59E0B', accentGlow: '#F59E0B',
     location: 'Remote', category: 'Marketing', level: 'Medium',
     postedTime: '3 days ago', applicants: 211, deadline: '2 Weeks',
     description: 'Drive user acquisition and retention through data-driven campaigns across paid, organic, and referral channels for a fast-growing SaaS startup.',
@@ -126,7 +127,8 @@ function mapRaw(t: RawTask, i: number): Task {
   const logoUrl = resolveAvatarUrl(rawAvatarUrl) || undefined;
   return {
     id: t._id, title: t.title, company, companyInitials: initials,
-    companyGradient: a.gradient, accentColor: a.color,
+    companyGradient: a.bg, accentColor: a.text,
+    accentBorder: a.border, accentGlow: a.bg, accentSoft: a.bg,
     location: t.location ?? 'Remote', category: t.careerField ?? 'General',
     level: lvl, postedTime: t.createdAt
       ? new Date(t.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—',
@@ -145,8 +147,8 @@ function MagBtn({
 }: { children: React.ReactNode; onClick?: () => void; style?: React.CSSProperties; className?: string }) {
   const ref = useRef<HTMLButtonElement>(null);
   const x = useMotionValue(0); const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 200, damping: 20 });
-  const sy = useSpring(y, { stiffness: 200, damping: 20 });
+  const sx = useSpring(x, { stiffness: 500, damping: 35 });
+  const sy = useSpring(y, { stiffness: 500, damping: 35 });
   const onMove = useCallback((e: React.MouseEvent) => {
     if (!ref.current) return;
     const r = ref.current.getBoundingClientRect();
@@ -167,10 +169,10 @@ function MagBtn({
 
 function CB({ label, count, on, setOn }: { label: string; count?: number; on: boolean; setOn: (v: boolean) => void }) {
   return (
-    <motion.label className="flex items-center gap-2.5 px-2 py-[7px] rounded-xl cursor-pointer select-none"
+    <motion.label className="flex items-center gap-2.5 px-2 py-1.5 rounded-xl cursor-pointer select-none"
       onClick={() => setOn(!on)}
-      whileHover={{ backgroundColor: 'var(--primary-muted)' }}>
-      <motion.div className="w-4 h-4 rounded-[5px] flex items-center justify-center flex-shrink-0"
+      whileHover={{ backgroundColor: 'color-mix(in srgb, var(--primary) 8%, transparent)' }}>
+      <motion.div className="w-4 h-4 rounded-sm flex items-center justify-center flex-shrink-0"
         animate={on
           ? { background: 'var(--primary)', borderColor: 'var(--primary)', scale: 1.05 }
           : { background: 'transparent', borderColor: 'var(--border)', scale: 1 }}
@@ -185,11 +187,11 @@ function CB({ label, count, on, setOn }: { label: string; count?: number; on: bo
           )}
         </AnimatePresence>
       </motion.div>
-      <span className={`text-[13px] ${on ? 'text-primary font-semibold' : 'text-muted-foreground font-normal'}`}>
+      <span className={`text-sm ${on ? 'text-primary font-bold' : 'text-muted-foreground font-medium'}`}>
         {label}
       </span>
       {count !== undefined && (
-        <span className="ml-auto text-[11px] text-muted-foreground/50 font-mono">
+        <span className="ml-auto text-[10px] font-black text-muted-foreground/30 tabular-nums">
           {count}
         </span>
       )}
@@ -203,14 +205,14 @@ function FS({ label, expanded, onToggle, children }: {
   label: string; expanded: boolean; onToggle: () => void; children?: React.ReactNode;
 }) {
   return (
-    <div className="border-b border-border/50">
+    <div className="border-b border-border">
       <motion.button type="button" onClick={onToggle}
-        className="w-full flex items-center justify-between py-3 px-2 rounded-lg"
-        whileHover={{ backgroundColor: 'var(--primary-muted)' }}>
-        <span className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground/60">
+        className="w-full flex items-center justify-between py-3 px-2 rounded-xl"
+        whileHover={{ backgroundColor: 'color-mix(in srgb, var(--primary) 5%, transparent)' }}>
+        <span className="text-[10px] font-black tracking-[0.4em] uppercase text-muted-foreground/60">
           {label}
         </span>
-        <motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: 0.22 }}>
+        <motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}>
           <ChevronDown size={13} className="text-muted-foreground/40" />
         </motion.span>
       </motion.button>
@@ -237,12 +239,8 @@ function TaskCard({ task, index }: { task: Task; index: number }) {
   const [spotPos, setSpotPos] = useState({ x: 0, y: 0, vis: false });
   const cardRef = useRef<HTMLDivElement>(null);
   const rx = useMotionValue(0); const ry = useMotionValue(0);
-  const srx = useSpring(rx, { stiffness: 180, damping: 22 });
-  const sry = useSpring(ry, { stiffness: 180, damping: 22 });
-
-  const accentSoft = `color-mix(in srgb, ${task.accentColor} 8%, transparent)`;
-  const accentBorder = `color-mix(in srgb, ${task.accentColor} 20%, transparent)`;
-  const accentGlow = `color-mix(in srgb, ${task.accentColor} 15%, transparent)`;
+  const srx = useSpring(rx, { stiffness: 500, damping: 35 });
+  const sry = useSpring(ry, { stiffness: 500, damping: 35 });
 
   const onMove = (e: React.MouseEvent) => {
     if (!cardRef.current) return;
@@ -260,25 +258,15 @@ function TaskCard({ task, index }: { task: Task; index: number }) {
       onMouseMove={onMove}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => { setHov(false); rx.set(0); ry.set(0); setSpotPos(p => ({ ...p, vis: false })); }}
-      className="z-10">
-
-      <motion.div
-        animate={{
-          boxShadow: hov
-            ? `0 20px 56px ${accentGlow}, var(--shadow-lg)`
-            : 'var(--shadow-sm)',
-          y: hov ? -5 : 0,
-          borderColor: hov ? accentBorder : 'var(--border)',
-        }}
-        transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-        className="bg-card rounded-[28px] overflow-hidden relative border border-border transition-colors duration-300">
+      whileTap={{ scale: 0.98 }}
+      className="group relative flex flex-col gap-6 overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-elevated transition-all duration-normal hover:border-primary/40 hover:shadow-floating">
 
         {/* Cursor spotlight */}
         {spotPos.vis && (
-          <div className="absolute pointer-events-none z-0 inset-0 overflow-hidden rounded-[28px]">
+          <div className="absolute pointer-events-none z-0 inset-0 overflow-hidden rounded-2xl">
             <div style={{
               position: 'absolute', width: 400, height: 400, borderRadius: '50%',
-              background: `radial-gradient(circle, ${accentSoft} 0%, transparent 70%)`,
+              background: `radial-gradient(circle, var(--primary-muted) 0%, transparent 70%)`,
               left: spotPos.x - 200, top: spotPos.y - 200, pointerEvents: 'none'
             }} />
           </div>
@@ -289,113 +277,37 @@ function TaskCard({ task, index }: { task: Task; index: number }) {
 
             {/* ── Left content ── */}
             <div className="flex-1 min-w-0">
-
-              {/* Header row: title + action icons */}
-              <div className="flex items-start justify-between gap-4 mb-4">
-                <div className="flex-1 min-w-0">
-                  {/* Category pill */}
-                  <motion.span
-                    animate={{ background: hov ? accentSoft : 'var(--secondary)', color: hov ? task.accentColor : 'var(--muted-foreground)' }}
-                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12px] font-bold tracking-tight mb-3">
-                    <motion.span animate={{ background: hov ? task.accentColor : 'var(--muted-foreground)' }}
-                      className="w-1.5 h-1.5 rounded-full flex-shrink-0" />
-                    {task.category}
-                  </motion.span>
-
-                  {/* Title */}
-                  <motion.h3
-                    animate={{ color: hov ? task.accentColor : 'var(--foreground)' }}
-                    className="text-[22px] font-black tracking-tight leading-tight mb-1.5">
-                    {task.title}
-                  </motion.h3>
-
-                  {/* Company + location */}
-                  <div className="flex items-center gap-2 text-[14px]">
-                    <span className="font-bold text-foreground/80">{task.company}</span>
-                    <span className="w-1 h-1 rounded-full bg-border" />
-                    <span className="flex items-center gap-1 text-muted-foreground font-medium">
-                      <MapPin size={13} className="text-primary/60" />
-                      {task.location}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Action icons: bookmark + arrow */}
-                <div className="flex gap-2 flex-shrink-0 pt-1">
-                  {/* Bookmark */}
-                  <motion.button type="button" onClick={() => setSaved(p => !p)}
-                    animate={{
-                      background: saved ? accentSoft : 'var(--secondary)',
-                      borderColor: saved ? accentBorder : 'var(--border)',
-                    }}
-                    whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                    className="w-10 h-10 rounded-xl border border-border flex items-center justify-center cursor-pointer transition-colors">
-                    <motion.div animate={{ color: saved ? task.accentColor : 'var(--muted-foreground)' }}>
-                      {saved ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
-                    </motion.div>
-                  </motion.button>
-
-                  {/* Arrow */}
-                  <motion.div
-                    animate={{
-                      background: hov ? accentSoft : 'var(--secondary)',
-                      borderColor: hov ? accentBorder : 'var(--border)',
-                      color: hov ? task.accentColor : 'var(--muted-foreground)',
-                      rotate: hov ? -45 : 0,
-                    }}
-                    transition={{ duration: 0.22 }}
-                    className="w-10 h-10 rounded-xl border border-border flex items-center justify-center cursor-pointer">
-                    <ArrowUpRight size={18} />
-                  </motion.div>
-                </div>
+              <div className="flex items-center gap-2 mb-2">
+                <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+                  {task.level}
+                </span>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">
+                  ID: {task.id.slice(0, 8)}
+                </span>
               </div>
-
-              {/* Live posted badge */}
-              <div className="flex items-center gap-2 mb-4">
-                <motion.span className="w-2 h-2 rounded-full bg-emerald-500"
-                  animate={{ scale: [1, 1.4, 1], opacity: [1, 0.6, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }} />
-                <span className="text-[13px] font-bold text-emerald-500">Posted {task.postedTime}</span>
-              </div>
-
-              {/* Description */}
-              <p className="text-[14px] text-muted-foreground leading-relaxed mb-5 line-clamp-2">
+              <h3 className="font-display text-2xl font-black tracking-tight text-foreground line-clamp-1">
+                {task.title}
+              </h3>
+              <p className="mt-1 text-sm text-muted-foreground line-clamp-2 leading-relaxed">
                 {task.description}
               </p>
 
               {/* Skill tags */}
-              <div className="flex flex-wrap gap-2 mb-6">
+              <div className="flex flex-wrap gap-2 mt-6 mb-6">
                 {task.skills.map((s, i) => (
-                  <motion.span key={i}
-                    whileHover={{ background: task.accentColor, color: '#fff', borderColor: task.accentColor, y: -2 }}
-                    transition={{ duration: 0.2 }}
-                    style={{ borderColor: accentBorder, color: task.accentColor }}
-                    className="px-3 py-1 border rounded-lg text-[12px] font-bold bg-transparent cursor-default">
+                  <span key={i}
+                    className="px-3 py-1 border border-border rounded-lg text-[12px] font-bold bg-secondary cursor-default">
                     {s}
-                  </motion.span>
+                  </span>
                 ))}
               </div>
 
               {/* Meta row: deadline + paid + level + applicants */}
               <div className="flex flex-wrap items-center gap-5">
-                {/* Deadline */}
                 <div className="flex items-center gap-2">
                   <Calendar size={16} className="text-primary/60" />
                   <span className="text-[13px] font-semibold text-foreground/70">{task.deadline}</span>
                 </div>
-
-                {/* Paid badge */}
-                <span className="px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-500 text-[12px] font-black uppercase tracking-wider">
-                  Paid
-                </span>
-
-                {/* Level badge */}
-                <span className="px-3 py-1 rounded-lg text-[12px] font-black uppercase tracking-wider flex items-center gap-1.5"
-                  style={{ background: `color-mix(in srgb, ${lvl.color} 10%, transparent)`, color: lvl.color, border: `1px solid color-mix(in srgb, ${lvl.color} 20%, transparent)` }}>
-                  <Zap size={11} /> {lvl.label}
-                </span>
-
-                {/* Applicants */}
                 <div className="flex items-center gap-2">
                   <Users size={16} className="text-primary/60" />
                   <span className="text-[13px] font-semibold text-foreground/70">
@@ -407,38 +319,43 @@ function TaskCard({ task, index }: { task: Task; index: number }) {
 
             {/* ── Right column: avatar + apply ── */}
             <div className="flex flex-col items-center gap-5 pt-1">
-              {/* Company avatar */}
               <motion.div
-                animate={{ scale: hov ? 1.05 : 1, boxShadow: hov ? `0 10px 30px ${accentGlow}` : 'var(--shadow-md)' }}
-                transition={{ duration: 0.3 }}
-                style={{ background: task.companyGradient }}
-                className="w-24 h-24 rounded-[32px] flex items-center justify-center text-[28px] font-black text-white overflow-hidden shadow-xl">
+                className="w-24 h-24 rounded-2xl flex items-center justify-center text-[28px] font-black text-white overflow-hidden shadow-xl"
+                style={{ background: task.companyGradient }}>
                 {task.logoUrl ? <img src={task.logoUrl} alt={task.company} className="w-full h-full object-cover" /> : task.companyInitials}
               </motion.div>
 
-              {/* Apply / Applied button */}
               <AnimatePresence mode="wait">
                 {applied ? (
                   <motion.div key="done"
                     initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }}
-                    className="w-48 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center gap-2 text-[14px] font-black shadow-lg shadow-emerald-500/20">
+                    className="w-48 h-12 rounded-xl bg-success-500 text-white flex items-center justify-center gap-2 text-[14px] font-black shadow-lg shadow-success-500/20">
                     <CheckCircle size={18} /> Applied!
                   </motion.div>
                 ) : (
-                  <MagBtn key="apply" onClick={() => setApplied(true)}
-                    style={{ background: task.accentColor }}
+                  <MagBtn key="apply" onClick={async () => {
+                    try {
+                      await apiApplyToTask(task.id);
+                      setApplied(true);
+                      toast.success("Application submitted!");
+                    } catch (err: any) {
+                      toast.error(err.message || "Failed to apply");
+                    }
+                  }}
                     className="!w-48 !h-12 !rounded-xl text-white shadow-xl flex items-center justify-center gap-2 !border-none">
                     <span className="font-black text-[14px]">Apply Now</span>
-                    <motion.div animate={{ x: hov ? 3 : 0, rotate: hov ? -45 : 0 }}>
-                      <ArrowUpRight size={18} />
-                    </motion.div>
                   </MagBtn>
                 )}
               </AnimatePresence>
+
+              <Link href={`/student/tasks-details?id=${task.id}`} className="w-full">
+                <button className="w-48 h-12 rounded-xl border border-border bg-secondary/50 text-foreground/60 text-[12px] font-black uppercase tracking-[0.2em] hover:bg-secondary hover:text-primary transition-all flex items-center justify-center gap-2">
+                  View Details <ArrowUpRight size={14} />
+                </button>
+              </Link>
             </div>
           </div>
         </div>
-      </motion.div>
     </motion.div>
   );
 }
@@ -447,15 +364,15 @@ function TaskCard({ task, index }: { task: Task; index: number }) {
 
 function StatPill({ icon, value, label }: { icon: React.ReactNode; value: string | number; label: string }) {
   return (
-    <motion.div className="bg-secondary/40 border border-border/50 rounded-2xl p-4 flex items-center gap-3 backdrop-blur-md"
-      whileHover={{ backgroundColor: 'var(--secondary)', borderColor: 'var(--border)', y: -2 }}
-      transition={{ duration: 0.2 }}>
-      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+    <motion.div className="bg-card border border-border rounded-2xl p-4 flex items-center gap-4 shadow-elevated"
+      whileHover={{ y: -2, boxShadow: 'var(--shadow-floating)', borderColor: 'var(--primary-muted)' }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}>
+      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary flex-shrink-0 border border-border/50">
         {icon}
       </div>
       <div>
-        <div className="text-[20px] font-black leading-none text-foreground">{value}</div>
-        <div className="text-[11px] font-bold text-muted-foreground/60 uppercase tracking-wider mt-1">{label}</div>
+        <div className="font-display text-xl font-black leading-none text-foreground">{value}</div>
+        <div className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.4em] mt-1.5">{label}</div>
       </div>
     </motion.div>
   );
@@ -511,43 +428,22 @@ export default function AllTasksPage() {
   const isDark = resolvedTheme === 'dark';
 
   return (
-    <div className="min-h-screen bg-background text-foreground transition-colors duration-500 font-inter">
-      <style>{`
-        input::placeholder{color:var(--muted-foreground)!important;opacity:0.5}
-        select option{background:var(--card)}
-      `}</style>
-
-      {/* Animated blobs */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <motion.div animate={{ scale: [1, 1.14, 1], opacity: isDark ? [0.15, 0.25, 0.15] : [0.05, 0.1, 0.05] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute w-[700px] h-[700px] rounded-full blur-[100px]"
-          style={{ background: isDark ? 'radial-gradient(circle,rgba(132,45,255,0.3) 0%,transparent 70%)' : 'radial-gradient(circle,rgba(132,45,255,0.15) 0%,transparent 70%)', top: '-18%', left: '-10%' }} />
-        <motion.div animate={{ scale: [1, 1.1, 1], opacity: isDark ? [0.1, 0.2, 0.1] : [0.03, 0.08, 0.03] }} transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-          className="absolute w-[500px] h-[500px] rounded-full blur-[100px]"
-          style={{ background: isDark ? 'radial-gradient(circle,rgba(14,165,233,0.2) 0%,transparent 70%)' : 'radial-gradient(circle,rgba(14,165,233,0.1) 0%,transparent 70%)', top: '-8%', right: '2%' }} />
-        <div className="absolute inset-0"
-          style={{
-            backgroundImage: `radial-gradient(${isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)'} 1px,transparent 1px)`,
-            backgroundSize: '32px 32px',
-            WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%)'
-          }} />
-      </div>
-
+    <div className="min-h-screen bg-background text-foreground transition-colors duration-normal font-body">
       {/* ── Hero ── */}
-      <div className="relative z-10 border-b border-border/50">
-        <div className="max-w-[1320px] mx-auto px-11 py-14">
+      <div className="relative z-10 border-b border-border">
+        <div className="max-w-[1400px] mx-auto px-6 py-12">
           <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-7 bg-primary/10 border border-primary/20 text-primary text-[11px] font-bold tracking-widest uppercase">
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-7 bg-primary/10 border border-primary/20 text-primary text-[10px] font-black tracking-[0.4em] uppercase">
             <Sparkles size={11} /> {filtered.length} Live Opportunities
           </motion.div>
 
           <div className="flex flex-wrap items-end justify-between gap-10">
-            <motion.div initial={{ opacity: 0, x: -28 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}>
-              <h1 className="text-[clamp(40px,5vw,64px)] font-black tracking-tight leading-[1.05] mb-4">
+            <motion.div initial={{ opacity: 0, x: -28 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}>
+              <h1 className="font-display text-[clamp(2.5rem,6vw,4rem)] font-black tracking-tight leading-[1.05] mb-4">
                 <span className="text-foreground">Discover Your<br />Next </span>
-                <span className="bg-gradient-to-r from-violet-400 via-primary to-sky-400 bg-clip-text text-transparent">Challenge.</span>
+                <span className="bg-gradient-to-r from-primary via-violet-500 to-accent bg-clip-text text-transparent">Challenge.</span>
               </h1>
-              <p className="text-base text-muted-foreground leading-relaxed max-w-[480px]">
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-[480px]">
                 Curated tasks from top companies. Apply in seconds, grow your skills, and build the career you actually want.
               </p>
             </motion.div>
@@ -556,7 +452,7 @@ export default function AllTasksPage() {
               className="relative flex-1 max-w-[380px] min-w-[260px]">
               <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
               <input type="text" placeholder="Search tasks, skills, companies…" value={search} onChange={e => setSearch(e.target.value)}
-                className="input-premium w-full pl-11 !h-14 !rounded-2xl" />
+                className="w-full pl-11 h-12 rounded-xl border border-border bg-card/50 px-4 py-3 text-sm focus:border-primary/40 focus:ring-2 focus:ring-primary/10 outline-none transition-all" />
             </motion.div>
           </div>
 
@@ -571,21 +467,21 @@ export default function AllTasksPage() {
       </div>
 
       {/* ── Body ── */}
-      <div className="max-w-[1320px] mx-auto px-11 py-8 flex gap-7 items-start relative z-10">
+        <div className="max-w-[1400px] mx-auto px-6 py-12 flex gap-8 items-start relative z-10">
 
         {/* ── Sidebar ── */}
         <AnimatePresence mode="wait">
           {sidebar ? (
             <motion.aside key="open" initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -28 }}
-              transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
-              className="w-[260px] flex-shrink-0 sticky top-7 z-20">
-              <div className="rounded-[28px] overflow-hidden bg-card/80 backdrop-blur-2xl border border-border shadow-xl">
-                <div className="h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="w-[280px] flex-shrink-0 sticky top-24 z-20">
+              <div className="rounded-2xl overflow-hidden bg-card border border-border shadow-overlay">
+                <div className="h-1 bg-linear-to-r from-transparent via-primary/30 to-transparent" />
                 <div className="p-4 max-h-[calc(100vh-200px)] overflow-y-auto custom-scrollbar">
-                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-border/50">
+                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
                     <div className="flex items-center gap-2">
                       <SlidersHorizontal size={14} className="text-primary" />
-                      <span className="text-[11px] font-bold tracking-widest uppercase text-primary">Filters</span>
+                      <span className="text-[10px] font-black tracking-[0.4em] uppercase text-primary">Filters</span>
                     </div>
                     <motion.button type="button" onClick={() => setSidebar(false)}
                       className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground/50 hover:bg-primary/10 hover:text-primary transition-colors"
@@ -663,7 +559,7 @@ export default function AllTasksPage() {
           {loading ? (
             <div className="flex flex-col gap-4">
               {[1, 2, 3].map(i => (
-                <motion.div key={i} className="h-[200px] rounded-[28px] bg-secondary/40 border border-border/50 animate-pulse" />
+                <motion.div key={i} className="h-[200px] rounded-2xl bg-secondary/40 border border-border/50 animate-pulse" />
               ))}
             </div>
           ) : filtered.length === 0 ? (

@@ -26,7 +26,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section ref={containerRef} className="relative min-h-[100vh] flex flex-col items-center justify-center pt-32 pb-20 overflow-hidden" style={{ backgroundColor: 'var(--marketing-bg)' }}>
+    <section ref={containerRef} className="relative min-h-[100vh] flex flex-col items-center justify-center pt-40 pb-24 overflow-hidden bg-marketing-bg">
       {/* Background Ambience & Canvas */}
       <ParticleCanvas />
       <div className="absolute inset-0 z-0">
@@ -53,7 +53,7 @@ export default function Hero() {
             opacity: [0.08, 0.15, 0.08],
           }}
           transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute bottom-[-20%] right-[-10%] w-[900px] h-[900px] bg-cyan-600/20 blur-[180px] rounded-full"
+          className="absolute bottom-[-20%] right-[-10%] w-[900px] h-[900px] bg-violet-600/10 blur-[180px] rounded-full"
         />
       </div>
 
@@ -66,7 +66,7 @@ export default function Hero() {
           className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-3xl mb-12 shadow-[0_0_40px_rgba(255,255,255,0.05)] cursor-default group"
         >
           <Sparkles size={14} className="text-violet-400 animate-pulse" />
-          <span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-400 group-hover:text-white transition-colors duration-500">
+          <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 group-hover:text-white transition-colors duration-500">
             Micro-Internships. Evolved.
           </span>
         </motion.div>
@@ -74,7 +74,7 @@ export default function Hero() {
         {/* Billion Dollar Headline - Kinetic Reveal */}
         <motion.h1
           style={{ y: y1, opacity, scale }}
-          className="text-6xl md:text-8xl lg:text-[9rem] font-black text-white tracking-tight leading-[0.85] mb-8 select-none flex flex-col items-center origin-center"
+          className="text-6xl md:text-8xl lg:text-[11rem] font-black font-display text-white tracking-[-0.04em] leading-[0.85] mb-8 select-none flex flex-col items-center origin-center"
         >
           <div className="overflow-hidden pb-4">
             <motion.div
@@ -90,7 +90,7 @@ export default function Hero() {
               initial={{ y: "100%" }}
               animate={isLoaded ? { y: 0 } : {}}
               transition={{ duration: 1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="text-transparent bg-clip-text bg-linear-to-r from-violet-400 via-white to-cyan-400 italic font-black tracking-tighter"
+              className="text-transparent bg-clip-text bg-gradient-to-r from-violet-300 via-white to-violet-100 font-serif-accent italic tracking-normal"
             >
               unfolded.
             </motion.div>
@@ -104,7 +104,7 @@ export default function Hero() {
           transition={{ duration: 1, delay: 0.4, ease: EASE }}
           className="max-w-4xl mx-auto text-xl md:text-2xl text-slate-400 font-medium leading-[1.6] mb-20"
         >
-          The bridge between <span className="text-white">"Student"</span> and <span className="text-white">"Senior."</span> Tackle real-world tasks from the world’s best engineering teams and turn your potential into a <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-300 to-cyan-300 font-bold italic">living portfolio.</span>
+          The bridge between <span className="text-white">"Student"</span> and <span className="text-white">"Senior."</span> Tackle real-world tasks from the world’s best engineering teams and turn your potential into a <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-300 to-violet-100 font-bold italic">living portfolio.</span>
         </motion.p>
 
         {/* Primary CTAs with Magnetic Buttons & Audio */}
@@ -120,7 +120,7 @@ export default function Hero() {
                 playClick();
                 document.getElementById('latest-tasks')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="group relative h-14 pl-8 pr-2 rounded-full bg-white text-black font-bold text-sm tracking-widest uppercase overflow-hidden transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_40px_rgba(255,255,255,0.1)] flex items-center gap-6"
+              className="group relative h-14 pl-8 pr-2 rounded-full bg-white text-black font-bold text-sm tracking-[0.4em] uppercase overflow-hidden transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_40px_rgba(255,255,255,0.1)] flex items-center gap-6"
             >
               <span className="relative z-10 flex items-center gap-2">
                 Start Exploring <Sparkles size={16} />
@@ -137,7 +137,7 @@ export default function Hero() {
                 playClick();
                 document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="group h-14 px-8 rounded-full bg-transparent border border-white/20 text-white font-bold text-sm tracking-widest uppercase hover:bg-white/5 transition-all duration-300 flex items-center gap-3 active:scale-[0.98]"
+              className="group h-14 px-8 rounded-full bg-transparent border border-white/20 text-white font-bold text-sm tracking-[0.4em] uppercase hover:bg-white/5 transition-all duration-300 flex items-center gap-3 active:scale-[0.98]"
             >
               How it Works
             </button>
@@ -153,8 +153,8 @@ export default function Hero() {
         >
           {[
             { label: 'Discover opportunities that match your skills', icon: Star, pulseColor: 'bg-violet-500' },
-            { label: 'Learn from real company experiences', icon: Briefcase, pulseColor: 'bg-cyan-500' },
-            { label: 'Apply easily and track your progress', icon: MoveRight, pulseColor: 'bg-emerald-500' },
+            { label: 'Learn from real company experiences', icon: Briefcase, pulseColor: 'bg-violet-400' },
+            { label: 'Apply easily and track your progress', icon: MoveRight, pulseColor: 'bg-violet-600' },
           ].map((item, idx) => (
             <div key={idx} className="flex flex-col items-center md:items-start gap-6 group text-center md:text-left">
               <div className="relative">
@@ -163,7 +163,7 @@ export default function Hero() {
                   <item.icon size={26} strokeWidth={1.5} />
                 </div>
               </div>
-              <span className="text-xs font-black uppercase tracking-[0.3em] text-slate-500 group-hover:text-slate-300 leading-relaxed transition-colors duration-500">
+              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 group-hover:text-slate-300 leading-relaxed transition-colors duration-500">
                 {item.label}
               </span>
             </div>

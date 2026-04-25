@@ -66,7 +66,7 @@ function EnterpriseTickerRow({ reverse = false, duration = 40 }: { reverse?: boo
  */
 export default function CompanyTicker() {
   return (
-    <section className="relative w-full py-24 overflow-hidden border-y" style={{ backgroundColor: 'var(--marketing-bg)', borderColor: 'var(--marketing-border)' }}>
+    <section className="relative w-full py-24 overflow-hidden border-y bg-marketing-bg border-marketing-border">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-5xl bg-violet-600/5 blur-[120px] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6">
@@ -79,7 +79,7 @@ export default function CompanyTicker() {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-md"
           >
             <div className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/50">
+            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/50">
               Trusted by leading companies
             </span>
           </motion.div>
@@ -89,10 +89,10 @@ export default function CompanyTicker() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="text-4xl md:text-5xl font-black tracking-tighter text-white leading-[0.95]"
+            className="text-4xl md:text-5xl font-black font-display tracking-[-0.03em] text-white leading-[0.95]"
           >
             Where our <br />
-            <span className="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent italic">students work.</span>
+            <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent italic">students work.</span>
           </motion.h2>
           
           <motion.p

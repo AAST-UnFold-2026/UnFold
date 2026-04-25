@@ -200,11 +200,11 @@ export default function PostTaskPage() {
           <div className="flex items-center gap-6">
             <div className="w-12 h-12 bg-primary text-primary-foreground rounded-xl flex items-center justify-center font-black text-xl shadow-primary/20">U</div>
             <div>
-              <h2 className="font-black text-lg tracking-tighter uppercase text-foreground">Protocol Alpha</h2>
-              <p className="text-muted-foreground text-[9px] font-black uppercase tracking-[3px]">Enterprise Task Nexus</p>
+              <h2 className="font-display font-black text-lg tracking-tight uppercase text-foreground">Protocol Alpha</h2>
+              <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em]">Enterprise Task Nexus</p>
             </div>
           </div>
-          <div className="hidden md:flex items-center gap-12 text-[10px] font-black uppercase tracking-[4px] text-muted-foreground">
+          <div className="hidden md:flex items-center gap-12 text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">
             <span className="text-primary">01 / Identity</span>
             <span>02 / Scope</span>
             <span>03 / Benefit</span>
@@ -223,9 +223,9 @@ export default function PostTaskPage() {
                 className="bg-card border border-border backdrop-blur-3xl p-20 rounded-[64px] text-center"
               >
                 <Trophy className="text-primary w-24 h-24 mx-auto mb-10" />
-                <h1 className="text-5xl font-black mb-6 tracking-tighter uppercase text-foreground">Deployment Successful</h1>
-                <p className="text-muted-foreground text-lg mb-12">The portal is active. Microsoft's recruitment link is now propagating through the network.</p>
-                <div className="bg-muted p-6 rounded-3xl font-mono text-primary mb-12">ID: {success}</div>
+                <h1 className="text-5xl font-display font-black mb-6 tracking-tight uppercase text-foreground">Deployment Successful</h1>
+                <p className="text-muted-foreground text-lg mb-12 font-medium">The portal is active. Microsoft's recruitment link is now propagating through the network.</p>
+                <div className="bg-muted p-6 rounded-xl font-mono text-primary mb-12">ID: {success}</div>
                 <button onClick={() => window.location.reload()} className="px-14 py-6 bg-primary text-primary-foreground font-black uppercase tracking-widest text-xs rounded-2xl transition-all hover:brightness-110">New Deployment</button>
               </motion.div>
             ) : (
@@ -243,32 +243,32 @@ export default function PostTaskPage() {
                     {step === 1 && (
                       <div className="space-y-12">
                         <div className="space-y-4">
-                          <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Role Designation</label>
+                          <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Role Designation</label>
                           <input 
                             type="text"
                             value={formData.title}
                             onChange={(e) => updateField("title", e.target.value)}
-                            className="w-full bg-muted/20 border-b border-border py-6 text-4xl font-black focus:border-primary/50 outline-none transition-all tracking-tighter uppercase placeholder:text-muted-foreground/30 text-foreground"
+                            className="w-full bg-muted/20 border-b border-border py-6 text-4xl font-display font-black focus:border-primary/50 outline-none transition-all tracking-tight uppercase placeholder:text-muted-foreground/30 text-foreground"
                             placeholder="POSITION NAME"
                           />
                         </div>
                         <div className="grid sm:grid-cols-2 gap-12">
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Field Domain</label>
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Field Domain</label>
                             <select 
                               value={formData.careerField}
                               onChange={(e) => updateField("careerField", e.target.value)}
-                              className="w-full bg-muted/20 border border-border rounded-2xl p-6 font-black text-xs uppercase tracking-widest outline-none text-foreground"
+                              className="w-full bg-muted/20 border border-border rounded-xl p-6 font-black text-xs uppercase tracking-[0.1em] outline-none text-foreground"
                             >
                               {CAREER_FIELDS.map(f => <option key={f} value={f} className="bg-background text-foreground">{f}</option>)}
                             </select>
                           </div>
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Experience Tier</label>
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Experience Tier</label>
                             <select 
                               value={formData.experienceLevel}
                               onChange={(e) => updateField("experienceLevel", e.target.value)}
-                              className="w-full bg-muted/20 border border-border rounded-2xl p-6 font-black text-xs uppercase tracking-widest outline-none text-foreground"
+                              className="w-full bg-muted/20 border border-border rounded-xl p-6 font-black text-xs uppercase tracking-[0.1em] outline-none text-foreground"
                             >
                               {EXPERIENCE_LEVELS.map(f => <option key={f} value={f} className="bg-background text-foreground">{f}</option>)}
                             </select>
@@ -276,11 +276,11 @@ export default function PostTaskPage() {
                         </div>
                         {/* Task Difficulty (Story Points) */}
                         <div className="mt-8">
-                          <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Task Difficulty (Story Points)</label>
+                          <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Task Difficulty (Story Points)</label>
                           <select
                             value={formData.storyPoints}
                             onChange={e => updateField('storyPoints', parseInt(e.target.value))}
-                            className="w-full bg-muted/20 border border-border rounded-2xl p-6 font-black text-xs uppercase tracking-widest outline-none mt-2 text-foreground"
+                            className="w-full bg-muted/20 border border-border rounded-xl p-6 font-black text-xs uppercase tracking-[0.1em] outline-none mt-2 text-foreground"
                           >
                             <option value="" disabled className="bg-background text-muted-foreground">Select difficulty</option>
                             <option value={1} className="bg-background text-foreground">1 — Core</option>
@@ -301,66 +301,66 @@ export default function PostTaskPage() {
                         </div>
 
                         {/* Additional Information (Optional) */}
-                        <div className="mt-10 p-6 rounded-2xl bg-muted/20 border border-border">
-                          <h4 className="text-xs font-black uppercase tracking-[4px] text-primary mb-4">Additional Information <span className="text-muted-foreground font-normal">(Optional)</span></h4>
+                        <div className="mt-10 p-6 rounded-3xl bg-muted/20 border border-border">
+                          <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary mb-4">Additional Information <span className="text-muted-foreground/60 font-medium">(Optional)</span></h4>
                           <div className="grid sm:grid-cols-2 gap-8">
                             <div className="space-y-4">
-                              <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Education</label>
+                              <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Education</label>
                               <input
                                 type="text"
                                 value={formData.education}
                                 onChange={(e) => updateField("education", e.target.value)}
-                                className="w-full bg-muted/20 border border-border rounded-2xl p-4 font-bold text-xs uppercase tracking-widest outline-none text-foreground"
+                                className="w-full bg-muted/20 border border-border rounded-xl p-4 font-bold text-xs uppercase tracking-tight outline-none text-foreground"
                                 placeholder="e.g. B.Sc. in Telecom, Computer Science, etc."
                               />
                             </div>
                             <div className="space-y-4">
-                              <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Certifications</label>
+                              <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Certifications</label>
                               <input
                                 type="text"
                                 value={formData.certifications}
                                 onChange={(e) => updateField("certifications", e.target.value)}
-                                className="w-full bg-muted/20 border border-border rounded-2xl p-4 font-bold text-xs uppercase tracking-widest outline-none text-foreground"
+                                className="w-full bg-muted/20 border border-border rounded-xl p-4 font-bold text-xs uppercase tracking-tight outline-none text-foreground"
                                 placeholder="e.g. AWS, Oracle, etc."
                               />
                             </div>
                             <div className="space-y-4">
-                              <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Languages</label>
+                              <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Languages</label>
                               <input
                                 type="text"
                                 value={formData.languages}
                                 onChange={(e) => updateField("languages", e.target.value)}
-                                className="w-full bg-muted/20 border border-border rounded-2xl p-4 font-bold text-xs uppercase tracking-widest outline-none text-foreground"
+                                className="w-full bg-muted/20 border border-border rounded-xl p-4 font-bold text-xs uppercase tracking-tight outline-none text-foreground"
                                 placeholder="e.g. English, Arabic, French, etc."
                               />
                             </div>
                             <div className="space-y-4">
-                              <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">LinkedIn</label>
+                              <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">LinkedIn</label>
                               <input
                                 type="url"
                                 value={formData.linkedin}
                                 onChange={(e) => updateField("linkedin", e.target.value)}
-                                className="w-full bg-muted/20 border border-border rounded-2xl p-4 font-bold text-xs lowercase tracking-widest outline-none text-foreground"
+                                className="w-full bg-muted/20 border border-border rounded-xl p-4 font-bold text-xs lowercase tracking-tight outline-none text-foreground"
                                 placeholder="LinkedIn profile URL"
                               />
                             </div>
                             <div className="space-y-4">
-                              <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">GitHub</label>
+                              <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">GitHub</label>
                               <input
                                 type="url"
                                 value={formData.github}
                                 onChange={(e) => updateField("github", e.target.value)}
-                                className="w-full bg-muted/20 border border-border rounded-2xl p-4 font-bold text-xs lowercase tracking-widest outline-none text-foreground"
+                                className="w-full bg-muted/20 border border-border rounded-xl p-4 font-bold text-xs lowercase tracking-tight outline-none text-foreground"
                                 placeholder="GitHub profile URL"
                               />
                             </div>
                             <div className="space-y-4">
-                              <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Portfolio</label>
+                              <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Portfolio</label>
                               <input
                                 type="url"
                                 value={formData.portfolio}
                                 onChange={(e) => updateField("portfolio", e.target.value)}
-                                className="w-full bg-muted/20 border border-border rounded-2xl p-4 font-bold text-xs lowercase tracking-widest outline-none text-foreground"
+                                className="w-full bg-muted/20 border border-border rounded-xl p-4 font-bold text-xs lowercase tracking-tight outline-none text-foreground"
                                 placeholder="Portfolio website URL"
                               />
                             </div>
@@ -372,31 +372,31 @@ export default function PostTaskPage() {
                     {step === 2 && (
                       <div className="space-y-12">
                         <div className="space-y-4">
-                          <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Technical Scope & Responsibilities</label>
+                          <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Technical Scope & Responsibilities</label>
                           <textarea 
                             rows={8}
                             value={formData.description}
                             onChange={(e) => updateField("description", e.target.value)}
-                            className="w-full bg-muted/20 border border-border rounded-[40px] p-10 font-bold text-lg leading-relaxed focus:border-primary/30 outline-none resize-none scrollbar-hide text-foreground"
+                            className="w-full bg-muted/20 border border-border rounded-3xl p-10 font-bold text-[18px] leading-relaxed focus:border-primary/30 outline-none resize-none scrollbar-hide text-foreground"
                           />
                         </div>
                         <div className="grid sm:grid-cols-2 gap-12">
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Project Duration</label>
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Project Duration</label>
                             <input 
                               type="text"
                               value={formData.duration}
                               onChange={(e) => updateField("duration", e.target.value)}
-                              className="w-full bg-muted/20 border border-border rounded-2xl p-6 font-black text-xs uppercase tracking-widest outline-none text-foreground"
+                              className="w-full bg-muted/20 border border-border rounded-xl p-6 font-black text-xs uppercase tracking-[0.1em] outline-none text-foreground"
                               placeholder="e.g. 6 Months"
                             />
                           </div>
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Work Arrangement</label>
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Work Arrangement</label>
                             <select 
                               value={formData.workArrangement}
                               onChange={(e) => updateField("workArrangement", e.target.value)}
-                              className="w-full bg-muted/20 border border-border rounded-2xl p-6 font-black text-xs uppercase tracking-widest outline-none text-foreground"
+                              className="w-full bg-muted/20 border border-border rounded-xl p-6 font-black text-xs uppercase tracking-[0.1em] outline-none text-foreground"
                             >
                               {WORK_ARRANGEMENTS.map(f => <option key={f} value={f} className="bg-background text-foreground">{f}</option>)}
                             </select>
@@ -409,34 +409,34 @@ export default function PostTaskPage() {
                       <div className="space-y-12">
                         <div className="grid sm:grid-cols-2 gap-12">
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Compensation Package</label>
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Compensation Package</label>
                             <div className="relative">
                               <DollarSign size={16} className="absolute left-6 top-1/2 -translate-y-1/2 text-primary" />
                               <input 
                                 type="text"
                                 value={formData.compensation}
                                 onChange={(e) => updateField("compensation", e.target.value)}
-                                className="w-full bg-muted/20 border border-border rounded-2xl p-6 pl-14 font-black text-xs uppercase tracking-widest outline-none text-foreground"
+                                className="w-full bg-muted/20 border border-border rounded-xl p-6 pl-14 font-black text-xs uppercase tracking-[0.1em] outline-none text-foreground"
                                 placeholder="$ AMOUNT"
                               />
                             </div>
                           </div>
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Mentorship Level</label>
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Mentorship Level</label>
                             <select 
                               value={formData.mentorship}
                               onChange={(e) => updateField("mentorship", e.target.value)}
-                              className="w-full bg-muted/20 border border-border rounded-2xl p-6 font-black text-xs uppercase tracking-widest outline-none text-foreground"
+                              className="w-full bg-muted/20 border border-border rounded-xl p-6 font-black text-xs uppercase tracking-[0.1em] outline-none text-foreground"
                             >
                               {MENTORSHIP_LEVELS.map(f => <option key={f} value={f} className="bg-background text-foreground">{f}</option>)}
                             </select>
                           </div>
                         </div>
                         <div className="space-y-8">
-                          <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Skills Matrix</label>
+                          <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Skills Matrix</label>
                           <div className="flex flex-wrap gap-4 mb-2">
                             {formData.tags.map((tag: string) => (
-                              <div key={tag} className="px-6 py-3 bg-muted/30 border border-border rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-3 text-foreground">
+                              <div key={tag} className="px-6 py-3 bg-muted/30 border border-border rounded-full text-[10px] font-black uppercase tracking-[0.4em] flex items-center gap-3 text-foreground">
                                 {tag} <X size={12} className="cursor-pointer opacity-40 hover:opacity-100" onClick={() => handleRemoveTag(tag)} />
                               </div>
                             ))}
@@ -458,15 +458,15 @@ export default function PostTaskPage() {
 
                     {step === 4 && (
                       <div className="space-y-10">
-                        <label className="text-[10px] font-black uppercase tracking-[5px] text-muted-foreground">Evaluation Rubric</label>
+                        <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Evaluation Rubric</label>
                         <div className="space-y-4">
                           {formData.rubric.map((item: any, idx: number) => (
-                            <div key={idx} className="p-8 bg-card border border-border rounded-[32px] group hover:border-primary/50 transition-all">
+                            <div key={idx} className="p-8 bg-card border border-border rounded-3xl group hover:border-primary transition-all">
                               <div className="flex items-center justify-between mb-4">
                                 <input 
                                   value={item.criterion}
                                   onChange={(e) => updateRubric(idx, "criterion", e.target.value)}
-                                  className="bg-transparent border-none p-0 font-black text-xl tracking-tighter outline-none text-foreground"
+                                  className="bg-transparent border-none p-0 font-display font-black text-xl tracking-tight outline-none text-foreground uppercase"
                                 />
                                 <div className="flex items-center gap-2">
                                   <input 
@@ -503,7 +503,7 @@ export default function PostTaskPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-8">
-                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[4px]">Step {step} of 4</span>
+                    <span className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em]">Step {step} of 4</span>
                     <MagneticButton
                       onClick={step === 4 ? handleSubmit : nextStep}
                       className="px-14 py-6 min-w-[180px] bg-primary text-primary-foreground font-black uppercase tracking-[4px] text-[11px] rounded-2xl shadow-2xl shadow-primary/20 transition-all hover:brightness-110"
@@ -519,23 +519,23 @@ export default function PostTaskPage() {
 
           {/* Live Preview Card */}
           <aside className="hidden lg:block sticky top-12">
-            <div className="text-[10px] font-black uppercase tracking-[4px] text-muted-foreground mb-6 flex items-center gap-3">
+            <div className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 mb-6 flex items-center gap-3">
               <Compass size={14} /> Live Matrix Preview
             </div>
             <motion.div 
               layout
-              className="relative p-10 rounded-[48px] bg-linear-to-br from-card to-transparent border border-border backdrop-blur-3xl overflow-hidden shadow-3xl group"
+              className="relative p-10 rounded-3xl bg-linear-to-br from-card to-transparent border border-border backdrop-blur-xl overflow-hidden shadow-2xl group"
             >
               {/* Iridescent Border Effect */}
               <div className="absolute inset-0 rounded-[48px] p-[1.5px] bg-linear-to-br from-primary via-secondary to-accent opacity-20 pointer-events-none" />
               <div className="relative z-10 space-y-8">
                 <div className="flex items-start justify-between">
                   <div className="w-14 h-14 bg-muted rounded-2xl flex items-center justify-center font-black text-xl text-foreground">M</div>
-                  <div className="px-4 py-2 bg-primary/10 border border-primary/20 rounded-full text-[9px] font-black text-primary uppercase tracking-widest">Live</div>
+                  <div className="px-4 py-2 bg-primary/10 border border-primary/20 rounded-full text-[9px] font-black text-primary uppercase tracking-[0.4em]">Live</div>
                 </div>
                 <div>
-                  <h3 className="text-2xl font-black tracking-tighter mb-2 uppercase break-words text-foreground">{formData.title || "Untitled Task"}</h3>
-                  <div className="flex items-center gap-4 text-muted-foreground text-[10px] font-black uppercase tracking-widest">
+                  <h3 className="text-2xl font-display font-black tracking-tight mb-2 uppercase break-words text-foreground">{formData.title || "Untitled Task"}</h3>
+                  <div className="flex items-center gap-4 text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em]">
                     <span>{formData.experienceLevel}</span>
                     <div className="w-1 h-1 bg-border rounded-full" />
                     <span>{formData.workArrangement}</span>
@@ -577,7 +577,7 @@ export default function PostTaskPage() {
                 <div className="flex justify-end mt-2">
                   <button
                     type="button"
-                    className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline"
+                    className="text-primary text-[10px] font-black uppercase tracking-[0.4em] hover:underline"
                     onClick={() => setShowFullPreview(v => !v)}
                   >
                     {showFullPreview ? 'Show Less' : 'Show All'}
@@ -585,27 +585,27 @@ export default function PostTaskPage() {
                 </div>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Compensation</span>
+                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Compensation</span>
                     <span className="text-xs font-black text-foreground">{formData.compensation}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Mentorship</span>
+                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Mentorship</span>
                     <span className="text-xs font-black text-foreground">{formData.mentorship}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Duration</span>
+                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Duration</span>
                     <span className="text-xs font-black text-foreground">{formData.duration}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Deadline</span>
+                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Deadline</span>
                     <span className="text-xs font-black text-foreground">{formData.deadline}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Career Field</span>
+                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Career Field</span>
                     <span className="text-xs font-black text-foreground">{formData.careerField}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Difficulty</span>
+                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Difficulty</span>
                     <span className="text-xs font-black text-foreground">
                       {(() => {
                         const sp = formData.storyPoints;
@@ -626,13 +626,13 @@ export default function PostTaskPage() {
                 <div className="pt-4">
                   <div className="flex flex-wrap gap-2">
                     {formData.tags.map((t: string) => (
-                      <span key={t} className="px-3 py-1.5 bg-muted rounded-lg text-[8px] font-black uppercase tracking-widest text-muted-foreground">{t}</span>
+                      <span key={t} className="px-3 py-1.5 bg-muted rounded-lg text-[8px] font-black uppercase tracking-[0.4em] text-muted-foreground">{t}</span>
                     ))}
                   </div>
                 </div>
                 {/* Rubric Preview */}
                 <div className="pt-4">
-                  <div className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mb-2">Evaluation Rubric</div>
+                  <div className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mb-2">Evaluation Rubric</div>
                   <ul className="space-y-1">
                     {formData.rubric.map((item: any, idx: number) => (
                       <li key={idx} className="flex items-center gap-2 text-xs text-foreground/80">
@@ -649,14 +649,14 @@ export default function PostTaskPage() {
               <div className="flex items-center gap-4 p-5 rounded-3xl bg-muted/20 border border-border">
                 <Clock size={16} className="text-muted-foreground/60" />
                 <div>
-                  <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Estimated Post Time</p>
+                  <p className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Estimated Post Time</p>
                   <p className="text-xs font-bold text-foreground/60">4 Minutes</p>
                 </div>
               </div>
               <div className="flex items-center gap-4 p-5 rounded-3xl bg-muted/20 border border-border">
                 <Target size={16} className="text-muted-foreground/60" />
                 <div>
-                  <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Talent Match</p>
+                  <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em]">Talent Match</p>
                   <p className="text-xs font-bold text-foreground/60">High / AI Specialized</p>
                 </div>
               </div>

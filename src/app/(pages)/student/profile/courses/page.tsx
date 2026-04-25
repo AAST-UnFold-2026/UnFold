@@ -80,7 +80,7 @@ export default function CoursesPage() {
     <ProtectedRoute requiredRoles={["student"]}>
       <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-5xl space-y-6">
-          <div className="flex items-center justify-between gap-4 rounded-[28px] border border-border bg-card px-6 py-6 shadow-sm sm:px-8">
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card px-6 py-6 shadow-elevated sm:px-8">
             <div className="flex items-center gap-4">
               <Link href="/student/profile" className="rounded-full border border-border bg-muted/50 p-3 transition hover:bg-muted">
                 <ChevronLeft className="h-5 w-5 text-foreground" />
@@ -95,7 +95,7 @@ export default function CoursesPage() {
             </div>
           </div>
 
-          <section className="rounded-[28px] border border-border bg-card p-6 shadow-sm sm:p-8">
+          <section className="rounded-2xl border border-border bg-card p-6 shadow-elevated sm:p-8">
             <h2 className="text-xl font-bold text-foreground">Add course</h2>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               <input value={formData.title} onChange={(e) => setFormData((s) => ({ ...s, title: e.target.value }))} placeholder="Course title" className={inputCls} />
@@ -111,10 +111,10 @@ export default function CoursesPage() {
 
           <section className="space-y-4">
             {items.length === 0 ? (
-              <div className="rounded-[28px] border border-dashed border-border bg-muted/30 p-10 text-center text-muted-foreground">No courses saved yet.</div>
+              <div className="rounded-2xl border border-dashed border-border bg-muted/30 p-10 text-center text-muted-foreground">No courses saved yet.</div>
             ) : (
               items.map((item) => (
-                <div key={item.id} className="rounded-[28px] border border-border bg-card p-6 shadow-sm sm:p-8">
+                <div key={item.id} className="rounded-2xl border border-border bg-card p-6 shadow-elevated sm:p-8">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <h3 className="text-2xl font-bold text-foreground">{item.title}</h3>

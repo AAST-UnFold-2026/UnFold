@@ -25,8 +25,8 @@ const STATUS_CONFIG: Record<
 > = {
   completed: {
     color: '#10b981',
-    badgeClass: 'bg-emerald-500/10 text-emerald-500',
-    iconClass: 'bg-emerald-500/10 text-emerald-500',
+    badgeClass: 'bg-success/10 text-success',
+    iconClass: 'bg-success/10 text-success',
     Icon: CheckCircle2,
     label: 'Deployed',
   },
