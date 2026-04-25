@@ -47,13 +47,18 @@ function ChartTooltip({
   if (!active || !payload?.length) return null;
   const point = payload[0];
   return (
-    <div className="rounded-lg border border-border bg-card px-3 py-2 shadow-md">
-      <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-        {point.payload?.month}
+    <div className="rounded-xl border border-border bg-card/90 px-4 py-3 shadow-xl backdrop-blur-xl ring-1 ring-primary/10">
+      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-primary/60">
+        {point.payload?.month} Performance
       </p>
-      <p className="text-sm font-semibold text-foreground">
-        {point.value} tasks
-      </p>
+      <div className="mt-1.5 flex items-baseline gap-2">
+        <p className="text-xl font-bold tracking-tight text-foreground">
+          {point.value}
+        </p>
+        <p className="text-xs font-semibold text-muted-foreground">
+          tasks
+        </p>
+      </div>
     </div>
   );
 }
@@ -64,20 +69,23 @@ export default function TaskPerformanceChart() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="flex h-full flex-col rounded-2xl border border-border bg-card p-5 shadow-sm"
+      className="flex h-full flex-col rounded-[24px] border border-border bg-card/40 p-6 shadow-sm backdrop-blur-md"
     >
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10">
-            <TrendingUp className="h-3.5 w-3.5 text-primary" strokeWidth={2.5} />
+      <div className="mb-6 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary shadow-sm ring-1 ring-primary/20">
+            <TrendingUp className="h-4.5 w-4.5" strokeWidth={2.5} />
           </div>
-          <h3 className="text-sm font-semibold text-foreground">
-            Task Performance by Domain
-          </h3>
+          <div>
+            <h3 className="text-[15px] font-bold tracking-tight text-foreground">
+              Performance Analytics
+            </h3>
+            <p className="text-[11px] font-medium text-muted-foreground">Monthly task velocity</p>
+          </div>
         </div>
-        <button className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/70">
+        <button className="inline-flex items-center gap-2 rounded-lg bg-secondary/50 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-secondary hover:text-foreground">
           Monthly
-          <ChevronDown className="h-3 w-3" strokeWidth={2.5} />
+          <ChevronDown className="h-3 w-3" strokeWidth={3} />
         </button>
       </div>
 

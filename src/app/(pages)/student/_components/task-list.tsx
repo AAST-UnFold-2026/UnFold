@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Check } from 'lucide-react';
+import { Plus, Check, ListChecks } from 'lucide-react';
+import { playTick, playClick } from '@/utils/audio';
 
 type Task = { name: string; tag: string; completed: boolean };
 
@@ -37,10 +38,15 @@ export default function TaskList() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm"
+      className="flex flex-col rounded-[24px] border border-border bg-card/40 p-6 shadow-sm backdrop-blur-md"
     >
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-foreground">Tasks</h3>
+      <div className="mb-4 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <ListChecks size={18} strokeWidth={2.25} />
+          </div>
+          <h3 className="text-[15px] font-bold tracking-tight text-foreground">Critical Tasks</h3>
+        </div>
         <button
           className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label="Add task"
@@ -56,10 +62,13 @@ export default function TaskList() {
             <motion.button
               key={task.name}
               type="button"
-              onClick={() => toggle(idx)}
+              onClick={() => { toggle(idx); playClick(); }}
+              onMouseEnter={() => playTick()}
               whileTap={{ scale: 0.98 }}
-              className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-muted/50"
+              className="group relative -mx-2 flex items-center gap-4 rounded-xl px-3 py-2.5 text-left transition-all duration-200 hover:bg-muted/40"
             >
+              {/* Active Accent */}
+              <div className={`absolute left-0 top-2 bottom-2 w-0.5 rounded-full opacity-0 transition-opacity group-hover:opacity-100 ${tagClass.split(' ')[0]}`} />
               <span
                 className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                   task.completed
@@ -96,7 +105,7 @@ export default function TaskList() {
                 {task.name}
               </span>
               <span
-                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${tagClass}`}
+                className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${tagClass}`}
               >
                 {task.tag}
               </span>

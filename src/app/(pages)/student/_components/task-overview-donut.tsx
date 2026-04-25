@@ -32,10 +32,10 @@ export default function TaskOverviewDonut({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl border border-border bg-card p-5 shadow-sm"
+      className="rounded-[24px] border border-border bg-card/40 p-6 shadow-sm backdrop-blur-md"
     >
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-foreground">Task Overview</h3>
+      <div className="mb-6 flex items-center justify-between">
+        <h3 className="text-[15px] font-bold tracking-tight text-foreground">Status Overview</h3>
         <button
           className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label="Add task"
@@ -52,9 +52,9 @@ export default function TaskOverviewDonut({
                 data={data}
                 cx="50%"
                 cy="50%"
-                innerRadius={34}
-                outerRadius={50}
-                paddingAngle={data.length > 1 ? 4 : 0}
+                innerRadius={38}
+                outerRadius={48}
+                paddingAngle={data.length > 1 ? 6 : 0}
                 dataKey="value"
                 startAngle={90}
                 endAngle={-270}
@@ -75,39 +75,29 @@ export default function TaskOverviewDonut({
             transition={{ delay: 0.5, duration: 0.35 }}
             className="absolute inset-0 flex flex-col items-center justify-center"
           >
-            <span className="text-lg font-bold tabular-nums text-foreground">
+            <span className="text-xl font-bold tracking-tighter text-foreground tabular-nums">
               {percent}%
             </span>
-            <span className="text-[10px] text-muted-foreground">
-              {completedTasks}/{total}
+            <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60">
+              Total
             </span>
           </motion.div>
         </div>
 
-        <div className="flex flex-col gap-2.5">
-          <div className="flex items-center gap-2">
-            <span
-              className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
-              style={{ backgroundColor: 'var(--primary)' }}
-            />
-            <span className="text-xs text-muted-foreground">
-              Completed
-              <span className="ml-1 font-semibold text-foreground tabular-nums">
-                {completedTasks}
-              </span>
-            </span>
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <div className="h-2 w-2 rounded-full bg-primary ring-4 ring-primary/10" />
+            <div className="flex flex-col">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Completed</span>
+              <span className="text-sm font-bold text-foreground tabular-nums">{completedTasks}</span>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span
-              className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
-              style={{ backgroundColor: 'var(--success)' }}
-            />
-            <span className="text-xs text-muted-foreground">
-              In Progress
-              <span className="ml-1 font-semibold text-foreground tabular-nums">
-                {inProgress}
-              </span>
-            </span>
+          <div className="flex items-center gap-3">
+            <div className="h-2 w-2 rounded-full bg-success ring-4 ring-success/10" />
+            <div className="flex flex-col">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Active</span>
+              <span className="text-sm font-bold text-foreground tabular-nums">{inProgress}</span>
+            </div>
           </div>
         </div>
       </div>

@@ -75,10 +75,15 @@ export default function StudentDashboard() {
       animate="visible"
       variants={{
         hidden: {},
-        visible: { transition: { staggerChildren: 0.06 } },
+        visible: { transition: { staggerChildren: 0.08 } },
       }}
-      className="mx-auto max-w-[1280px] space-y-8 px-4 py-6 md:px-6 lg:px-8 lg:py-8"
+      className="relative mx-auto max-w-[1400px] space-y-10 px-4 py-8 md:px-6 lg:px-10 lg:py-12"
     >
+      {/* ── Page Background Glows ── */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute -top-[10%] -left-[10%] h-[40%] w-[40%] rounded-full bg-primary/5 blur-[120px]" />
+        <div className="absolute top-[20%] -right-[5%] h-[30%] w-[30%] rounded-full bg-violet-500/5 blur-[100px]" />
+      </div>
       <WelcomeBanner
         userName={firstName}
         rankName={rankName}

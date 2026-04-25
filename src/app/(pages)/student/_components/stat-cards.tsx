@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { ArrowUpRight, CheckCircle2, FolderKanban, Award, type LucideIcon } from 'lucide-react';
+import { playTick, playClick } from '@/utils/audio';
 
 type Props = {
   completedTasks?: number;
@@ -77,11 +78,13 @@ export default function StatCards({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.05 * i, ease: [0.22, 1, 0.36, 1] }}
           whileHover={{ y: -2 }}
-          className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-md"
+          onMouseEnter={() => playTick()}
+          className="group relative flex flex-col gap-4 overflow-hidden rounded-[24px] border border-border bg-card/40 p-6 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5"
         >
+          {/* ── Dynamic Glow ── */}
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-primary/5 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+            className={`pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-20 ${stat.iconBg.replace('bg-', 'bg-')}`}
           />
 
           <div
@@ -100,10 +103,13 @@ export default function StatCards({
             <p className="mt-0.5 text-xs text-muted-foreground">{stat.label}</p>
           </div>
 
-          <button className="group/btn mt-auto flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-primary">
-            View details
+          <button 
+            onClick={() => playClick()}
+            className="group/btn mt-auto flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 transition-colors hover:text-primary"
+          >
+            Explore Analytics
             <ArrowUpRight
-              size={12}
+              size={14}
               className="transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
             />
           </button>

@@ -24,32 +24,32 @@ const STATUS_CONFIG: Record<
   { color: string; badgeClass: string; iconClass: string; Icon: LucideIcon; label: string }
 > = {
   completed: {
-    color: 'var(--success)',
-    badgeClass: 'bg-success/10 text-success',
-    iconClass: 'bg-success/10 text-success',
+    color: '#10b981',
+    badgeClass: 'bg-emerald-500/10 text-emerald-500',
+    iconClass: 'bg-emerald-500/10 text-emerald-500',
     Icon: CheckCircle2,
-    label: 'Completed',
+    label: 'Deployed',
   },
   'in-progress': {
     color: 'var(--primary)',
     badgeClass: 'bg-primary/10 text-primary',
     iconClass: 'bg-primary/10 text-primary',
     Icon: Hammer,
-    label: 'In progress',
+    label: 'Building',
   },
   planning: {
-    color: 'var(--warning)',
-    badgeClass: 'bg-warning/10 text-warning',
-    iconClass: 'bg-warning/10 text-warning',
+    color: '#f59e0b',
+    badgeClass: 'bg-amber-500/10 text-amber-500',
+    iconClass: 'bg-amber-500/10 text-amber-500',
     Icon: ClipboardList,
     label: 'Planning',
   },
   'on-hold': {
-    color: 'var(--error)',
-    badgeClass: 'bg-error/10 text-error',
-    iconClass: 'bg-error/10 text-error',
+    color: '#ef4444',
+    badgeClass: 'bg-red-500/10 text-red-500',
+    iconClass: 'bg-red-500/10 text-red-500',
     Icon: PauseCircle,
-    label: 'On hold',
+    label: 'Paused',
   },
 };
 
@@ -109,7 +109,7 @@ export default function CompletedProjects({ projects = [] }: Props) {
                 ease: [0.22, 1, 0.36, 1],
               }}
               whileHover={{ y: -2 }}
-              className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-md"
+              className="group relative overflow-hidden rounded-[24px] border border-border bg-card/40 p-6 shadow-sm backdrop-blur-md transition-all duration-300 hover:border-primary/20 hover:shadow-xl"
             >
               <div
                 aria-hidden
@@ -131,28 +131,28 @@ export default function CompletedProjects({ projects = [] }: Props) {
                   </span>
                 </div>
 
-                <h4 className="mb-0.5 truncate text-sm font-bold text-foreground">
+                <h4 className="mb-0.5 truncate text-[15px] font-bold tracking-tight text-foreground">
                   {project.title}
                 </h4>
-                <p className="mb-3 truncate text-xs text-muted-foreground">
+                <p className="mb-4 truncate text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60">
                   {project.topTechnology || project.tags?.[0] || project.status}
                 </p>
 
-                <div className="flex items-center gap-2">
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                <div className="flex items-center gap-3">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/40">
                     <motion.div
-                      className="h-full rounded-full"
+                      className="h-full rounded-full shadow-[0_0_8px_-1px_rgba(0,0,0,0.1)]"
                       initial={{ width: 0 }}
                       animate={{ width: `${project.progress}%` }}
                       transition={{
-                        duration: 0.8,
-                        delay: 0.15 + 0.06 * i,
-                        ease: 'easeOut',
+                        duration: 1,
+                        delay: 0.2 + 0.06 * i,
+                        ease: [0.34, 1.56, 0.64, 1],
                       }}
                       style={{ backgroundColor: cfg.color }}
                     />
                   </div>
-                  <span className="shrink-0 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                  <span className="shrink-0 text-xs font-bold tabular-nums text-foreground/80">
                     {project.progress}%
                   </span>
                 </div>
