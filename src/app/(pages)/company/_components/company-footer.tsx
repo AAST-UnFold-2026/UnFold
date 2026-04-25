@@ -8,14 +8,14 @@ export default function CompanyFooter() {
   const companyLinks = [
     { label: "Company Dashboard", href: "/company/dashboard" },
     { label: "Post a Task", href: "/company/post-task" },
-    { label: "Talent Search", href: "/company/dashboard" }, // Placeholder
+    { label: "Talent Search", href: "/company/find-talent" },
     { label: "Company Profile", href: "/company/profile" },
   ];
 
   const resourceLinks = [
-    { label: "Help Center", href: "/" },
-    { label: "Best Practices", href: "/" },
-    { label: "Recruitment Guide", href: "/" },
+    { label: "Help Center", href: "/" }, // Placeholder
+    { label: "Best Practices", href: "/" }, // Placeholder
+    { label: "Recruitment Guide", href: "/" }, // Placeholder
   ];
 
   return (

@@ -12,6 +12,8 @@ export default function StudentFooter() {
     { label: "Create CV", href: "/student/profile/ats" },
   ];
 
+
+
   return (
     <footer className="w-full border-t border-border/40 bg-background pt-16 pb-8 transition-colors duration-500">
       <div className="mx-auto max-w-[1490px] px-6">
