@@ -70,8 +70,91 @@ const containerVariants = {
 
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+  show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } }
 };
+
+function TalentCard({ talent }: { talent: any }) {
+  return (
+    <div className="group relative bg-card border border-border rounded-3xl p-6 hover:border-primary/30 transition-all duration-500 shadow-xl hover:shadow-primary/5 overflow-hidden">
+      {/* GLOW EFFECT */}
+      <div
+        className="absolute -top-24 -right-24 w-48 h-48 blur-[80px] opacity-0 group-hover:opacity-10 transition-opacity duration-700"
+        style={{ backgroundColor: talent.color }}
+      ></div>
+
+      {/* PERSISTENT LOCK BADGE */}
+      <div className="absolute top-4 right-4 z-20">
+        <div className="bg-background/80 backdrop-blur-md border border-white/5 rounded-full p-2 shadow-xl group-hover:border-primary/20 transition-colors">
+          <Lock size={14} className="text-foreground/40 group-hover:text-primary transition-colors" />
+        </div>
+      </div>
+
+      <div className="flex justify-between items-start mb-6 relative z-10">
+        <div className="flex items-center gap-4">
+          <div className="relative">
+            <div className="w-16 h-16 rounded-2xl bg-muted/50 overflow-hidden border border-border shadow-inner group-hover:scale-105 transition-transform duration-500">
+              <img src={talent.avatar} alt={talent.name} className="w-full h-full object-cover" />
+            </div>
+            <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-background border-2 border-card flex items-center justify-center shadow-lg">
+              <BadgeCheck className="text-primary fill-primary/10" size={14} />
+            </div>
+          </div>
+          <div className="space-y-0.5">
+            <h3 className="font-display font-black text-[18px] text-foreground tracking-tight group-hover:text-primary transition-colors uppercase">{talent.name}</h3>
+            <p className="text-[13px] text-muted-foreground font-bold">{talent.role}</p>
+            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/40 font-black uppercase tracking-[0.4em] mt-1">
+              <GraduationCap size={12} /> {talent.university}
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col items-end gap-2 pr-10">
+          <div className="flex items-center gap-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full px-3 py-1">
+            <Trophy size={10} className="fill-primary/20" />
+            <span className="text-[10px] font-black tracking-[0.4em] uppercase">{talent.xp} XP</span>
+          </div>
+          <div className="flex gap-1">
+            {[1, 2, 3].map((s) => (
+              <Star key={s} size={10} className="text-warning fill-warning" />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-2 mb-6 relative z-10">
+        {talent.skills.map((skill: string) => (
+          <span
+            key={skill}
+            className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 bg-muted/20 border border-border px-3 py-1 rounded-xl group-hover:border-primary/20 group-hover:bg-primary/5 transition-all"
+          >
+            {skill}
+          </span>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-2 pt-5 border-t border-border relative z-10">
+        <Button disabled className="flex-1 bg-muted text-muted-foreground/30 font-black uppercase tracking-[0.4em] text-[12px] rounded-xl h-10 cursor-not-allowed">
+          View Portfolio
+        </Button>
+        <Button disabled className="w-10 h-10 bg-muted/20 text-muted-foreground/30 border border-border rounded-xl flex items-center justify-center cursor-not-allowed">
+          <Github size={18} />
+        </Button>
+      </div>
+
+      {/* HOVER LOCK OVERLAY */}
+      <div className="absolute inset-0 bg-background/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center z-30 pointer-events-none">
+        <div className="bg-background border border-border rounded-2xl p-6 shadow-2xl flex flex-col items-center gap-3 scale-90 group-hover:scale-100 transition-transform duration-500">
+          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
+            <Lock className="text-primary" size={24} />
+          </div>
+          <div className="text-center">
+            <p className="text-[14px] font-display font-black text-foreground tracking-tight uppercase">Access Locked</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 mt-1">Feature coming soon</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function FindTalentPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -254,85 +337,3 @@ export default function FindTalentPage() {
   );
 }
 
-function TalentCard({ talent }: { talent: any }) {
-  return (
-    <div className="group relative bg-card border border-border rounded-3xl p-6 hover:border-primary/30 transition-all duration-500 shadow-xl hover:shadow-primary/5 overflow-hidden">
-      {/* GLOW EFFECT */}
-      <div
-        className="absolute -top-24 -right-24 w-48 h-48 blur-[80px] opacity-0 group-hover:opacity-10 transition-opacity duration-700"
-        style={{ backgroundColor: talent.color }}
-      ></div>
-
-      {/* PERSISTENT LOCK BADGE */}
-      <div className="absolute top-4 right-4 z-20">
-        <div className="bg-background/80 backdrop-blur-md border border-white/5 rounded-full p-2 shadow-xl group-hover:border-primary/20 transition-colors">
-          <Lock size={14} className="text-foreground/40 group-hover:text-primary transition-colors" />
-        </div>
-      </div>
-
-      <div className="flex justify-between items-start mb-6 relative z-10">
-        <div className="flex items-center gap-4">
-          <div className="relative">
-            <div className="w-16 h-16 rounded-2xl bg-muted/50 overflow-hidden border border-border shadow-inner group-hover:scale-105 transition-transform duration-500">
-              <img src={talent.avatar} alt={talent.name} className="w-full h-full object-cover" />
-            </div>
-            <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-background border-2 border-card flex items-center justify-center shadow-lg">
-              <BadgeCheck className="text-primary fill-primary/10" size={14} />
-            </div>
-          </div>
-          <div className="space-y-0.5">
-            <h3 className="font-display font-black text-[18px] text-foreground tracking-tight group-hover:text-primary transition-colors uppercase">{talent.name}</h3>
-            <p className="text-[13px] text-muted-foreground font-bold">{talent.role}</p>
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/40 font-black uppercase tracking-[0.4em] mt-1">
-              <GraduationCap size={12} /> {talent.university}
-            </div>
-          </div>
-        </div>
-        <div className="flex flex-col items-end gap-2 pr-10">
-          <div className="flex items-center gap-1.5 bg-primary/10 text-primary border border-primary/20 rounded-full px-3 py-1">
-            <Trophy size={10} className="fill-primary/20" />
-            <span className="text-[10px] font-black tracking-[0.4em] uppercase">{talent.xp} XP</span>
-          </div>
-          <div className="flex gap-1">
-            {[1, 2, 3].map((s) => (
-              <Star key={s} size={10} className="text-warning fill-warning" />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap gap-2 mb-6 relative z-10">
-        {talent.skills.map((skill: string) => (
-          <span
-            key={skill}
-            className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 bg-muted/20 border border-border px-3 py-1 rounded-xl group-hover:border-primary/20 group-hover:bg-primary/5 transition-all"
-          >
-            {skill}
-          </span>
-        ))}
-      </div>
-
-      <div className="flex items-center gap-2 pt-5 border-t border-border relative z-10">
-        <Button disabled className="flex-1 bg-muted text-muted-foreground/30 font-black uppercase tracking-[0.4em] text-[12px] rounded-xl h-10 cursor-not-allowed">
-          View Portfolio
-        </Button>
-        <Button disabled className="w-10 h-10 bg-muted/20 text-muted-foreground/30 border border-border rounded-xl flex items-center justify-center cursor-not-allowed">
-          <Github size={18} />
-        </Button>
-      </div>
-
-      {/* HOVER LOCK OVERLAY */}
-      <div className="absolute inset-0 bg-background/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center z-30 pointer-events-none">
-        <div className="bg-background border border-border rounded-2xl p-6 shadow-2xl flex flex-col items-center gap-3 scale-90 group-hover:scale-100 transition-transform duration-500">
-          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
-            <Lock className="text-primary" size={24} />
-          </div>
-          <div className="text-center">
-            <p className="text-[14px] font-display font-black text-foreground tracking-tight uppercase">Access Locked</p>
-            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 mt-1">Feature coming soon</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}

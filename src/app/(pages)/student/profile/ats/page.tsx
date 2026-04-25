@@ -1290,7 +1290,7 @@ export default function ATSResumePage() {
                     { label: "Experience", count: profileData.experience.length, icon: <Briefcase className="h-3.5 w-3.5" />, color: "text-violet-500 bg-violet-50" },
                     { label: "Education", count: profileData.education.length, icon: <GraduationCap className="h-3.5 w-3.5" />, color: "text-blue-500 bg-blue-50" },
                     { label: "Skills", count: profileData.skills.length, icon: <Zap className="h-3.5 w-3.5" />, color: "text-amber-500 bg-amber-50" },
-                    { label: "Certifications", count: profileData.certifications.length, icon: <Award className="h-3.5 w-3.5" />, color: "text-emerald-500 bg-emerald-50" },
+                    { label: "Certifications", count: profileData.certifications.length, icon: <Award className="h-3.5 w-3.5" />, color: "text-success bg-success/10" },
                   ].map((stat) => (
                     <div key={stat.label} className="rounded-xl border border-border/60 p-3 text-center">
                       <div className={`mx-auto mb-1.5 flex h-7 w-7 items-center justify-center rounded-lg ${stat.color}`}>{stat.icon}</div>
@@ -1468,7 +1468,7 @@ export default function ATSResumePage() {
                   <div className="flex items-center gap-2">
                     <div className="h-3 w-3 rounded-full bg-red-400" />
                     <div className="h-3 w-3 rounded-full bg-amber-400" />
-                    <div className="h-3 w-3 rounded-full bg-emerald-400" />
+                    <div className="h-3 w-3 rounded-full bg-success" />
                     <span className="ml-2 text-[11px] text-muted-foreground font-medium">
                       resume_{profileData.username?.replace(/\s+/g, "_").toLowerCase() || "draft"}.pdf
                     </span>

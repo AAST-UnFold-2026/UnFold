@@ -149,18 +149,18 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="relative mx-auto max-w-[1200px] px-6 py-12">
+    <div className="relative mx-auto max-w-[1400px] px-6 py-12">
       {/* ── Header ── */}
       <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <div className="mb-2 flex items-center gap-2 text-primary">
             <Settings size={14} className="animate-spin-slow" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.3em]">System / Core</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.4em]">System / Core</span>
           </div>
-          <h1 className="text-4xl font-black tracking-tight text-foreground">
+          <h1 className="font-display text-4xl font-black tracking-tight text-foreground">
             Settings
           </h1>
-          <p className="mt-2 text-muted-foreground">Manage your workspace configuration and identity.</p>
+          <p className="mt-2 text-muted-foreground font-medium">Manage your workspace configuration and identity.</p>
         </div>
 
         <div className="flex items-center gap-1 p-1 rounded-2xl bg-muted/20 border border-border/40 backdrop-blur-xl">
@@ -168,7 +168,7 @@ export default function SettingsPage() {
             <button
               key={tab}
               onClick={() => { setActiveTab(tab); playTick(); }}
-              className={`relative px-6 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-300 rounded-xl ${
+              className={`relative px-6 py-2.5 text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-normal rounded-xl ${
                 activeTab === tab ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -197,9 +197,9 @@ export default function SettingsPage() {
                 exit={{ opacity: 0, x: 20 }}
                 className="space-y-8"
               >
-                <form onSubmit={handleSaveProfile} className="space-y-6 rounded-[32px] border border-border/40 bg-card/40 p-8 backdrop-blur-xl">
+                <form onSubmit={handleSaveProfile} className="space-y-6 rounded-2xl border border-border bg-card p-8 shadow-elevated">
                   <div className="flex items-center justify-between mb-2">
-                    <h2 className="text-xl font-bold tracking-tight">Identity Details</h2>
+                    <h2 className="font-display text-xl font-black tracking-tight">Identity Details</h2>
                     <User className="text-muted-foreground/30" size={20} />
                   </div>
 
@@ -252,7 +252,7 @@ export default function SettingsPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Location</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/40 ml-1">Location</label>
                       <input
                         type="text"
                         name="location"
@@ -295,9 +295,9 @@ export default function SettingsPage() {
                 exit={{ opacity: 0, x: 20 }}
                 className="space-y-8"
               >
-                <form onSubmit={handleSaveProfile} className="space-y-6 rounded-[32px] border border-border/40 bg-card/40 p-8 backdrop-blur-xl">
+                <form onSubmit={handleSaveProfile} className="space-y-6 rounded-2xl border border-border bg-card p-8 shadow-elevated">
                   <div className="flex items-center justify-between mb-2">
-                    <h2 className="text-xl font-bold tracking-tight">Social Presence</h2>
+                    <h2 className="font-display text-xl font-black tracking-tight">Social Presence</h2>
                     <Globe className="text-muted-foreground/30" size={20} />
                   </div>
 
@@ -367,9 +367,9 @@ export default function SettingsPage() {
                 exit={{ opacity: 0, x: 20 }}
                 className="space-y-8"
               >
-                <form onSubmit={handleUpdatePassword} className="space-y-6 rounded-[32px] border border-border/40 bg-card/40 p-8 backdrop-blur-xl">
+                <form onSubmit={handleUpdatePassword} className="space-y-6 rounded-2xl border border-border bg-card p-8 shadow-elevated">
                   <div className="flex items-center justify-between mb-2">
-                    <h2 className="text-xl font-bold tracking-tight">Security Access</h2>
+                    <h2 className="font-display text-xl font-black tracking-tight">Security Access</h2>
                     <Lock className="text-muted-foreground/30" size={20} />
                   </div>
 
@@ -428,7 +428,7 @@ export default function SettingsPage() {
         {/* ── Right Content (Avatar & Meta) ── */}
         <div className="lg:col-span-4 space-y-8">
           {/* Avatar Card */}
-          <div className="rounded-[32px] border border-border/40 bg-card/40 p-8 backdrop-blur-xl text-center">
+          <div className="rounded-2xl border border-border bg-card p-8 shadow-elevated text-center">
             <div className="relative mx-auto mb-6 h-32 w-32 group">
               <div className="h-full w-full overflow-hidden rounded-full border-4 border-background shadow-2xl">
                 {avatarPreview ? (
@@ -456,7 +456,7 @@ export default function SettingsPage() {
             <h3 className="text-lg font-bold tracking-tight">
               {formData.firstName} {formData.lastName}
             </h3>
-            <p className="text-xs text-muted-foreground mt-1 uppercase tracking-widest font-bold">
+            <p className="text-[10px] font-black text-muted-foreground/40 mt-1 uppercase tracking-[0.4em]">
               {profile?.email}
             </p>
 
@@ -476,7 +476,7 @@ export default function SettingsPage() {
           </div>
 
           {/* Quick Tip Card */}
-          <div className="rounded-[32px] border border-border/40 bg-linear-to-br from-primary/10 to-transparent p-8 backdrop-blur-xl">
+          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-8">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/20 text-primary mb-4">
               <AlertCircle size={20} />
             </div>

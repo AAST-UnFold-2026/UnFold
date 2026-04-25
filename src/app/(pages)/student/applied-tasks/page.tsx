@@ -6,32 +6,21 @@ import { useTheme } from 'next-themes';
 import {
   Search, ChevronDown, CheckCircle2, Clock, XCircle,
   ExternalLink, Calendar, Building2, Target, Filter,
-  ChevronRight, ArrowRight
+  ChevronRight, ArrowRight, ArrowUpRight
 } from 'lucide-react';
+import { apiGetAppliedTasks } from '@/services/task.services';
+import Link from 'next/link';
 
 type ApplicationStatus = 'Accepted' | 'Pending' | 'Rejected';
 
 interface AppliedTask {
-  id: number;
+  id: string;
   title: string;
   company: string;
   appliedAt: string;
   status: ApplicationStatus;
-  stage: number; // 1: Applied, 2: Under Review, 3: Outcome
+  stage: number;
 }
-
-const appliedTasksData: AppliedTask[] = [
-  { id: 1, title: 'AI Data Cleaning & Preprocessing', company: 'Valeo', appliedAt: '20/1/2026', status: 'Accepted', stage: 3 },
-  { id: 2, title: 'Design Landing Page Mockup', company: 'TechCorp', appliedAt: '18/1/2026', status: 'Rejected', stage: 3 },
-  { id: 3, title: 'Frontend UI Fix & Enhancement', company: 'Vodafone Egypt', appliedAt: '10/1/2026', status: 'Pending', stage: 2 },
-  { id: 4, title: 'Backend API Documentation', company: 'Fawry', appliedAt: '11/1/2026', status: 'Accepted', stage: 3 },
-  { id: 5, title: 'Mobile App Prototype', company: 'Avelabs', appliedAt: '28/12/2025', status: 'Rejected', stage: 3 },
-  { id: 6, title: 'React Component Library', company: 'Orange Egypt', appliedAt: '23/12/2025', status: 'Pending', stage: 2 },
-  { id: 7, title: 'Database Schema Design', company: 'Oracle', appliedAt: '19/12/2025', status: 'Accepted', stage: 3 },
-  { id: 8, title: 'Social Media Content Calendar', company: 'Talabat', appliedAt: '12/11/2025', status: 'Pending', stage: 1 },
-  { id: 9, title: 'Payment Gateway Integration Testing', company: 'Fawry', appliedAt: '17/11/2025', status: 'Accepted', stage: 3 },
-  { id: 10, title: 'User Behavior Data Analysis Task', company: 'Vezeeta', appliedAt: '29/10/2025', status: 'Rejected', stage: 3 },
-];
 
 const STATUS_CFG: Record<ApplicationStatus, { color: string; icon: any; label: string }> = {
   Accepted: { color: 'var(--success)', icon: CheckCircle2, label: 'Accepted' },
@@ -42,17 +31,42 @@ const STATUS_CFG: Record<ApplicationStatus, { color: string; icon: any; label: s
 export default function AppliedTasksPage() {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [tasks, setTasks] = useState<AppliedTask[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<ApplicationStatus | 'All Status'>('All Status');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    fetchApplications();
+  }, []);
+
+  const fetchApplications = async () => {
+    try {
+      const data = await apiGetAppliedTasks();
+      // Map backend data to frontend interface
+      const mapped = data.map((app: any) => ({
+        id: app.taskId?._id || app._id,
+        title: app.taskId?.title || 'Untitled Task',
+        company: app.taskId?.companyId?.firstName || 'Company',
+        appliedAt: new Date(app.appliedAt).toLocaleDateString('en-GB'),
+        status: app.status,
+        stage: app.status === 'Accepted' ? 3 : app.status === 'Rejected' ? 3 : 2
+      }));
+      setTasks(mapped);
+    } catch (err) {
+      console.error("Failed to fetch applications", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (!mounted) return <div className="min-h-screen bg-background" />;
 
   const isDark = resolvedTheme === 'dark';
 
-  const filteredTasks = appliedTasksData.filter((task) => {
+  const filteredTasks = tasks.filter((task) => {
     const matchesStatus = selectedStatus === 'All Status' || task.status === selectedStatus;
     const matchesSearch = task.title.toLowerCase().includes(search.toLowerCase()) ||
       task.company.toLowerCase().includes(search.toLowerCase());
@@ -60,14 +74,14 @@ export default function AppliedTasksPage() {
   });
 
   const stats = {
-    total: appliedTasksData.length,
-    accepted: appliedTasksData.filter(t => t.status === 'Accepted').length,
-    pending: appliedTasksData.filter(t => t.status === 'Pending').length,
-    rate: Math.round((appliedTasksData.filter(t => t.status === 'Accepted').length / appliedTasksData.length) * 100)
+    total: tasks.length,
+    accepted: tasks.filter(t => t.status === 'Accepted').length,
+    pending: tasks.filter(t => t.status === 'Pending').length,
+    rate: tasks.length > 0 ? Math.round((tasks.filter(t => t.status === 'Accepted').length / tasks.length) * 100) : 0
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground transition-colors duration-500 font-inter pb-20">
+    <div className="min-h-screen bg-background text-foreground transition-colors duration-500 font-body pb-20">
 
       {/* Background Architecture */}
       <div className="fixed inset-0 pointer-events-none z-0">
@@ -75,20 +89,24 @@ export default function AppliedTasksPage() {
           style={{ backgroundImage: `radial-gradient(var(--primary) 1px, transparent 1px)`, backgroundSize: '40px 40px' }} />
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-8 relative z-10">
+      <div className="max-w-[1400px] mx-auto px-8 relative z-10">
 
         {/* ── Precision Header ── */}
         <div className="pt-24 pb-16">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
-            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-[0.25em] mb-6">
-                <Target size={12} /> Application Ledger
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }} 
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <span className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-secondary border border-border text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em] mb-8 shadow-sm">
+                <Target size={12} className="text-primary" /> Application Ledger
               </span>
-              <h1 className="text-6xl font-bold tracking-tight leading-[1.05] mb-6 text-foreground">
+               <h1 className="font-display text-[clamp(2.5rem,6vw,4rem)] font-black tracking-tight leading-[1.05] mb-8 text-foreground">
                 Track your <br />
-                <span className="text-primary italic">progression.</span>
+                <span className="bg-gradient-to-r from-primary via-violet-500 to-accent bg-clip-text text-transparent uppercase tracking-tighter">progression.</span>
               </h1>
-              <p className="text-muted-foreground text-[17px] max-w-md font-medium leading-relaxed opacity-60">
+              <p className="text-muted-foreground text-body-lg max-w-md font-medium leading-relaxed">
                 A high-precision overview of your active applications and career milestones.
               </p>
             </motion.div>
@@ -110,19 +128,19 @@ export default function AppliedTasksPage() {
               placeholder="Search by company or role..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-12 pl-11 pr-4 bg-secondary/20 border border-border/50 rounded-lg text-sm font-medium focus:ring-1 focus:ring-primary/30 outline-none transition-all placeholder:text-muted-foreground/30"
+              className="w-full h-12 pl-11 pr-4 bg-secondary/50 border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/50 outline-none transition-all placeholder:text-muted-foreground/30"
             />
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-[11px] font-bold text-muted-foreground/40 uppercase tracking-widest mr-2">Filter</span>
+            <span className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.4em] mr-2">Filter</span>
             <div className="relative">
               <button
                 onClick={() => setIsFilterOpen(!isFilterOpen)}
-                className="h-12 px-5 rounded-lg bg-secondary/40 border border-border/50 flex items-center gap-3 text-sm font-bold hover:bg-secondary/60 transition-all"
+                className="h-12 px-6 rounded-xl bg-card border border-border flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.4em] hover:bg-secondary transition-all shadow-raised"
               >
                 {selectedStatus}
-                <ChevronDown size={14} className={`transition-transform duration-300 ${isFilterOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={14} className={`transition-transform duration-normal ease-default ${isFilterOpen ? 'rotate-180' : ''}`} />
               </button>
 
               <AnimatePresence>
@@ -138,7 +156,7 @@ export default function AppliedTasksPage() {
                           setSelectedStatus(status);
                           setIsFilterOpen(false);
                         }}
-                        className={`w-full px-5 py-3.5 text-left text-xs font-bold transition-colors hover:bg-primary/10 ${selectedStatus === status ? 'text-primary bg-primary/5' : 'text-foreground/60'
+                        className={`w-full px-5 py-3.5 text-left text-[10px] font-black uppercase tracking-[0.2em] transition-colors hover:bg-primary/10 ${selectedStatus === status ? 'text-primary bg-primary/5' : 'text-foreground/60'
                           }`}
                       >
                         {status}
@@ -173,9 +191,9 @@ export default function AppliedTasksPage() {
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="bg-secondary/20 border border-border/40 rounded-xl px-6 py-4 flex flex-col min-w-[140px]">
-      <span className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest mb-1">{label}</span>
-      <span className="text-2xl font-bold tracking-tight text-foreground">{value}</span>
+    <div className="bg-card border border-border rounded-xl px-8 py-5 flex flex-col min-w-[160px] shadow-raised group hover:shadow-floating transition-all duration-normal">
+      <span className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.4em] mb-2">{label}</span>
+      <span className="font-display text-3xl font-black tracking-tight text-foreground group-hover:text-primary transition-colors">{value}</span>
     </div>
   );
 }
@@ -205,14 +223,14 @@ function FeedApplicationCard({ task, index, isDark }: { task: AppliedTask; index
       {/* Left: Company & Title */}
       <div className="flex items-center gap-6 md:w-1/3">
         <div
-          className="w-12 h-12 rounded-lg flex items-center justify-center p-2 relative shrink-0 border border-border/40"
-          style={{ background: `color-mix(in srgb, ${cfg.color} 5%, transparent)`, color: cfg.color }}
+          className="w-12 h-12 rounded-xl flex items-center justify-center p-2 relative shrink-0 border border-border/40 bg-secondary"
+          style={{ color: cfg.color }}
         >
           <Building2 size={24} strokeWidth={1.5} />
         </div>
         <div>
-          <h3 className="text-base font-bold text-foreground tracking-tight mb-1 group-hover:text-primary transition-colors">{task.title}</h3>
-          <div className="flex items-center gap-3 text-[11px] font-semibold text-muted-foreground/40 uppercase tracking-wider">
+          <h3 className="text-h4 font-bold text-foreground tracking-tight mb-1.5 group-hover:text-primary transition-colors">{task.title}</h3>
+          <div className="flex items-center gap-3 text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.2em]">
             <span>{task.company}</span>
             <span className="w-1 h-1 rounded-full bg-border" />
             <span className="flex items-center gap-1"><Calendar size={12} /> {task.appliedAt}</span>
@@ -247,12 +265,14 @@ function FeedApplicationCard({ task, index, isDark }: { task: AppliedTask; index
 
         {/* Slide-in Details Button */}
         <div className="relative w-24 h-10 flex items-center justify-end">
-          <button
-            onClick={(e) => { e.stopPropagation(); playClick(); }}
-            className="absolute right-0 h-10 px-4 rounded-lg bg-primary text-white text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10"
-          >
-            Details <ArrowRight size={14} />
-          </button>
+          <Link href={`/student/tasks-details?id=${task.id}`}>
+            <button
+              onClick={(e) => { e.stopPropagation(); playClick(); }}
+              className="absolute right-0 h-10 px-4 rounded-lg bg-primary text-white text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10"
+            >
+              Details <ArrowUpRight size={14} />
+            </button>
+          </Link>
 
           {/* Fallback chevron */}
           <div className="absolute right-0 opacity-100 group-hover:opacity-0 group-hover:-translate-x-4 transition-all duration-300 text-muted-foreground/20">
@@ -263,7 +283,7 @@ function FeedApplicationCard({ task, index, isDark }: { task: AppliedTask; index
 
       {/* Subtle hover glow */}
       <div
-        className="absolute right-0 top-1/2 -translate-y-1/2 w-64 h-64 blur-[100px] opacity-0 group-hover:opacity-[0.07] pointer-events-none transition-opacity duration-700"
+        className="absolute right-0 top-1/2 -translate-y-1/2 w-64 h-64 blur-[120px] opacity-0 group-hover:opacity-[0.08] pointer-events-none transition-opacity duration-700"
         style={{ backgroundColor: cfg.color }}
       />
     </motion.div>

@@ -24,8 +24,8 @@ export default function RecommendedTasksPage() {
           className="absolute w-[800px] h-[800px] rounded-full blur-[120px]"
           style={{ background: 'radial-gradient(circle, var(--primary) 0%, transparent 70%)', top: '-20%', left: '-10%' }} />
         <motion.div animate={{ scale: [1, 1.1, 1], opacity: isDark ? [0.08, 0.12, 0.08] : [0.02, 0.05, 0.02] }} transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-          className="absolute w-[600px] h-[600px] rounded-full blur-[100px]"
-          style={{ background: 'radial-gradient(circle, var(--info) 0%, transparent 70%)', bottom: '-10%', right: '-5%' }} />
+          className="absolute w-[600px] h-[600px] rounded-full blur-[120px]"
+          style={{ background: 'radial-gradient(circle, var(--primary) 0%, transparent 70%)', bottom: '-10%', right: '-5%' }} />
       </div>
 
       {/* Grid pattern */}
@@ -48,8 +48,8 @@ export default function RecommendedTasksPage() {
             <div className="absolute inset-0 bg-primary blur-[80px] opacity-20 animate-pulse group-hover:opacity-30 transition-opacity" />
             
             {/* Bot container */}
-            <div className="bg-card p-10 rounded-[48px] shadow-2xl border border-border/50 relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-info/5" />
+            <div className="bg-card p-10 rounded-3xl shadow-2xl border border-border/50 relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10" />
               <Bot className="w-24 h-24 text-primary relative z-10" strokeWidth={1.2} />
               
               {/* Floating brain icon */}
@@ -65,8 +65,8 @@ export default function RecommendedTasksPage() {
               </motion.div>
 
               {/* Orbital rings */}
-              <div className="absolute inset-0 border-[1px] border-primary/10 rounded-[48px] scale-90 animate-[spin_20s_linear_infinite]" />
-              <div className="absolute inset-0 border-[1px] border-info/10 rounded-[48px] scale-110 animate-[spin_15s_linear_infinite_reverse]" />
+              <div className="absolute inset-0 border-[1px] border-primary/10 rounded-3xl scale-90 animate-[spin_20s_linear_infinite]" />
+              <div className="absolute inset-0 border-[1px] border-primary/5 rounded-3xl scale-110 animate-[spin_15s_linear_infinite_reverse]" />
             </div>
           </div>
         </motion.div>
@@ -76,14 +76,14 @@ export default function RecommendedTasksPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-black uppercase tracking-[3px] mb-8 shadow-sm">
+          <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-secondary border border-border text-primary text-[10px] font-black uppercase tracking-[0.4em] mb-10 shadow-sm">
             <Sparkles size={13} />
             AI-Powered Matching
           </div>
           
-          <h1 className="text-[clamp(40px,8vw,72px)] font-black text-foreground tracking-tighter leading-[0.95] mb-8">
+          <h1 className="font-display text-h1 font-black text-foreground tracking-tighter leading-h1 mb-8">
             Recommended <br />
-            <span className="bg-gradient-to-r from-primary via-primary/80 to-info bg-clip-text text-transparent">Just for You</span>
+            <span className="bg-gradient-to-r from-primary via-primary/80 to-primary/60 bg-clip-text text-transparent">Just for You</span>
           </h1>
           
           <p className="text-muted-foreground text-[18px] font-medium mb-14 leading-relaxed max-w-xl mx-auto">
@@ -92,18 +92,18 @@ export default function RecommendedTasksPage() {
             Check back soon for opportunities tailored to your growth.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
             <Link 
               href="/student/tasks"
-              className="btn-primary !px-12 !py-6 !h-auto !rounded-[28px] text-white flex items-center gap-3 group shadow-2xl shadow-primary/20"
+              className="h-14 px-10 rounded-full bg-primary text-white flex items-center gap-3 group shadow-lg shadow-primary/25 hover:brightness-105 hover:scale-[1.02] active:scale-[0.98] transition-all"
             >
-              <span className="font-black uppercase tracking-[2px] text-[13px]">Browse All Tasks</span>
+              <span className="font-black uppercase tracking-[0.4em] text-[12px]">Browse All Tasks</span>
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </Link>
             
             <Link 
               href="/student/profile"
-              className="px-12 py-6 rounded-[28px] bg-card border border-border text-foreground font-black uppercase tracking-[2px] text-[13px] hover:border-primary hover:text-primary transition-all shadow-xl hover:shadow-primary/5 flex items-center gap-3"
+              className="h-14 px-10 rounded-full bg-card border border-border text-foreground font-black uppercase tracking-[0.4em] text-[12px] hover:border-primary/40 hover:bg-secondary/50 transition-all shadow-raised flex items-center gap-3"
             >
               <span>Complete Profile</span>
               <Rocket size={18} />
@@ -123,14 +123,14 @@ export default function RecommendedTasksPage() {
             { label: "Career Path", sub: "Aligned with your goals", icon: <Rocket size={14} /> },
             { label: "High Growth", sub: "Maximum learning impact", icon: <TrendingUp size={14} /> }
           ].map((f, i) => (
-            <div key={i} className="text-left p-8 rounded-[32px] bg-card/40 backdrop-blur-md border border-border/50 hover:border-primary/30 transition-all group">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                  {f.label === "Skill-Based" ? <Sparkles size={14} /> : f.label === "Career Path" ? <Rocket size={14} /> : <BrainCircuit size={14} />}
+            <div key={i} className="text-left p-8 rounded-xl bg-card border border-border hover:border-primary/30 transition-all duration-normal group hover:shadow-floating">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-primary group-hover:bg-primary/10 transition-colors">
+                  {f.label === "Skill-Based" ? <Sparkles size={16} /> : f.label === "Career Path" ? <Rocket size={16} /> : <BrainCircuit size={16} />}
                 </div>
-                <div className="text-[10px] font-black uppercase tracking-[2px] text-muted-foreground group-hover:text-primary transition-colors">{f.label}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 group-hover:text-primary transition-colors">{f.label}</div>
               </div>
-              <div className="text-foreground font-bold text-base leading-tight">{f.sub}</div>
+              <div className="text-foreground font-bold text-lg leading-tight tracking-tight">{f.sub}</div>
             </div>
           ))}
         </motion.div>

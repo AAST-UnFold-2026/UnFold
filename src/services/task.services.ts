@@ -78,3 +78,26 @@ export async function apiGetTaskById(id: string) {
   if (!res.ok) throw new Error(`Failed to fetch task: ${res.status}`);
   return res.json();
 }
+
+export async function apiApplyToTask(taskId: string) {
+  const res = await fetch(getUrl(`tasks/${taskId}/apply`), {
+    method: "POST",
+    headers: authHeaders(),
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to apply for task: ${res.status}`);
+  }
+
+  return res.json();
+}
+
+export async function apiGetAppliedTasks() {
+  const res = await fetch(getUrl("tasks/applied"), {
+    headers: authHeaders(),
+  });
+
+  if (!res.ok) throw new Error(`Failed to fetch applied tasks: ${res.status}`);
+  return res.json();
+}

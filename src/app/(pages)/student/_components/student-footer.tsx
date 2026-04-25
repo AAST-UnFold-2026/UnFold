@@ -16,8 +16,8 @@ export default function StudentFooter() {
 
 
   return (
-    <footer className="w-full border-t border-border/40 bg-background pt-16 pb-8 transition-colors duration-500">
-      <div className="mx-auto max-w-[1490px] px-6">
+    <footer className="w-full border-t border-border bg-background pt-16 pb-8 transition-colors duration-normal">
+      <div className="mx-auto max-w-[1400px] px-6">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {/* Logo & Newsletter Column */}
           <div className="lg:col-span-2 flex flex-col items-start">
@@ -38,20 +38,20 @@ export default function StudentFooter() {
               />
             </Link>
 
-            <p className="mb-6 text-[13px] text-muted-foreground leading-relaxed max-w-[280px]">
+            <p className="mb-6 text-sm text-muted-foreground leading-relaxed max-w-[280px]">
               Bridging education and industry through real-world experience. Join the next generation of builders.
             </p>
 
             <div className="w-full max-w-[280px]">
-              <div className="relative flex items-center w-full h-[36px] rounded-lg border border-border/60 bg-muted/20 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20 transition-all overflow-hidden group">
+              <div className="relative flex items-center w-full h-10 rounded-xl border border-border bg-muted/20 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10 transition-all overflow-hidden group">
                 <input
                   type="email"
                   placeholder="Subscribe to updates"
-                  className="h-full w-full bg-transparent px-3 text-[13px] text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
+                  className="h-full w-full bg-transparent px-4 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
                 />
                 <button
                   type="button"
-                  className="absolute right-1 flex h-7 w-7 items-center justify-center rounded-md bg-transparent text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute right-1 flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <ArrowRight size={14} />
                 </button>
@@ -59,12 +59,12 @@ export default function StudentFooter() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h3 className="text-[13px] font-semibold text-foreground">Students</h3>
+          <div className="flex flex-col gap-4">
+            <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Students</h3>
             <ul className="flex flex-col gap-2.5">
               {studentLinks.map(({ href, label }) => (
                 <li key={label}>
-                  <Link href={href} className="text-[13px] text-muted-foreground transition-colors hover:text-foreground">
+                  <Link href={href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
                     {label}
                   </Link>
                 </li>
@@ -72,16 +72,16 @@ export default function StudentFooter() {
             </ul>
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h3 className="text-[13px] font-semibold text-foreground">Resources</h3>
+          <div className="flex flex-col gap-4">
+            <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Resources</h3>
             <ul className="flex flex-col gap-2.5">
               <li>
-                <Link href="/" className="text-[13px] text-muted-foreground transition-colors hover:text-foreground">
+                <Link href="/" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
                   Help Center
                 </Link>
               </li>
               <li>
-                <Link href="/" className="text-[13px] text-muted-foreground transition-colors hover:text-foreground">
+                <Link href="/" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
                   Student Blog
                 </Link>
               </li>
@@ -89,8 +89,8 @@ export default function StudentFooter() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-border/40 pt-8">
-          <div className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+        <div className="mt-16 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-border pt-8">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span>© 2026 Unfold.</span>
             <span className="hidden md:inline">All rights reserved.</span>
           </div>
@@ -103,5 +103,6 @@ export default function StudentFooter() {
         </div>
       </div>
     </footer>
+
   );
 }

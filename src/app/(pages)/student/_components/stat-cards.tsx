@@ -60,19 +60,19 @@ export default function StatCards({
           key={stat.key}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.05 * i, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.5, delay: 0.05 * i, ease: [0.16, 1, 0.3, 1] }}
           whileHover={{ y: -2 }}
           onMouseEnter={() => playTick()}
-          className="group relative flex flex-col gap-4 overflow-hidden rounded-[24px] border border-border bg-card/40 p-6 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5"
+          className="group relative flex flex-col gap-5 overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-elevated transition-all duration-normal hover:border-primary/40 hover:shadow-floating"
         >
           {/* ── Dynamic Glow ── */}
           <div
             aria-hidden
-            className={`pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-20 ${stat.iconBg.replace('bg-', 'bg-')}`}
+            className={`pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full opacity-0 blur-3xl transition-opacity duration-normal group-hover:opacity-10 ${stat.iconBg}`}
           />
 
           <div
-            className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.iconBg}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.iconBg} border border-border/50`}
           >
             <stat.Icon
               className={`h-5 w-5 ${stat.iconColor}`}
@@ -81,24 +81,25 @@ export default function StatCards({
           </div>
 
           <div>
-            <p className="text-2xl font-bold tabular-nums text-foreground">
+            <p className="font-display text-3xl font-black tabular-nums text-foreground">
               <Odometer value={stat.value} />
             </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">{stat.label}</p>
+            <p className="mt-1 text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">{stat.label}</p>
           </div>
 
           <button 
-            onClick={() => playClick()}
-            className="group/btn mt-auto flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 transition-colors hover:text-primary"
+            onClick={() => { playClick(); }}
+            className="group/btn mt-auto flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/40 transition-colors hover:text-primary"
           >
             Explore Analytics
             <ArrowUpRight
               size={14}
-              className="transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+              className="transition-transform duration-normal group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
             />
           </button>
         </motion.div>
       ))}
     </div>
+
   );
 }
