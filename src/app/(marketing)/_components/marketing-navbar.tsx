@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { UnfoldLogo } from '@/components/unfold-logo';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   DropdownMenu,
@@ -197,9 +198,7 @@ export default function MarketingNavbar() {
                   </svg>
                 </motion.div>
               </motion.div>
-              <span className="font-black uppercase tracking-[0.16em] text-marketing-text" style={{ fontFamily: "var(--font-satoshi), sans-serif", fontSize: "16px", marginTop: "1px" }}>
-                UNFOLD
-              </span>
+              <UnfoldLogo size={16} className="text-marketing-text" />
             </Link>
 
             {/* Center: absolute center pill nav */}

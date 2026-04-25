@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Instagram, Youtube, Facebook, Send, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { UnfoldLogo } from '@/components/unfold-logo';
 
 // ─── Constants & Data ────────────────────────────────────────────────────────
 const FOOTER_LINKS = [
@@ -82,7 +83,7 @@ export default function MarketingFooter() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-12">
           <div className="lg:col-span-4 space-y-8">
             <Link href="/" className="inline-block">
-              <span className="text-3xl font-black tracking-tighter text-white">UNFOLD</span>
+              <UnfoldLogo size={30} className="text-white" />
             </Link>
             <p className="text-slate-400 text-lg leading-relaxed max-w-sm">
               Empowering the next generation of talent through real-world micro-internships and expert mentorship.

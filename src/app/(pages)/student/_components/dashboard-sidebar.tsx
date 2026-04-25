@@ -16,8 +16,8 @@ import { playTick, playClick } from '@/utils/audio';
 
 const workspaceLinks = [
   { icon: Zap, label: 'Agile Sprints', detail: 'Coming Soon' },
-  { icon: Bug, label: 'Issue Tracker', detail: 'Coming Soon' },
-  { icon: MessageSquare, label: 'Collaborative Chat', detail: 'Coming Soon' },
+  { icon: Bug, label: 'Bug Tracker', detail: 'Coming Soon' },
+  { icon: MessageSquare, label: 'Mentor Chat', detail: 'Coming Soon' },
 ];
 
 export default function DashboardSidebar() {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { UnfoldLogo } from "@/components/unfold-logo";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { ThemeToggle } from "@/components/common/theme-toggle";
@@ -143,9 +144,7 @@ export default function CompanyNavbar() {
                   </defs>
               </svg>
             </motion.div>
-            <span className="font-black uppercase tracking-[0.16em] text-foreground" style={{ fontFamily: "var(--font-satoshi), sans-serif", fontSize: "16px", marginTop: "1px" }}>
-              UNFOLD
-            </span>
+            <UnfoldLogo size={16} className="text-foreground" />
           </Link>
 
           <nav className="hidden md:flex items-center p-[5px] rounded-full border border-border/50 bg-muted/40 shadow-sm absolute left-1/2 -translate-x-1/2 gap-1">

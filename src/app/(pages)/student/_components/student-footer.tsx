@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Facebook, Instagram, Youtube, ArrowRight } from "lucide-react";
+import { UnfoldLogo } from "@/components/unfold-logo";
 import { motion } from "framer-motion";
 
 export default function StudentFooter() {
@@ -36,9 +37,7 @@ export default function StudentFooter() {
                   </defs>
                 </svg>
               </motion.div>
-              <span className="font-black uppercase tracking-[0.16em] text-foreground" style={{ fontFamily: "var(--font-satoshi), sans-serif", fontSize: "14px", marginTop: "1px" }}>
-                UNFOLD
-              </span>
+              <UnfoldLogo size={14} className="text-foreground" />
             </Link>
 
             <p className="mb-6 text-[13px] text-muted-foreground leading-relaxed max-w-[280px]">
