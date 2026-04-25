@@ -5,7 +5,6 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import AuthProvider from "@/providers/auth-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
-import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({
   variable: "--font-body",
@@ -92,7 +91,6 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
           <AuthProvider>
             {children}
             <Toaster position="top-center" richColors />
-            <Analytics />
           </AuthProvider>
         </ThemeProvider>
       </body>
