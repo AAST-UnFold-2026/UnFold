@@ -1,31 +1,43 @@
-# UnFold Documentation
+# UnFold: The High-Fidelity Talent Marketplace
 
-Welcome to the UnFold project documentation. This directory is organized to help developers and AI agents understand the codebase, design standards, and project history quickly.
+UnFold is a two-sided talent marketplace connecting students with companies through task-based discovery. This documentation is designed to orient new engineers and AI agents with zero friction.
 
-## 📁 Directory Structure
+## 🚀 Quick Orientation
 
-### ⚖️ [Standards](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/standards)
-Core rules that MUST be followed for every contribution.
-- [Naming Conventions](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/standards/naming-conventions.md) - Rules for file naming, component exports, and folders.
-- [File Structure](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/standards/file-structure.md) - Map of the project directories.
-- [Design System](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/standards/design-system.md) - UI tokens, colors, and aesthetic guidelines.
-
-### 📖 [Guides](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/guides)
-How to build and maintain the application.
-- [Developer Guide](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/guides/developer-guide.md) - Tech stack, state management, and implementation patterns.
-
-### 🔍 [Audits](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/audits)
-Current status of the codebase quality.
-- [Structure Audit](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/audits/structure-audit.md) - Logs of the project-wide refactoring progress.
-
-### 📦 [Archived](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/archived)
-Historical context and superseded documentation.
-- [Old Marketing Audit](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/archived/audit-2026-04-23.md)
-- [Timeline Changelog](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/archived/timeline-changelog.md)
+1.  **Read [HISTORY.md](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/HISTORY.md)**: Understand what has been renamed, replaced, or archived. Never hallucinate a deleted file.
+2.  **Read [DESIGN_SYSTEM.md](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/DESIGN_SYSTEM.md)**: Internalize the "Industrial Luxury" aesthetic and typography standards.
+3.  **Read [NAMING_CONVENTIONS.md](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/NAMING_CONVENTIONS.md)**: Learn the strict `kebab-case` and `PascalCase` rules.
 
 ---
 
-## 🚀 Quick Start for New Agents
-1. **Read the Naming Conventions:** Do not create any file until you understand the kebab-case rules.
-2. **Consult the File Structure:** Ensure you are placing new components in the correct directory.
-3. **Follow the Design System:** Use the established Tailwind classes and design tokens.
+## 📁 Documentation Map
+
+| File | Description |
+| :--- | :--- |
+| **[ARCHITECTURE.md](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/ARCHITECTURE.md)** | Technical foundations: routing groups, data flow, and auth strategy. |
+| **[HISTORY.md](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/HISTORY.md)** | Canonical log of renames, replacements, and version milestones. |
+| **[DESIGN_SYSTEM.md](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/DESIGN_SYSTEM.md)** | Visual identity: tokens, typography, and motion guidelines. |
+| **[FILE_STRUCTURE.md](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/FILE_STRUCTURE.md)** | Annotated map of the current source code directories. |
+| **[COMPONENTS.md](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/COMPONENTS.md)** | Reference for major UI patterns and structural components. |
+| **[NAMING_CONVENTIONS.md](file:///Users/mostafanasser/Desktop/Graduation%20Project/AAST-UNFOLD-2026/UnFold/docs/NAMING_CONVENTIONS.md)** | The one source of truth for file and component naming. |
+
+---
+
+## 🛠️ Tech Stack Baseline
+
+- **Framework**: Next.js 16 (App Router)
+- **Styling**: Tailwind CSS 4 (Theme-aware)
+- **Motion**: GSAP 3 + Framer Motion
+- **Auth**: NextAuth (JWT Strategy)
+- **Database**: External MongoDB via Express Backend
+- **Icons**: Lucide React
+
+---
+
+## 🎨 Design Philosophy: "Industrial Luxury"
+
+Every page must feel premium and mathematically precise.
+- **Precision**: 8px grid alignment, `-0.03em` tracking.
+- **Depth**: Glassmorphism (`backdrop-blur-xl`) and 1px borders.
+- **Motion**: Eased reveals and magnetic interactions.
+- **Theme**: Monochromatic base (`Zinc-950`) with "Electric Violet" (`#842DFF`) accents.
