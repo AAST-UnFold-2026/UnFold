@@ -135,7 +135,7 @@ export default function AppNavbar() {
   return (
     <header className={cn(
       "sticky top-0 z-50 w-full transition-all duration-500",
-      isScrolled ? "bg-background/80 backdrop-blur-xl border-b border-border/40 shadow-sm" : "bg-transparent border-b border-transparent"
+      isScrolled ? "bg-background/80 backdrop-blur-xl border-b border-border/40 shadow-sm" : "bg-background/0 backdrop-blur-none border-b border-transparent"
     )}>
       <div className="relative h-16 w-full">
         <div className="h-full max-w-[1490px] mx-auto px-6 flex items-center">
