@@ -32,6 +32,7 @@ import { getDashboardRoute, getProfileRoute, getSettingsRoute } from "@/lib/rout
 import { getProfile, resolveAvatarUrl } from "@/services/profile.services";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { Sparkles, ArrowRight, CheckCircle2, CornerDownRight } from "lucide-react";
+import { playTick, playClick } from "@/utils/audio";
 
 export default function AppNavbar() {
   const { data: session } = useSession();
@@ -162,9 +163,10 @@ export default function AppNavbar() {
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center p-[5px] rounded-full border border-border/50 bg-muted/40 shadow-sm absolute left-1/2 -translate-x-1/2 gap-1">
+          <nav className="hidden md:flex items-center p-[5px] rounded-full border border-border/40 bg-background/20 shadow-sm absolute left-1/2 -translate-x-1/2 gap-1 backdrop-blur-2xl">
             <Link
               href={dashboardRoute}
+              onMouseEnter={() => playTick()}
               className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
               title="Dashboard"
             >
@@ -174,10 +176,11 @@ export default function AppNavbar() {
               </span>
             </Link>
 
-            <DropdownMenu>
+            <DropdownMenu onOpenChange={(open) => open && playClick()}>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
+                  onMouseEnter={() => playTick()}
                   className="relative w-[90px] h-[36px] rounded-full flex items-center justify-center gap-1.5 px-3 transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.03] active:scale-95 group"
                   title="Tasks"
                 >
@@ -199,13 +202,13 @@ export default function AppNavbar() {
                   background: "color-mix(in srgb, var(--surface-floating) 96%, transparent)",
                 }}
               >
-                <div className="rounded-[22px] border border-border/70 bg-linear-to-b from-white/5 to-transparent p-4">
+                <div className="rounded-[22px] border border-border/40 bg-linear-to-b from-white/5 to-transparent p-4">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-muted-foreground">Task Hub</p>
-                      <h3 className="mt-2 text-base font-semibold text-foreground">Explore tasks with a focused flow</h3>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-muted-foreground/60">Task Hub</p>
+                      <h3 className="mt-2 text-base font-bold tracking-tight text-foreground">Explore tasks with a focused flow</h3>
                     </div>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-primary">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border/40 bg-background/50 text-primary shadow-sm">
                       <CornerDownRight size={16} />
                     </div>
                   </div>
@@ -218,9 +221,10 @@ export default function AppNavbar() {
                       <DropdownMenuItem key={label} asChild className="rounded-[20px] p-0 focus:bg-transparent">
                         <Link
                           href={href}
+                          onMouseEnter={() => playTick()}
                           className={cn(
                             "group flex items-center gap-4 rounded-[20px] px-4 py-3.5 transition-all duration-200",
-                            isActiveItem ? "bg-primary/10" : "hover:bg-muted"
+                            isActiveItem ? "bg-primary/10" : "hover:bg-muted/40"
                           )}
                         >
                           <div className={cn(
@@ -256,6 +260,7 @@ export default function AppNavbar() {
 
             <Link
               href={roadmapRoute}
+              onMouseEnter={() => playTick()}
               className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
               title="Roadmap"
             >
@@ -267,6 +272,7 @@ export default function AppNavbar() {
 
             <Link
               href={eventsRoute}
+              onMouseEnter={() => playTick()}
               className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
               title="Events"
             >
@@ -282,10 +288,11 @@ export default function AppNavbar() {
               <ThemeToggle />
             </div>
 
-            <DropdownMenu>
+            <DropdownMenu onOpenChange={(open) => open && playClick()}>
               <DropdownMenuTrigger asChild>
                 <motion.button
                   whileHover={{ scale: 1.05 }}
+                  onMouseEnter={() => playTick()}
                   whileTap={{ scale: 0.95 }}
                   className="relative h-[48px] w-[48px] rounded-full overflow-hidden border border-border/80 bg-muted/20 shadow-[0_1px_3px_rgba(0,0,0,0.1)] outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-colors hover:border-foreground/30"
                   aria-label="Open profile menu"
