@@ -82,8 +82,20 @@ export default function MarketingFooter() {
         {/* Top Section: Brand + Newsletter */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-12">
           <div className="lg:col-span-4 space-y-8">
-            <Link href="/" className="inline-block">
-              <UnfoldLogo size={30} className="text-white" />
+            <Link href="/" className="inline-block group">
+              <UnfoldLogo
+                size={22}
+                className="text-white"
+                markWrapper={(mark) => (
+                  <motion.div
+                    whileHover={{ scale: 1.1, rotate: -8 }}
+                    whileTap={{ scale: 0.95 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                  >
+                    {mark}
+                  </motion.div>
+                )}
+              />
             </Link>
             <p className="text-slate-400 text-lg leading-relaxed max-w-sm">
               Empowering the next generation of talent through real-world micro-internships and expert mentorship.

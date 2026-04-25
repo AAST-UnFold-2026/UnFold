@@ -58,16 +58,16 @@ export default function CompanyDashboard() {
     <ProtectedRoute requiredRoles={["company"]}>
       <div className="selection:bg-primary/30 selection:text-primary">
 
-        <div className="pt-10 pb-20 px-6 max-w-[1728px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr_300px] gap-8">
+        <div className="pt-24 pb-20 px-6 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr_300px] gap-8">
 
           {/* Left Sidebar */}
           <aside className="hidden lg:flex flex-col gap-6">
-            <Card className="bg-card/40 border-border/40 backdrop-blur-xl rounded-[30px] p-4 h-fit sticky top-28 shadow-2xl overflow-hidden group/sidebar">
+            <Card className="bg-card/40 border-border backdrop-blur-xl rounded-3xl p-4 h-fit sticky top-28 shadow-2xl overflow-hidden group/sidebar">
               {/* Sidebar Background Glow */}
               <div className="absolute -top-24 -left-24 w-48 h-48 bg-primary/10 rounded-full blur-[80px] pointer-events-none group-hover/sidebar:bg-primary/20 transition-colors duration-500" />
 
               <div className="relative space-y-2">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground px-4 pb-2">Main Menu</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 px-4 pb-2">Main Menu</p>
                 <NavButton
                   isActive={activeTab === "dashboard"}
                   onClick={() => setActiveTab("dashboard")}
@@ -86,7 +86,7 @@ export default function CompanyDashboard() {
               <div className="my-6 h-px bg-border/40 mx-2" />
 
               <div className="relative space-y-2">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground px-4 pb-2">Management</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 px-4 pb-2">Management</p>
                 <SubNavButton icon={<Users size={16} />} label="Applicants" count={12} />
                 <SubNavButton icon={<Briefcase size={16} />} label="Tasks" count={tasks.length} />
                 <SubNavButton icon={<FileText size={16} />} label="Reports" />
@@ -95,7 +95,7 @@ export default function CompanyDashboard() {
               <div className="my-6 h-px bg-border/40 mx-2" />
 
               <div className="relative space-y-2">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground px-4 pb-2">Community</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 px-4 pb-2">Community</p>
                 <SubNavButton icon={<MessageSquare size={16} />} label="Messages" />
                 <SubNavButton icon={<Calendar size={16} />} label="Events" />
               </div>
@@ -108,7 +108,7 @@ export default function CompanyDashboard() {
             <motion.div 
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              className="relative overflow-hidden rounded-[32px] border border-border/50 bg-card/30 p-8 shadow-2xl backdrop-blur-xl group"
+              className="relative overflow-hidden rounded-3xl border border-border bg-card/30 p-8 shadow-2xl backdrop-blur-xl group"
             >
               {/* Subtle Industrial Background */}
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,var(--primary-foreground),transparent)] opacity-[0.03] pointer-events-none" />
@@ -120,14 +120,14 @@ export default function CompanyDashboard() {
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 border border-primary/20">
                       <Building2 size={16} className="text-primary" />
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/60">
-                      Operational Status: <span className="text-emerald-500">Active</span>
+                    <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">
+                      Operational Status: <span className="text-success">Active</span>
                     </span>
                   </div>
                   
                   <div>
-                    <h1 className="text-3xl md:text-4xl font-black tracking-tight text-foreground leading-tight">
-                      Welcome Back, <span className="text-primary">{session?.user?.firstName || "Disha"}</span>
+                    <h1 className="text-3xl md:text-4xl font-display font-black tracking-tight text-foreground leading-tight">
+                      Welcome Back, <span className="text-primary italic">{session?.user?.firstName || "Disha"}</span>
                     </h1>
                     <p className="mt-2 text-sm font-medium text-muted-foreground max-w-xl leading-relaxed">
                       Your talent acquisition pipeline is operating at <span className="text-foreground font-bold italic">90% efficiency</span>. New candidate surges detected in the technical segment.
@@ -138,13 +138,13 @@ export default function CompanyDashboard() {
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="hidden xl:flex items-center gap-6 px-6 py-3 rounded-2xl bg-muted/20 border border-border/40 mr-2">
                     <div className="text-center">
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-0.5">Pipeline</p>
-                      <p className="text-lg font-black text-foreground">12.5% <span className="text-[10px] text-emerald-500">↑</span></p>
+                      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] mb-0.5">Pipeline</p>
+                      <p className="text-lg font-display font-black text-foreground">12.5% <span className="text-[10px] text-success">↑</span></p>
                     </div>
                     <div className="h-8 w-px bg-border/40" />
                     <div className="text-center">
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-0.5">Active Tasks</p>
-                      <p className="text-lg font-black text-foreground">{tasks.length}</p>
+                      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] mb-0.5">Active Tasks</p>
+                      <p className="text-lg font-display font-black text-foreground">{tasks.length}</p>
                     </div>
                   </div>
 
@@ -194,13 +194,13 @@ export default function CompanyDashboard() {
             </div>
 
             {/* Main Analytics Chart Section */}
-            <Card className="bg-card/40 border-border/40 backdrop-blur-xl rounded-[30px] p-8">
+            <Card className="bg-card/40 border border-border backdrop-blur-xl rounded-3xl p-8">
               <div className="flex items-center justify-between mb-10">
                 <div className="space-y-1">
-                  <CardTitle className="text-2xl font-bold tracking-tight text-foreground">Task Completion Rates</CardTitle>
+                  <CardTitle className="text-2xl font-display font-black tracking-tight text-foreground uppercase">Task Completion Rates</CardTitle>
                   <CardDescription className="text-muted-foreground font-medium">Performance metrics across the current year</CardDescription>
                 </div>
-                <Button variant="outline" className="bg-muted/20 border-border/40 hover:bg-muted/40 text-foreground rounded-full px-6 h-10 text-xs font-bold uppercase tracking-wider">
+                <Button variant="outline" className="bg-muted/20 border-border hover:bg-muted/40 text-foreground rounded-full px-6 h-10 text-[10px] font-black uppercase tracking-[0.4em]">
                   Monthly <ChevronRight size={14} className="ml-2 rotate-90" />
                 </Button>
               </div>
@@ -223,8 +223,8 @@ export default function CompanyDashboard() {
                       </div>
                     </motion.div>
                     <span className={cn(
-                      "text-[10px] font-bold tracking-wider",
-                      i === 5 ? "text-primary" : "text-muted-foreground"
+                      "text-[10px] font-black uppercase tracking-[0.4em]",
+                      i === 5 ? "text-primary" : "text-muted-foreground/60"
                     )}>
                       {["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][i]}
                     </span>
@@ -236,9 +236,9 @@ export default function CompanyDashboard() {
 
           {/* Right Sidebar */}
           <aside className="space-y-6">
-            <Card className="bg-card/40 border-border/40 backdrop-blur-xl rounded-[30px] p-6 shadow-xl">
+            <Card className="bg-card/40 border border-border backdrop-blur-xl rounded-3xl p-6 shadow-xl">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-bold text-foreground">Best Performers</h3>
+                <h3 className="text-lg font-display font-black text-foreground uppercase tracking-tight">Best Performers</h3>
                 <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground hover:bg-muted/20 rounded-full h-8 w-8">
                   <MoreVertical size={18} />
                 </Button>
@@ -251,7 +251,7 @@ export default function CompanyDashboard() {
               </div>
 
               <div className="mt-8 pt-6 border-t border-border/40">
-                <h3 className="text-lg font-bold text-foreground mb-6">Recent Tasks</h3>
+                <h3 className="text-lg font-display font-black text-foreground mb-6 uppercase tracking-tight">Recent Tasks</h3>
                 <div className="space-y-3">
                   {loading ? (
                     <div className="flex justify-center py-4">
@@ -271,7 +271,7 @@ export default function CompanyDashboard() {
                   variant="ghost"
                   onClick={() => playClick()}
                   onMouseEnter={() => playTick()}
-                  className="w-full mt-6 text-primary hover:text-primary/80 hover:bg-primary/5 font-bold text-xs uppercase tracking-widest rounded-xl py-6 border border-primary/10 transition-all"
+                  className="w-full mt-6 text-primary hover:text-primary/80 hover:bg-primary/5 font-black text-[10px] uppercase tracking-[0.4em] rounded-xl py-6 border border-primary/10 transition-all"
                 >
                   View All Activity
                 </Button>
@@ -285,7 +285,7 @@ export default function CompanyDashboard() {
               <Button
                 onClick={() => playClick()}
                 onMouseEnter={() => playTick()}
-                className="w-full bg-muted/20 hover:bg-muted/40 text-foreground border border-border/40 rounded-xl h-10 text-xs font-bold"
+                className="w-full bg-muted/20 hover:bg-muted/40 text-foreground border border-border rounded-xl h-10 text-[10px] font-black uppercase tracking-[0.4em]"
               >
                 Contact Support
               </Button>
@@ -305,14 +305,14 @@ function NavButton({ icon, label, isActive, onClick, suffix }: any) {
       onClick={() => { onClick(); playClick(); }}
       onMouseEnter={() => playTick()}
       className={cn(
-        "w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 font-bold text-sm",
+        "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-bold text-[14px]",
         isActive
           ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 translate-x-1"
           : "text-muted-foreground hover:text-foreground hover:bg-muted/20"
       )}
     >
       {icon}
-      <span>{label}</span>
+      <span className="text-[10px] font-black uppercase tracking-[0.4em]">{label}</span>
       {suffix}
     </button>
   );
@@ -326,7 +326,7 @@ function SubNavButton({ icon, label, count }: any) {
       className="w-full flex items-center gap-3 px-4 py-2 rounded-xl text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all duration-200 group"
     >
       <span className="group-hover:scale-110 transition-transform">{icon}</span>
-      <span className="text-[13px] font-semibold">{label}</span>
+      <span className="text-[10px] font-black uppercase tracking-[0.4em]">{label}</span>
       {count !== undefined && (
         <span className="ml-auto text-[10px] font-bold bg-muted/20 px-2 py-0.5 rounded-full text-muted-foreground group-hover:text-primary group-hover:bg-primary/10 transition-colors">
           {count}
@@ -338,7 +338,7 @@ function SubNavButton({ icon, label, count }: any) {
 
 function MetricCard({ label, value, icon, progress, total }: any) {
   return (
-    <Card className="bg-card/40 border-border/40 backdrop-blur-xl rounded-[30px] p-6 group hover:border-primary/20 transition-all duration-500 hover:shadow-xl hover:shadow-primary/5">
+    <Card className="bg-card/40 border border-border backdrop-blur-xl rounded-3xl p-6 group hover:border-primary/20 transition-all duration-500 hover:shadow-xl hover:shadow-primary/5">
       <div className="flex items-start justify-between mb-4">
         <div className="p-3 bg-muted/20 rounded-2xl border border-border/40 group-hover:scale-110 transition-transform duration-500 group-hover:bg-primary/10 group-hover:border-primary/20">
           {icon}
@@ -353,11 +353,11 @@ function MetricCard({ label, value, icon, progress, total }: any) {
         </Button>
       </div>
       <div className="space-y-1">
-        <p className="text-3xl font-bold tracking-tight text-foreground flex items-baseline gap-1">
+        <p className="text-3xl font-display font-black tracking-tight text-foreground flex items-baseline gap-1">
           <Odometer value={value} />
           {total && <span className="text-sm font-bold text-muted-foreground/40">/{total}</span>}
         </p>
-        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">{label}</p>
+        <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em]">{label}</p>
       </div>
       {progress && (
         <div className="mt-6 h-1.5 w-full bg-muted/20 rounded-full overflow-hidden">
@@ -384,7 +384,7 @@ function PerformerItem({ name, score }: any) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-bold text-sm text-foreground truncate group-hover:text-primary transition-colors">{name}</p>
-        <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest opacity-60">Engagement Score</p>
+        <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mt-0.5">Engagement Score</p>
       </div>
       <div className="text-right">
         <span className="text-sm font-black text-success">
@@ -411,7 +411,7 @@ function TaskItem({ title, status }: any) {
         <div className="w-1.5 h-1.5 rounded-full bg-primary group-hover:scale-150 transition-transform" />
         <span className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[120px]">{title}</span>
       </div>
-      <span className={cn("text-[8px] font-bold uppercase tracking-[0.15em] px-2 py-1 rounded-lg border", statusColors[status])}>
+      <span className={cn("text-[9px] font-black uppercase tracking-[0.4em] px-2 py-1 rounded-lg border", statusColors[status])}>
         {status}
       </span>
     </div>
