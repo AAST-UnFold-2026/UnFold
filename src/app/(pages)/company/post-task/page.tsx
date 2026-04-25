@@ -629,7 +629,7 @@ export default function PostTaskPage() {
                           5: "5 — Complex",
                           8: "8 — Architect"
                         };
-                        return map[sp] || sp;
+                        return map[sp as keyof typeof map] ?? sp;
                       })()}
                     </span>
                   </div>

@@ -1,16 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { 
-  Building2, 
-  Users, 
-  Briefcase, 
-  Plus, 
-  LayoutDashboard, 
-  BarChart3, 
-  MessageSquare, 
-  Calendar, 
+import { ProtectedRoute } from "@/components/protected-route";
+import {
+  Building2,
+  Users,
+  Briefcase,
+  Plus,
+  LayoutDashboard,
+  BarChart3,
+  MessageSquare,
+  Calendar,
   Settings,
   MoreVertical,
   ChevronRight,
@@ -26,34 +26,37 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 
+import { useSession } from "next-auth/react";
+
 export default function CompanyDashboard() {
+  const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState("dashboard");
 
   return (
     <ProtectedRoute requiredRoles={["company"]}>
       <div className="min-h-screen bg-[#020008] text-white selection:bg-purple-500/30 selection:text-purple-200">
-        
+
         <div className="pt-24 pb-20 px-6 max-w-[1728px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr_300px] gap-8">
-          
+
           {/* Left Sidebar - Frame 14267 equivalent */}
           <aside className="hidden lg:flex flex-col gap-6">
             <Card className="bg-white/[0.03] border-white/5 backdrop-blur-xl rounded-[30px] p-4 h-fit sticky top-28 shadow-2xl overflow-hidden group/sidebar">
               {/* Sidebar Background Glow */}
               <div className="absolute -top-24 -left-24 w-48 h-48 bg-purple-500/10 rounded-full blur-[80px] pointer-events-none group-hover/sidebar:bg-purple-500/20 transition-colors duration-500" />
-              
+
               <div className="relative space-y-2">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 px-4 pb-2">Main Menu</p>
-                <NavButton 
-                  isActive={activeTab === "dashboard"} 
-                  onClick={() => setActiveTab("dashboard")} 
-                  icon={<LayoutDashboard size={18} />} 
-                  label="Dashboard" 
+                <NavButton
+                  isActive={activeTab === "dashboard"}
+                  onClick={() => setActiveTab("dashboard")}
+                  icon={<LayoutDashboard size={18} />}
+                  label="Dashboard"
                 />
-                <NavButton 
-                  isActive={activeTab === "analytics"} 
-                  onClick={() => setActiveTab("analytics")} 
-                  icon={<BarChart3 size={18} />} 
-                  label="Analytics" 
+                <NavButton
+                  isActive={activeTab === "analytics"}
+                  onClick={() => setActiveTab("analytics")}
+                  icon={<BarChart3 size={18} />}
+                  label="Analytics"
                   suffix={<ChevronRight size={14} className="ml-auto opacity-40" />}
                 />
               </div>
@@ -80,7 +83,7 @@ export default function CompanyDashboard() {
           {/* Main Content Area */}
           <main className="space-y-8">
             {/* Hero Welcome Section - Frame 14270 equivalent */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="relative overflow-hidden bg-purple-600 rounded-[30px] p-8 md:p-12 shadow-2xl group"
@@ -88,17 +91,17 @@ export default function CompanyDashboard() {
               {/* Abstract decorative elements */}
               <div className="absolute top-0 right-0 w-1/3 h-full bg-linear-to-l from-white/10 to-transparent pointer-events-none" />
               <div className="absolute -bottom-24 -right-24 w-64 h-64 bg-white/10 rounded-full blur-[60px] pointer-events-none group-hover:scale-110 transition-transform duration-700" />
-              
+
               <div className="relative z-10 max-w-2xl">
                 <div className="flex items-center gap-4 mb-6">
                   <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white flex items-center gap-3">
-                    Welcome Back, Ali <span className="animate-wave origin-bottom-right items-center">👋</span>
+                    Welcome Back, {session?.user?.name || session?.user?.firstName || "Company"} <span className="animate-wave origin-bottom-right items-center">👋</span>
                   </h1>
                 </div>
                 <p className="text-white/80 text-lg font-medium leading-relaxed">
                   You’ve reached 90% of your hiring goals this month! Keep scaling your team with top-tier emerging talent.
                 </p>
-                
+
                 <div className="mt-8 flex flex-wrap gap-4">
                   <Link href="/company/post-task">
                     <Button className="bg-white hover:bg-slate-100 text-purple-600 font-bold px-8 h-12 rounded-full transition-all hover:translate-y-[-2px] hover:shadow-lg">
@@ -123,22 +126,22 @@ export default function CompanyDashboard() {
 
             {/* Quick Metrics Grid - Middle Frames */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <MetricCard 
-                label="Tasks Completed" 
-                value="20/25" 
-                progress={80} 
+              <MetricCard
+                label="Tasks Completed"
+                value="20/25"
+                progress={80}
                 icon={<Briefcase className="text-purple-400" />}
                 className="bg-white/[0.02] border-white/5"
               />
-              <MetricCard 
-                label="Pending Review" 
-                value="12" 
+              <MetricCard
+                label="Pending Review"
+                value="12"
                 icon={<Clock className="text-amber-400" />}
                 className="bg-white/[0.02] border-white/5"
               />
-              <MetricCard 
-                label="Badges Awarded" 
-                value="156" 
+              <MetricCard
+                label="Badges Awarded"
+                value="156"
                 icon={<Star className="text-emerald-400" />}
                 className="bg-white/[0.02] border-white/5"
               />
@@ -155,12 +158,12 @@ export default function CompanyDashboard() {
                   Monthly <ChevronRight size={14} className="ml-2 rotate-90" />
                 </Button>
               </div>
-              
+
               {/* Mock Bar Chart using CSS/Framer */}
               <div className="h-[300px] flex items-end justify-between gap-1 group/chart">
                 {[149, 219, 94, 131, 202, 298, 181, 149, 68, 195, 259, 184].map((height, i) => (
                   <div key={i} className="flex-1 flex flex-col items-center gap-3">
-                    <motion.div 
+                    <motion.div
                       initial={{ height: 0 }}
                       animate={{ height: height }}
                       transition={{ duration: 1, delay: i * 0.05, ease: "circOut" }}
@@ -170,7 +173,7 @@ export default function CompanyDashboard() {
                       )}
                     >
                       <div className="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover/bar:opacity-100 transition-opacity bg-white text-black text-[10px] font-bold px-2 py-1 rounded pointer-events-none">
-                        {Math.round(height/3)}%
+                        {Math.round(height / 3)}%
                       </div>
                     </motion.div>
                     <span className={cn(
@@ -194,7 +197,7 @@ export default function CompanyDashboard() {
                   <MoreVertical size={18} />
                 </Button>
               </div>
-              
+
               <div className="space-y-4">
                 <PerformerItem name="Omar Khalid" score={98} />
                 <PerformerItem name="Sarah Smith" score={95} />
@@ -234,12 +237,12 @@ export default function CompanyDashboard() {
 
 function NavButton({ icon, label, isActive, onClick, suffix }: any) {
   return (
-    <button 
+    <button
       onClick={onClick}
       className={cn(
         "w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 font-bold text-sm",
-        isActive 
-          ? "bg-purple-600 text-white shadow-[0_10px_20px_rgba(147,51,234,0.3)] translate-x-1" 
+        isActive
+          ? "bg-purple-600 text-white shadow-[0_10px_20px_rgba(147,51,234,0.3)] translate-x-1"
           : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
       )}
     >
@@ -281,10 +284,10 @@ function MetricCard({ label, value, icon, progress }: any) {
       </div>
       {progress && (
         <div className="mt-6 h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-          <motion.div 
+          <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
-            className="h-full bg-purple-500" 
+            className="h-full bg-purple-500"
           />
         </div>
       )}

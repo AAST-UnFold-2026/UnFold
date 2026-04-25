@@ -44,3 +44,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project Archive
+_archive/

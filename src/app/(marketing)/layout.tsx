@@ -1,12 +1,12 @@
-import Navbar from "./_components/navbar";
-import UnfoldFooter from "./_components/footer";
+import MarketingNavbar from "./_components/marketing-navbar";
+import MarketingFooter from "./_components/marketing-footer";
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="dark min-h-screen bg-marketing-bg text-marketing-text">
-      <Navbar />
+    <div data-marketing-shell className="dark min-h-screen bg-marketing-bg text-marketing-text">
+      <MarketingNavbar />
       <main>{children}</main>
-      <UnfoldFooter />
+      <MarketingFooter />
     </div>
   );
 }

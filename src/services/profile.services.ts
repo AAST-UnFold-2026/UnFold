@@ -47,6 +47,12 @@ export async function updateProfile(data: {
   email?: string;
   linkedin?: string;
   github?: string;
+  industry?: string;
+  overview?: string;
+  website?: string;
+  companySize?: string;
+  headquarters?: string;
+  specialties?: string;
 }) {
   const res = await fetch(getUrl("profile"), {
     method: "PUT",
@@ -63,24 +69,24 @@ export async function uploadAvatar(file: File) {
   const token = getToken();
   const formData = new FormData();
   formData.append("avatar", file);
-  
+
   console.log('Uploading file to profile/avatar:', file.name);
-  
+
   const res = await fetch(getUrl("profile/avatar"), {
     method: "POST",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
   });
-  
+
   if (!res.ok) {
     let errorMsg = `Upload failed: ${res.status}`;
     try {
       const errorData = await res.json();
       errorMsg = errorData.message || errorMsg;
-    } catch {}
+    } catch { }
     throw new Error(errorMsg);
   }
-  
+
   const data = await res.json();
   console.log('Upload response:', data);
   // Resolve the avatar URL to an absolute URL for the frontend

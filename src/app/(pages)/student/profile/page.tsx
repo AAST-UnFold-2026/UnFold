@@ -39,7 +39,7 @@ import {
   Globe,
   Sword,
 } from "lucide-react";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { ProtectedRoute } from "@/components/protected-route";
 import {
   getProfile, updateProfile as apiUpdateProfile, uploadAvatar as apiUploadAvatar,
   getSkills as apiGetSkills, updateSkills as apiUpdateSkills,
@@ -53,7 +53,7 @@ import {
   resolveAvatarUrl,
 } from "@/services/profile.services";
 import Cropper from 'react-easy-crop';
-import getCroppedImg from '@/lib/cropImage';
+import getCroppedImg from '@/lib/crop-image';
 
 const graduatePerson = "/assets/graduatePerson.jpg";
 
@@ -550,7 +550,12 @@ export default function ProfilePage() {
       console.log('📤 Uploading avatar:', croppedImageFile.name, croppedImageFile.type, croppedImageFile.size);
       const res = await apiUploadAvatar(croppedImageFile);
       console.log('✅ Avatar uploaded successfully:', res);
-      if (res.avatarUrl) setAvatarUrl(res.avatarUrl);
+      if (res.avatarUrl) {
+        setAvatarUrl(res.avatarUrl);
+        window.dispatchEvent(
+          new CustomEvent("profile:avatar-updated", { detail: { avatarUrl: res.avatarUrl } })
+        );
+      }
       
     } catch (err: any) {
       console.error('❌ Avatar upload failed:', err);

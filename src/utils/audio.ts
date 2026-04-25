@@ -18,7 +18,7 @@ export function playTick() {
     
     osc.start();
     osc.stop(ctx.currentTime + 0.05);
-  } catch (e) {
+  } catch {
     // Ignore context errors
   }
 }
@@ -43,5 +43,5 @@ export function playClick() {
     
     osc.start();
     osc.stop(ctx.currentTime + 0.1);
-  } catch (e) {}
+  } catch {}
 }

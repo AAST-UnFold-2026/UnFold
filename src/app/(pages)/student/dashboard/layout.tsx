@@ -1,4 +1,4 @@
-import DashboardSidebar from '../_components/DashboardSidebar';
+import DashboardSidebar from '../_components/dashboard-sidebar';
 
 export default function StudentDashboardLayout({
   children,

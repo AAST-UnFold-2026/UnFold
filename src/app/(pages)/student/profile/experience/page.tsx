@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Briefcase, ChevronLeft, Plus, Trash2 } from "lucide-react";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { ProtectedRoute } from "@/components/protected-route";
 import {
   getExperience as apiGetExperience,
   updateExperience as apiUpdateExperience,

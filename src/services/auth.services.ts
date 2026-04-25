@@ -4,7 +4,7 @@ import { z } from "zod";
 import {
   registerSchema,
   loginSchema,
-} from "@/lib/validationSchema/auth.schema";
+} from "@/lib/validation-schema/auth.schema";
 import { setTokenCookie, getTokenCookie, removeTokenCookie } from "@/lib/cookie-token";
 
 export type RegisterPayload = z.infer<typeof registerSchema>;
@@ -30,7 +30,7 @@ export async function signUpUser(formdata: RegisterPayload) {
         email: formdata.email,
         password: formdata.password,
         passwordConfirm: formdata.rePassword,
-        role: (formdata as any).role,
+        role: formdata.role,
       }),
     });
 

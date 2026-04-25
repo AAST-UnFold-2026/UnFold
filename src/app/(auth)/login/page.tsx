@@ -12,8 +12,8 @@ import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Loader2, Sparkles, Building2, User, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import CompanyMarquee from "@/app/(auth)/_components/CompanyMarquee";
-import MetricCard from "@/app/(auth)/_components/MetricCard";
+import CompanyMarquee from "@/app/(auth)/_components/company-marquee";
+import MetricCard from "@/app/(auth)/_components/metric-card";
 import { getDashboardRoute } from "@/lib/routes";
 import { setTokenCookie } from "@/lib/cookie-token";
 
@@ -142,7 +142,7 @@ export default function LoginPage() {
                   Password
                 </label>
                 <Link 
-                  href="/forgetPass" 
+                  href="/forget-pass" 
                   className="text-[10px] font-black uppercase tracking-[0.2em] text-violet-400/80 hover:text-violet-300 transition-colors"
                 >
                   Forgot Password?
