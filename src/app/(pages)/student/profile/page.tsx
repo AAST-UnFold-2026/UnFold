@@ -1128,20 +1128,20 @@ export default function ProfilePage() {
                 {/* Contact items with staggered animation */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 auto-rows-max">
                   {/* Location */}
-                    <div
-                      className="group relative overflow-hidden rounded-xl border border-border bg-card p-4 transition-all duration-normal hover:shadow-floating hover:-translate-y-1 hover:border-primary/40 cursor-default"
-                    >
-                      <div className="absolute inset-0 bg-linear-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-normal" />
-                      <div className="relative flex flex-col gap-2.5">
-                        <div className="relative flex items-center justify-center h-9 w-9 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-all duration-normal">
-                          <MapPin className="h-4.5 w-4.5 text-primary" />
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-black uppercase tracking-[0.4em] text-primary/60">Location</p>
-                          <p className="mt-1 text-sm font-bold text-foreground">{contactDetails.location}</p>
-                        </div>
+                  <div
+                    className="group relative overflow-hidden rounded-xl border border-border bg-card p-4 transition-all duration-normal hover:shadow-floating hover:-translate-y-1 hover:border-primary/40 cursor-default"
+                  >
+                    <div className="absolute inset-0 bg-linear-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-normal" />
+                    <div className="relative flex flex-col gap-2.5">
+                      <div className="relative flex items-center justify-center h-9 w-9 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-all duration-normal">
+                        <MapPin className="h-4.5 w-4.5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-primary/60">Location</p>
+                        <p className="mt-1 text-sm font-bold text-foreground">{contactDetails.location}</p>
                       </div>
                     </div>
+                  </div>
 
                   {/* Phone */}
                   {contactDetails.phone && (
@@ -1538,280 +1538,280 @@ export default function ProfilePage() {
 
             {/* ═══ DEFAULT CONTENT (Resume/Career/More tabs) ═══ */}
             {activeTab !== "Rank" && (
-                <div className="profile-tab-in space-y-6">
+              <div className="profile-tab-in space-y-6">
 
-                  {/* ── Experience card ── */}
-                  <section id="experience" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
-                    <div className="relative flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
-                          <Briefcase className="h-4.5 w-4.5" />
-                        </div>
-                        <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Experience</h2>
+                {/* ── Experience card ── */}
+                <section id="experience" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
+                  <div className="relative flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
+                        <Briefcase className="h-4.5 w-4.5" />
                       </div>
-                      <button type="button" onClick={() => openModal("experience")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit experience"><Edit3 className="h-4.5 w-4.5" /></button>
+                      <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Experience</h2>
                     </div>
-                    <div className="mt-6 space-y-3">
-                      {experience.length === 0 && <p className="text-sm text-muted-foreground">No experience added yet.</p>}
-                      {experience.map((entry, idx) => (
-                        <motion.div
-                          key={idx}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: idx * 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                          className="group/entry overflow-hidden rounded-xl border border-border bg-secondary/30 transition-all duration-normal hover:border-primary/30 hover:bg-card hover:shadow-floating"
-                        >
-                          <div className="flex">
-                            <div className="w-1.5 shrink-0 bg-primary transition-all duration-normal group-hover/entry:w-2" />
-                            <div className="flex-1 px-6 py-4">
-                              <div className="flex flex-col gap-1.5">
-                                <p className="text-lg font-black leading-tight text-foreground tracking-tight">{entry.role}</p>
-                                <p className="text-sm font-bold text-primary">
-                                  {entry.company}{entry.employmentType ? ` · ${entry.employmentType}` : ""}
-                                </p>
-                                <p className="text-[14px] font-medium leading-4.5 text-muted-foreground">
-                                  {entry.startMonth && entry.startYear ? `${entry.startMonth.slice(0, 3)} ${entry.startYear}` : ""}{entry.startYear && entry.endYear ? " – " : ""}{entry.endMonth && entry.endYear ? `${entry.endMonth.slice(0, 3)} ${entry.endYear}` : entry.endYear ? entry.endYear : "Present"}
-                                </p>
-                                {entry.location && <p className="text-[13px] font-medium text-muted-foreground">{entry.location}</p>}
-                                {entry.description && <p className="mt-1 text-[14px] leading-[160%] text-muted-foreground">{entry.description}</p>}
-                                {(entry.skills ?? []).length > 0 && (
-                                  <div className="mt-4 flex flex-wrap gap-2">
-                                    {(entry.skills ?? []).map((s) => <span key={s} className="rounded-full bg-secondary border border-border px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">{s}</span>)}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </section>
-
-                  {/* ── Skills card ── */}
-                  <section id="skills" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
-                    <div className="relative flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
-                          <Sparkles className="h-4.5 w-4.5" />
-                        </div>
-                        <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Skills</h2>
-                      </div>
-                      <button type="button" onClick={() => openModal("skills")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit skills"><Edit3 className="h-4.5 w-4.5" /></button>
-                    </div>
-                    <div className="mt-6 flex flex-wrap gap-2.5">
-                      {skills.length === 0 && <p className="text-sm text-muted-foreground">No skills added yet.</p>}
-                      {skills.map((skill, idx) => (
-                        <motion.span
-                          key={skill}
-                          initial={{ scale: 0.9, opacity: 0 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          transition={{ delay: idx * 0.05, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                          whileHover={{ scale: 1.05, y: -2 }}
-                          className="cursor-default inline-flex items-center justify-center rounded-full border border-border bg-secondary px-5 py-2 text-[12px] font-black uppercase tracking-[0.2em] text-foreground shadow-sm transition-all duration-normal hover:border-primary/40 hover:bg-card hover:shadow-raised"
-                        >
-                          {skill}
-                        </motion.span>
-                      ))}
-                    </div>
-                  </section>
-
-                  {/* ── Education card ── */}
-                  <section id="education" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
-                    <div className="relative flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
-                          <GraduationCap className="h-4.5 w-4.5" />
-                        </div>
-                        <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Education</h2>
-                      </div>
-                      <button type="button" onClick={() => openModal("education")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit education"><Edit3 className="h-4.5 w-4.5" /></button>
-                    </div>
-                    <div className="mt-6 space-y-3">
-                      {education.length === 0 && <p className="text-sm text-muted-foreground">No education added yet.</p>}
-                      {education.map((entry, idx) => (
-                        <motion.div
-                          key={idx}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: idx * 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                          className="group/entry overflow-hidden rounded-xl border border-border bg-secondary/30 transition-all duration-normal hover:border-primary/30 hover:bg-card hover:shadow-floating"
-                        >
-                          <div className="flex">
-                            <div className="w-1.5 shrink-0 bg-primary transition-all duration-normal group-hover/entry:w-2" />
-                            <div className="flex-1 px-6 py-4">
-                              <div className="flex flex-col gap-1.5">
-                                <p className="text-lg font-black leading-tight text-foreground tracking-tight">{entry.school}</p>
-                                <p className="text-sm font-bold text-primary">
-                                  {entry.degree}{entry.fieldOfStudy ? `, ${entry.fieldOfStudy}` : ""}
-                                </p>
-                                <p className="text-[14px] font-medium leading-4.5 text-muted-foreground">
-                                  {entry.startYear}{entry.startYear && entry.endYear ? " – " : ""}{entry.endYear || ""}
-                                </p>
-                                {entry.grade && <p className="text-[13px] font-medium text-muted-foreground">Grade: {entry.grade}</p>}
-                                {entry.activities && <p className="mt-1 text-[14px] leading-[160%] text-muted-foreground">{entry.activities}</p>}
-                                {entry.description && <p className="mt-1 text-[14px] leading-[160%] text-muted-foreground">{entry.description}</p>}
-                                {(entry.skills ?? []).length > 0 && (
-                                  <div className="mt-4 flex flex-wrap gap-2">
-                                    {(entry.skills ?? []).map((s) => <span key={s} className="rounded-full bg-secondary border border-border px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">{s}</span>)}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </section>
-
-                  {/* ── Licenses & Certifications card ── */}
-                  <section id="certifications" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
-                    <div className="relative flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
-                          <Award className="h-4.5 w-4.5" />
-                        </div>
-                        <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Licenses & Certifications</h2>
-                      </div>
-                      <button type="button" onClick={() => openModal("certifications")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit certifications"><Edit3 className="h-4.5 w-4.5" /></button>
-                    </div>
-                    <div className="mt-6 space-y-3">
-                      {certifications.length === 0 && <p className="text-sm text-muted-foreground">No certifications added yet.</p>}
-                      {certifications.map((entry, idx) => (
-                        <motion.div
-                          key={idx}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: idx * 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                          className="group/entry overflow-hidden rounded-xl border border-border bg-secondary/30 transition-all duration-normal hover:border-primary/30 hover:bg-card hover:shadow-floating"
-                        >
-                          <div className="flex">
-                            <div className="w-1.5 shrink-0 bg-primary transition-all duration-normal group-hover/entry:w-2" />
-                            <div className="flex-1 px-6 py-4">
-                              <div className="flex flex-col gap-1.5">
-                                <p className="text-lg font-black leading-tight text-foreground tracking-tight">{entry.name}</p>
-                                <p className="text-sm font-bold text-primary">{entry.organization}</p>
-                                <p className="text-[13px] font-medium leading-4.5 text-muted-foreground/60">
-                                  {entry.issueMonth && entry.issueYear ? `Issued ${entry.issueMonth.slice(0, 3)} ${entry.issueYear}` : ""}
-                                  {entry.expirationYear ? ` · Expires ${entry.expirationMonth ? entry.expirationMonth.slice(0, 3) + " " : ""}${entry.expirationYear}` : ""}
-                                </p>
-                                {entry.credentialId && <p className="text-[12px] font-medium text-muted-foreground/40">Credential ID {entry.credentialId}</p>}
-                                {entry.credentialUrl && (
-                                  <a href={entry.credentialUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-black uppercase tracking-[0.2em] text-primary transition-all duration-normal hover:translate-x-1">
-                                    <Link2 className="h-3.5 w-3.5" /> View Credential
-                                  </a>
-                                )}
-                                {(entry.skills ?? []).length > 0 && (
-                                  <div className="mt-4 flex flex-wrap gap-2">
-                                    {(entry.skills ?? []).map((s) => <span key={s} className="rounded-full bg-secondary border border-border px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">{s}</span>)}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </section>
-
-                  {/* ── Languages card ── */}
-                  <section id="languages" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
-                    <div className="relative flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
-                          <Globe className="h-4.5 w-4.5" />
-                        </div>
-                        <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Languages</h2>
-                      </div>
-                      <button type="button" onClick={() => openModal("languages")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit languages"><Edit3 className="h-4.5 w-4.5" /></button>
-                    </div>
-                    <div className="mt-6 flex flex-wrap gap-3">
-                      {languages.length === 0 && <p className="text-sm text-muted-foreground">No languages added yet.</p>}
-                      {languages.map((entry, idx) => (
-                        <motion.div
-                          key={idx}
-                          initial={{ scale: 0.9, opacity: 0 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          transition={{ delay: idx * 0.05, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                          className="cursor-default group flex items-center gap-3 rounded-full border border-border bg-secondary px-5 py-2.5 shadow-sm transition-all duration-normal hover:border-primary/40 hover:bg-card hover:shadow-raised"
-                        >
-                          <span className="text-sm font-black text-foreground uppercase tracking-tight">{entry.language}</span>
-                          <span className="h-1 w-1 rounded-full bg-primary/40" />
-                          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">{entry.proficiency}</span>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </section>
-
-                  {/* ── Military Service card ── */}
-                  <section id="military" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
-                    <div className="relative flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
-                          <Sword className="h-4.5 w-4.5" />
-                        </div>
-                        <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Military Service</h2>
-                      </div>
-                      <button type="button" onClick={() => openModal("military")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit military service"><Edit3 className="h-4.5 w-4.5" /></button>
-                    </div>
-                    <div className="mt-6 space-y-3">
-                      {military.length === 0 && <p className="text-sm text-muted-foreground">No military service added yet.</p>}
-                      {military.map((entry, idx) => (
-                        <div key={idx} className="group/entry overflow-hidden rounded-xl border border-border bg-secondary/30 transition-all duration-normal hover:border-primary/30 hover:bg-card hover:shadow-floating">
-                          <div className="flex">
-                            <div className="w-1.5 shrink-0 bg-primary transition-all duration-normal group-hover/entry:w-2" />
-                            <div className="flex-1 px-6 py-4">
-                              <div className="flex flex-col gap-1.5">
-                                <p className="text-lg font-black leading-tight text-foreground tracking-tight">{entry.rank}</p>
-                                <p className="text-sm font-bold text-primary">{entry.branch}</p>
-                                {entry.role && <p className="text-sm font-medium text-muted-foreground">{entry.role}</p>}
-                                <p className="text-[13px] font-medium text-muted-foreground/60">
-                                  {entry.startMonth && entry.startYear ? `${entry.startMonth.slice(0, 3)} ${entry.startYear}` : ""}{entry.startYear && entry.endYear ? " – " : ""}{entry.endMonth && entry.endYear ? `${entry.endMonth.slice(0, 3)} ${entry.endYear}` : entry.endYear ? entry.endYear : "Present"}
-                                </p>
-                                {entry.description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{entry.description}</p>}
-                              </div>
+                    <button type="button" onClick={() => openModal("experience")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit experience"><Edit3 className="h-4.5 w-4.5" /></button>
+                  </div>
+                  <div className="mt-6 space-y-3">
+                    {experience.length === 0 && <p className="text-sm text-muted-foreground">No experience added yet.</p>}
+                    {experience.map((entry, idx) => (
+                      <motion.div
+                        key={idx}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: idx * 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                        className="group/entry overflow-hidden rounded-xl border border-border bg-secondary/30 transition-all duration-normal hover:border-primary/30 hover:bg-card hover:shadow-floating"
+                      >
+                        <div className="flex">
+                          <div className="w-1.5 shrink-0 bg-primary transition-all duration-normal group-hover/entry:w-2" />
+                          <div className="flex-1 px-6 py-4">
+                            <div className="flex flex-col gap-1.5">
+                              <p className="text-lg font-black leading-tight text-foreground tracking-tight">{entry.role}</p>
+                              <p className="text-sm font-bold text-primary">
+                                {entry.company}{entry.employmentType ? ` · ${entry.employmentType}` : ""}
+                              </p>
+                              <p className="text-[14px] font-medium leading-4.5 text-muted-foreground">
+                                {entry.startMonth && entry.startYear ? `${entry.startMonth.slice(0, 3)} ${entry.startYear}` : ""}{entry.startYear && entry.endYear ? " – " : ""}{entry.endMonth && entry.endYear ? `${entry.endMonth.slice(0, 3)} ${entry.endYear}` : entry.endYear ? entry.endYear : "Present"}
+                              </p>
+                              {entry.location && <p className="text-[13px] font-medium text-muted-foreground">{entry.location}</p>}
+                              {entry.description && <p className="mt-1 text-[14px] leading-[160%] text-muted-foreground">{entry.description}</p>}
+                              {(entry.skills ?? []).length > 0 && (
+                                <div className="mt-4 flex flex-wrap gap-2">
+                                  {(entry.skills ?? []).map((s) => <span key={s} className="rounded-full bg-secondary border border-border px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">{s}</span>)}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  </section>
+                      </motion.div>
+                    ))}
+                  </div>
+                </section>
 
-                  {/* ── Momentum banner ── */}
-                  <div className="relative overflow-hidden rounded-xl bg-primary p-10 text-white shadow-floating">
-                    {/* Cinematic accents */}
-                    <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-[80px]" />
-                    <div className="absolute -left-10 -bottom-10 h-64 w-64 rounded-full bg-black/10 blur-[80px]" />
-
-                    {/* Precision grid overlay */}
-                    <div className="absolute inset-0 opacity-[0.05]"
-                      style={{
-                        backgroundImage: "linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px)",
-                        backgroundSize: "40px 40px"
-                      }}
-                    />
-
-                    <div className="relative flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="max-w-xl">
-                        <h3 className="font-display text-2xl font-black tracking-tight mb-3 uppercase">Keep the momentum going!</h3>
-                        <p className="text-sm font-medium leading-relaxed text-white/80">
-                          {completion === 100
-                            ? "Your profile is complete — revisit sections to keep everything up to date."
-                            : `You're ${completion}% done. Complete ${requiredSectionsCount - completedSections} more section${requiredSectionsCount - completedSections > 1 ? "s" : ""} to stand out.`}
-                        </p>
+                {/* ── Skills card ── */}
+                <section id="skills" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
+                  <div className="relative flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
+                        <Sparkles className="h-4.5 w-4.5" />
                       </div>
-                      {completion < 100 && (
-                        <Link
-                          href={sections.find((s) => (itemCounts[s.id] ?? 0) === 0)?.href ?? "/student/profile"}
-                          className="h-14 px-10 rounded-full bg-white text-primary flex items-center gap-3 shadow-lg shadow-white/10 hover:scale-[1.02] active:scale-[0.98] transition-all"
-                        >
-                          <span className="font-black uppercase tracking-[0.4em] text-[12px]">Continue</span>
-                          <ChevronRight className="h-4 w-4" />
-                        </Link>
-                      )}
+                      <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Skills</h2>
                     </div>
+                    <button type="button" onClick={() => openModal("skills")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit skills"><Edit3 className="h-4.5 w-4.5" /></button>
+                  </div>
+                  <div className="mt-6 flex flex-wrap gap-2.5">
+                    {skills.length === 0 && <p className="text-sm text-muted-foreground">No skills added yet.</p>}
+                    {skills.map((skill, idx) => (
+                      <motion.span
+                        key={skill}
+                        initial={{ scale: 0.9, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ delay: idx * 0.05, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                        whileHover={{ scale: 1.05, y: -2 }}
+                        className="cursor-default inline-flex items-center justify-center rounded-full border border-border bg-secondary px-5 py-2 text-[12px] font-black uppercase tracking-[0.2em] text-foreground shadow-sm transition-all duration-normal hover:border-primary/40 hover:bg-card hover:shadow-raised"
+                      >
+                        {skill}
+                      </motion.span>
+                    ))}
+                  </div>
+                </section>
+
+                {/* ── Education card ── */}
+                <section id="education" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
+                  <div className="relative flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
+                        <GraduationCap className="h-4.5 w-4.5" />
+                      </div>
+                      <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Education</h2>
+                    </div>
+                    <button type="button" onClick={() => openModal("education")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit education"><Edit3 className="h-4.5 w-4.5" /></button>
+                  </div>
+                  <div className="mt-6 space-y-3">
+                    {education.length === 0 && <p className="text-sm text-muted-foreground">No education added yet.</p>}
+                    {education.map((entry, idx) => (
+                      <motion.div
+                        key={idx}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: idx * 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                        className="group/entry overflow-hidden rounded-xl border border-border bg-secondary/30 transition-all duration-normal hover:border-primary/30 hover:bg-card hover:shadow-floating"
+                      >
+                        <div className="flex">
+                          <div className="w-1.5 shrink-0 bg-primary transition-all duration-normal group-hover/entry:w-2" />
+                          <div className="flex-1 px-6 py-4">
+                            <div className="flex flex-col gap-1.5">
+                              <p className="text-lg font-black leading-tight text-foreground tracking-tight">{entry.school}</p>
+                              <p className="text-sm font-bold text-primary">
+                                {entry.degree}{entry.fieldOfStudy ? `, ${entry.fieldOfStudy}` : ""}
+                              </p>
+                              <p className="text-[14px] font-medium leading-4.5 text-muted-foreground">
+                                {entry.startYear}{entry.startYear && entry.endYear ? " – " : ""}{entry.endYear || ""}
+                              </p>
+                              {entry.grade && <p className="text-[13px] font-medium text-muted-foreground">Grade: {entry.grade}</p>}
+                              {entry.activities && <p className="mt-1 text-[14px] leading-[160%] text-muted-foreground">{entry.activities}</p>}
+                              {entry.description && <p className="mt-1 text-[14px] leading-[160%] text-muted-foreground">{entry.description}</p>}
+                              {(entry.skills ?? []).length > 0 && (
+                                <div className="mt-4 flex flex-wrap gap-2">
+                                  {(entry.skills ?? []).map((s) => <span key={s} className="rounded-full bg-secondary border border-border px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">{s}</span>)}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* ── Licenses & Certifications card ── */}
+                <section id="certifications" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
+                  <div className="relative flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
+                        <Award className="h-4.5 w-4.5" />
+                      </div>
+                      <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Licenses & Certifications</h2>
+                    </div>
+                    <button type="button" onClick={() => openModal("certifications")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit certifications"><Edit3 className="h-4.5 w-4.5" /></button>
+                  </div>
+                  <div className="mt-6 space-y-3">
+                    {certifications.length === 0 && <p className="text-sm text-muted-foreground">No certifications added yet.</p>}
+                    {certifications.map((entry, idx) => (
+                      <motion.div
+                        key={idx}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: idx * 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                        className="group/entry overflow-hidden rounded-xl border border-border bg-secondary/30 transition-all duration-normal hover:border-primary/30 hover:bg-card hover:shadow-floating"
+                      >
+                        <div className="flex">
+                          <div className="w-1.5 shrink-0 bg-primary transition-all duration-normal group-hover/entry:w-2" />
+                          <div className="flex-1 px-6 py-4">
+                            <div className="flex flex-col gap-1.5">
+                              <p className="text-lg font-black leading-tight text-foreground tracking-tight">{entry.name}</p>
+                              <p className="text-sm font-bold text-primary">{entry.organization}</p>
+                              <p className="text-[13px] font-medium leading-4.5 text-muted-foreground/60">
+                                {entry.issueMonth && entry.issueYear ? `Issued ${entry.issueMonth.slice(0, 3)} ${entry.issueYear}` : ""}
+                                {entry.expirationYear ? ` · Expires ${entry.expirationMonth ? entry.expirationMonth.slice(0, 3) + " " : ""}${entry.expirationYear}` : ""}
+                              </p>
+                              {entry.credentialId && <p className="text-[12px] font-medium text-muted-foreground/40">Credential ID {entry.credentialId}</p>}
+                              {entry.credentialUrl && (
+                                <a href={entry.credentialUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-black uppercase tracking-[0.2em] text-primary transition-all duration-normal hover:translate-x-1">
+                                  <Link2 className="h-3.5 w-3.5" /> View Credential
+                                </a>
+                              )}
+                              {(entry.skills ?? []).length > 0 && (
+                                <div className="mt-4 flex flex-wrap gap-2">
+                                  {(entry.skills ?? []).map((s) => <span key={s} className="rounded-full bg-secondary border border-border px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">{s}</span>)}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* ── Languages card ── */}
+                <section id="languages" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
+                  <div className="relative flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
+                        <Globe className="h-4.5 w-4.5" />
+                      </div>
+                      <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Languages</h2>
+                    </div>
+                    <button type="button" onClick={() => openModal("languages")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit languages"><Edit3 className="h-4.5 w-4.5" /></button>
+                  </div>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    {languages.length === 0 && <p className="text-sm text-muted-foreground">No languages added yet.</p>}
+                    {languages.map((entry, idx) => (
+                      <motion.div
+                        key={idx}
+                        initial={{ scale: 0.9, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ delay: idx * 0.05, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                        className="cursor-default group flex items-center gap-3 rounded-full border border-border bg-secondary px-5 py-2.5 shadow-sm transition-all duration-normal hover:border-primary/40 hover:bg-card hover:shadow-raised"
+                      >
+                        <span className="text-sm font-black text-foreground uppercase tracking-tight">{entry.language}</span>
+                        <span className="h-1 w-1 rounded-full bg-primary/40" />
+                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">{entry.proficiency}</span>
+                      </motion.div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* ── Military Service card ── */}
+                <section id="military" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
+                  <div className="relative flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
+                        <Sword className="h-4.5 w-4.5" />
+                      </div>
+                      <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Military Service</h2>
+                    </div>
+                    <button type="button" onClick={() => openModal("military")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit military service"><Edit3 className="h-4.5 w-4.5" /></button>
+                  </div>
+                  <div className="mt-6 space-y-3">
+                    {military.length === 0 && <p className="text-sm text-muted-foreground">No military service added yet.</p>}
+                    {military.map((entry, idx) => (
+                      <div key={idx} className="group/entry overflow-hidden rounded-xl border border-border bg-secondary/30 transition-all duration-normal hover:border-primary/30 hover:bg-card hover:shadow-floating">
+                        <div className="flex">
+                          <div className="w-1.5 shrink-0 bg-primary transition-all duration-normal group-hover/entry:w-2" />
+                          <div className="flex-1 px-6 py-4">
+                            <div className="flex flex-col gap-1.5">
+                              <p className="text-lg font-black leading-tight text-foreground tracking-tight">{entry.rank}</p>
+                              <p className="text-sm font-bold text-primary">{entry.branch}</p>
+                              {entry.role && <p className="text-sm font-medium text-muted-foreground">{entry.role}</p>}
+                              <p className="text-[13px] font-medium text-muted-foreground/60">
+                                {entry.startMonth && entry.startYear ? `${entry.startMonth.slice(0, 3)} ${entry.startYear}` : ""}{entry.startYear && entry.endYear ? " – " : ""}{entry.endMonth && entry.endYear ? `${entry.endMonth.slice(0, 3)} ${entry.endYear}` : entry.endYear ? entry.endYear : "Present"}
+                              </p>
+                              {entry.description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{entry.description}</p>}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* ── Momentum banner ── */}
+                <div className="relative overflow-hidden rounded-xl bg-primary p-10 text-white shadow-floating">
+                  {/* Cinematic accents */}
+                  <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-[80px]" />
+                  <div className="absolute -left-10 -bottom-10 h-64 w-64 rounded-full bg-black/10 blur-[80px]" />
+
+                  {/* Precision grid overlay */}
+                  <div className="absolute inset-0 opacity-[0.05]"
+                    style={{
+                      backgroundImage: "linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px)",
+                      backgroundSize: "40px 40px"
+                    }}
+                  />
+
+                  <div className="relative flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="max-w-xl">
+                      <h3 className="font-display text-2xl font-black tracking-tight mb-3 uppercase">Keep the momentum going!</h3>
+                      <p className="text-sm font-medium leading-relaxed text-white/80">
+                        {completion === 100
+                          ? "Your profile is complete — revisit sections to keep everything up to date."
+                          : `You're ${completion}% done. Complete ${requiredSectionsCount - completedSections} more section${requiredSectionsCount - completedSections > 1 ? "s" : ""} to stand out.`}
+                      </p>
+                    </div>
+                    {completion < 100 && (
+                      <Link
+                        href={sections.find((s) => (itemCounts[s.id] ?? 0) === 0)?.href ?? "/student/profile"}
+                        className="h-14 px-10 rounded-full bg-white text-primary flex items-center gap-3 shadow-lg shadow-white/10 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                      >
+                        <span className="font-black uppercase tracking-[0.4em] text-[12px]">Continue</span>
+                        <ChevronRight className="h-4 w-4" />
+                      </Link>
+                    )}
                   </div>
                 </div>
-              )}
+              </div>
+            )}
           </main>
         </div>
       </div>

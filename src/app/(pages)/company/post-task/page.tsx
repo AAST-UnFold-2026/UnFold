@@ -212,7 +212,7 @@ export default function PostTaskPage() {
           </div>
         </header>
 
-        <div className="max-w-7xl w-full mx-auto grid lg:grid-cols-[1fr_400px] gap-20 items-start overflow-x-hidden max-w-full">
+        <div className="max-w-[1400px] w-full mx-auto grid lg:grid-cols-[1fr_400px] gap-20 items-start overflow-x-hidden max-w-full">
           
           {/* Main Form Flow */}
           <main className="relative w-full max-w-full overflow-x-hidden">

@@ -21,7 +21,7 @@ export default function CompanyFooter() {
 
   return (
     <footer className="w-full border-t border-border bg-background pt-24 pb-12 transition-colors duration-500">
-      <div className="mx-auto max-w-7xl px-6">
+      <div className="mx-auto max-w-[1400px] px-6">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {/* Logo Column */}
           <div className="lg:col-span-2 flex flex-col items-start">

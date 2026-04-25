@@ -159,7 +159,7 @@ export default function CompanySettingsPage() {
   }
 
   return (
-    <div className="relative mx-auto max-w-7xl px-6 pt-32 pb-20">
+    <div className="relative mx-auto max-w-[1400px] px-6 pt-32 pb-20">
       {/* ── Header ── */}
       <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>

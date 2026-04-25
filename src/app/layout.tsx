@@ -81,6 +81,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
       <body
         className={`${inter.variable} ${cormorantGaramond.variable} ${satoshi.variable} ${cabinetGrotesk.variable} antialiased`}
       >
+        <div className="grain-overlay" />
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

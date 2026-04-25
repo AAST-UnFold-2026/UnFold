@@ -6,7 +6,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { signInUser } from "@/services/auth.services";
 import { jwtDecode } from "jwt-decode";
 
-export type UserRole = "student" | "admin" | "company";
+export type UserRole = "student" | "admin" | "company" | "company_member";
 
 export interface DecodedToken {
   id: string;
@@ -20,7 +20,9 @@ export interface User {
   lastName: string;
   email: string;
   role: UserRole;
-  status: "active" | "inactive" | "suspended";
+  status: "active" | "inactive" | "suspended" | "pending";
+  companyId?: string | null;
+  companyRole?: string;
 }
 
 interface AuthenticatedUser extends User {
@@ -104,6 +106,8 @@ const authOptions: NextAuthOptions = {
         token.lastName = authenticatedUser.lastName;
         token.role = authenticatedUser.role;
         token.status = authenticatedUser.status;
+        token.companyId = authenticatedUser.companyId;
+        token.companyRole = authenticatedUser.companyRole;
         token.accessToken = authenticatedUser.token;
       }
 
@@ -118,6 +122,8 @@ const authOptions: NextAuthOptions = {
         session.user.email = token.email || "";
         session.user.role = (token.role as UserRole) || "student";
         session.user.status = token.status || "active";
+        session.user.companyId = token.companyId as string | undefined;
+        session.user.companyRole = token.companyRole as string | undefined;
       }
 
       session.accessToken = token.accessToken as string;

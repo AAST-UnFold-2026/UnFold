@@ -9,7 +9,8 @@ import {
   ArrowLeft, Send, Loader2,
   ChevronRight,
   TrendingUp,
-  Target
+  Target,
+  Radio
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
@@ -179,10 +180,13 @@ function TaskDetailsContent() {
         initial={{ opacity: 0, y: 15 }} 
         animate={{ opacity: 1, y: 0 }} 
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="relative overflow-hidden rounded-3xl border border-border bg-card/30 p-8 md:p-12 shadow-2xl backdrop-blur-xl group"
+        className="relative overflow-hidden rounded-[40px] border border-border bg-card p-10 md:p-14 shadow-2xl group"
       >
-        {/* Subtle top gradient glow based on primary accent */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-64 bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
+        {/* Cinematic Grid Overlay */}
+        <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
+        
+        {/* Top Gradient Bloom */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
 
         {/* Header Row */}
         <div className="flex flex-col md:flex-row justify-between items-start gap-6 mb-10 relative z-10">
@@ -193,7 +197,7 @@ function TaskDetailsContent() {
             <Badge variant="outline" className="bg-muted/30 border-border/40 text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em] px-4 py-2 rounded-full">
               {task.category}
             </Badge>
-            <Badge className={cn("text-[10px] font-black uppercase tracking-[0.4em] px-4 py-2 rounded-full border", lvl.bg, lvl.color, lvl.border)}>
+            <Badge className={cn("text-[10px] font-black uppercase tracking-[0.4em] px-4 py-2 rounded-full border", lvl.bg, "text-foreground", lvl.border)}>
               {lvl.label}
             </Badge>
           </div>
@@ -236,8 +240,8 @@ function TaskDetailsContent() {
             { label: 'Applicants', value: task.applicants, icon: <Users size={16} /> },
             { label: 'Deadline', value: task.deadline, icon: <Calendar size={16} /> },
           ].map((stat, i) => (
-            <div key={i} className="bg-muted/20 p-5 rounded-2xl border border-border/40 group/stat hover:border-primary/20 transition-colors">
-              <div className="flex items-center gap-2 text-muted-foreground/60 text-[10px] font-black uppercase tracking-[0.4em] mb-2 group-hover/stat:text-primary/60 transition-colors">
+            <div key={i} className="bg-muted p-5 rounded-2xl border border-border group/stat hover:border-primary/20 transition-colors">
+              <div className="flex items-center gap-2 text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em] mb-2 group-hover/stat:text-primary transition-colors">
                 {stat.icon} {stat.label}
               </div>
               <div className="text-lg font-display font-black text-foreground">{stat.value}</div>
@@ -296,7 +300,7 @@ function TaskDetailsContent() {
             </h3>
             <div className="flex flex-wrap gap-2">
               {task.skills.map((skill, i) => (
-                <Badge key={i} variant="secondary" className="bg-muted/30 border-border/40 text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em] px-4 py-2 rounded-xl hover:bg-primary/5 hover:text-primary transition-colors">
+                <Badge key={i} variant="secondary" className="bg-muted border border-border text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em] px-4 py-2 rounded-xl hover:bg-primary/5 hover:text-primary transition-colors">
                   {skill}
                 </Badge>
               ))}
@@ -341,24 +345,26 @@ function TaskDetailsContent() {
       {/* Right Sidebar: About Company */}
       <aside className="space-y-6 lg:sticky lg:top-28">
         <div className="perspective-1000">
-          <motion.div
-            animate={{ rotateY: isAboutFlipped ? 180 : 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            style={{ transformStyle: 'preserve-3d' }}
-            className="relative min-h-[500px]"
-          >
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="relative min-h-[500px] hover:shadow-2xl hover:shadow-primary/10 transition-shadow duration-500"
+            >
             {/* Front side (Info) */}
-            <Card className="backface-hidden absolute inset-0 bg-card/40 border border-border backdrop-blur-xl rounded-3xl p-8 shadow-xl flex flex-col">
-              <div className="flex items-center justify-between mb-8">
-                <h3 className="text-lg font-display font-black text-foreground uppercase tracking-tight">Organization Profile</h3>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={() => setIsAboutFlipped(true)} 
-                  className="w-10 h-10 rounded-full text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
-                >
-                  <MapPin size={18} />
-                </Button>
+            <Card className="relative bg-card border border-border rounded-[32px] p-8 shadow-xl flex flex-col overflow-hidden group">
+              {/* Holographic shimmer effect */}
+              <div className="absolute -inset-[500px] bg-[radial-gradient(circle_at_center,theme(colors.primary/0.05),transparent_70%)] opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-700" />
+              
+              <div className="absolute top-0 left-0 w-1 h-full bg-primary/40" />
+              <div className="flex items-center justify-between mb-8 relative z-10">
+                <div className="flex flex-col">
+                  <h3 className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">Organization</h3>
+                  <span className="text-xl font-display font-black text-foreground">OPERATIONS</span>
+                </div>
+                <div className="flex gap-1">
+                  <div className="w-1 h-1 rounded-full bg-primary animate-pulse" />
+                  <div className="w-1 h-1 rounded-full bg-primary animate-pulse delay-75" />
+                </div>
               </div>
 
               <div className="space-y-6 flex-1">
@@ -395,45 +401,29 @@ function TaskDetailsContent() {
             </Card>
 
             {/* Back side (Map) */}
-            <Card className="backface-hidden absolute inset-0 rotate-y-180 bg-card/40 border border-border backdrop-blur-xl rounded-3xl p-8 shadow-xl flex flex-col">
-              <div className="flex items-center justify-between mb-8">
-                <h3 className="text-lg font-display font-black text-foreground uppercase tracking-tight">Deployment Sector</h3>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={() => setIsAboutFlipped(false)} 
-                  className="w-10 h-10 rounded-full text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
-                >
-                  <ArrowLeft size={18} />
-                </Button>
-              </div>
-
-              <div className="w-full h-[220px] rounded-2xl overflow-hidden border border-border/40 grayscale hover:grayscale-0 transition-all duration-700">
-                <iframe
-                  width="100%" height="100%" frameBorder="0"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3454.1234567890123!2d30.0444!3d31.2357!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1sEgypt!5e0!3m2!1sen!2s"
-                  allowFullScreen={false} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
-                  className="opacity-80 hover:opacity-100 transition-opacity"
-                ></iframe>
-              </div>
-
-              <div className="mt-8 space-y-4">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">Headquarters</span>
-                  <p className="text-sm font-bold text-foreground leading-relaxed">
-                    Cairo, Egypt<br />
-                    Smart Village, Building A2
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-auto pt-8">
-                <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest text-center italic">
-                  End of Operational Brief
-                </p>
-              </div>
-            </Card>
           </motion.div>
+        </div>
+
+        {/* Technical Telemetry */}
+        <div className="p-6 rounded-[32px] border border-border bg-muted/30 relative overflow-hidden group">
+           <div className="flex items-center gap-3 mb-6">
+              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                 <Radio size={14} className="animate-pulse" />
+              </div>
+              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em]">Telemetry Data</span>
+           </div>
+           <div className="space-y-4">
+              {[
+                { l: 'Network', v: 'SYNCED', c: 'text-success' },
+                { l: 'Priority', v: 'LEVEL_01', c: 'text-primary' },
+                { l: 'Security', v: 'ENCRYPTED', c: 'text-foreground/40' },
+              ].map((t, i) => (
+                <div key={i} className="flex items-center justify-between">
+                   <span className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-[0.2em]">{t.l}</span>
+                   <span className={cn("text-[10px] font-black", t.c)}>{t.v}</span>
+                </div>
+              ))}
+           </div>
         </div>
       </aside>
     </div>
@@ -443,7 +433,7 @@ function TaskDetailsContent() {
 export default function StudentTasksPage() {
   return (
     <div className="min-h-screen bg-background font-body selection:bg-primary/30 selection:text-primary">
-      <div className="pt-24 pb-20 px-6 max-w-7xl mx-auto">
+      <div className="pt-24 pb-20 px-6 max-w-[1400px] mx-auto">
         <Suspense fallback={
           <div className="min-h-[80vh] flex flex-col items-center justify-center gap-4 text-muted-foreground">
             <Loader2 className="animate-spin text-primary" size={32} />
