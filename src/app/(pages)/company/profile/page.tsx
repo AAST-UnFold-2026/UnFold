@@ -370,10 +370,10 @@ export default function CompanyProfile() {
             <div className="relative w-full h-[380px] bg-black">
               <Cropper image={imageToCrop} crop={crop} zoom={zoom} aspect={1} cropShape="round" showGrid={false} onCropChange={setCrop} onCropComplete={onCropComplete} onZoomChange={setZoom} />
             </div>
-            <div className="p-6 bg-[#111]">
+            <div className="p-6 bg-card">
               <div className="flex gap-3 pt-2">
-                <button onClick={() => setCropModalOpen(false)} className="flex-1 py-3 px-4 rounded-xl font-bold text-white/70 bg-white/5 hover:bg-white/10 transition-colors text-sm">Cancel</button>
-                <button onClick={handleCropAccept} className="flex-1 py-3 px-4 rounded-xl font-bold text-white bg-violet-600 hover:bg-violet-500 transition-colors text-sm">Apply Logo</button>
+                <button onClick={() => setCropModalOpen(false)} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground/70 bg-secondary hover:bg-secondary/80 transition-colors text-sm">Cancel</button>
+                <button onClick={handleCropAccept} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground bg-primary hover:bg-primary/90 transition-colors text-sm">Apply Logo</button>
               </div>
             </div>
           </ModalWrapper>
@@ -382,32 +382,32 @@ export default function CompanyProfile() {
         {/* Create Post Modal */}
         {postModalOpen && (
           <ModalWrapper onClose={() => { setPostModalOpen(false); setPostText(''); }} title="Create a Post" icon={<Edit2 />}>
-            <div className="p-6 bg-[#111] space-y-4">
+            <div className="p-6 bg-card space-y-4">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-full bg-violet-900 flex items-center justify-center font-bold text-white overflow-hidden flex-shrink-0">
+                <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-foreground overflow-hidden flex-shrink-0">
                   {avatarUrl ? <img src={avatarUrl} alt="Logo" className="w-full h-full object-cover" /> : companyName.charAt(0)}
                 </div>
                 <div>
-                  <h4 className="font-bold text-white text-[15px]">{companyName}</h4>
-                  <p className="text-[12px] text-white/50">Visible to everyone</p>
+                  <h4 className="font-bold text-foreground text-[15px]">{companyName}</h4>
+                  <p className="text-[12px] text-foreground/50">Visible to everyone</p>
                 </div>
               </div>
               <textarea
                 value={postText}
                 onChange={e => setPostText(e.target.value)}
                 placeholder="What do you want to talk about?"
-                className="w-full h-32 bg-transparent text-[15px] text-white placeholder-white/40 outline-none resize-none leading-relaxed"
+                className="w-full h-32 bg-transparent text-[15px] text-foreground placeholder-muted-foreground outline-none resize-none leading-relaxed"
                 autoFocus
               />
-              <div className="flex items-center gap-4 text-white/50 pt-4 border-t border-white/5">
-                <button className="hover:text-violet-400 transition-colors flex items-center gap-2 text-[14px] font-semibold"><ImageIcon size={18} /> Photo</button>
-                <button className="hover:text-violet-400 transition-colors flex items-center gap-2 text-[14px] font-semibold"><Video size={18} /> Video</button>
-                <button className="hover:text-violet-400 transition-colors flex items-center gap-2 text-[14px] font-semibold"><FileText size={18} /> Document</button>
+              <div className="flex items-center gap-4 text-foreground/50 pt-4 border-t border-border">
+                <button className="hover:text-primary transition-colors flex items-center gap-2 text-[14px] font-semibold"><ImageIcon size={18} /> Photo</button>
+                <button className="hover:text-primary transition-colors flex items-center gap-2 text-[14px] font-semibold"><Video size={18} /> Video</button>
+                <button className="hover:text-primary transition-colors flex items-center gap-2 text-[14px] font-semibold"><FileText size={18} /> Document</button>
               </div>
-              <div className="flex gap-3 pt-4 border-t border-white/5 mt-4">
-                <button onClick={() => { setPostModalOpen(false); setPostText(''); }} disabled={isSubmittingPost} className="flex-1 py-3 px-4 rounded-xl font-bold text-white/70 bg-white/5 hover:bg-white/10 transition-colors text-sm disabled:opacity-50">Cancel</button>
-                <button onClick={handleSubmitPost} disabled={isSubmittingPost || !postText.trim()} className="flex-1 py-3 px-4 rounded-xl font-bold text-white bg-violet-600 hover:bg-violet-500 transition-colors text-sm disabled:opacity-50 flex items-center justify-center gap-2">
-                  {isSubmittingPost ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Posting...</> : <><Send size={14} />Post</>}
+              <div className="flex gap-3 pt-4 border-t border-border mt-4">
+                <button onClick={() => { setPostModalOpen(false); setPostText(''); }} disabled={isSubmittingPost} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground/70 bg-secondary hover:bg-secondary/80 transition-colors text-sm disabled:opacity-50">Cancel</button>
+                <button onClick={handleSubmitPost} disabled={isSubmittingPost || !postText.trim()} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground bg-primary hover:bg-primary/90 transition-colors text-sm disabled:opacity-50 flex items-center justify-center gap-2">
+                  {isSubmittingPost ? <><span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />Posting...</> : <><Send size={14} />Post</>}
                 </button>
               </div>
             </div>
@@ -417,35 +417,35 @@ export default function CompanyProfile() {
         {/* Create Event Modal */}
         {eventModalOpen && (
           <ModalWrapper onClose={() => { setEventModalOpen(false); setEventForm({ title: '', date: '', time: '', location: '', isLive: false }); }} title="Create an Event" icon={<Calendar />}>
-            <div className="p-6 bg-[#111] space-y-5">
+            <div className="p-6 bg-card space-y-5">
               <div className="space-y-4">
                 <div>
-                  <label className="text-[12px] font-bold text-white/60 uppercase tracking-wider mb-2 block">Event Title</label>
-                  <input type="text" value={eventForm.title} onChange={e => setEventForm({ ...eventForm, title: e.target.value })} placeholder="e.g. Developer Conference 2026" className="w-full bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14px] text-white outline-none focus:border-violet-500" />
+                  <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Event Title</label>
+                  <input type="text" value={eventForm.title} onChange={e => setEventForm({ ...eventForm, title: e.target.value })} placeholder="e.g. Developer Conference 2026" className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-[12px] font-bold text-white/60 uppercase tracking-wider mb-2 block">Date</label>
-                    <input type="date" value={eventForm.date} onChange={e => setEventForm({ ...eventForm, date: e.target.value })} className="w-full bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14px] text-white outline-none focus:border-violet-500 css-color-scheme-dark" />
+                    <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Date</label>
+                    <input type="date" value={eventForm.date} onChange={e => setEventForm({ ...eventForm, date: e.target.value })} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary css-color-scheme-dark" />
                   </div>
                   <div>
-                    <label className="text-[12px] font-bold text-white/60 uppercase tracking-wider mb-2 block">Time</label>
-                    <input type="time" value={eventForm.time} onChange={e => setEventForm({ ...eventForm, time: e.target.value })} className="w-full bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14px] text-white outline-none focus:border-violet-500 css-color-scheme-dark" />
+                    <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Time</label>
+                    <input type="time" value={eventForm.time} onChange={e => setEventForm({ ...eventForm, time: e.target.value })} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary css-color-scheme-dark" />
                   </div>
                 </div>
                 <div>
-                  <label className="text-[12px] font-bold text-white/60 uppercase tracking-wider mb-2 block">Location / Stream URL</label>
-                  <input type="text" value={eventForm.location} onChange={e => setEventForm({ ...eventForm, location: e.target.value })} placeholder="e.g. London, UK or https://stream.example.com" className="w-full bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14px] text-white outline-none focus:border-violet-500" />
+                  <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Location / Stream URL</label>
+                  <input type="text" value={eventForm.location} onChange={e => setEventForm({ ...eventForm, location: e.target.value })} placeholder="e.g. London, UK or https://stream.example.com" className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary" />
                 </div>
                 <label className="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" checked={eventForm.isLive} onChange={e => setEventForm({ ...eventForm, isLive: e.target.checked })} className="w-4 h-4 accent-violet-500" />
-                  <span className="text-[14px] text-white/70 font-medium">This is a live / virtual event</span>
+                  <input type="checkbox" checked={eventForm.isLive} onChange={e => setEventForm({ ...eventForm, isLive: e.target.checked })} className="w-4 h-4 accent-primary" />
+                  <span className="text-[14px] text-foreground/70 font-medium">This is a live / virtual event</span>
                 </label>
               </div>
-              <div className="flex gap-3 pt-4 border-t border-white/5 mt-4">
-                <button onClick={() => setEventModalOpen(false)} disabled={isSubmittingEvent} className="flex-1 py-3 px-4 rounded-xl font-bold text-white/70 bg-white/5 hover:bg-white/10 transition-colors text-sm disabled:opacity-50">Cancel</button>
-                <button onClick={handleSubmitEvent} disabled={isSubmittingEvent} className="flex-1 py-3 px-4 rounded-xl font-bold text-white bg-violet-600 hover:bg-violet-500 transition-colors text-sm disabled:opacity-60 flex items-center justify-center gap-2">
-                  {isSubmittingEvent ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Publishing...</> : 'Publish Event'}
+              <div className="flex gap-3 pt-4 border-t border-border mt-4">
+                <button onClick={() => setEventModalOpen(false)} disabled={isSubmittingEvent} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground/70 bg-secondary hover:bg-secondary/80 transition-colors text-sm disabled:opacity-50">Cancel</button>
+                <button onClick={handleSubmitEvent} disabled={isSubmittingEvent} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground bg-primary hover:bg-primary/90 transition-colors text-sm disabled:opacity-60 flex items-center justify-center gap-2">
+                  {isSubmittingEvent ? <><span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />Publishing...</> : 'Publish Event'}
                 </button>
               </div>
             </div>
@@ -455,19 +455,19 @@ export default function CompanyProfile() {
         {/* Create Newsletter Modal */}
         {letterModalOpen && (
           <ModalWrapper onClose={() => { setLetterModalOpen(false); setNewsletterForm({ title: '', description: '', frequency: 'Monthly' }); }} title="Create Newsletter" icon={<Mail />}>
-            <div className="p-6 bg-[#111] space-y-5">
+            <div className="p-6 bg-card space-y-5">
               <div className="space-y-4">
                 <div>
-                  <label className="text-[12px] font-bold text-white/60 uppercase tracking-wider mb-2 block">Newsletter Title</label>
-                  <input type="text" value={newsletterForm.title} onChange={e => setNewsletterForm({ ...newsletterForm, title: e.target.value })} placeholder="e.g. The Monthly Tech-In" className="w-full bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14px] text-white outline-none focus:border-violet-500" />
+                  <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Newsletter Title</label>
+                  <input type="text" value={newsletterForm.title} onChange={e => setNewsletterForm({ ...newsletterForm, title: e.target.value })} placeholder="e.g. The Monthly Tech-In" className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary" />
                 </div>
                 <div>
-                  <label className="text-[12px] font-bold text-white/60 uppercase tracking-wider mb-2 block">Description</label>
-                  <textarea value={newsletterForm.description} onChange={e => setNewsletterForm({ ...newsletterForm, description: e.target.value })} placeholder="What is this newsletter about?" className="w-full h-24 bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14px] text-white outline-none focus:border-violet-500 resize-none" />
+                  <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Description</label>
+                  <textarea value={newsletterForm.description} onChange={e => setNewsletterForm({ ...newsletterForm, description: e.target.value })} placeholder="What is this newsletter about?" className="w-full h-24 bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary resize-none" />
                 </div>
                 <div>
-                  <label className="text-[12px] font-bold text-white/60 uppercase tracking-wider mb-2 block">Frequency</label>
-                  <select value={newsletterForm.frequency} onChange={e => setNewsletterForm({ ...newsletterForm, frequency: e.target.value })} className="w-full bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14px] text-white outline-none focus:border-violet-500 appearance-none">
+                  <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Frequency</label>
+                  <select value={newsletterForm.frequency} onChange={e => setNewsletterForm({ ...newsletterForm, frequency: e.target.value })} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary appearance-none">
                     <option>Daily</option>
                     <option>Weekly</option>
                     <option>Monthly</option>
@@ -475,10 +475,10 @@ export default function CompanyProfile() {
                   </select>
                 </div>
               </div>
-              <div className="flex gap-3 pt-4 border-t border-white/5 mt-4">
-                <button onClick={() => setLetterModalOpen(false)} disabled={isSubmittingNewsletter} className="flex-1 py-3 px-4 rounded-xl font-bold text-white/70 bg-white/5 hover:bg-white/10 transition-colors text-sm disabled:opacity-50">Cancel</button>
-                <button onClick={handleSubmitNewsletter} disabled={isSubmittingNewsletter} className="flex-1 py-3 px-4 rounded-xl font-bold text-white bg-violet-600 hover:bg-violet-500 transition-colors text-sm disabled:opacity-60 flex items-center justify-center gap-2">
-                  {isSubmittingNewsletter ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Launching...</> : 'Launch Newsletter'}
+              <div className="flex gap-3 pt-4 border-t border-border mt-4">
+                <button onClick={() => setLetterModalOpen(false)} disabled={isSubmittingNewsletter} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground/70 bg-secondary hover:bg-secondary/80 transition-colors text-sm disabled:opacity-50">Cancel</button>
+                <button onClick={handleSubmitNewsletter} disabled={isSubmittingNewsletter} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground bg-primary hover:bg-primary/90 transition-colors text-sm disabled:opacity-60 flex items-center justify-center gap-2">
+                  {isSubmittingNewsletter ? <><span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />Launching...</> : 'Launch Newsletter'}
                 </button>
               </div>
             </div>
@@ -488,11 +488,11 @@ export default function CompanyProfile() {
         {/* Location Picker Modal */}
         {locationModalOpen && (
           <ModalWrapper onClose={() => { setLocationModalOpen(false); setLocationSearch(''); setLocationSuggestions([]); }} title="Add Location" icon={<MapPin />}>
-            <div className="p-6 bg-[#111] space-y-4">
-              <p className="text-[13px] text-white/50 font-medium">Search for your headquarters or office address.</p>
+            <div className="p-6 bg-card space-y-4">
+              <p className="text-[13px] text-foreground/50 font-medium">Search for your headquarters or office address.</p>
               <div className="relative">
-                <div className="flex items-center gap-3 bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 focus-within:border-violet-500 transition-colors">
-                  <Search size={16} className="text-white/40 flex-shrink-0" />
+                <div className="flex items-center gap-3 bg-muted/20 border border-border rounded-xl px-4 py-3 focus-within:border-violet-500 transition-colors">
+                  <Search size={16} className="text-foreground/40 flex-shrink-0" />
                   <input
                     ref={locationSearchRef}
                     autoFocus
@@ -500,20 +500,20 @@ export default function CompanyProfile() {
                     value={locationSearch}
                     onChange={e => handleLocationSearchChange(e.target.value)}
                     placeholder="Search address, city, or country..."
-                    className="flex-1 bg-transparent text-[14px] text-white outline-none placeholder-white/40"
+                    className="flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder-muted-foreground"
                   />
-                  {locationLoading && <span className="w-4 h-4 border-2 border-violet-500/30 border-t-violet-500 rounded-full animate-spin flex-shrink-0" />}
+                  {locationLoading && <span className="w-4 h-4 border-2 border-primary/20 border-t-violet-500 rounded-full animate-spin flex-shrink-0" />}
                 </div>
                 {locationSuggestions.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 mt-2 bg-[#18181B] border border-white/10 rounded-xl overflow-hidden shadow-2xl z-50">
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-muted/20 border border-border rounded-xl overflow-hidden shadow-2xl z-50">
                     {locationSuggestions.map((s: any, i) => (
                       <button
                         key={s.place_id || i}
                         onClick={() => handleSelectLocation(s)}
-                        className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-violet-500/10 transition-colors border-b border-white/5 last:border-0"
+                        className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-primary/10 transition-colors border-b border-border last:border-0"
                       >
-                        <MapPin size={14} className="text-violet-400 flex-shrink-0" />
-                        <span className="text-[14px] text-white/90 font-medium">{s.description}</span>
+                        <MapPin size={14} className="text-primary flex-shrink-0" />
+                        <span className="text-[14px] text-foreground/90 font-medium">{s.description}</span>
                       </button>
                     ))}
                   </div>
@@ -525,11 +525,11 @@ export default function CompanyProfile() {
                 </p>
               )}
               <div className="flex gap-3 pt-2">
-                <button onClick={() => { setLocationModalOpen(false); setLocationSearch(''); setLocationSuggestions([]); }} className="flex-1 py-3 px-4 rounded-xl font-bold text-white/70 bg-white/5 hover:bg-white/10 transition-colors text-sm">Cancel</button>
+                <button onClick={() => { setLocationModalOpen(false); setLocationSearch(''); setLocationSuggestions([]); }} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground/70 bg-secondary hover:bg-secondary/80 transition-colors text-sm">Cancel</button>
                 <button
                   onClick={() => locationSearch.trim() && handleSelectLocation({ description: locationSearch, place_id: 'manual' })}
                   disabled={!locationSearch.trim()}
-                  className="flex-1 py-3 px-4 rounded-xl font-bold text-white bg-violet-600 hover:bg-violet-500 transition-colors text-sm disabled:opacity-50"
+                  className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground bg-primary hover:bg-primary/90 transition-colors text-sm disabled:opacity-50"
                 >
                   Save Location
                 </button>
@@ -541,28 +541,28 @@ export default function CompanyProfile() {
         {/* Create Job/Task Modal */}
         {jobModalOpen && (
           <ModalWrapper onClose={() => setJobModalOpen(false)} title="Post a New Job/Task" icon={<Briefcase />}>
-            <div className="p-6 bg-[#111] space-y-5">
+            <div className="p-6 bg-card space-y-5">
               <div className="space-y-4">
                 <div>
-                  <label className="text-[12px] font-bold text-white/60 uppercase tracking-wider mb-2 block">Job Title</label>
-                  <input type="text" value={jobForm.title} onChange={e => setJobForm({ ...jobForm, title: e.target.value })} placeholder="e.g. Senior Frontend Engineer" className="w-full bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14px] text-white outline-none focus:border-violet-500" />
+                  <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Job Title</label>
+                  <input type="text" value={jobForm.title} onChange={e => setJobForm({ ...jobForm, title: e.target.value })} placeholder="e.g. Senior Frontend Engineer" className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary" />
                 </div>
                 <div>
-                  <label className="text-[12px] font-bold text-white/60 uppercase tracking-wider mb-2 block">Career Field</label>
-                  <input type="text" value={jobForm.careerField} onChange={e => setJobForm({ ...jobForm, careerField: e.target.value })} placeholder="e.g. Technology, Design, Marketing" className="w-full bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14px] text-white outline-none focus:border-violet-500" />
+                  <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Career Field</label>
+                  <input type="text" value={jobForm.careerField} onChange={e => setJobForm({ ...jobForm, careerField: e.target.value })} placeholder="e.g. Technology, Design, Marketing" className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-[12px] font-bold text-white/60 uppercase tracking-wider mb-2 block">Workplace Type</label>
-                    <select value={jobForm.workplaceType} onChange={e => setJobForm({ ...jobForm, workplaceType: e.target.value })} className="w-full bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14px] text-white outline-none focus:border-violet-500 appearance-none">
+                    <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Workplace Type</label>
+                    <select value={jobForm.workplaceType} onChange={e => setJobForm({ ...jobForm, workplaceType: e.target.value })} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary appearance-none">
                       <option>Remote</option>
                       <option>On-site</option>
                       <option>Hybrid</option>
                     </select>
                   </div>
                   <div>
-                    <label className="text-[12px] font-bold text-white/60 uppercase tracking-wider mb-2 block">Job Type</label>
-                    <select value={jobForm.jobType} onChange={e => setJobForm({ ...jobForm, jobType: e.target.value })} className="w-full bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14px] text-white outline-none focus:border-violet-500 appearance-none">
+                    <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Job Type</label>
+                    <select value={jobForm.jobType} onChange={e => setJobForm({ ...jobForm, jobType: e.target.value })} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary appearance-none">
                       <option>Full-time</option>
                       <option>Contract</option>
                       <option>Task-based</option>
@@ -570,14 +570,14 @@ export default function CompanyProfile() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-[12px] font-bold text-white/60 uppercase tracking-wider mb-2 block">Description</label>
-                  <textarea value={jobForm.description} onChange={e => setJobForm({ ...jobForm, description: e.target.value })} placeholder="Describe the role and responsibilities..." className="w-full h-32 bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14px] text-white outline-none focus:border-violet-500 resize-none" />
+                  <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Description</label>
+                  <textarea value={jobForm.description} onChange={e => setJobForm({ ...jobForm, description: e.target.value })} placeholder="Describe the role and responsibilities..." className="w-full h-32 bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary resize-none" />
                 </div>
               </div>
-              <div className="flex gap-3 pt-4 border-t border-white/5 mt-4">
-                <button onClick={() => setJobModalOpen(false)} disabled={isPostingJob} className="flex-1 py-3 px-4 rounded-xl font-bold text-white/70 bg-white/5 hover:bg-white/10 transition-colors text-sm disabled:opacity-50">Cancel</button>
-                <button onClick={handlePostJob} disabled={isPostingJob} className="flex-1 py-3 px-4 rounded-xl font-bold text-white bg-violet-600 hover:bg-violet-500 transition-colors text-sm disabled:opacity-60 flex items-center justify-center gap-2">
-                  {isPostingJob ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin inline-block" />Posting...</> : 'Post Job'}
+              <div className="flex gap-3 pt-4 border-t border-border mt-4">
+                <button onClick={() => setJobModalOpen(false)} disabled={isPostingJob} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground/70 bg-secondary hover:bg-secondary/80 transition-colors text-sm disabled:opacity-50">Cancel</button>
+                <button onClick={handlePostJob} disabled={isPostingJob} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground bg-primary hover:bg-primary/90 transition-colors text-sm disabled:opacity-60 flex items-center justify-center gap-2">
+                  {isPostingJob ? <><span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin inline-block" />Posting...</> : 'Post Job'}
                 </button>
               </div>
             </div>
@@ -591,7 +591,7 @@ export default function CompanyProfile() {
       `}</style>
 
       {/* Main Page Background */}
-      <div className="min-h-screen bg-[#020202] text-[#e9e9e9] font-sans pb-20 pt-24 px-4 sm:px-6 selection:bg-violet-500/30">
+      <div className="min-h-screen text-foreground font-sans pb-20 pt-24 px-4 sm:px-6 selection:bg-primary/30">
         <div className="max-w-[1128px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_315px] gap-6 items-start">
 
           {/* ── LEFT COLUMN ── */}
@@ -600,27 +600,27 @@ export default function CompanyProfile() {
             {/* PRIVATE OWNER ANALYTICS BANNER */}
             <AnimatePresence>
               {isEditing && (
-                <motion.div initial={{ opacity: 0, y: -20, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, y: -20, height: 0 }} className="bg-gradient-to-r from-[#0C0C0E] to-[#141417] border border-violet-500/30 rounded-[20px] p-5 shadow-[0_0_30px_rgba(139,92,246,0.1)] overflow-hidden">
+                <motion.div initial={{ opacity: 0, y: -20, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, y: -20, height: 0 }} className="bg-gradient-to-r from-[#0C0C0E] to-[#141417] border border-primary/20 rounded-[20px] p-5 shadow-[0_0_30px_rgba(139,92,246,0.1)] overflow-hidden">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-white font-extrabold text-[15px] flex items-center gap-2">
-                      <BarChart3 className="text-violet-400" size={18} /> Owner Analytics Overview
+                    <h3 className="text-foreground font-extrabold text-[15px] flex items-center gap-2">
+                      <BarChart3 className="text-primary" size={18} /> Owner Analytics Overview
                     </h3>
-                    <span className="bg-violet-500/10 text-violet-400 text-[11px] uppercase tracking-wider font-extrabold px-2 py-1 rounded">Private to you</span>
+                    <span className="bg-violet-500/10 text-primary text-[11px] uppercase tracking-wider font-extrabold px-2 py-1 rounded">Private to you</span>
                   </div>
                   <div className="grid grid-cols-3 gap-4">
-                    <div className="bg-[#18181B] border border-white/5 rounded-xl p-4">
-                      <div className="flex items-center gap-2 text-white/50 text-[13px] font-bold mb-1"><Eye size={14} /> Page Views</div>
-                      <div className="text-white font-extrabold text-[22px]"><AnimatedCounter from={0} to={14291} /></div>
+                    <div className="bg-muted/20 border border-border rounded-xl p-4">
+                      <div className="flex items-center gap-2 text-foreground/50 text-[13px] font-bold mb-1"><Eye size={14} /> Page Views</div>
+                      <div className="text-foreground font-extrabold text-[22px]"><AnimatedCounter from={0} to={14291} /></div>
                       <div className="text-emerald-400 text-[12px] font-bold mt-1 flex items-center gap-1"><TrendingUp size={12} /> +12% this week</div>
                     </div>
-                    <div className="bg-[#18181B] border border-white/5 rounded-xl p-4">
-                      <div className="flex items-center gap-2 text-white/50 text-[13px] font-bold mb-1"><Search size={14} /> Search Appearances</div>
-                      <div className="text-white font-extrabold text-[22px]"><AnimatedCounter from={0} to={3421} /></div>
+                    <div className="bg-muted/20 border border-border rounded-xl p-4">
+                      <div className="flex items-center gap-2 text-foreground/50 text-[13px] font-bold mb-1"><Search size={14} /> Search Appearances</div>
+                      <div className="text-foreground font-extrabold text-[22px]"><AnimatedCounter from={0} to={3421} /></div>
                       <div className="text-emerald-400 text-[12px] font-bold mt-1 flex items-center gap-1"><TrendingUp size={12} /> +5% this week</div>
                     </div>
-                    <div className="bg-[#18181B] border border-white/5 rounded-xl p-4">
-                      <div className="flex items-center gap-2 text-white/50 text-[13px] font-bold mb-1"><Users size={14} /> Unique Visitors</div>
-                      <div className="text-white font-extrabold text-[22px]"><AnimatedCounter from={0} to={8902} /></div>
+                    <div className="bg-muted/20 border border-border rounded-xl p-4">
+                      <div className="flex items-center gap-2 text-foreground/50 text-[13px] font-bold mb-1"><Users size={14} /> Unique Visitors</div>
+                      <div className="text-foreground font-extrabold text-[22px]"><AnimatedCounter from={0} to={8902} /></div>
                       <div className="text-emerald-400 text-[12px] font-bold mt-1 flex items-center gap-1"><TrendingUp size={12} /> +18% this week</div>
                     </div>
                   </div>
@@ -630,15 +630,15 @@ export default function CompanyProfile() {
 
             {/* HERO CARD (With 3D Tilt) */}
             <TiltCard>
-              <div className="bg-[#0C0C0E] border border-white/5 rounded-[20px] overflow-hidden shadow-2xl flex flex-col relative transition-colors duration-500 hover:border-white/10">
-                <div className="h-[220px] w-full bg-linear-to-tr from-violet-900 via-indigo-900 to-slate-900 relative">
+              <div className="bg-card border border-border rounded-[20px] overflow-hidden shadow-2xl flex flex-col relative transition-colors duration-500 hover:border-border">
+                <div className="h-[220px] w-full bg-linear-to-tr from-primary via-primary/80 to-primary/60 relative">
                   <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-25 mix-blend-overlay"></div>
 
                   {/* Change Cover / Change Logo button in banner */}
                   <div className="absolute bottom-4 left-4 z-10">
                     <button
                       onClick={() => avatarInputRef.current?.click()}
-                      className="flex items-center gap-2 bg-black/50 hover:bg-black/70 backdrop-blur-md border border-white/10 text-white text-[13px] font-bold px-4 py-2 rounded-full transition-all hover:border-violet-500/50 shadow-lg"
+                      className="flex items-center gap-2 bg-background/50 hover:bg-background/70 shadow-xl shadow-black/20"
                     >
                       <Camera size={14} />
                       Change Logo
@@ -647,11 +647,11 @@ export default function CompanyProfile() {
 
                   <div className="absolute top-4 right-4 z-10">
                     {isEditing ? (
-                      <Button onClick={handleSave} disabled={isSaving} className="bg-emerald-500 hover:bg-emerald-400 text-white gap-2 font-bold rounded-full px-5 shadow-lg shadow-emerald-500/20 h-9 transition-all disabled:opacity-60 flex items-center">
-                        {isSaving ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Saving...</> : <><Save size={15} /> Save Changes</>}
+                      <Button onClick={handleSave} disabled={isSaving} className="bg-emerald-500 hover:bg-emerald-400 text-foreground gap-2 font-bold rounded-full px-5 shadow-lg shadow-emerald-500/20 h-9 transition-all disabled:opacity-60 flex items-center">
+                        {isSaving ? <><span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />Saving...</> : <><Save size={15} /> Save Changes</>}
                       </Button>
                     ) : (
-                      <Button onClick={() => setIsEditing(true)} className="bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white gap-2 font-bold rounded-full px-5 h-9 transition-all"><Edit2 size={14} /> Edit profile</Button>
+                      <Button onClick={() => setIsEditing(true)} className="bg-background/40 hover:bg-background/60 backdrop-blur-md border border-border text-foreground gap-2 font-bold rounded-full px-5 h-9 transition-all"><Edit2 size={14} /> Edit profile</Button>
                     )}
                   </div>
                 </div>
@@ -663,37 +663,37 @@ export default function CompanyProfile() {
                     onClick={() => avatarInputRef.current?.click()}
                     title="Click to upload company logo"
                   >
-                    <div className="w-[144px] h-[144px] rounded-[24px] bg-[#0C0C0E] border-[6px] border-[#0C0C0E] flex items-center justify-center shadow-xl overflow-hidden relative transition-transform duration-300 group-hover:scale-105">
-                      {avatarUrl ? <img src={avatarUrl} alt="Company Logo" className="w-full h-full object-cover" /> : <Building2 size={48} className="text-white/20" />}
+                    <div className="w-[144px] h-[144px] rounded-[24px] bg-card border-[6px] border-card flex items-center justify-center shadow-xl overflow-hidden relative transition-transform duration-300 group-hover:scale-105">
+                      {avatarUrl ? <img src={avatarUrl} alt="Company Logo" className="w-full h-full object-cover" /> : <Building2 size={48} className="text-foreground/20" />}
                       {/* Hover overlay */}
                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
-                        <Camera className="text-white h-8 w-8" />
+                        <Camera className="text-foreground h-8 w-8" />
                       </div>
                     </div>
                     {/* Always-visible upload badge */}
-                    <div className="absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-violet-600 border-2 border-[#0C0C0E] flex items-center justify-center shadow-lg shadow-violet-600/40 group-hover:bg-violet-500 transition-colors">
-                      <Camera size={15} className="text-white" />
+                    <div className="absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-primary border-2 border-card flex items-center justify-center shadow-lg shadow-violet-600/40 group-hover:bg-primary/90 transition-colors">
+                      <Camera size={15} className="text-foreground" />
                     </div>
                     <input type="file" ref={avatarInputRef} onChange={handleAvatarChange} accept="image/*" className="hidden" />
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <h1 className="text-[28px] font-extrabold text-white tracking-tight flex items-center gap-2">
+                    <h1 className="text-[28px] font-extrabold text-foreground tracking-tight flex items-center gap-2">
                       {companyName}
                     </h1>
 
                     {isEditing ? (
                       <div className="flex flex-col gap-3 max-w-md mt-2">
-                        <input type="text" value={profileData.industry} onChange={e => setProfileData({ ...profileData, industry: e.target.value })} className="bg-[#18181B] border border-white/10 rounded-xl px-4 py-2.5 text-[14px] text-white outline-none focus:border-violet-500 transition-colors" placeholder="Industry" />
-                        <input type="text" value={profileData.location} onChange={e => setProfileData({ ...profileData, location: e.target.value })} className="bg-[#18181B] border border-white/10 rounded-xl px-4 py-2.5 text-[14px] text-white outline-none focus:border-violet-500 transition-colors" placeholder="Location" />
+                        <input type="text" value={profileData.industry} onChange={e => setProfileData({ ...profileData, industry: e.target.value })} className="bg-muted/20 border border-border rounded-xl px-4 py-2.5 text-[14px] text-foreground outline-none focus:border-primary transition-colors" placeholder="Industry" />
+                        <input type="text" value={profileData.location} onChange={e => setProfileData({ ...profileData, location: e.target.value })} className="bg-muted/20 border border-border rounded-xl px-4 py-2.5 text-[14px] text-foreground outline-none focus:border-primary transition-colors" placeholder="Location" />
                       </div>
                     ) : (
                       <>
-                        <p className="text-[15px] font-medium text-white/80">
+                        <p className="text-[15px] font-medium text-foreground/80">
                           {profileData.industry} <span className="mx-1.5 opacity-40">•</span> {profileData.location} <span className="mx-1.5 opacity-40">•</span> {profileData.followers}
                         </p>
-                        <p className="text-[14px] font-medium text-white/50 flex items-center gap-2 mt-0.5">
-                          <Users size={14} className="text-violet-400" /> {profileData.connectionsText}
+                        <p className="text-[14px] font-medium text-foreground/50 flex items-center gap-2 mt-0.5">
+                          <Users size={14} className="text-primary" /> {profileData.connectionsText}
                         </p>
                       </>
                     )}
@@ -701,15 +701,15 @@ export default function CompanyProfile() {
 
                   {!isEditing && (
                     <div className="flex gap-3 mt-6">
-                      <Button className="bg-violet-600 hover:bg-violet-500 text-white font-bold rounded-full px-7 h-11 shadow-lg shadow-violet-600/20 transition-all active:scale-95"><Plus size={18} className="mr-1.5" /> Follow</Button>
-                      <Button className="bg-white/5 hover:bg-white/10 text-white border border-white/10 font-bold rounded-full px-7 h-11 transition-all active:scale-95">Learn more <ExternalLink size={15} className="ml-2 opacity-50" /></Button>
+                      <Button className="bg-primary hover:bg-primary/90 text-foreground font-bold rounded-full px-7 h-11 shadow-lg shadow-primary/20 transition-all active:scale-95"><Plus size={18} className="mr-1.5" /> Follow</Button>
+                      <Button className="bg-secondary hover:bg-secondary/80 text-foreground border border-border font-bold rounded-full px-7 h-11 transition-all active:scale-95">Learn more <ExternalLink size={15} className="ml-2 opacity-50" /></Button>
                     </div>
                   )}
                 </div>
 
-                <div className="flex overflow-x-auto border-t border-white/5 px-4 hide-scrollbar">
+                <div className="flex overflow-x-auto border-t border-border px-4 hide-scrollbar">
                   {TABS.map((tab) => (
-                    <button key={tab} onClick={() => setActiveTab(tab)} className={`px-5 py-4 text-[14px] font-bold border-b-[3px] transition-all whitespace-nowrap ${activeTab === tab ? 'border-violet-500 text-white' : 'border-transparent text-white/50 hover:text-white/80 hover:bg-white/[0.02]'}`}>
+                    <button key={tab} onClick={() => setActiveTab(tab)} className={`px-5 py-4 text-[14px] font-bold border-b-[3px] transition-all whitespace-nowrap ${activeTab === tab ? 'border-violet-500 text-foreground' : 'border-transparent text-foreground/50 hover:text-foreground/80 hover:bg-white/[0.02]'}`}>
                       {tab}
                     </button>
                   ))}
@@ -723,53 +723,53 @@ export default function CompanyProfile() {
               {/* HOME TAB */}
               {activeTab === 'Home' && (
                 <motion.div key="home" variants={staggerContainer} initial="hidden" animate="show" exit="exit" className="space-y-5">
-                  <motion.div variants={staggerItem} className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-6 flex gap-4 shadow-xl relative overflow-hidden group">
-                    <div className="absolute inset-0 bg-violet-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-6 flex gap-4 shadow-xl relative overflow-hidden group">
+                    <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
                     {/* Avatar — clicking opens logo upload crop modal */}
                     <button
                       onClick={() => avatarInputRef.current?.click()}
                       title="Click to upload your company logo"
-                      className="w-12 h-12 rounded-full bg-violet-900 flex-shrink-0 relative z-10 overflow-hidden border-2 border-transparent hover:border-violet-500 transition-all group/avatar focus:outline-none"
+                      className="w-12 h-12 rounded-full bg-primary/20 flex-shrink-0 relative z-10 overflow-hidden border-2 border-transparent hover:border-violet-500 transition-all group/avatar focus:outline-none"
                     >
                       {avatarUrl
                         ? <img src={avatarUrl} alt="Logo" className="w-full h-full object-cover" />
-                        : <span className="w-full h-full flex items-center justify-center font-bold text-white text-[18px]">{companyName.charAt(0)}</span>
+                        : <span className="w-full h-full flex items-center justify-center font-bold text-foreground text-[18px]">{companyName.charAt(0)}</span>
                       }
                       <span className="absolute inset-0 bg-black/60 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex items-center justify-center">
-                        <Camera size={14} className="text-white" />
+                        <Camera size={14} className="text-foreground" />
                       </span>
                     </button>
-                    <button onClick={() => setPostModalOpen(true)} className="flex-1 bg-[#18181B] hover:bg-[#1f1f23] transition-colors border border-white/5 rounded-full px-6 text-left text-[14px] text-white/50 font-medium cursor-text relative z-10">
+                    <button onClick={() => setPostModalOpen(true)} className="flex-1 bg-muted/20 hover:bg-muted/50 transition-colors border border-border rounded-full px-6 text-left text-[14px] text-foreground/50 font-medium cursor-text relative z-10">
                       Start a post...
                     </button>
                   </motion.div>
                   <motion.div variants={staggerItem}>
                     <TiltCard>
-                      <div className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-8 shadow-xl">
-                        <h2 className="text-[18px] font-bold text-white mb-5 flex items-center gap-2"><Mail className="text-violet-400" size={20} /> Featured Newsletter</h2>
-                        <div className="border border-white/5 rounded-[16px] p-5 bg-[#141417] transition-all hover:border-white/10 cursor-pointer hover:bg-[#18181B]">
-                          <h3 className="font-bold text-white text-[16px]">The Monthly Tech-In</h3>
-                          <p className="text-[13px] text-white/50 mt-1 font-medium">Published monthly • <AnimatedCounter from={0} to={10658} /> subscribers</p>
-                          <p className="text-[14px] text-white/70 mt-3 mb-5 leading-relaxed">Your monthly source of "byte-sized" updates on innovations and global tech advancements.</p>
-                          <Button className="bg-white/10 hover:bg-white/20 text-white font-bold rounded-full px-6 h-9 text-[13px] transition-colors">Subscribe</Button>
+                      <div className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
+                        <h2 className="text-[18px] font-bold text-foreground mb-5 flex items-center gap-2"><Mail className="text-primary" size={20} /> Featured Newsletter</h2>
+                        <div className="border border-border rounded-[16px] p-5 bg-muted/30 transition-all hover:border-border cursor-pointer hover:bg-muted/20">
+                          <h3 className="font-bold text-foreground text-[16px]">The Monthly Tech-In</h3>
+                          <p className="text-[13px] text-foreground/50 mt-1 font-medium">Published monthly • <AnimatedCounter from={0} to={10658} /> subscribers</p>
+                          <p className="text-[14px] text-foreground/70 mt-3 mb-5 leading-relaxed">Your monthly source of "byte-sized" updates on innovations and global tech advancements.</p>
+                          <Button className="bg-secondary/50 hover:bg-secondary/80 text-foreground font-bold rounded-full px-6 h-9 text-[13px] transition-colors">Subscribe</Button>
                         </div>
                       </div>
                     </TiltCard>
                   </motion.div>
-                  <motion.div variants={staggerItem} className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-8 shadow-xl">
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
                     <div className="flex items-center gap-4 mb-5">
-                      <div className="w-12 h-12 rounded-xl bg-[#18181B] flex items-center justify-center font-bold text-white border border-white/5 overflow-hidden">
+                      <div className="w-12 h-12 rounded-xl bg-muted/20 flex items-center justify-center font-bold text-foreground border border-border overflow-hidden">
                         {avatarUrl ? <img src={avatarUrl} alt="Logo" className="w-full h-full object-cover" /> : companyName.charAt(0)}
                       </div>
                       <div>
-                        <p className="font-bold text-white text-[15px]">{companyName}</p>
-                        <p className="text-[12px] text-white/40 font-medium mt-0.5">1 day ago</p>
+                        <p className="font-bold text-foreground text-[15px]">{companyName}</p>
+                        <p className="text-[12px] text-foreground/40 font-medium mt-0.5">1 day ago</p>
                       </div>
                     </div>
-                    <p className="text-[14.5px] text-white/80 leading-relaxed mb-5">
+                    <p className="text-[14.5px] text-foreground/80 leading-relaxed mb-5">
                       What does AI really mean for the way we live and work? In this edition of The Monthly Tech-In, we explore the questions shaping AI’s future through a new video series and stories from around the globe.
                     </p>
-                    <div className="h-64 rounded-xl bg-gradient-to-tr from-violet-900/40 to-slate-900/40 border border-white/5 flex items-center justify-center text-white/20 overflow-hidden relative group">
+                    <div className="h-64 rounded-xl bg-gradient-to-tr from-primary/80/40 to-slate-900/40 border border-border flex items-center justify-center text-foreground/20 overflow-hidden relative group">
                       <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
                       <ImageIcon size={32} className="group-hover:scale-110 transition-transform duration-500" />
                     </div>
@@ -780,14 +780,14 @@ export default function CompanyProfile() {
               {/* ABOUT TAB */}
               {activeTab === 'About' && (
                 <motion.div key="about" variants={staggerContainer} initial="hidden" animate="show" exit="exit" className="space-y-5">
-                  <motion.div variants={staggerItem} className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-8 shadow-xl">
-                    <h2 className="text-[20px] font-extrabold text-white mb-5">Overview</h2>
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
+                    <h2 className="text-[20px] font-extrabold text-foreground mb-5">Overview</h2>
                     {isEditing ? (
-                      <textarea value={profileData.overview} onChange={e => setProfileData({ ...profileData, overview: e.target.value })} className="w-full h-48 bg-[#18181B] border border-white/10 rounded-xl p-5 text-[14.5px] text-white outline-none focus:border-violet-500 resize-none leading-relaxed mb-8 transition-colors" />
+                      <textarea value={profileData.overview} onChange={e => setProfileData({ ...profileData, overview: e.target.value })} className="w-full h-48 bg-muted/20 border border-border rounded-xl p-5 text-[14.5px] text-foreground outline-none focus:border-primary resize-none leading-relaxed mb-8 transition-colors" />
                     ) : (
-                      <p className="text-[14.5px] text-white/80 leading-[1.7] whitespace-pre-wrap mb-8 font-medium">{profileData.overview}</p>
+                      <p className="text-[14.5px] text-foreground/80 leading-[1.7] whitespace-pre-wrap mb-8 font-medium">{profileData.overview}</p>
                     )}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-8 gap-x-6 bg-[#141417] p-6 rounded-[16px] border border-white/5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-8 gap-x-6 bg-muted/30 p-6 rounded-[16px] border border-border">
                       <DetailField isEditing={isEditing} label="Website" value={profileData.website} link onChange={v => setProfileData({ ...profileData, website: v })} />
                       <DetailField isEditing={isEditing} label="Industry" value={profileData.industry} onChange={v => setProfileData({ ...profileData, industry: v })} />
                       <DetailField isEditing={isEditing} label="Company size" value={profileData.companySize} onChange={v => setProfileData({ ...profileData, companySize: v })} subtext="229,691 associated members" />
@@ -797,10 +797,10 @@ export default function CompanyProfile() {
                           <DetailField isEditing={isEditing} label="Specialties" value={profileData.specialties} onChange={v => setProfileData({ ...profileData, specialties: v })} />
                         ) : (
                           <div className="space-y-3">
-                            <p className="text-[13px] font-bold text-white/40 uppercase tracking-wider">Specialties</p>
+                            <p className="text-[13px] font-bold text-foreground/40 uppercase tracking-wider">Specialties</p>
                             <div className="flex flex-wrap gap-2">
                               {profileData.specialties.split(',').map(s => s.trim()).map(spec => (
-                                <span key={spec} className="px-3 py-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 text-violet-300 text-[13px] font-bold shadow-[0_0_15px_rgba(139,92,246,0.15)] hover:bg-violet-500/20 transition-colors cursor-default">
+                                <span key={spec} className="px-3 py-1.5 rounded-full border border-primary/20 bg-violet-500/10 text-primary/70 text-[13px] font-bold shadow-[0_0_15px_rgba(139,92,246,0.15)] hover:bg-primary/10 transition-colors cursor-default">
                                   {spec}
                                 </span>
                               ))}
@@ -811,8 +811,8 @@ export default function CompanyProfile() {
                     </div>
                   </motion.div>
 
-                  <motion.div variants={staggerItem} className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-8 shadow-xl">
-                    <h2 className="text-[20px] font-extrabold text-white mb-6">Commitments</h2>
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
+                    <h2 className="text-[20px] font-extrabold text-foreground mb-6">Commitments</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <CommitmentCard icon={<Leaf className="text-emerald-400" />} title="Environmental sustainability" desc="Microsoft has public, time-bound commitments to become carbon negative, water positive, and zero waste." />
                       <CommitmentCard icon={<Heart className="text-rose-400" />} title="Social impact" desc="We have an enormous opportunity and responsibility to ensure that technology benefits everyone." />
@@ -821,12 +821,12 @@ export default function CompanyProfile() {
                     </div>
                   </motion.div>
 
-                  <motion.div variants={staggerItem} className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-8 shadow-xl">
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
                     <div className="flex items-center justify-between mb-6">
-                      <h2 className="text-[20px] font-extrabold text-white flex items-center gap-2"><Map className="text-violet-400" size={24} /> Locations</h2>
-                      <Button onClick={() => setLocationModalOpen(true)} className="bg-violet-600 hover:bg-violet-500 text-white font-bold rounded-full h-9 px-4 text-[13px] transition-all shadow-lg shadow-violet-600/20"><Plus size={16} className="mr-1.5" /> Add Location</Button>
+                      <h2 className="text-[20px] font-extrabold text-foreground flex items-center gap-2"><Map className="text-primary" size={24} /> Locations</h2>
+                      <Button onClick={() => setLocationModalOpen(true)} className="bg-primary hover:bg-primary/90 text-foreground font-bold rounded-full h-9 px-4 text-[13px] transition-all shadow-lg shadow-primary/20"><Plus size={16} className="mr-1.5" /> Add Location</Button>
                     </div>
-                    <p className="text-[14.5px] text-white/50 mb-6 font-medium">Primary locations and regional offices</p>
+                    <p className="text-[14.5px] text-foreground/50 mb-6 font-medium">Primary locations and regional offices</p>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                       <LocationCard title="Primary Headquarters" address="One Microsoft Way, Redmond, WA 98052, US" mapQuery="One Microsoft Way, Redmond, WA" />
                       <LocationCard title="EMEA Headquarters" address="South County Business Park, Dublin, Ireland" mapQuery="South County Business Park, Dublin, Ireland" />
@@ -838,26 +838,26 @@ export default function CompanyProfile() {
               {/* JOBS TAB */}
               {activeTab === 'Jobs' && (
                 <motion.div key="jobs" variants={staggerContainer} initial="hidden" animate="show" exit="exit" className="space-y-5">
-                  <motion.div variants={staggerItem} className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-8 shadow-xl">
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
                     <div className="flex items-center justify-between mb-8">
                       <div>
-                        <h2 className="text-[20px] font-extrabold text-white flex items-center gap-2"><Briefcase className="text-violet-400" size={22} /> Posted Jobs</h2>
-                        <p className="text-[14px] text-white/50 mt-1.5 font-medium">{jobs.length} open {jobs.length === 1 ? 'role' : 'roles'}</p>
+                        <h2 className="text-[20px] font-extrabold text-foreground flex items-center gap-2"><Briefcase className="text-primary" size={22} /> Posted Jobs</h2>
+                        <p className="text-[14px] text-foreground/50 mt-1.5 font-medium">{jobs.length} open {jobs.length === 1 ? 'role' : 'roles'}</p>
                       </div>
-                      <Button onClick={() => setJobModalOpen(true)} className="bg-violet-600 hover:bg-violet-500 text-white font-bold rounded-full h-9 px-4 text-[13px] transition-all shadow-lg shadow-violet-600/20"><Plus size={16} className="mr-1.5" /> Post a Job</Button>
+                      <Button onClick={() => setJobModalOpen(true)} className="bg-primary hover:bg-primary/90 text-foreground font-bold rounded-full h-9 px-4 text-[13px] transition-all shadow-lg shadow-primary/20"><Plus size={16} className="mr-1.5" /> Post a Job</Button>
                     </div>
 
                     {jobsLoading ? (
                       <div className="flex items-center justify-center py-16">
-                        <span className="w-8 h-8 border-2 border-violet-500/30 border-t-violet-500 rounded-full animate-spin" />
+                        <span className="w-8 h-8 border-2 border-primary/20 border-t-violet-500 rounded-full animate-spin" />
                       </div>
                     ) : jobs.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-16 text-center">
-                        <div className="w-16 h-16 rounded-full bg-[#18181B] border border-white/5 flex items-center justify-center mb-4">
-                          <Briefcase className="text-white/20" size={28} />
+                        <div className="w-16 h-16 rounded-full bg-muted/20 border border-border flex items-center justify-center mb-4">
+                          <Briefcase className="text-foreground/20" size={28} />
                         </div>
-                        <p className="text-white/50 font-medium text-[15px]">No jobs posted yet.</p>
-                        <p className="text-white/30 text-[13px] mt-1">Click "Post a Job" to create your first listing.</p>
+                        <p className="text-foreground/50 font-medium text-[15px]">No jobs posted yet.</p>
+                        <p className="text-foreground/30 text-[13px] mt-1">Click "Post a Job" to create your first listing.</p>
                       </div>
                     ) : (
                       <div className="flex flex-col gap-4">
@@ -873,37 +873,37 @@ export default function CompanyProfile() {
               {/* LIFE TAB (CULTURE) */}
               {activeTab === 'Life' && (
                 <motion.div key="life" variants={staggerContainer} initial="hidden" animate="show" exit="exit" className="space-y-5">
-                  <motion.div variants={staggerItem} className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-8 shadow-xl">
-                    <h2 className="text-[20px] font-extrabold text-white mb-6 flex items-center gap-2"><Smile className="text-violet-400" size={22} /> Life at {companyName}</h2>
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
+                    <h2 className="text-[20px] font-extrabold text-foreground mb-6 flex items-center gap-2"><Smile className="text-primary" size={22} /> Life at {companyName}</h2>
 
                     {/* Masonry Gallery Mock */}
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
-                      <div className="col-span-2 row-span-2 bg-gradient-to-br from-violet-900/30 to-blue-900/30 rounded-xl h-[300px] flex items-center justify-center text-white/20 border border-white/5 relative overflow-hidden group cursor-pointer">
+                      <div className="col-span-2 row-span-2 bg-gradient-to-br from-primary/80/30 to-blue-900/30 rounded-xl h-[300px] flex items-center justify-center text-foreground/20 border border-border relative overflow-hidden group cursor-pointer">
                         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
                         <ImageIcon size={48} className="group-hover:scale-110 transition-transform duration-500" />
-                        <div className="absolute bottom-4 left-4 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-[12px] font-bold text-white border border-white/10">Global Hackathon 2026</div>
+                        <div className="absolute bottom-4 left-4 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-[12px] font-bold text-foreground border border-border">Global Hackathon 2026</div>
                       </div>
-                      <div className="bg-gradient-to-tr from-rose-900/30 to-orange-900/30 rounded-xl h-[144px] flex items-center justify-center text-white/20 border border-white/5 overflow-hidden group">
+                      <div className="bg-gradient-to-tr from-rose-900/30 to-orange-900/30 rounded-xl h-[144px] flex items-center justify-center text-foreground/20 border border-border overflow-hidden group">
                         <ImageIcon size={24} className="group-hover:scale-110 transition-transform duration-500" />
                       </div>
-                      <div className="bg-gradient-to-bl from-emerald-900/30 to-teal-900/30 rounded-xl h-[144px] flex items-center justify-center text-white/20 border border-white/5 overflow-hidden group">
+                      <div className="bg-gradient-to-bl from-emerald-900/30 to-teal-900/30 rounded-xl h-[144px] flex items-center justify-center text-foreground/20 border border-border overflow-hidden group">
                         <ImageIcon size={24} className="group-hover:scale-110 transition-transform duration-500" />
                       </div>
                     </div>
 
                     {/* Testimonials */}
                     <TiltCard>
-                      <div className="bg-[#141417] border border-white/5 rounded-2xl p-6 relative overflow-hidden group cursor-default">
-                        <div className="absolute -inset-2 bg-violet-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                        <Quote className="absolute top-4 right-4 text-white/5 group-hover:text-violet-500/10 transition-colors duration-500" size={64} />
-                        <p className="text-[15px] text-white/80 leading-relaxed font-medium mb-5 italic relative z-10">
+                      <div className="bg-muted/30 border border-border rounded-2xl p-6 relative overflow-hidden group cursor-default">
+                        <div className="absolute -inset-2 bg-primary/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <Quote className="absolute top-4 right-4 text-foreground/5 group-hover:text-primary/50 transition-colors duration-500" size={64} />
+                        <p className="text-[15px] text-foreground/80 leading-relaxed font-medium mb-5 italic relative z-10">
                           "The culture of continuous learning here is unmatched. I'm encouraged every single day to push boundaries, learn new technologies, and contribute to products that affect billions of lives."
                         </p>
                         <div className="flex items-center gap-3 relative z-10">
-                          <div className="w-10 h-10 rounded-full bg-violet-600 flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(139,92,246,0.5)]">SA</div>
+                          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-foreground font-bold shadow-[0_0_15px_rgba(var(--primary-rgb),0.5)]">SA</div>
                           <div>
-                            <p className="font-bold text-white text-[14px]">Sarah Ahmed</p>
-                            <p className="text-[12px] text-white/50">Lead AI Researcher</p>
+                            <p className="font-bold text-foreground text-[14px]">Sarah Ahmed</p>
+                            <p className="text-[12px] text-foreground/50">Lead AI Researcher</p>
                           </div>
                         </div>
                       </div>
@@ -915,14 +915,14 @@ export default function CompanyProfile() {
               {/* PEOPLE TAB (ANALYTICS) */}
               {activeTab === 'People' && (
                 <motion.div key="people" variants={staggerContainer} initial="hidden" animate="show" exit="exit" className="space-y-5">
-                  <motion.div variants={staggerItem} className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-8 shadow-xl">
-                    <h2 className="text-[20px] font-extrabold text-white mb-2 flex items-center gap-2"><Users className="text-violet-400" size={22} /> People Insights</h2>
-                    <p className="text-[14.5px] text-white/50 mb-8 font-medium">Based on <AnimatedCounter from={0} to={228000} />+ employees globally.</p>
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
+                    <h2 className="text-[20px] font-extrabold text-foreground mb-2 flex items-center gap-2"><Users className="text-primary" size={22} /> People Insights</h2>
+                    <p className="text-[14.5px] text-foreground/50 mb-8 font-medium">Based on <AnimatedCounter from={0} to={228000} />+ employees globally.</p>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                       {/* Chart 1 */}
                       <div>
-                        <h3 className="font-bold text-white text-[15px] mb-5 flex items-center gap-2"><GraduationCap size={16} className="text-white/40" /> Where they studied</h3>
+                        <h3 className="font-bold text-foreground text-[15px] mb-5 flex items-center gap-2"><GraduationCap size={16} className="text-foreground/40" /> Where they studied</h3>
                         <div className="space-y-4">
                           <BarChartRow label="University of Washington" count="4,521" percentage={85} />
                           <BarChartRow label="Cairo University" count="2,105" percentage={60} />
@@ -934,7 +934,7 @@ export default function CompanyProfile() {
 
                       {/* Chart 2 */}
                       <div>
-                        <h3 className="font-bold text-white text-[15px] mb-5 flex items-center gap-2"><Briefcase size={16} className="text-white/40" /> What they do</h3>
+                        <h3 className="font-bold text-foreground text-[15px] mb-5 flex items-center gap-2"><Briefcase size={16} className="text-foreground/40" /> What they do</h3>
                         <div className="space-y-4">
                           <BarChartRow label="Engineering" count="85,120" percentage={95} color="bg-emerald-500" />
                           <BarChartRow label="Information Technology" count="32,450" percentage={55} color="bg-emerald-500" />
@@ -951,22 +951,22 @@ export default function CompanyProfile() {
               {/* EVENTS TAB */}
               {activeTab === 'Events' && (
                 <motion.div key="events" variants={staggerContainer} initial="hidden" animate="show" exit="exit" className="space-y-5">
-                  <motion.div variants={staggerItem} className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-8 shadow-xl">
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
                     <div className="flex items-center justify-between mb-6">
-                      <h2 className="text-[20px] font-extrabold text-white flex items-center gap-2"><Calendar className="text-violet-400" size={22} /> Events</h2>
-                      <Button onClick={() => setEventModalOpen(true)} className="bg-violet-600 hover:bg-violet-500 text-white font-bold rounded-full h-9 px-4 text-[13px] transition-all shadow-lg shadow-violet-600/20"><Plus size={16} className="mr-1.5" /> Create Event</Button>
+                      <h2 className="text-[20px] font-extrabold text-foreground flex items-center gap-2"><Calendar className="text-primary" size={22} /> Events</h2>
+                      <Button onClick={() => setEventModalOpen(true)} className="bg-primary hover:bg-primary/90 text-foreground font-bold rounded-full h-9 px-4 text-[13px] transition-all shadow-lg shadow-primary/20"><Plus size={16} className="mr-1.5" /> Create Event</Button>
                     </div>
                     {eventsLoading ? (
                       <div className="flex items-center justify-center py-16">
-                        <span className="w-8 h-8 border-2 border-violet-500/30 border-t-violet-500 rounded-full animate-spin" />
+                        <span className="w-8 h-8 border-2 border-primary/20 border-t-violet-500 rounded-full animate-spin" />
                       </div>
                     ) : events.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-16 text-center">
-                        <div className="w-16 h-16 rounded-full bg-[#18181B] border border-white/5 flex items-center justify-center mb-4">
-                          <Calendar className="text-white/20" size={28} />
+                        <div className="w-16 h-16 rounded-full bg-muted/20 border border-border flex items-center justify-center mb-4">
+                          <Calendar className="text-foreground/20" size={28} />
                         </div>
-                        <p className="text-white/50 font-medium text-[15px]">No events yet.</p>
-                        <p className="text-white/30 text-[13px] mt-1">Click "Create Event" to schedule your first event.</p>
+                        <p className="text-foreground/50 font-medium text-[15px]">No events yet.</p>
+                        <p className="text-foreground/30 text-[13px] mt-1">Click "Create Event" to schedule your first event.</p>
                       </div>
                     ) : (
                       <div className="flex flex-col gap-4">
@@ -982,24 +982,24 @@ export default function CompanyProfile() {
               {/* NEWSLETTER TAB */}
               {activeTab === 'Newsletter' && (
                 <motion.div key="newsletter" variants={staggerContainer} initial="hidden" animate="show" exit="exit" className="space-y-5">
-                  <motion.div variants={staggerItem} className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-8 shadow-xl">
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
                     <div className="flex items-center justify-between mb-8">
-                      <h2 className="text-[20px] font-extrabold text-white flex items-center gap-2"><Mail className="text-violet-400" size={22} /> Company Newsletters</h2>
-                      <Button onClick={() => setLetterModalOpen(true)} className="bg-violet-600 hover:bg-violet-500 text-white font-bold rounded-full h-9 px-4 text-[13px] transition-all shadow-lg shadow-violet-600/20"><Plus size={16} className="mr-1.5" /> New Letter</Button>
+                      <h2 className="text-[20px] font-extrabold text-foreground flex items-center gap-2"><Mail className="text-primary" size={22} /> Company Newsletters</h2>
+                      <Button onClick={() => setLetterModalOpen(true)} className="bg-primary hover:bg-primary/90 text-foreground font-bold rounded-full h-9 px-4 text-[13px] transition-all shadow-lg shadow-primary/20"><Plus size={16} className="mr-1.5" /> New Letter</Button>
                     </div>
                     <TiltCard>
-                      <div className="border border-white/5 rounded-[20px] p-8 bg-[#141417] flex flex-col md:flex-row gap-8 items-start hover:border-white/10 transition-colors cursor-pointer group">
+                      <div className="border border-border rounded-[20px] p-8 bg-muted/30 flex flex-col md:flex-row gap-8 items-start hover:border-border transition-colors cursor-pointer group">
                         <div className="w-32 h-32 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-900 flex items-center justify-center flex-shrink-0 shadow-[0_0_30px_rgba(139,92,246,0.3)] relative overflow-hidden group-hover:scale-105 transition-transform duration-500">
                           <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
-                          <Mail size={40} className="text-white" />
+                          <Mail size={40} className="text-foreground" />
                         </div>
                         <div className="flex-1 relative z-10">
-                          <h3 className="font-extrabold text-white text-[22px] tracking-tight group-hover:text-violet-300 transition-colors">The Monthly Tech-In</h3>
-                          <p className="text-[14px] text-white/50 mt-1.5 font-medium">Published monthly • <AnimatedCounter from={0} to={10658127} /> subscribers</p>
-                          <p className="text-[15px] text-white/80 mt-4 mb-6 leading-relaxed max-w-3xl">
+                          <h3 className="font-extrabold text-foreground text-[22px] tracking-tight group-hover:text-primary/70 transition-colors">The Monthly Tech-In</h3>
+                          <p className="text-[14px] text-foreground/50 mt-1.5 font-medium">Published monthly • <AnimatedCounter from={0} to={10658127} /> subscribers</p>
+                          <p className="text-[15px] text-foreground/80 mt-4 mb-6 leading-relaxed max-w-3xl">
                             Your monthly source of "byte-sized" updates on Microsoft innovations and global tech advancements. Explore the questions shaping AI’s future through a new video series and stories from around the globe.
                           </p>
-                          <Button className="bg-white/10 hover:bg-violet-600 text-white font-bold rounded-full px-8 h-10 transition-colors">Subscribe</Button>
+                          <Button className="bg-secondary hover:bg-primary text-foreground font-bold rounded-full px-8 h-10 transition-colors">Subscribe</Button>
                         </div>
                       </div>
                     </TiltCard>
@@ -1010,37 +1010,37 @@ export default function CompanyProfile() {
               {/* POSTS TAB */}
               {activeTab === 'Posts' && (
                 <motion.div key="posts" variants={staggerContainer} initial="hidden" animate="show" exit="exit" className="space-y-5">
-                  <motion.div variants={staggerItem} className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-8 shadow-xl">
+                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
                     <div className="flex items-center justify-between mb-6">
-                      <h2 className="text-[20px] font-extrabold text-white flex items-center gap-2"><Edit2 className="text-violet-400" size={22} /> Posts</h2>
-                      <Button onClick={() => setPostModalOpen(true)} className="bg-violet-600 hover:bg-violet-500 text-white font-bold rounded-full h-9 px-4 text-[13px] transition-all shadow-lg shadow-violet-600/20"><Plus size={16} className="mr-1.5" /> Create Post</Button>
+                      <h2 className="text-[20px] font-extrabold text-foreground flex items-center gap-2"><Edit2 className="text-primary" size={22} /> Posts</h2>
+                      <Button onClick={() => setPostModalOpen(true)} className="bg-primary hover:bg-primary/90 text-foreground font-bold rounded-full h-9 px-4 text-[13px] transition-all shadow-lg shadow-primary/20"><Plus size={16} className="mr-1.5" /> Create Post</Button>
                     </div>
                     {postsLoading ? (
                       <div className="flex items-center justify-center py-16">
-                        <span className="w-8 h-8 border-2 border-violet-500/30 border-t-violet-500 rounded-full animate-spin" />
+                        <span className="w-8 h-8 border-2 border-primary/20 border-t-violet-500 rounded-full animate-spin" />
                       </div>
                     ) : posts.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-16 text-center">
-                        <div className="w-16 h-16 rounded-full bg-[#18181B] border border-white/5 flex items-center justify-center mb-4">
-                          <Edit2 className="text-white/20" size={28} />
+                        <div className="w-16 h-16 rounded-full bg-muted/20 border border-border flex items-center justify-center mb-4">
+                          <Edit2 className="text-foreground/20" size={28} />
                         </div>
-                        <p className="text-white/50 font-medium text-[15px]">No posts yet.</p>
-                        <p className="text-white/30 text-[13px] mt-1">Click "Create Post" to share your first update.</p>
+                        <p className="text-foreground/50 font-medium text-[15px]">No posts yet.</p>
+                        <p className="text-foreground/30 text-[13px] mt-1">Click "Create Post" to share your first update.</p>
                       </div>
                     ) : (
                       <div className="flex flex-col gap-5">
                         {posts.map((post: any) => (
-                          <div key={post._id} className="bg-[#141417] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition-colors">
+                          <div key={post._id} className="bg-muted/30 border border-border rounded-2xl p-6 hover:border-border transition-colors">
                             <div className="flex items-center gap-3 mb-4">
-                              <div className="w-10 h-10 rounded-full bg-violet-900 flex items-center justify-center font-bold text-white overflow-hidden flex-shrink-0">
+                              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-foreground overflow-hidden flex-shrink-0">
                                 {avatarUrl ? <img src={avatarUrl} alt="Logo" className="w-full h-full object-cover" /> : companyName.charAt(0)}
                               </div>
                               <div>
-                                <p className="font-bold text-white text-[14px]">{companyName}</p>
-                                <p className="text-[12px] text-white/40">{formatJobDate(post.createdAt)}</p>
+                                <p className="font-bold text-foreground text-[14px]">{companyName}</p>
+                                <p className="text-[12px] text-foreground/40">{formatJobDate(post.createdAt)}</p>
                               </div>
                             </div>
-                            <p className="text-[14.5px] text-white/80 leading-relaxed whitespace-pre-wrap">{post.text}</p>
+                            <p className="text-[14.5px] text-foreground/80 leading-relaxed whitespace-pre-wrap">{post.text}</p>
                           </div>
                         ))}
                       </div>
@@ -1056,36 +1056,36 @@ export default function CompanyProfile() {
           {/* ── RIGHT COLUMN (Sidebar) ── */}
           <div className="flex flex-col gap-5">
 
-            <div className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-6 shadow-xl">
-              <div className="flex items-center gap-4 mb-5 border-b border-white/5 pb-5">
-                <div className="w-14 h-14 rounded-xl bg-[#18181B] border border-white/5 flex items-center justify-center flex-shrink-0 shadow-inner">
-                  <Building2 className="text-white/30" size={24} />
+            <div className="bg-card border border-border rounded-[20px] p-6 shadow-xl">
+              <div className="flex items-center gap-4 mb-5 border-b border-border pb-5">
+                <div className="w-14 h-14 rounded-xl bg-muted/20 border border-border flex items-center justify-center flex-shrink-0 shadow-inner">
+                  <Building2 className="text-foreground/30" size={24} />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-white text-[16px] leading-tight mb-1">{companyName} Page</h3>
-                  <p className="text-[13px] font-medium text-white/50 flex items-center gap-1.5">
+                  <h3 className="font-extrabold text-foreground text-[16px] leading-tight mb-1">{companyName} Page</h3>
+                  <p className="text-[13px] font-medium text-foreground/50 flex items-center gap-1.5">
                     <CheckCircle size={14} className="text-emerald-500" /> Verified page
                   </p>
                 </div>
               </div>
-              <a href="#" className="text-[14.5px] font-bold text-white hover:text-violet-400 transition-colors flex items-center justify-between group bg-[#141417] border border-white/5 rounded-xl p-4">
+              <a href="#" className="text-[14.5px] font-bold text-foreground hover:text-primary transition-colors flex items-center justify-between group bg-muted/30 border border-border rounded-xl p-4">
                 Interested in working here?
-                <ArrowUpRight size={18} className="text-white/40 group-hover:text-violet-400 transition-colors" />
+                <ArrowUpRight size={18} className="text-foreground/40 group-hover:text-primary transition-colors" />
               </a>
             </div>
 
-            <div className="bg-[#0C0C0E] border border-white/5 rounded-[20px] p-6 shadow-xl">
-              <h3 className="font-extrabold text-white text-[18px] mb-3 flex items-center gap-2"><Smile size={20} className="text-violet-400" /> Hybrid workplace</h3>
-              <p className="text-[14.5px] text-white/70 leading-relaxed mb-5 font-medium">
+            <div className="bg-card border border-border rounded-[20px] p-6 shadow-xl">
+              <h3 className="font-extrabold text-foreground text-[18px] mb-3 flex items-center gap-2"><Smile size={20} className="text-primary" /> Hybrid workplace</h3>
+              <p className="text-[14.5px] text-foreground/70 leading-relaxed mb-5 font-medium">
                 We value and support flexibility as part of our hybrid workplace where every employee can do their best work by working the way they work best.
               </p>
-              <div className="bg-[#18181B] rounded-xl p-4 text-[14px] font-bold text-white/80 border border-white/5 flex items-center justify-between shadow-inner">
+              <div className="bg-muted/20 rounded-xl p-4 text-[14px] font-bold text-foreground/80 border border-border flex items-center justify-between shadow-inner">
                 Typical time on-site
                 <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-md text-[13px]">Flexible</span>
               </div>
               <div className="mt-6 space-y-4">
-                <h4 className="text-[12px] uppercase tracking-widest font-extrabold text-white/40">Featured benefits</h4>
-                <ul className="text-[14.5px] font-medium text-white/80 space-y-3">
+                <h4 className="text-[12px] uppercase tracking-widest font-extrabold text-foreground/40">Featured benefits</h4>
+                <ul className="text-[14.5px] font-medium text-foreground/80 space-y-3">
                   <li className="flex items-center gap-3"><div className="w-2 h-2 rounded-full bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.6)]"></div> Flexible Working Hours</li>
                   <li className="flex items-center gap-3"><div className="w-2 h-2 rounded-full bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.6)]"></div> Flexible Working Location</li>
                   <li className="flex items-center gap-3"><div className="w-2 h-2 rounded-full bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.6)]"></div> Remote Working Options</li>
@@ -1162,15 +1162,15 @@ function AnimatedCounter({ from, to }: { from: number; to: number }) {
 function ModalWrapper({ children, onClose, title, icon }: { children: React.ReactNode, onClose: () => void, title: string, icon: React.ReactNode }) {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#000000]/80 backdrop-blur-sm p-4">
-      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} transition={{ type: "spring", damping: 25, stiffness: 300 }} className="relative w-full max-w-xl overflow-hidden rounded-[24px] bg-[#0C0C0E] border border-white/10 shadow-2xl flex flex-col">
-        <div className="flex items-center justify-between border-b border-white/5 bg-[#141417] px-6 py-5">
+      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} transition={{ type: "spring", damping: 25, stiffness: 300 }} className="relative w-full max-w-xl overflow-hidden rounded-[24px] bg-card border border-border shadow-2xl flex flex-col">
+        <div className="flex items-center justify-between border-b border-border bg-muted/30 px-6 py-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-400 shadow-inner">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-primary shadow-inner">
               {icon}
             </div>
-            <h3 className="text-[16px] font-extrabold text-white tracking-tight">{title}</h3>
+            <h3 className="text-[16px] font-extrabold text-foreground tracking-tight">{title}</h3>
           </div>
-          <button onClick={onClose} className="rounded-full p-2 text-white/50 hover:bg-white/10 hover:text-white transition-colors">
+          <button onClick={onClose} className="rounded-full p-2 text-foreground/50 hover:bg-white/10 hover:text-foreground transition-colors">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -1183,34 +1183,34 @@ function ModalWrapper({ children, onClose, title, icon }: { children: React.Reac
 function DetailField({ label, value, isEditing, onChange, link, subtext }: { label: string; value: string; isEditing: boolean; onChange: (v: string) => void, link?: boolean, subtext?: string }) {
   return (
     <div className="space-y-2">
-      <p className="text-[13px] font-bold text-white/40 uppercase tracking-wider">{label}</p>
+      <p className="text-[13px] font-bold text-foreground/40 uppercase tracking-wider">{label}</p>
       {isEditing ? (
-        <input type="text" value={value} onChange={e => onChange(e.target.value)} className="w-full bg-[#18181B] border border-white/10 rounded-xl px-4 py-3 text-[14.5px] text-white outline-none focus:border-violet-500 transition-colors" />
+        <input type="text" value={value} onChange={e => onChange(e.target.value)} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14.5px] text-foreground outline-none focus:border-primary transition-colors" />
       ) : (
         <>
           {link ? (
-            <a href={value} className="text-[15px] font-bold text-violet-400 hover:text-violet-300 transition-colors block break-all" target="_blank" rel="noreferrer">{value}</a>
+            <a href={value} className="text-[15px] font-bold text-primary hover:text-primary/70 transition-colors block break-all" target="_blank" rel="noreferrer">{value}</a>
           ) : (
-            <p className="text-[15px] font-medium text-white/90">{value}</p>
+            <p className="text-[15px] font-medium text-foreground/90">{value}</p>
           )}
         </>
       )}
-      {subtext && !isEditing && <p className="text-[13px] text-white/50 mt-1 font-medium">{subtext}</p>}
+      {subtext && !isEditing && <p className="text-[13px] text-foreground/50 mt-1 font-medium">{subtext}</p>}
     </div>
   );
 }
 
 function CommitmentCard({ icon, title, desc }: { icon: React.ReactNode; title: string, desc: string }) {
   return (
-    <div className="bg-[#141417] border border-white/5 rounded-2xl p-6 hover:border-white/10 hover:bg-[#18181B] transition-all flex flex-col gap-4 cursor-pointer group shadow-sm">
-      <div className="w-12 h-12 rounded-xl bg-[#1f1f23] flex items-center justify-center border border-white/5 group-hover:scale-105 transition-transform shadow-inner">
+    <div className="bg-muted/30 border border-border rounded-2xl p-6 hover:border-border hover:bg-muted/20 transition-all flex flex-col gap-4 cursor-pointer group shadow-sm">
+      <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center border border-border group-hover:scale-105 transition-transform shadow-inner">
         {icon}
       </div>
       <div>
-        <h3 className="font-bold text-[16px] text-white mb-1.5">{title}</h3>
-        <p className="text-[14px] text-white/50 leading-relaxed line-clamp-2 font-medium">{desc}</p>
+        <h3 className="font-bold text-[16px] text-foreground mb-1.5">{title}</h3>
+        <p className="text-[14px] text-foreground/50 leading-relaxed line-clamp-2 font-medium">{desc}</p>
       </div>
-      <button className="text-violet-400 hover:text-violet-300 text-[14px] font-bold flex items-center gap-1 mt-auto w-fit transition-colors">
+      <button className="text-primary hover:text-primary/70 text-[14px] font-bold flex items-center gap-1 mt-auto w-fit transition-colors">
         See more
       </button>
     </div>
@@ -1219,20 +1219,20 @@ function CommitmentCard({ icon, title, desc }: { icon: React.ReactNode; title: s
 
 function EventCard({ date, title, attendees, live }: { date: string, title: string, attendees: string, live?: boolean }) {
   return (
-    <div className="bg-[#141417] border border-white/5 rounded-2xl p-5 flex gap-5 hover:bg-[#18181B] hover:border-white/10 transition-all cursor-pointer group shadow-sm">
-      <div className="w-24 h-24 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 flex items-center justify-center flex-shrink-0 shadow-inner relative overflow-hidden group-hover:scale-105 transition-transform duration-500">
+    <div className="bg-muted/30 border border-border rounded-2xl p-5 flex gap-5 hover:bg-muted/20 hover:border-border transition-all cursor-pointer group shadow-sm">
+      <div className="w-24 h-24 rounded-xl bg-gradient-to-br from-muted/50 to-muted/30 border border-border flex items-center justify-center flex-shrink-0 shadow-inner relative overflow-hidden group-hover:scale-105 transition-transform duration-500">
         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
-        <Calendar className="text-white/30" size={32} />
+        <Calendar className="text-foreground/30" size={32} />
       </div>
       <div className="flex flex-col justify-center flex-1">
-        <p className="text-[13px] font-bold text-violet-400 mb-1.5 flex items-center gap-2">
+        <p className="text-[13px] font-bold text-primary mb-1.5 flex items-center gap-2">
           {date} {live && <span className="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-400 text-[11px] uppercase tracking-wider font-extrabold border border-rose-500/20 shadow-[0_0_10px_rgba(244,63,94,0.3)]">Live Video</span>}
         </p>
-        <h3 className="text-[16px] font-extrabold text-white group-hover:text-violet-300 transition-colors tracking-tight">{title}</h3>
-        <p className="text-[13.5px] text-white/50 mt-1.5 flex items-center gap-1.5 font-medium"><Users size={14} /> {attendees}</p>
+        <h3 className="text-[16px] font-extrabold text-foreground group-hover:text-primary/70 transition-colors tracking-tight">{title}</h3>
+        <p className="text-[13.5px] text-foreground/50 mt-1.5 flex items-center gap-1.5 font-medium"><Users size={14} /> {attendees}</p>
       </div>
       <div className="flex items-center justify-center pr-2">
-        <Button className="bg-white/5 hover:bg-white/10 border border-white/5 text-white font-bold rounded-full px-6 h-9 text-[13px] transition-all">View</Button>
+        <Button className="bg-secondary hover:bg-secondary/80 border border-border text-foreground font-bold rounded-full px-6 h-9 text-[13px] transition-all">View</Button>
       </div>
     </div>
   );
@@ -1240,15 +1240,15 @@ function EventCard({ date, title, attendees, live }: { date: string, title: stri
 
 function LocationCard({ title, address, mapQuery }: { title: string, address: string, mapQuery: string }) {
   return (
-    <div className="bg-[#141417] border border-white/5 rounded-2xl overflow-hidden shadow-sm hover:border-white/10 hover:bg-[#18181B] transition-all group">
-      <div className="h-40 w-full relative bg-slate-900">
+    <div className="bg-muted/30 border border-border rounded-2xl overflow-hidden shadow-sm hover:border-border hover:bg-muted/20 transition-all group">
+      <div className="h-40 w-full relative bg-muted/20">
         <iframe width="100%" height="100%" style={{ border: 0, filter: 'invert(90%) hue-rotate(180deg) contrast(100%)' }} loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=&z=12&ie=UTF8&iwloc=&output=embed`}></iframe>
         <div className="absolute inset-0 bg-transparent group-hover:pointer-events-none transition-all"></div>
       </div>
       <div className="p-5">
-        <h4 className="text-white font-bold text-[15px] mb-2">{title}</h4>
-        <p className="text-[13.5px] text-white/60 flex items-start gap-2 font-medium leading-relaxed">
-          <MapPin size={16} className="mt-0.5 text-violet-400 shrink-0" />
+        <h4 className="text-foreground font-bold text-[15px] mb-2">{title}</h4>
+        <p className="text-[13.5px] text-foreground/60 flex items-start gap-2 font-medium leading-relaxed">
+          <MapPin size={16} className="mt-0.5 text-primary shrink-0" />
           {address}
         </p>
       </div>
@@ -1258,20 +1258,20 @@ function LocationCard({ title, address, mapQuery }: { title: string, address: st
 
 function JobCard({ title, location, type, date }: { title: string, location: string, type: string, date: string }) {
   return (
-    <div className="bg-[#141417] border border-white/5 rounded-2xl p-5 hover:bg-[#18181B] hover:border-white/10 transition-all flex items-center justify-between group shadow-sm cursor-pointer relative overflow-hidden">
-      <div className="absolute inset-0 bg-violet-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
+    <div className="bg-muted/30 border border-border rounded-2xl p-5 hover:bg-muted/20 hover:border-border transition-all flex items-center justify-between group shadow-sm cursor-pointer relative overflow-hidden">
+      <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
       <div className="flex items-center gap-5 relative z-10">
-        <div className="w-14 h-14 rounded-xl bg-[#18181B] border border-white/5 flex items-center justify-center text-violet-400 shadow-inner group-hover:scale-105 group-hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transition-all duration-300">
+        <div className="w-14 h-14 rounded-xl bg-muted/20 border border-border flex items-center justify-center text-primary shadow-inner group-hover:scale-105 group-hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transition-all duration-300">
           <Briefcase size={24} />
         </div>
         <div>
-          <h3 className="font-extrabold text-white text-[16px] group-hover:text-violet-300 transition-colors mb-1">{title}</h3>
-          <p className="text-[13.5px] text-white/50 font-medium">{location} <span className="mx-1.5 opacity-40">•</span> {type}</p>
+          <h3 className="font-extrabold text-foreground text-[16px] group-hover:text-primary/70 transition-colors mb-1">{title}</h3>
+          <p className="text-[13.5px] text-foreground/50 font-medium">{location} <span className="mx-1.5 opacity-40">•</span> {type}</p>
         </div>
       </div>
       <div className="flex flex-col items-end gap-2 relative z-10">
-        <span className="text-[12px] text-white/40 font-bold">{date}</span>
-        <Button className="bg-transparent hover:bg-violet-600 hover:border-violet-600 border border-white/10 text-white font-bold rounded-full px-5 h-8 text-[12px] transition-all opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0">Apply</Button>
+        <span className="text-[12px] text-foreground/40 font-bold">{date}</span>
+        <Button className="bg-transparent hover:bg-primary hover:border-violet-600 border border-border text-foreground font-bold rounded-full px-5 h-8 text-[12px] transition-all opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0">Apply</Button>
       </div>
     </div>
   );
@@ -1281,10 +1281,10 @@ function BarChartRow({ label, count, percentage, color = "bg-violet-500" }: { la
   return (
     <div>
       <div className="flex justify-between text-[13px] font-bold mb-1.5">
-        <span className="text-white/80">{label}</span>
-        <span className="text-white/40">{count}</span>
+        <span className="text-foreground/80">{label}</span>
+        <span className="text-foreground/40">{count}</span>
       </div>
-      <div className="h-2 w-full bg-[#141417] rounded-full overflow-hidden border border-white/5">
+      <div className="h-2 w-full bg-muted/30 rounded-full overflow-hidden border border-border">
         <motion.div initial={{ width: 0 }} whileInView={{ width: `${percentage}%` }} viewport={{ once: true }} transition={{ duration: 1.2, ease: "easeOut", delay: 0.1 }} className={`h-full ${color} rounded-full shadow-[0_0_10px_currentColor]`}></motion.div>
       </div>
     </div>
