@@ -13,5 +13,7 @@ export function getProfileRoute(role: AppRole): string {
 }
 
 export function getSettingsRoute(role: AppRole): string {
-  return "/settings";
+  if (role === "admin") return "/admin/settings";
+  if (role === "company") return "/company/settings";
+  return "/student/settings";
 }

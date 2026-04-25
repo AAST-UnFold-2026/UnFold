@@ -1,0 +1,89 @@
+# Project History & Migration Log
+
+This document is the canonical record of every major change, rename, and structural shift in the UnFold project. It exists to prevent AI hallucination and provide perfect context for future engineers.
+
+---
+
+## 1. Major File & Component Renames
+
+If a file or component seems missing, it was likely renamed or moved as part of the "Industrial Luxury" refactor.
+
+### Interfaces (`src/interfaces/`)
+| Old Name | New Name | Reason |
+| :--- | :--- | :--- |
+| `brandi.ts` | `brand.ts` | Standardized suffix removal. |
+| `categoriesi.ts` | `categories.ts` | Standardized suffix removal. |
+| `decodedTokenTypei.ts` | `decoded-token-type.ts` | kebab-case enforcement. |
+| `producti.ts` | `product.ts` | Standardized suffix removal. |
+| `profile.interface.ts` | `profile.ts` | Standardized suffix removal. |
+
+### Components (`src/components/` and `src/app/`)
+| Old Name | New Name | Reason |
+| :--- | :--- | :--- |
+| `Breadcrumb.tsx` | `breadcrumb.tsx` | kebab-case enforcement. |
+| `ImageCarousel.tsx` | `image-carousel.tsx` | kebab-case enforcement. |
+| `ProtectedRoute.tsx` | `protected-route.tsx` | kebab-case enforcement. |
+| `CompanyMarquee.tsx` | `company-marquee.tsx` | kebab-case enforcement. |
+| `MetricCard.tsx` | `metric-card.tsx` | kebab-case enforcement. |
+| `navbar_v1.tsx` | `marketing-navbar.tsx` | Role-based separation. |
+| `home/` (marketing) | `_components/sections/` | Architecture cleanup. |
+
+### Utilities & Lib (`src/lib/` and `src/actions/`)
+| Old Name | New Name | Reason |
+| :--- | :--- | :--- |
+| `authOptions.ts` | `_archive/archived-auth-options.ts` | Superceded by `lib/auth.ts`. |
+| `cropImage.ts` | `crop-image.ts` | kebab-case enforcement. |
+| `cart-Provider.tsx` | `cart-provider.tsx` | kebab-case enforcement. |
+| `categories.actions.ts` | `categories.action.ts` | Suffix standardization. |
+| `wishList.action.ts` | `wish-list.action.ts` | kebab-case enforcement. |
+| `archive/` (root) | `_archive/` | Standardized archive folder naming. |
+
+---
+
+## 2. Replaced & Consolidated Sections
+
+The marketing landing page evolved significantly to focus on core product value.
+
+| Old Section | Replacement | Why? |
+| :--- | :--- | :--- |
+| `why-unfold.tsx` | `github-cv-section.tsx` | Replaced generic feature grids with a specific product differentiator (GitHub to CV). |
+| `unified-feature-section/` | `gamification-section.tsx` | Replaced redundant lists with a high-fidelity badge/XP vault. |
+| `(marketing)_legacy` | `sections/` | Entire folder archived to maintain a single canonical version of the landing page. |
+
+---
+
+## 3. Version History (Landing Page)
+
+- **v1.0 - v8.0**: Experimental layouts, mixed themes, and hardcoded colors.
+- **v9.0 (2026-04-23)**: "Pixel-Perfect Finality". Established fluid scroll flow, CSS marquees, and the weightless glass navbar.
+- **v10.0 (2026-04-23)**: "Digital Masterpiece". Introduced the Three.js singularity, noise grain, and character-level 3D reveals.
+- **v10.1 (2026-04-23)**: "Artistic Synthesis". Merged the v9.0 narrative clarity (GitHub Synthesis) with v10.0 visuals.
+- **v10.2 (2026-04-25)**: "Editorial Synthesis". Final pass on display typography, asymmetric grids, and the "Rarity Vault" shader cards.
+
+---
+
+## 4. Current State (As of 2026-04-25)
+
+The project is currently in the **"Executive Command"** phase, focusing on dashboard precision and theme stability.
+
+### Canonical Files
+- **Landing Page**: `src/app/(marketing)/page.tsx` (Composes sections in `_components/sections/`).
+- **Student Dashboard**: `src/app/(pages)/student/tasks/page.tsx`.
+- **Company Dashboard**: `src/app/(pages)/company/profile/page.tsx`.
+- **Primary Auth**: `src/lib/auth.ts` (NextAuth config).
+- **Navigation**: `student-navbar.tsx` and `company-navbar.tsx`.
+
+### Recent Innovations
+- **Color-Mix Strategy**: Replaced hardcoded accent variants with dynamic CSS `color-mix`.
+- **Executive Command Standard**: Dashboard layout philosophy focused on high-density data and surgical alignment over cinematic heroes.
+- **Global Motion Sync**: Centralized `SmoothPageWrapper` ensures identical entrance behavior across all sub-pages.
+- **Find Talent Prototype**: High-fidelity "Coming Soon" page for companies with interactive locked cards.
+
+---
+
+## 5. Decision Log
+
+- **Why kebab-case?** To prevent case-sensitivity issues between macOS development and Linux production environments.
+- **Why Server Actions over API routes?** To keep backend tokens on the server and reduce the surface area of client-side logic.
+- **Why separate Navbars?** To prevent divergent feature sets (Student vs. Company) from bloating a single file with complex conditional logic.
+- **Why no Redux?** Local state and Context are sufficient for the current scale; prioritized simplicity and performance.

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { registerSchema } from "@/lib/validationSchema/auth.schema";
+import { registerSchema } from "@/lib/validation-schema/auth.schema";
 import { signUpUser, checkEmail } from "@/services/auth.services";
 import { 
   User, 
@@ -20,13 +20,11 @@ import {
   Eye, 
   EyeOff, 
   Loader2, 
-  GraduationCap, 
   CheckCircle2,
   Sparkles 
 } from "lucide-react";
-import CompanyMarquee from "@/app/(auth)/_components/CompanyMarquee";
+import CompanyMarquee from "@/app/(auth)/_components/company-marquee";
 import Image from "next/image";
-
 // Top-tier companies to display as social proof
 const PARTNER_LOGOS = [
   "/assets/Accenture_logo.svg",
@@ -93,7 +91,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
   }, [searchParams, setValue]);
 
   const handleEmailBlur = async (email: string) => {
-    if (!email || (errors as any).email) return;
+    if (!email || errors.email) return;
     const response = await checkEmail(email);
     if (response.exists) {
       setError("email", { type: "manual", message: "This email is already registered." });

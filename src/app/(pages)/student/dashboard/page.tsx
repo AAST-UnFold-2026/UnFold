@@ -1,15 +1,48 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { getDashboardData, type DashboardData } from '@/services/dashboard.services';
 import { useSession } from 'next-auth/react';
-import WelcomeBanner from '../_components/WelcomeBanner';
-import StatCards from '../_components/StatCards';
-import TaskPerformanceChart from '../_components/TaskPerformanceChart';
-import TaskOverviewDonut from '../_components/TaskOverviewDonut';
-import TaskList from '../_components/TaskList';
-import CompletedProjects from '../_components/CompletedProjects';
+import WelcomeBanner from '../_components/welcome-banner';
+import StatCards from '../_components/stat-cards';
+import TaskPerformanceChart from '../_components/task-performance-chart';
+import TaskOverviewDonut from '../_components/task-overview-donut';
+import TaskList from '../_components/task-list';
+import CompletedProjects from '../_components/completed-projects';
+
+function DashboardSkeleton() {
+  return (
+    <div className="relative mx-auto max-w-[1400px] space-y-10 px-4 py-8 md:px-6 lg:px-10 lg:py-12 overflow-hidden">
+      <div className="relative h-[160px] w-full overflow-hidden rounded-[24px] border border-border/50 bg-card/40 backdrop-blur-md">
+        <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-linear-to-r from-transparent via-white/5 to-transparent" />
+      </div>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div
+            key={i}
+            className="relative h-[160px] overflow-hidden rounded-[24px] border border-border/50 bg-card/40 backdrop-blur-md"
+          >
+            <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-linear-to-r from-transparent via-white/5 to-transparent" />
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
+        <div className="relative h-[400px] overflow-hidden rounded-[24px] border border-border/50 bg-card/40 backdrop-blur-md lg:col-span-3">
+          <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-linear-to-r from-transparent via-white/5 to-transparent" />
+        </div>
+        <div className="flex flex-col gap-8 lg:col-span-2">
+          <div className="relative h-[200px] overflow-hidden rounded-[24px] border border-border/50 bg-card/40 backdrop-blur-md">
+            <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-linear-to-r from-transparent via-white/5 to-transparent" />
+          </div>
+          <div className="relative h-[340px] overflow-hidden rounded-[24px] border border-border/50 bg-card/40 backdrop-blur-md">
+            <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-linear-to-r from-transparent via-white/5 to-transparent" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function StudentDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -24,20 +57,14 @@ export default function StudentDashboard() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 text-primary animate-spin" />
-          <span className="text-sm text-muted-foreground">
-            Loading dashboard...
-          </span>
-        </div>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   const apiFirstName = data?.profile.firstName;
-  const firstName = (apiFirstName && apiFirstName !== 'Student') ? apiFirstName : (session?.user?.name?.split(' ')[0] || 'Student');
+  const firstName =
+    apiFirstName && apiFirstName !== 'Student'
+      ? apiFirstName
+      : session?.user?.name?.split(' ')[0] || 'Student';
   const rankName = data?.rank.currentRank.name || 'Newcomer';
   const completedTasks = data?.rank.completedTasks || 0;
   const progress = data?.rank.progress || 0;
@@ -45,8 +72,15 @@ export default function StudentDashboard() {
   const certCount = data?.certCount || 0;
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-8 px-4 py-6 md:px-6 lg:px-8 lg:py-8">
-      {/* 1. Welcome Banner */}
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={{
+        hidden: {},
+        visible: { transition: { staggerChildren: 0.08 } },
+      }}
+      className="relative mx-auto max-w-[1400px] space-y-10 px-4 py-8 md:px-6 lg:px-10 lg:py-12"
+    >
       <WelcomeBanner
         userName={firstName}
         rankName={rankName}
@@ -54,22 +88,17 @@ export default function StudentDashboard() {
         progress={progress}
       />
 
-      {/* 2. Stat Cards */}
       <StatCards
         completedTasks={completedTasks}
         totalProjects={totalProjects}
         certCount={certCount}
       />
 
-      {/* 3. Two-column Grid: Chart + Task Overview / Task List */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 lg:gap-8">
-        {/* Left — Bar Chart (spans 3 cols) */}
         <div className="lg:col-span-3">
           <TaskPerformanceChart />
         </div>
-
-        {/* Right — Donut + Task List (spans 2 cols) */}
-        <div className="lg:col-span-2 flex flex-col gap-6">
+        <div className="flex flex-col gap-6 lg:col-span-2">
           <TaskOverviewDonut
             completedTasks={completedTasks}
             totalProjects={totalProjects}
@@ -78,8 +107,7 @@ export default function StudentDashboard() {
         </div>
       </div>
 
-      {/* 4. Completed Projects */}
       <CompletedProjects projects={data?.projects} />
-    </div>
+    </motion.div>
   );
 }

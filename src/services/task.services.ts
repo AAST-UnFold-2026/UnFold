@@ -56,10 +56,11 @@ export async function apiCreateTask(taskData: TaskData) {
   return res.json();
 }
 
-export async function apiGetTasks(filters?: { careerField?: string; status?: string }) {
+export async function apiGetTasks(filters?: { careerField?: string; status?: string; companyId?: string }) {
   const params = new URLSearchParams();
   if (filters?.careerField) params.append("careerField", filters.careerField);
   if (filters?.status) params.append("status", filters.status);
+  if (filters?.companyId) params.append("companyId", filters.companyId);
 
   const res = await fetch(`${getUrl("tasks")}?${params.toString()}`, {
     headers: authHeaders(),

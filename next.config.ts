@@ -43,6 +43,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "i.pravatar.cc",
       },
+      {
+        protocol: "https",
+        hostname: "via.placeholder.com",
+      },
       // Add other external image hosts here as needed
     ],
   },

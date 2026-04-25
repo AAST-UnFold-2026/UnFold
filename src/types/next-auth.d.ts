@@ -20,5 +20,9 @@ declare module "next-auth/jwt" {
     user: UserInfoI;
     accessToken: string;
     id?: string;
+    firstName?: string;
+    lastName?: string;
+    role?: string;
+    status?: string;
   }
 }

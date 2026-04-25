@@ -12,7 +12,7 @@ export async function proxy(req: NextRequest) {
     path === "/" || 
     path.startsWith("/login") || 
     path.startsWith("/register") || 
-    path.startsWith("/forgetPass") ||
+    path.startsWith("/forget-pass") ||
     path.startsWith("/about") || 
     path.startsWith("/contact") ||
     path.startsWith("/api") || 
@@ -28,7 +28,7 @@ export async function proxy(req: NextRequest) {
   }
 
   // Redirect logged-in users away from auth pages
-  const authPages = ["/login", "/register", "/forgetPass"];
+  const authPages = ["/login", "/register", "/forget-pass"];
   if (authPages.includes(path)) {
     return NextResponse.redirect(new URL(getDashboardRoute(token.role as string), req.url));
   }
