@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import React from 'react';
+import { motion } from 'framer-motion';
 import { ArrowUpRight, CheckCircle2, FolderKanban, Award, type LucideIcon } from 'lucide-react';
 import { playTick, playClick } from '@/utils/audio';
+import Odometer from '@/components/common/odometer';
 
 type Props = {
   completedTasks?: number;
@@ -19,23 +20,6 @@ type Stat = {
   iconColor: string;
   iconBg: string;
 };
-
-function CountUp({ to }: { to: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
-  const mv = useMotionValue(0);
-  const spring = useSpring(mv, { stiffness: 90, damping: 20 });
-  const rounded = useTransform(spring, (v) => Math.round(v).toString());
-  const [text, setText] = useState('0');
-
-  useEffect(() => {
-    if (inView) mv.set(to);
-  }, [inView, to, mv]);
-
-  useEffect(() => rounded.on('change', setText), [rounded]);
-
-  return <span ref={ref}>{text}</span>;
-}
 
 export default function StatCards({
   completedTasks = 0,
@@ -98,7 +82,7 @@ export default function StatCards({
 
           <div>
             <p className="text-2xl font-bold tabular-nums text-foreground">
-              <CountUp to={stat.value} />
+              <Odometer value={stat.value} />
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">{stat.label}</p>
           </div>

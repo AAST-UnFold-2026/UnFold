@@ -101,6 +101,15 @@ Interactive "containers" for information.
 - **Strategy:** Use `hover:border-white/20` and `transition-all` over `500ms`.
 - **Glassmorphism:** Use `backdrop-blur-xl` for floating elements to create depth.
 
+### Layout Wrappers (SmoothPageWrapper)
+- **Purpose:** Universal entry animation and background grid for all authenticated pages.
+- **Visuals:** 40px technical grid (linear-gradient), subtle 10px slide-up transition, and fixed ambient glows.
+- **Stability:** Uses `overflow-x-hidden` and `min-h-full` to prevent "infinity scroll" bugs and ensure proper layout growth.
+
+### Data Visualization (Odometer)
+- **Purpose:** High-fidelity, industrial-luxury numeric counters.
+- **Visuals:** Smooth per-digit transitions with eased motion. Used for Task counts, XP, and Success scores.
+
 ---
 
 ## 5. Motion & Interaction
@@ -134,6 +143,8 @@ We use CSS 3D transforms coupled with GSAP for depth:
 4. **Text as Motion:** Headlines should be split into characters/words for staggered reveals.
 5. **Subtle Depth:** Use `perspective` and `preserve-3d` to make cards feel physical, not flat.
 6. **Interaction Feedback:** Every button should have a `MagneticButton` wrapper or a haptic scale effect.
+7. **Executive Precision:** For company dashboards, prioritize compact "Command Headers" over oversized heroes. Focus on surgical alignment and high-density metric side-cars.
+8. **Theme Contrast Safety:** Use global `outline` and `ghost` variants carefully. Ensure `hover:text-accent-foreground` is respected to avoid unreadable white-on-light or dark-on-dark text.
 
 
 # 2. Architecture Reference
@@ -200,8 +211,22 @@ The project can be considered HyperSaaS-ready when:
 - **Project:** UnFold — graduation project, two-sided talent marketplace (students ↔ companies)
 - **Stack:** Next.js 16 (App Router) · TypeScript 5 · Tailwind CSS 4 · NextAuth v4 (JWT) · custom Express backend at `localhost:5001`
 - **Team:** Shared project (multiple contributors working on different sections)
-- **Recent work:** Student Tasks & Recommended Tasks theme-compliance refactor + Color-Mix strategy
+- **Recent work:** Company Dashboard "Executive Command" Refactor + Global SmoothPageWrapper Implementation + Odometer Consolidation.
 - **Branch:** `feature/home-page`
+
+---
+
+## 2026-04-25: Company Dashboard & Global Theme Stability (Executive Pass)
+- **Problem:** Company dashboard was inconsistent and used hardcoded dark colors. Global transitions were fragmented across different wrappers.
+- **Solution:** 
+    - Renamed and centralized `SmoothPageWrapper` in the root `(pages)` layout for app-wide consistency.
+    - Consolidated `Odometer` into `common/components`.
+    - Refactored Company Dashboard to a compact "Executive Command Header" style.
+    - Fixed global button contrast issues for `outline` and `ghost` variants.
+- **Innovation:**
+    - **Executive Command Standard:** A dashboard layout philosophy focusing on high-density data and surgical alignment rather than cinematic marketing-style heroes.
+    - **Global Motion Sync:** One wrapper to rule them all—ensuring every sub-page entry feels identical.
+- **Result:** Professional, enterprise-grade dashboard experience that is fully theme-aware and visually cohesive.
 
 ---
 

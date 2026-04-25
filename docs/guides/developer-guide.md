@@ -44,6 +44,7 @@ src/
 │   │   └── company/       # Company dashboard: /company/*
 │   │       ├── layout.tsx # Owns CompanyNavbar + CompanyFooter
 │   │       └── _components/ # company-navbar, company-footer
+│   └── layout.tsx        # Global App Wrapper: Owns SmoothPageWrapper (grid/entry/glow)
 ├── components/            # UI Primitives (Shadcn)
 ├── archive/               # [GIT IGNORED] Root-level legacy/unused assets
 ```
@@ -169,7 +170,8 @@ Use Server Actions for any operation that touches the authenticated backend. Do 
 
 Thin wrappers around `fetch` for backend endpoints. Unlike Server Actions, these can be called from both server and client contexts. Currently used for:
 - `auth.services.ts` — signUp, signIn, logout, getCurrentUser (called by NextAuth credentials provider)
-- `profile.services.ts` — CRUD for student/company profile data. Includes `getProfile()` and `resolveAvatarUrl()` for dynamic profile picture handling in navbars.
+- `profile.services.ts` — CRUD for student/company profile data.
+- `task.services.ts` — CRUD for projects and task listings (use `apiGetTasks` etc).
 
 The distinction from `actions/`: services are pure fetch wrappers with no session/cookie awareness; actions orchestrate session + fetch + revalidation.
 
@@ -305,8 +307,8 @@ Last updated: 2026-04-22
 ## Open Questions / Tech Debt
 
 1. **Hardcoded dashboard data** — Both student and company dashboards render mock arrays. Needs wiring to the Express backend.
-2. **No middleware-level route protection** — `ProtectedRoute` is the only gate, and it runs client-side. Any direct request to `/student/*` will still render before the redirect kicks in.
-3. **Port inconsistency** — `NEXT_PUBLIC_BASE_URL` defaults to `localhost:5001`, but `next.config.ts` whitelists `localhost:5000` for remote images. Reconcile before deploying.
+2. **No middleware-level route protection** — `ProtectedRoute` is the only gate, and it runs client-side.
+3. **Port inconsistency** — `NEXT_PUBLIC_BASE_URL` defaults to `localhost:5001`, but `next.config.ts` whitelists `localhost:5000`.
 4. **Mobile Lighthouse at 50/100** — Further reduction of the animation bundle is likely the highest-impact next step.
 5. **Recharts integration** — Task performance chart component added but may need optimization for LCP.
 
