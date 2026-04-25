@@ -143,14 +143,21 @@ export default function AppNavbar() {
         <div className="h-full max-w-[1490px] mx-auto px-6 flex items-center">
 
           <Link href="/" className="mr-auto shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg group" style={{ textDecoration: "none" }}>
-            <motion.div
+            <UnfoldLogo
+              size={16}
               className="text-foreground"
-              whileHover={{ scale: 1.12, rotate: -8 }}
-              whileTap={{ scale: 0.9, rotate: 0 }}
-              transition={{ type: "spring", bounce: 0.35, duration: 0.4 }}
-            >
-              <UnfoldLogo size={16} className="text-foreground" />
-            </motion.div>
+              markWrapper={(mark) => (
+                <motion.div
+                  className="flex items-center justify-center shrink-0"
+                  style={{ width: "38px", height: "38px" }}
+                  whileHover={{ scale: 1.12, rotate: -8 }}
+                  whileTap={{ scale: 0.9, rotate: 0 }}
+                  transition={{ type: "spring", bounce: 0.35, duration: 0.4 }}
+                >
+                  {mark}
+                </motion.div>
+              )}
+            />
           </Link>
 
           <nav className="hidden md:flex items-center p-[5px] rounded-full border border-border/40 bg-background/20 shadow-sm absolute left-1/2 -translate-x-1/2 gap-1 backdrop-blur-2xl">

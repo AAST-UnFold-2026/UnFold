@@ -173,24 +173,32 @@ export default function MarketingNavbar() {
           <div className="h-full max-w-7xl mx-auto px-6 flex items-center">
             {/* Logo */}
             <Link href="/" className="mr-auto shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg group" style={{ textDecoration: "none" }}>
-              <motion.div
-                whileHover={{ scale: 1.12, rotate: -8 }}
-                whileTap={{ scale: 0.9, rotate: 0 }}
-                transition={{ type: "spring", bounce: 0.35, duration: 0.4 }}
-              >
-                <motion.div
-                  animate={{
-                    filter: [
-                      "drop-shadow(0 0 0px transparent)",
-                      "drop-shadow(0 0 6px color-mix(in srgb, var(--marketing-primary) 40%, transparent))",
-                      "drop-shadow(0 0 0px transparent)",
-                    ],
-                  }}
-                  transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                >
-                  <UnfoldLogo size={16} className="text-marketing-text" />
-                </motion.div>
-              </motion.div>
+              <UnfoldLogo
+                size={16}
+                className="text-marketing-text"
+                markWrapper={(mark) => (
+                  <motion.div
+                    className="flex items-center justify-center shrink-0"
+                    style={{ width: "38px", height: "38px" }}
+                    whileHover={{ scale: 1.12, rotate: -8 }}
+                    whileTap={{ scale: 0.9, rotate: 0 }}
+                    transition={{ type: "spring", bounce: 0.35, duration: 0.4 }}
+                  >
+                    <motion.div
+                      animate={{
+                        filter: [
+                          "drop-shadow(0 0 0px transparent)",
+                          "drop-shadow(0 0 6px color-mix(in srgb, var(--marketing-primary) 40%, transparent))",
+                          "drop-shadow(0 0 0px transparent)",
+                        ],
+                      }}
+                      transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                    >
+                      {mark}
+                    </motion.div>
+                  </motion.div>
+                )}
+              />
             </Link>
 
             {/* Center: absolute center pill nav */}

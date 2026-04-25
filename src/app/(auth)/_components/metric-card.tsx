@@ -25,7 +25,7 @@ export default function MetricCard({ label, value, icon: Icon, delay }: MetricCa
         </div>
         <div>
           <p className="text-2xl font-black text-white tracking-tighter">{value}</p>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">{label}</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">{label}</p>
         </div>
       </div>
     </motion.div>
