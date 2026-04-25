@@ -18,7 +18,7 @@ import { playTick, playClick } from '@/utils/audio';
 
 const workspaceLinks = [
   { icon: Zap, label: 'Agile Sprints', detail: 'Coming Soon' },
-  { icon: Bug, label: 'Issue Tracker', detail: 'BeComing Soonta' },
+  { icon: Bug, label: 'Issue Tracker', detail: 'Coming Soon' },
   { icon: MessageSquare, label: 'Collaborative Chat', detail: 'Coming Soon' },
 ];
 
@@ -53,7 +53,6 @@ export default function DashboardSidebar() {
                 ACTIVE
               </div>
             </div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">Standard Protocol</h2>
           </>
         ) : (
           <div className="mx-auto h-1.5 w-8 rounded-full bg-border/40" />
@@ -95,12 +94,11 @@ export default function DashboardSidebar() {
 
       {/* ── Footer ── */}
       {!isCollapsed && (
-        <div className="mt-auto px-8 py-4 opacity-20 transition-opacity hover:opacity-100">
+        <div className="mt-auto px-8 py-4 opacity-10 transition-opacity hover:opacity-100">
           <div className="flex flex-col gap-1 border-t border-border pt-4">
             <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-              UnFold Architecture
+              UnFold
             </span>
-            <span className="text-[10px] font-medium text-muted-foreground/60">© 2026 Secured Protocol</span>
           </div>
         </div>
       )}
