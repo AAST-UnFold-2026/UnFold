@@ -32,6 +32,13 @@ We use a monochromatic core with a high-saturation **Violet** accent.
 - **Error:** `#EF4444` (Rose)
 - **Info:** `#3B82F6` (Blue)
 
+### Color-Mix Strategy (Dynamic Components)
+For components with varied accent colors (e.g., Task Cards, Badges), we use the `color-mix` CSS function to derive "soft" backgrounds and borders from a single base HEX:
+- **Soft BG:** `color-mix(in srgb, var(--accent) 8%, transparent)`
+- **Border:** `color-mix(in srgb, var(--accent) 20%, transparent)`
+- **Glow:** `color-mix(in srgb, var(--accent) 15%, transparent)`
+This ensures theme-compliance and visual harmony without hardcoding dozens of variants.
+
 ### Elevation & Depth
 Depth is created using **1px borders** and **layered shadows** rather than color shifts.
 - **Flat:** `border border-white/5`
@@ -193,8 +200,16 @@ The project can be considered HyperSaaS-ready when:
 - **Project:** UnFold — graduation project, two-sided talent marketplace (students ↔ companies)
 - **Stack:** Next.js 16 (App Router) · TypeScript 5 · Tailwind CSS 4 · NextAuth v4 (JWT) · custom Express backend at `localhost:5001`
 - **Team:** Shared project (multiple contributors working on different sections)
-- **Recent work:** HyperSaaS theme system + folder restructure → production-ready
+- **Recent work:** Student Tasks page theme-compliance refactor + Color-Mix strategy implementation
 - **Branch:** `feature/home-page`
+
+---
+
+## 2026-04-25: Student Tasks Page Refactor (HyperSaaS Pass)
+- **Problem:** Student tasks page had hardcoded dark gradients and light-themed components that ignored the theme toggle.
+- **Solution:** Refactored entire page to use `bg-background`, `text-foreground`, and `next-themes`.
+- **Innovation:** Introduced the **Color-Mix Strategy** for task cards, allowing them to remain vibrant and theme-aware without hex-bloat.
+- **Result:** Full Industrial Luxury pass on the task list with glassmorphism and refined motion.
 
 ---
 
