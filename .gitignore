@@ -58,3 +58,4 @@ Thumbs.db
 
 # Project Archive
 _archive/
+.env*.local
