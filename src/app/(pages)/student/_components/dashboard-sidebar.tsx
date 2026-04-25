@@ -8,11 +8,9 @@ import {
   Zap,
   Bug,
   MessageSquare,
-  PanelLeftClose,
-  PanelLeftOpen,
   Lock,
   ChevronRight,
-  ShieldCheck,
+  ChevronLeft,
 } from 'lucide-react';
 import { playTick, playClick } from '@/utils/audio';
 
@@ -31,32 +29,30 @@ export default function DashboardSidebar() {
       className={`relative hidden lg:flex shrink-0 flex-col border-r border-border bg-background/50 py-6 transition-all duration-500 ease-[0.22,1,0.36,1] backdrop-blur-xl ${isCollapsed ? 'w-24' : 'w-72'
         }`}
     >
-      <button
-        type="button"
-        onClick={() => { setIsCollapsed((prev) => !prev); playClick(); }}
-        className="absolute -right-3 top-10 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-lg transition-all hover:scale-110 hover:text-primary"
-        aria-label={isCollapsed ? 'Expand' : 'Collapse'}
-      >
-        {isCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
-      </button>
-
-      {/* ── Workspace Header ── */}
-      <div className={`mb-8 px-6 ${isCollapsed ? 'items-center px-0' : ''} flex flex-col gap-1`}>
-        {!isCollapsed ? (
-          <>
+      <div className={`mb-10 px-6 flex items-center justify-between ${isCollapsed ? 'justify-center px-0' : ''}`}>
+        {!isCollapsed && (
+          <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground/40">
                 Workspace
               </span>
-              <div className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold text-emerald-500 ring-1 ring-emerald-500/20">
-                <ShieldCheck size={10} />
-                ACTIVE
-              </div>
             </div>
-          </>
-        ) : (
-          <div className="mx-auto h-1.5 w-8 rounded-full bg-border/40" />
+          </div>
         )}
+
+        <button
+          type="button"
+          onClick={() => { setIsCollapsed((prev) => !prev); playClick(); }}
+          onMouseEnter={() => playTick()}
+          className={`group flex h-8 w-8 items-center justify-center rounded-xl border border-border/40 bg-secondary/10 text-muted-foreground/60 transition-all duration-300 hover:border-primary/30 hover:bg-primary/5 hover:text-primary ${isCollapsed ? 'h-10 w-10' : ''}`}
+          aria-label={isCollapsed ? 'Expand' : 'Collapse'}
+        >
+          {isCollapsed ? (
+            <ChevronRight size={20} className="transition-transform group-hover:translate-x-0.5" />
+          ) : (
+            <ChevronLeft size={16} className="transition-transform group-hover:-translate-x-0.5" />
+          )}
+        </button>
       </div>
 
       <nav className="flex flex-col gap-3 px-4">
