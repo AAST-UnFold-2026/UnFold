@@ -52,7 +52,7 @@ export default function StudentDashboard() {
   useEffect(() => {
     getDashboardData()
       .then(setData)
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   }, []);
 

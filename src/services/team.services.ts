@@ -30,7 +30,7 @@ export async function apiGetTeam(companyId: string) {
   return res.json();
 }
 
-export async function apiInviteTeamMember(data: { email: string, role: string }) {
+export async function apiInviteTeamMember(data: { email: string, role: string, contactEmail?: string }) {
   const res = await fetch(url("team/invite"), {
     method: "POST",
     headers: headers(),

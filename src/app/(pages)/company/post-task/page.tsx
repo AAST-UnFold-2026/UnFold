@@ -28,8 +28,10 @@ import {
   Target,
   Trophy
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { apiCreateTask, TaskData, TaskRubric } from "@/services/task.services";
+import { ProtectedRoute } from "@/components/protected-route";
+import { useSession } from "next-auth/react";
+import { ShieldAlert } from "lucide-react";
 
 const CAREER_FIELDS = [
   "Frontend Development",
@@ -94,12 +96,35 @@ const MagneticButton = ({ children, className, onClick, disabled, maxOffset = 12
 };
 
 export default function PostTaskPage() {
+  return (
+    <ProtectedRoute requiredRoles={["company", "company_member"]}>
+      <PostTaskContent />
+    </ProtectedRoute>
+  );
+}
+
+function PostTaskContent() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const { data: session, status } = useSession();
   const [scanning, setScanning] = useState(false);
+
+  // RBAC Access Check
+  const role = session?.user?.role;
+  const companyRole = session?.user?.companyRole;
+  const isRootAdmin = role === 'company';
+  const canManageTasks = isRootAdmin || ['recruiter', 'technical_lead', 'mentor', 'designer', 'product_manager'].includes(companyRole || '');
+
+  useEffect(() => {
+    if (status !== 'loading' && !canManageTasks) {
+       router.replace('/company/dashboard');
+    }
+  }, [status, canManageTasks, router]);
+
+  if (status === 'loading' || !canManageTasks) return null;
 
   // Live preview expand/collapse state
   const [showFullPreview, setShowFullPreview] = useState(false);
@@ -672,7 +697,8 @@ export default function PostTaskPage() {
         .scrollbar-hide::-webkit-scrollbar {
           display: none;
         }
-      `}</style>
+      </style>
     </div>
+    </ProtectedRoute>
   );
 }

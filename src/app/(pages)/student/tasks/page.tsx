@@ -175,7 +175,7 @@ function CompatibilityScore({ score }: { score: number }) {
     <div className="relative w-16 h-16 flex items-center justify-center">
       <svg className="w-full h-full -rotate-90">
         <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeWidth="4" className="text-muted/30" />
-        <motion.circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeWidth="4" 
+        <motion.circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeWidth="4"
           className="text-primary" strokeDasharray="175.9"
           initial={{ strokeDashoffset: 175.9 }}
           animate={{ strokeDashoffset: 175.9 - (175.9 * score) / 100 }}
@@ -194,7 +194,7 @@ function CompatibilityScore({ score }: { score: number }) {
 
 function CB({ label, count, on, setOn }: { label: string; count?: number; on: boolean; setOn: (v: boolean) => void }) {
   return (
-    <motion.label 
+    <motion.label
       className="flex items-center gap-3 px-3 py-2.5 rounded-2xl cursor-pointer select-none group/cb"
       onClick={() => setOn(!on)}
       whileHover={{ backgroundColor: 'rgba(255,255,255,0.03)' }}
@@ -263,7 +263,7 @@ function TaskCard({ task, index, view }: { task: Task; index: number; view: 'lis
   const [applied, setApplied] = useState(false);
   const [saved, setSaved] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -299,12 +299,12 @@ function TaskCard({ task, index, view }: { task: Task; index: number; view: 'lis
           {[...Array(16)].map((_, i) => <div key={i} className="w-0.5 h-0.5 bg-foreground rounded-full" />)}
         </div>
       </div>
-      
+
       <div className="absolute bottom-4 right-8 opacity-[0.03] font-black text-[40px] tracking-tighter select-none pointer-events-none">
         #UF-{task.id.slice(-4).toUpperCase()}
       </div>
       {/* Interactive Background Glow */}
-      <motion.div 
+      <motion.div
         className="pointer-events-none absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-700"
         style={{ background }}
       />
@@ -316,13 +316,13 @@ function TaskCard({ task, index, view }: { task: Task; index: number; view: 'lis
         "relative z-10 p-8 flex flex-col gap-8",
         view === 'list' ? "lg:flex-row" : "text-center items-center"
       )}>
-        
+
         {/* Left: Company Identity */}
         <div className="flex lg:flex-col items-center gap-6 lg:gap-4 shrink-0">
-          <motion.div 
+          <motion.div
             whileHover={{ scale: 1.1, rotate: -3 }}
             className="w-24 h-24 rounded-[30px] flex items-center justify-center text-3xl font-black text-foreground relative overflow-hidden shadow-2xl"
-            style={{ 
+            style={{
               background: `linear-gradient(135deg, ${task.accentColor}, ${task.accentColor}dd)`,
               boxShadow: `0 20px 40px -10px ${task.accentColor}40`
             }}
@@ -335,7 +335,7 @@ function TaskCard({ task, index, view }: { task: Task; index: number; view: 'lis
             <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
             <div className="absolute -inset-2 bg-white/30 blur-2xl opacity-0 group-hover:opacity-40 transition-opacity" />
           </motion.div>
-          
+
           <div className="lg:hidden flex flex-col min-w-0">
             <h4 className="text-foreground text-xl font-black tracking-tight truncate">{task.company}</h4>
             <span className="text-foreground/40 text-xs font-bold flex items-center gap-1">
@@ -344,32 +344,32 @@ function TaskCard({ task, index, view }: { task: Task; index: number; view: 'lis
           </div>
 
           <div className="hidden lg:flex flex-col items-center gap-4 mt-2">
-             <div className="px-3 py-1 rounded-full bg-success/10 border border-success/20 flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse shadow-[0_0_8px_var(--success)]" />
-                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-success-foreground/60">Verified</span>
-             </div>
-             <CompatibilityScore score={85 + (index * 3) % 15} />
+            <div className="px-3 py-1 rounded-full bg-success/10 border border-success/20 flex items-center gap-2">
+              <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse shadow-[0_0_8px_var(--success)]" />
+              <span className="text-[9px] font-black uppercase tracking-[0.2em] text-success-foreground/60">Verified</span>
+            </div>
+            <CompatibilityScore score={85 + (index * 3) % 15} />
           </div>
         </div>
 
         {/* Center: Main Content */}
         <div className="flex-1 min-w-0 space-y-6">
           <div className="flex flex-wrap items-center gap-3">
-             <span className="px-4 py-1.5 rounded-2xl bg-muted border border-border/60 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground group-hover:text-foreground transition-colors">
-               {task.category}
-             </span>
-             <div className="h-px w-6 bg-white/10" />
-             <div className="flex items-center gap-2 px-4 py-1.5 rounded-2xl bg-muted/20 border border-border/50">
-                <Zap size={12} className={cn(
-                  task.level === 'Hard' ? 'text-rose-400' : task.level === 'Medium' ? 'text-amber-400' : 'text-emerald-400'
-                )} />
-                <span className={cn(
-                  "text-[10px] font-black uppercase tracking-[0.2em]",
-                  task.level === 'Hard' ? 'text-rose-400' : task.level === 'Medium' ? 'text-amber-400' : 'text-emerald-400'
-                )}>
-                  {task.level}
-                </span>
-             </div>
+            <span className="px-4 py-1.5 rounded-2xl bg-muted border border-border/60 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground group-hover:text-foreground transition-colors">
+              {task.category}
+            </span>
+            <div className="h-px w-6 bg-white/10" />
+            <div className="flex items-center gap-2 px-4 py-1.5 rounded-2xl bg-muted/20 border border-border/50">
+              <Zap size={12} className={cn(
+                task.level === 'Hard' ? 'text-rose-400' : task.level === 'Medium' ? 'text-amber-400' : 'text-emerald-400'
+              )} />
+              <span className={cn(
+                "text-[10px] font-black uppercase tracking-[0.2em]",
+                task.level === 'Hard' ? 'text-rose-400' : task.level === 'Medium' ? 'text-amber-400' : 'text-emerald-400'
+              )}>
+                {task.level}
+              </span>
+            </div>
           </div>
 
           <div className="space-y-3">
@@ -377,17 +377,17 @@ function TaskCard({ task, index, view }: { task: Task; index: number; view: 'lis
               {task.title}
             </h3>
             <div className="hidden lg:flex flex-wrap items-center gap-4 text-foreground/30 font-bold text-[13px] tracking-tight">
-               <span className="text-foreground/70 font-black">{task.company}</span>
-               <div className="w-1.5 h-1.5 rounded-full bg-white/10" />
-               <div className="flex items-center gap-2">
-                  <MapPin size={16} className="text-primary/60" />
-                  <span>{task.location}</span>
-               </div>
-               <div className="w-1.5 h-1.5 rounded-full bg-white/10" />
-               <div className="flex items-center gap-2">
-                  <Clock size={16} className="text-primary" />
-                  <span className="text-muted-foreground/80">Posted {task.postedTime}</span>
-               </div>
+              <span className="text-foreground/70 font-black">{task.company}</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-white/10" />
+              <div className="flex items-center gap-2">
+                <MapPin size={16} className="text-primary/60" />
+                <span>{task.location}</span>
+              </div>
+              <div className="w-1.5 h-1.5 rounded-full bg-white/10" />
+              <div className="flex items-center gap-2">
+                <Clock size={16} className="text-primary" />
+                <span className="text-muted-foreground/80">Posted {task.postedTime}</span>
+              </div>
             </div>
           </div>
 
@@ -407,25 +407,25 @@ function TaskCard({ task, index, view }: { task: Task; index: number; view: 'lis
         {/* Right: Actions & Stats */}
         <div className="shrink-0 flex flex-col gap-6 w-full lg:w-64 pt-2">
           <div className="grid grid-cols-2 lg:flex lg:flex-col gap-4 px-6 py-5 bg-muted border border-border rounded-[32px] group-hover:bg-muted/60 transition-all duration-500">
-             <div className="flex flex-col">
-               <span className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.3em] mb-1.5">Timeframe</span>
-               <div className="flex items-center gap-2">
-                  <Calendar size={14} className="text-primary" />
-                  <span className="text-[14px] font-black text-foreground">{task.deadline}</span>
-               </div>
-             </div>
-             <div className="lg:h-px lg:w-full lg:bg-border/50" />
-             <div className="flex flex-col">
-               <span className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.3em] mb-1.5">Pool Size</span>
-               <div className="flex items-center gap-2">
-                  <Users size={14} className="text-primary" />
-                  <span className="text-[14px] font-black text-foreground">{task.applicants} Applied</span>
-               </div>
-             </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.3em] mb-1.5">Timeframe</span>
+              <div className="flex items-center gap-2">
+                <Calendar size={14} className="text-primary" />
+                <span className="text-[14px] font-black text-foreground">{task.deadline}</span>
+              </div>
+            </div>
+            <div className="lg:h-px lg:w-full lg:bg-border/50" />
+            <div className="flex flex-col">
+              <span className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.3em] mb-1.5">Pool Size</span>
+              <div className="flex items-center gap-2">
+                <Users size={14} className="text-primary" />
+                <span className="text-[14px] font-black text-foreground">{task.applicants} Applied</span>
+              </div>
+            </div>
           </div>
 
           <div className="flex gap-4">
-            <button 
+            <button
               disabled={applied || isSubmitting}
               onClick={async () => {
                 if (!applied) {
@@ -443,8 +443,8 @@ function TaskCard({ task, index, view }: { task: Task; index: number; view: 'lis
               }}
               className={cn(
                 "flex-1 h-16 rounded-[24px] font-black text-[13px] uppercase tracking-[0.25em] transition-all relative overflow-hidden group/btn flex items-center justify-center",
-                applied 
-                  ? "bg-success/10 text-success border border-success/30" 
+                applied
+                  ? "bg-success/10 text-success border border-success/30"
                   : "bg-primary text-primary-foreground hover:scale-[1.04] active:scale-[0.96] shadow-xl shadow-primary/20"
               )}
             >
@@ -459,13 +459,13 @@ function TaskCard({ task, index, view }: { task: Task; index: number; view: 'lis
                 </>
               )}
             </button>
-            
-            <button 
+
+            <button
               onClick={() => setSaved(!saved)}
               className={cn(
                 "w-16 h-16 rounded-[24px] border transition-all flex items-center justify-center group/save",
-                saved 
-                  ? "bg-amber-500/10 border-amber-500/40 text-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.1)]" 
+                saved
+                  ? "bg-amber-500/10 border-amber-500/40 text-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.1)]"
                   : "bg-white/5 border-border/80 text-foreground/30 hover:border-white/20 hover:text-foreground"
               )}
             >
@@ -489,13 +489,13 @@ function TaskCard({ task, index, view }: { task: Task; index: number; view: 'lis
 
 function StatPill({ icon, value, label }: { icon: React.ReactNode; value: string | number; label: string }) {
   return (
-    <motion.div 
+    <motion.div
       whileHover={{ y: -8, scale: 1.02 }}
       className="relative overflow-hidden group bg-card border border-border rounded-[32px] p-8 transition-all duration-700 hover:bg-muted/40 hover:shadow-xl hover:shadow-primary/5 shadow-sm"
     >
       {/* Glossy background element */}
       <div className="absolute -top-10 -right-10 w-32 h-32 bg-primary/5 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-      
+
       <div className="relative z-10 flex flex-col gap-4">
         <div className="w-12 h-12 rounded-2xl bg-muted/30 border border-border/50 flex items-center justify-center text-primary group-hover:scale-110 group-hover:bg-primary/10 transition-all duration-500">
           {icon}
@@ -565,18 +565,18 @@ export default function AllTasksPage() {
       <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-violet-600/10 rounded-full blur-[120px] animate-pulse delay-700" />
-        
+
         {/* Floating Data Bits */}
         {[...Array(20)].map((_, i) => (
           <motion.div
             key={i}
             initial={{ opacity: 0, y: Math.random() * 1000 }}
-            animate={{ 
+            animate={{
               opacity: [0, 0.3, 0],
               y: [Math.random() * 1000, -100],
               x: [Math.random() * 100, Math.random() * -100]
             }}
-            transition={{ 
+            transition={{
               duration: 10 + Math.random() * 20,
               repeat: Infinity,
               ease: "linear",
@@ -591,7 +591,7 @@ export default function AllTasksPage() {
       {/* ── Hero ── */}
       <div className="relative z-10 pt-20 pb-12">
         <div className="max-w-[1400px] mx-auto px-8">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -604,7 +604,7 @@ export default function AllTasksPage() {
           </motion.div>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
@@ -619,7 +619,7 @@ export default function AllTasksPage() {
               </p>
             </motion.div>
 
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1, delay: 0.2 }}
@@ -627,19 +627,19 @@ export default function AllTasksPage() {
             >
               <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 to-violet-500/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
               <div className="relative group">
-                 <Search size={20} className="absolute left-6 top-1/2 -translate-y-1/2 text-foreground/20 group-focus-within:text-primary transition-colors" />
-                 <input 
-                   type="text" 
-                   placeholder="Search the frontier..." 
-                   value={search} 
-                   onChange={e => setSearch(e.target.value)}
-                   className="w-full pl-16 pr-8 h-20 rounded-[32px] border border-border bg-card text-xl text-foreground placeholder:text-muted-foreground/30 focus:border-primary/50 focus:bg-muted/40 outline-none transition-all shadow-xl" 
-                 />
+                <Search size={20} className="absolute left-6 top-1/2 -translate-y-1/2 text-foreground/20 group-focus-within:text-primary transition-colors" />
+                <input
+                  type="text"
+                  placeholder="Search the frontier..."
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  className="w-full pl-16 pr-8 h-20 rounded-[32px] border border-border bg-card text-xl text-foreground placeholder:text-muted-foreground/30 focus:border-primary/50 focus:bg-muted/40 outline-none transition-all shadow-xl"
+                />
               </div>
             </motion.div>
           </div>
 
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 60 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.4 }}
@@ -654,7 +654,7 @@ export default function AllTasksPage() {
       </div>
 
       {/* ── Body ── */}
-        <div className="max-w-[1400px] mx-auto px-6 py-12 flex gap-8 items-start relative z-10">
+      <div className="max-w-[1400px] mx-auto px-6 py-12 flex gap-8 items-start relative z-10">
 
         {/* ── Sidebar ── */}
         <AnimatePresence mode="wait">
@@ -666,14 +666,14 @@ export default function AllTasksPage() {
               <div className="rounded-[32px] overflow-hidden bg-card border border-border shadow-2xl relative">
                 {/* Side Status Bar */}
                 <div className="absolute top-0 left-0 bottom-0 w-1 bg-linear-to-b from-primary/40 via-violet-500/20 to-transparent" />
-                
+
                 <div className="p-6 max-h-[calc(100vh-200px)] overflow-y-auto custom-scrollbar relative">
-                   {/* Technical Overlay */}
-                   <div className="absolute top-4 right-4 flex gap-1 opacity-20">
-                     <div className="w-1 h-1 rounded-full bg-primary animate-pulse" />
-                     <div className="w-1 h-1 rounded-full bg-primary animate-pulse delay-75" />
-                     <div className="w-1 h-1 rounded-full bg-primary animate-pulse delay-150" />
-                   </div>
+                  {/* Technical Overlay */}
+                  <div className="absolute top-4 right-4 flex gap-1 opacity-20">
+                    <div className="w-1 h-1 rounded-full bg-primary animate-pulse" />
+                    <div className="w-1 h-1 rounded-full bg-primary animate-pulse delay-75" />
+                    <div className="w-1 h-1 rounded-full bg-primary animate-pulse delay-150" />
+                  </div>
                   <div className="flex items-center justify-between mb-8 pb-4 border-b border-border/50">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-xl bg-muted border border-border flex items-center justify-center text-primary">
@@ -732,7 +732,7 @@ export default function AllTasksPage() {
             className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
             <div className="flex items-center gap-4">
               <div className="flex p-1 bg-muted border border-border rounded-2xl">
-                <button 
+                <button
                   onClick={() => setView('list')}
                   className={cn(
                     "flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all",
@@ -741,7 +741,7 @@ export default function AllTasksPage() {
                 >
                   <List size={14} /> List
                 </button>
-                <button 
+                <button
                   onClick={() => setView('grid')}
                   className={cn(
                     "flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all",
@@ -758,14 +758,14 @@ export default function AllTasksPage() {
             </div>
 
             <div className="flex items-center gap-4">
-               <select className="text-[11px] font-black uppercase tracking-[0.2em] rounded-2xl px-6 py-3 outline-none cursor-pointer bg-muted border border-border text-foreground hover:border-primary/40 transition-all appearance-none">
-                 <option>Chronological</option>
-                 <option>High Priority</option>
-                 <option>Popularity</option>
-               </select>
-               <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                 <SlidersHorizontal size={16} />
-               </div>
+              <select className="text-[11px] font-black uppercase tracking-[0.2em] rounded-2xl px-6 py-3 outline-none cursor-pointer bg-muted border border-border text-foreground hover:border-primary/40 transition-all appearance-none">
+                <option>Chronological</option>
+                <option>High Priority</option>
+                <option>Popularity</option>
+              </select>
+              <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+                <SlidersHorizontal size={16} />
+              </div>
             </div>
           </motion.div>
 
@@ -773,7 +773,7 @@ export default function AllTasksPage() {
             <div className="flex flex-col gap-6">
               {[1, 2, 3].map(i => (
                 <motion.div key={i} className="h-[300px] rounded-[32px] bg-card border border-border relative overflow-hidden">
-                   <div className="absolute inset-0 bg-linear-to-r from-transparent via-primary/5 to-transparent -translate-x-full animate-[shimmer_2s_infinite]" />
+                  <div className="absolute inset-0 bg-linear-to-r from-transparent via-primary/5 to-transparent -translate-x-full animate-[shimmer_2s_infinite]" />
                 </motion.div>
               ))}
             </div>

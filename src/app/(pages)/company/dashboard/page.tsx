@@ -19,6 +19,7 @@ import { useSession } from "next-auth/react";
 import Odometer from "@/components/common/odometer";
 import { apiGetTasks } from "@/services/task.services";
 import { apiGetTeam, apiInviteTeamMember, apiRemoveTeamMember } from "@/services/team.services";
+import { getProfile } from "@/services/profile.services";
 import { playClick, playTick } from "@/utils/audio";
 import { toast } from "sonner";
 
@@ -122,6 +123,21 @@ const COMPANY_ROLES = [
   },
 ];
 
+// ── Email Validation Helpers ────────────────────────────────────────────────
+const PUBLIC_DOMAINS = [
+  'gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com',
+  'icloud.com', 'me.com', 'msn.com', 'aol.com', 'protonmail.com', 'zoho.com',
+  'yandex.com', 'mail.ru', 'gmx.com'
+];
+
+const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+const isCompanyEmail = (email: string) => {
+  if (!isValidEmail(email)) return false;
+  const domain = email.split('@')[1]?.toLowerCase();
+  return !PUBLIC_DOMAINS.includes(domain);
+};
+
 export default function CompanyDashboard() {
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState("dashboard");
@@ -137,8 +153,7 @@ export default function CompanyDashboard() {
 
   const userRole = session?.user?.role;
   const companyRole = session?.user?.companyRole;
-  
-  // The root account has 'company' role. Invited members have 'company_member' role.
+  const userEmail = session?.user?.email;
   const myRoleId = userRole === 'company_member' ? companyRole : null;
   const currentRole = COMPANY_ROLES.find(r => r.id === (myRoleId || 'ceo'));
 
@@ -152,9 +167,40 @@ export default function CompanyDashboard() {
   const [teamMembers, setTeamMembers] = useState<any[]>([]);
   const [teamLoading, setTeamLoading] = useState(false);
 
-  const EMPTY_FORM = { email:'' };
+  const EMPTY_FORM = { email:'', contactEmail:'' };
   const [form, setForm] = useState(EMPTY_FORM);
   const [inviteLink, setInviteLink] = useState('');
+  const [targetDomain, setTargetDomain] = useState<string>('');
+
+  useEffect(() => {
+    // 1. Try to get domain from owner's email first as a quick start
+    const ownerEmailDomain = session?.user?.email?.split('@')[1]?.toLowerCase();
+    if (ownerEmailDomain && !PUBLIC_DOMAINS.includes(ownerEmailDomain)) {
+      setTargetDomain(ownerEmailDomain);
+    }
+
+    // 2. Fetch profile to get official website domain
+    getProfile().then(p => {
+      if (p.website && !p.website.includes('microsoft.com')) {
+        const domain = p.website.replace(/https?:\/\/(www\.)?/, '').split('/')[0].split('?')[0].toLowerCase();
+        if (domain) {
+          setTargetDomain(domain);
+          return;
+        }
+      }
+      
+      // 3. Fallback to company name (firstName) from session
+      if (session?.user?.firstName && session.user.firstName.toLowerCase() !== 'microsoft') {
+        const nameDomain = session.user.firstName.toLowerCase().replace(/\s+/g, '') + ".com";
+        setTargetDomain(nameDomain);
+      }
+    }).catch(() => {
+      if (!targetDomain && session?.user?.firstName && session.user.firstName.toLowerCase() !== 'microsoft') {
+        const nameDomain = session.user.firstName.toLowerCase().replace(/\s+/g, '') + ".com";
+        setTargetDomain(nameDomain);
+      }
+    });
+  }, [session]);
 
   function openModal() {
     setPickedRoleId('');
@@ -180,9 +226,30 @@ export default function CompanyDashboard() {
 
   async function handleAddMember() {
     if (!form.email.trim()) { setSubmitError('Email is required.'); return; }
+    
+    const emailDomain = form.email.split('@')[1]?.toLowerCase();
+    
+    // If we have a target company domain (from website or owner email)
+    if (targetDomain) {
+      if (emailDomain !== targetDomain) {
+        setSubmitError(`Only @${targetDomain} emails are allowed for this company.`);
+        return;
+      }
+    } else {
+      // Fallback: strictly block public domains if no specific company domain is found
+      if (!isCompanyEmail(form.email)) {
+        setSubmitError('Please use a corporate email address (not a public provider like Gmail).');
+        return;
+      }
+    }
+
     setIsSubmitting(true); setSubmitError('');
     try {
-      const result = await apiInviteTeamMember({ email: form.email, role: pickedRoleId });
+      const result = await apiInviteTeamMember({ 
+        email: form.email, 
+        role: pickedRoleId,
+        contactEmail: form.contactEmail
+      });
       setTeamMembers(prev => [result.member, ...prev]);
       setInviteLink(result.inviteLink);
       setModalStep(3);
@@ -262,9 +329,39 @@ export default function CompanyDashboard() {
                     {modalStep === 2 && (
                       <div className="space-y-6">
                         <div className="space-y-2">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Colleague's Email</label>
-                          <input autoFocus value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
-                            placeholder="colleague@company.com" className="w-full h-12 px-4 rounded-xl bg-muted/20 border border-border outline-none focus:border-primary transition-all text-sm font-bold" />
+                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Colleague's Personal Email (To receive the invite)</label>
+                          <input autoFocus value={form.contactEmail} 
+                            onChange={e => {
+                              setForm({ ...form, contactEmail: e.target.value });
+                              if (submitError) setSubmitError('');
+                            }}
+                            placeholder="colleague@gmail.com" 
+                            className="w-full h-12 px-4 rounded-xl bg-muted/20 border border-border outline-none focus:border-primary transition-all text-sm font-bold" 
+                          />
+                          <p className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest">The invitation link will be sent here.</p>
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Corporate / Company Email (For their profile)</label>
+                          <input value={form.email} 
+                            onChange={e => {
+                              setForm({ ...form, email: e.target.value });
+                              if (submitError) setSubmitError('');
+                            }}
+                            placeholder={targetDomain ? `colleague@${targetDomain}` : "colleague@company.com"} 
+                            className={cn(
+                              "w-full h-12 px-4 rounded-xl bg-muted/20 border outline-none transition-all text-sm font-bold",
+                              form.email && (
+                                (targetDomain && form.email.split('@')[1]?.toLowerCase() !== targetDomain) ||
+                                (!targetDomain && !isCompanyEmail(form.email))
+                              ) ? "border-destructive/50 focus:border-destructive" : "border-border focus:border-primary"
+                            )} 
+                          />
+                          {targetDomain && (
+                            <p className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mt-1">
+                              Domain Required: <span className="text-primary">@{targetDomain}</span>
+                            </p>
+                          )}
                         </div>
                         {submitError && <p className="text-destructive text-xs font-bold">{submitError}</p>}
                       </div>
@@ -287,7 +384,15 @@ export default function CompanyDashboard() {
                     {modalStep < 3 ? (
                       <>
                         <Button variant="ghost" onClick={closeModal} className="font-bold">Cancel</Button>
-                        <Button onClick={modalStep === 1 ? () => setModalStep(2) : handleAddMember} disabled={modalStep === 1 ? !pickedRoleId : (!form.email.trim() || isSubmitting)} className="font-black px-8">
+                        <Button onClick={modalStep === 1 ? () => setModalStep(2) : handleAddMember} 
+                          disabled={modalStep === 1 ? !pickedRoleId : (
+                            !form.email.trim() || 
+                            !form.contactEmail.trim() ||
+                            isSubmitting ||
+                            (targetDomain && form.email.split('@')[1]?.toLowerCase() !== targetDomain) ||
+                            (!targetDomain && !isCompanyEmail(form.email))
+                          )} 
+                          className="font-black px-8">
                           {isSubmitting ? <Loader2 className="animate-spin" /> : (modalStep === 1 ? "Next Step" : "Invite Now")}
                         </Button>
                       </>

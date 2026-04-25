@@ -174,17 +174,17 @@ function TaskDetailsContent() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 items-start">
-      
+
       {/* Center: Featured Task Detail */}
       <motion.div
-        initial={{ opacity: 0, y: 15 }} 
-        animate={{ opacity: 1, y: 0 }} 
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         className="relative overflow-hidden rounded-[40px] border border-border bg-card p-10 md:p-14 shadow-2xl group"
       >
         {/* Cinematic Grid Overlay */}
         <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
-        
+
         {/* Top Gradient Bloom */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
 
@@ -202,8 +202,8 @@ function TaskDetailsContent() {
             </Badge>
           </div>
           <div className="flex gap-3">
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               size="icon"
               onClick={() => setSaved(!saved)}
               className={cn(
@@ -254,7 +254,7 @@ function TaskDetailsContent() {
           <AnimatePresence mode="wait">
             {applied ? (
               <motion.div key="done"
-                initial={{ scale: 0.95, opacity: 0 }} 
+                initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 className="w-full h-14 rounded-full bg-success/10 border border-success/30 flex items-center justify-center gap-3 text-success font-black text-[10px] uppercase tracking-[0.4em]"
               >
@@ -264,7 +264,7 @@ function TaskDetailsContent() {
                 Application Deployed Successfully
               </motion.div>
             ) : (
-              <Button 
+              <Button
                 onClick={async () => {
                   try {
                     await apiApplyToTask(task.id);
@@ -325,7 +325,7 @@ function TaskDetailsContent() {
                 </li>
               </ul>
             </div>
-            
+
             <div className="bg-success/5 border border-success/10 p-6 rounded-2xl space-y-3 group/payment">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-success/10 rounded-lg group-hover/payment:bg-success/20 transition-colors">
@@ -345,16 +345,16 @@ function TaskDetailsContent() {
       {/* Right Sidebar: About Company */}
       <aside className="space-y-6 lg:sticky lg:top-28">
         <div className="perspective-1000">
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="relative min-h-[500px] hover:shadow-2xl hover:shadow-primary/10 transition-shadow duration-500"
-            >
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="relative min-h-[500px] hover:shadow-2xl hover:shadow-primary/10 transition-shadow duration-500"
+          >
             {/* Front side (Info) */}
             <Card className="relative bg-card border border-border rounded-[32px] p-8 shadow-xl flex flex-col overflow-hidden group">
               {/* Holographic shimmer effect */}
               <div className="absolute -inset-[500px] bg-[radial-gradient(circle_at_center,theme(colors.primary/0.05),transparent_70%)] opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-700" />
-              
+
               <div className="absolute top-0 left-0 w-1 h-full bg-primary/40" />
               <div className="flex items-center justify-between mb-8 relative z-10">
                 <div className="flex flex-col">
@@ -392,8 +392,8 @@ function TaskDetailsContent() {
                 </div>
               </div>
 
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 className="w-full h-12 rounded-xl mt-8 font-black text-[10px] uppercase tracking-[0.4em] border-primary/20 text-primary hover:bg-primary/5 hover:border-primary/40 transition-all"
               >
                 View Operations Hub
@@ -406,24 +406,24 @@ function TaskDetailsContent() {
 
         {/* Technical Telemetry */}
         <div className="p-6 rounded-[32px] border border-border bg-muted/30 relative overflow-hidden group">
-           <div className="flex items-center gap-3 mb-6">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                 <Radio size={14} className="animate-pulse" />
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+              <Radio size={14} className="animate-pulse" />
+            </div>
+            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em]">Telemetry Data</span>
+          </div>
+          <div className="space-y-4">
+            {[
+              { l: 'Network', v: 'SYNCED', c: 'text-success' },
+              { l: 'Priority', v: 'LEVEL_01', c: 'text-primary' },
+              { l: 'Security', v: 'ENCRYPTED', c: 'text-foreground/40' },
+            ].map((t, i) => (
+              <div key={i} className="flex items-center justify-between">
+                <span className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-[0.2em]">{t.l}</span>
+                <span className={cn("text-[10px] font-black", t.c)}>{t.v}</span>
               </div>
-              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em]">Telemetry Data</span>
-           </div>
-           <div className="space-y-4">
-              {[
-                { l: 'Network', v: 'SYNCED', c: 'text-success' },
-                { l: 'Priority', v: 'LEVEL_01', c: 'text-primary' },
-                { l: 'Security', v: 'ENCRYPTED', c: 'text-foreground/40' },
-              ].map((t, i) => (
-                <div key={i} className="flex items-center justify-between">
-                   <span className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-[0.2em]">{t.l}</span>
-                   <span className={cn("text-[10px] font-black", t.c)}>{t.v}</span>
-                </div>
-              ))}
-           </div>
+            ))}
+          </div>
         </div>
       </aside>
     </div>
