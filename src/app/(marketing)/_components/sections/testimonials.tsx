@@ -181,12 +181,12 @@ const MetricsDisplay = ({ metrics }: { metrics: TestimonialMetrics }) => {
 
   if (!mounted) {
     return (
-      <div className="grid grid-cols-3 gap-4 my-8 h-[100px]" />
+      <div className="grid grid-cols-3 gap-2 md:gap-4 my-4 md:my-8 h-[80px] md:h-[100px]" />
     );
   }
 
   return (
-    <div className="grid grid-cols-3 gap-4 my-8">
+    <div className="grid grid-cols-3 gap-2 md:gap-4 my-4 md:my-8">
       {metricsData.map((metric, idx) => {
         const Icon = metric.icon;
         return (
@@ -202,20 +202,20 @@ const MetricsDisplay = ({ metrics }: { metrics: TestimonialMetrics }) => {
               style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.04))' }}
             />
 
-            <div className="relative p-4 bg-black/40 backdrop-blur-xl border border-white/10 rounded-lg group-hover:border-white/30 transition duration-300">
+            <div className="relative p-2 md:p-4 bg-black/40 backdrop-blur-xl border border-white/10 rounded-lg group-hover:border-white/30 transition duration-300">
               <motion.div
-                className="flex items-center justify-between mb-2"
+                className="flex items-center justify-between mb-1.5 md:mb-2"
                 whileHover={{ scale: 1.05 }}
               >
-                <Icon className={`w-5 h-5 ${metric.color}`} />
+                <Icon className={`w-4 h-4 md:w-5 md:h-5 ${metric.color}`} />
                 <span
-                  className={`text-2xl font-black bg-linear-to-r ${metric.gradient} bg-clip-text text-transparent`}
+                  className={`text-base md:text-2xl font-black bg-linear-to-r ${metric.gradient} bg-clip-text text-transparent`}
                 >
                   {metric.value}%
                 </span>
               </motion.div>
 
-              <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div className="w-full h-1 md:h-1.5 bg-white/10 rounded-full overflow-hidden">
                 <motion.div
                   className={`h-full bg-linear-to-r ${metric.gradient}`}
                   initial={{ width: 0 }}
@@ -224,7 +224,7 @@ const MetricsDisplay = ({ metrics }: { metrics: TestimonialMetrics }) => {
                 />
               </div>
 
-              <div className="text-xs text-zinc-400 mt-2 font-medium">{metric.label}</div>
+              <div className="text-[10px] md:text-xs text-zinc-400 mt-1.5 md:mt-2 font-medium">{metric.label}</div>
             </div>
           </motion.div>
         );
@@ -294,7 +294,7 @@ export default function Testimonials() {
   };
 
   return (
-    <div className="relative w-full min-h-screen overflow-hidden bg-marketing-bg">
+    <div className="relative w-full overflow-hidden bg-marketing-bg py-16 md:py-0 md:min-h-screen">
       {/* Premium Divider */}
       <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent z-20" />
 
@@ -313,11 +313,11 @@ export default function Testimonials() {
 
       {/* Main Content */}
       <motion.div
-        className="relative z-10 flex items-center justify-center min-h-screen px-4 md:px-8 py-10"
+        className="relative z-10 flex items-center justify-center md:min-h-screen px-4 md:px-8 py-4 md:py-10"
       >
         <div className="w-full max-w-7xl">
           {/* Section Header */}
-          <div className="flex flex-col items-center text-center space-y-6 mb-20">
+          <div className="flex flex-col items-center text-center space-y-4 md:space-y-6 mb-10 md:mb-20">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -336,10 +336,10 @@ export default function Testimonials() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-              className="text-4xl md:text-5xl lg:text-6xl font-black font-display text-white leading-[1] tracking-[-0.03em]"
+              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display text-white leading-[1] tracking-[-0.03em]"
             >
               Exceptional <br />
-              <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">Results.</span>
+              <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">Results</span>
             </motion.h2>
 
             <motion.p
@@ -347,14 +347,14 @@ export default function Testimonials() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
-              className="text-zinc-400 font-medium text-lg md:text-xl max-w-2xl leading-relaxed"
+              className="text-zinc-400 font-medium text-sm md:text-xl max-w-2xl leading-relaxed"
             >
               Real transformations. Measurable impact. Proven excellence across industries.
             </motion.p>
           </div>
 
           {/* Main testimonial container */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-12 lg:gap-20 items-center">
             {/* Image Card */}
             <AnimatePresence initial={false} custom={direction} mode="wait">
               <motion.div
@@ -381,7 +381,7 @@ export default function Testimonials() {
                   />
 
                   {/* Image card */}
-                  <div className="relative h-137.5 md:h-150 rounded-3xl overflow-hidden bg-linear-to-br from-black/90 to-black/30 backdrop-blur-xl border border-white/15 group-hover:border-white/40 transition duration-700 shadow-2xl">
+                  <div className="relative h-[60vh] sm:h-[70vh] md:h-150 rounded-2xl md:rounded-3xl overflow-hidden bg-linear-to-br from-black/90 to-black/30 backdrop-blur-xl border border-white/15 group-hover:border-white/40 transition duration-700 shadow-2xl">
                     <motion.div
                       className="absolute inset-0"
                       initial={{ scale: 1.05 }}
@@ -410,38 +410,38 @@ export default function Testimonials() {
                     {/* Verified badge */}
                     {current.verified && (
                       <div
-                        className="absolute top-6 right-6 z-20 flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500/25 to-violet-500/25 backdrop-blur-xl border border-white/30"
+                        className="absolute top-3 md:top-6 right-3 md:right-6 z-20 flex items-center gap-1.5 md:gap-2 px-3 md:px-5 py-1.5 md:py-2.5 rounded-full bg-gradient-to-r from-emerald-500/25 to-violet-500/25 backdrop-blur-xl border border-white/30"
                       >
-                        <Sparkles className="w-4 h-4 text-emerald-300" />
-                        <span className="text-xs font-bold text-white">Premium Client</span>
+                        <Sparkles className="w-3 h-3 md:w-4 md:h-4 text-emerald-300" />
+                        <span className="text-[10px] md:text-xs font-bold text-white">Premium Client</span>
                       </div>
                     )}
 
                     {/* Industry badge */}
                     {current.industry && (
                       <motion.div
-                        className="absolute top-6 left-6 z-20 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20"
+                        className="absolute top-3 md:top-6 left-3 md:left-6 z-20 px-2.5 md:px-4 py-1 md:py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ delay: 0.2 }}
                       >
-                        <span className="text-xs font-semibold text-white/80">{current.industry}</span>
+                        <span className="text-[10px] md:text-xs font-semibold text-white/80">{current.industry}</span>
                       </motion.div>
                     )}
 
                     {/* Bottom info */}
-                    <div className="absolute bottom-0 left-0 right-0 p-8 z-20 bg-linear-to-t from-black via-black/50 to-transparent">
+                    <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 z-20 bg-linear-to-t from-black via-black/50 to-transparent">
                       <motion.div
                         className="flex items-end justify-between gap-4"
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
                       >
-                        <div className="flex-1">
-                          <h3 className="text-4xl md:text-5xl font-black font-display text-white mb-2 tracking-tight">
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-2xl sm:text-3xl md:text-5xl font-black font-display text-white mb-1 md:mb-2 tracking-tight">
                             {current.name}
                           </h3>
-                          <p className="text-white/80 text-sm md:text-base font-semibold mb-3">
+                          <p className="text-white/80 text-xs md:text-base font-semibold mb-2 md:mb-3">
                             {current.role}
                           </p>
 
@@ -466,16 +466,16 @@ export default function Testimonials() {
                         </div>
 
                         <motion.div
-                          className="shrink-0 w-24 h-24 rounded-full border-3 border-white/40 flex flex-col items-center justify-center backdrop-blur-xl bg-white/8 hover:bg-white/15 transition duration-300 relative group/counter"
+                          className="shrink-0 w-16 h-16 md:w-24 md:h-24 rounded-full border-3 border-white/40 flex flex-col items-center justify-center backdrop-blur-xl bg-white/8 hover:bg-white/15 transition duration-300 relative group/counter"
                           whileHover={{
                             boxShadow: '0 0 40px rgba(139,92,246,0.4)',
                             borderColor: 'rgba(139,92,246,0.8)',
                           }}
                         >
-                          <span className="text-xl font-black text-white relative">
+                          <span className="text-base md:text-xl font-black text-white relative">
                             {String(currentIndex + 1).padStart(2, '0')}
                           </span>
-                          <span className="text-xs text-white/50 font-bold">
+                          <span className="text-[10px] md:text-xs text-white/50 font-bold">
                             /{String(testimonials.length).padStart(2, '0')}
                           </span>
                         </motion.div>
@@ -488,7 +488,7 @@ export default function Testimonials() {
 
             {/* Content Section */}
             <motion.div
-              className="flex flex-col space-y-10"
+              className="flex flex-col space-y-5 md:space-y-10"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8 }}
@@ -501,8 +501,8 @@ export default function Testimonials() {
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.6 }}
               >
-                <div className="flex gap-6 items-start">
-                  <span className="text-8xl md:text-8xl text-white/10 font-serif shrink-0 mt-2">
+                <div className="flex gap-3 md:gap-6 items-start">
+                  <span className="text-5xl md:text-8xl text-white/10 font-serif shrink-0 mt-1 md:mt-2 leading-none">
                     &quot;
                   </span>
                   <div>
@@ -535,32 +535,32 @@ export default function Testimonials() {
 
               {/* Navigation */}
               <motion.div
-                className="flex items-center justify-between gap-6 pt-10 border-t border-white/10"
+                className="flex items-center justify-between gap-3 md:gap-6 pt-5 md:pt-10 border-t border-white/10"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
               >
-                <div className="flex items-center gap-3">
-                    <motion.button
+                <div className="flex items-center gap-2 md:gap-3">
+                  <motion.button
                     onClick={() => paginate(-1)}
-                    className="relative group w-14 h-14 rounded-full border border-white/30 hover:border-white/70 transition duration-300 flex items-center justify-center overflow-hidden"
+                    className="relative group w-11 h-11 md:w-14 md:h-14 rounded-full border border-white/30 hover:border-white/70 transition duration-300 flex items-center justify-center overflow-hidden"
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
                   >
                     <div className="absolute inset-0 bg-gradient-to-r from-violet-500/0 via-violet-500/20 to-violet-500/0 opacity-0 group-hover:opacity-100 transition" />
-                    <ChevronLeft className="w-5 h-5 text-white/70 group-hover:text-white transition relative z-10" />
+                    <ChevronLeft className="w-4 h-4 md:w-5 md:h-5 text-white/70 group-hover:text-white transition relative z-10" />
                   </motion.button>
 
                   <motion.button
                     onClick={() => paginate(1)}
-                    className="relative group w-14 h-14 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 transition duration-300 flex items-center justify-center shadow-xl hover:shadow-2xl hover:shadow-violet-500/60"
+                    className="relative group w-11 h-11 md:w-14 md:h-14 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 transition duration-300 flex items-center justify-center shadow-xl hover:shadow-2xl hover:shadow-violet-500/60"
                     whileHover={{
                       scale: 1.1,
                       boxShadow: '0 0 40px rgba(139,92,246,0.8)',
                     }}
                     whileTap={{ scale: 0.9 }}
                   >
-                    <ChevronRight className="w-5 h-5 text-white font-bold relative z-10" />
+                    <ChevronRight className="w-4 h-4 md:w-5 md:h-5 text-white font-bold relative z-10" />
                   </motion.button>
                 </div>
 
@@ -599,7 +599,7 @@ export default function Testimonials() {
                 </motion.div>
 
                 <motion.div
-                  className="text-sm text-zinc-500 font-semibold tracking-[0.4em] whitespace-nowrap"
+                  className="text-[10px] md:text-sm text-zinc-500 font-semibold tracking-[0.3em] md:tracking-[0.4em] whitespace-nowrap"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                 >
@@ -610,9 +610,9 @@ export default function Testimonials() {
 
               {/* Footer */}
               <div
-                className="pt-8 border-t border-white/10"
+                className="pt-4 md:pt-8 border-t border-white/10"
               >
-                <p className="text-xs text-zinc-500 uppercase tracking-[3px] font-semibold flex items-center gap-2">
+                <p className="text-[10px] md:text-xs text-zinc-500 uppercase tracking-[2px] md:tracking-[3px] font-semibold flex items-center gap-2">
                   <span>
                     <ArrowRight className="w-3 h-3" />
                   </span>

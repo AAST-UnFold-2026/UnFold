@@ -15,6 +15,7 @@ The TypeScript source of truth lives in `src/lib/design-tokens.ts`. The Tailwind
 1. [Two Visual Contexts](#two-visual-contexts)
 2. [Color System](#color-system)
 3. [Typography System](#typography-system)
+   - [Italics — Prohibited](#italics--prohibited-canonical-2026-04-26)
 4. [Spacing System](#spacing-system)
 5. [Border Radius System](#border-radius-system)
 6. [Elevation & Depth System](#elevation--depth-system)
@@ -28,7 +29,8 @@ The TypeScript source of truth lives in `src/lib/design-tokens.ts`. The Tailwind
 14. [Performance Budget](#performance-budget)
 15. [Meta / OG Spec](#meta--og-spec)
 16. [Hero Copy Direction](#hero-copy-direction)
-17. [Known Violations](#known-violations)
+17. [Component Patterns: Marketing Step Process](#component-patterns-marketing-step-process)
+18. [Known Violations](#known-violations)
 
 ---
 
@@ -323,12 +325,39 @@ Two canonical tracking values only:
 - `0.4em` — label/badge uppercase
 - `0.2em` — caption level uppercase
 
-### Editorial Moments
+### Italics — Prohibited (Canonical, 2026-04-26)
 
-Cormorant Garamond 300 italic is used for **one italic word or short phrase embedded inside a Cabinet Grotesk display headline**. Rules:
-- Applied via `<em>` or `<span className="font-serif-accent italic">` inside a display heading
-- Never in body copy, section labels, or UI text
-- `leading-[0.85]` only at display scale (11rem+), never below h1
+**Italics are banned across the entire product.** This is the law.
+
+This includes:
+- No `italic` Tailwind utility, anywhere — marketing, app, auth, admin.
+- No `<em>` tags. Use `<strong>` only when semantically required by accessibility; for visual emphasis use weight (`font-bold`, `font-black`) or the violet accent gradient (`bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent`).
+- No `<i>` tags for typographic styling (icon-font `<i>` tags are a separate concern and are not used in this codebase — all icons go through `@/lib/icons`).
+- No `font-style: italic` in inline `style` props or CSS.
+- No `font-serif-accent` Tailwind class. The token still exists in `design-tokens.ts` and `tailwind.config.ts` for legacy reference, but **it must not be applied in any component**. Treat it as a deprecated alias awaiting removal.
+- The `Cormorant Garamond` font is no longer loaded as an editorial accent. If it appears in `layout.tsx`, leave it for now — it will be removed in a future cleanup pass — but do not import or reference it from new code.
+
+**Rationale.** The single-italic-word-inside-a-display-headline pattern (the "editorial moment") was a signature for early hero variants but did not scale. Reference HyperSaaS aesthetics — Linear, Stripe, Vercel, Ramp, Raycast — use zero italics. Mixing weights is more disciplined and reads as more confident than mixing styles. Italics in this codebase now read as drift, not intent.
+
+**How to express emphasis without italics:**
+
+| Intent | Old (italic) | New (HyperSaaS) |
+|---|---|---|
+| Editorial accent on hero | `unfolded.` in italic serif | Violet gradient on `unfolded`, period in accent color |
+| Inline emphasis in body | `<em>important</em>` | `<strong>important</strong>` or `<span className="text-white">important</span>` against `text-zinc-400` |
+| Quoted phrase | `<em>quote_accent</em>` | Violet→white gradient text or `font-semibold text-white` |
+| Brand-name quirk | `*Unfolded*` | `font-black tracking-tight` |
+
+**Audit & enforcement.** A periodic grep is required:
+
+```bash
+grep -rn -E "italic|<em>|font-style.*italic|font-serif-accent" src/ \
+  --include="*.tsx" --include="*.ts" --include="*.css"
+```
+
+Every match is a violation. The expected steady-state is **zero hits** across `src/`.
+
+> Note: This rule supersedes the "Editorial Moments" pattern previously documented here. If older sections of this document or `HISTORY.md` reference italic accents, that text describes a deprecated state and is retained only for archaeological context.
 
 ---
 
@@ -762,28 +791,93 @@ Values: `feTurbulence baseFrequency="0.65"`, `numOctaves="3"`. Opacity must not 
 
 ## Mobile Experience Spec
 
-### Animations — disable on mobile (`hover: none` / `< 768px`)
+### Canonical touch-device hook
 
-- GSAP pinned sequences: `pin: !isTouchDevice`, `scrub: isTouchDevice ? false : 1.2`
-- Character stagger: replace with `fade-up`
-- Magnetic button effects: disable entirely
-- Lenis smooth scroll: disable — use native scroll on touch
-- Custom cursor: hide (see cursor spec)
+Use `useIsTouchDevice()` from `src/lib/hooks/use-is-touch-device.ts` — never re-implement `matchMedia('(hover: none)')` inline. The hook is SSR-safe, listens for `change` events, and is the single source of truth for "is the user on a pointer-less device." Pair it with `useReducedMotion()` from `framer-motion` (or `src/lib/hooks/use-reduced-motion.ts`); both must be respected.
 
-```javascript
-const isTouchDevice = window.matchMedia('(hover: none)').matches
-if (!isTouchDevice) { /* initialize Lenis */ }
+```tsx
+const isTouch = useIsTouchDevice();
+const shouldReduceMotion = useReducedMotion();
+const disableMouseEffects = isTouch || !!shouldReduceMotion;
 ```
 
-### Animations — keep on mobile
+### Animations — disable on touch (`hover: none`)
 
-- Word reveal, fade-up, clip-path line reveals
-- Framer Motion viewport reveals with `once: true`
-- Framer Motion layout / presence transitions
+- **3D tilt** (`useMotionValue` → `rotateX`/`rotateY`): force `rotateX: 0, rotateY: 0` and no-op the `onMouseMove`/`onMouseLeave` handlers.
+- **MagneticButton**: render children directly (`isTouch ? React.Fragment : MagneticButton`) — do not wrap.
+- **Mouse-position radial glows** (`radial-gradient(... var(--mouse-x) ...)`): omit the layer entirely on touch.
+- **Parallax via `useScroll`/`useSpring`**: feed static values (`y: 0`, `scale: 1`) instead of MotionValues.
+- **`filter: blur(10px)` AnimatePresence variants**: replace with simple fade/translate — blur is GPU-prohibitive on mid-range mobile.
+- **Auto-play progress rings** (`<motion.circle pathLength>`): hide on touch.
+- **GSAP pinned sequences**: `pin: !isTouchDevice`, `scrub: isTouchDevice ? false : 1.2`.
+- **Character stagger**: replace with `fade-up`.
+- **Lenis smooth scroll**: disable — use native scroll on touch.
+- **Custom cursor**: hide (see cursor spec).
+
+### Animations — keep on touch
+
+- Word reveal, fade-up, clip-path line reveals.
+- Framer Motion viewport reveals with `once: true`.
+- Framer Motion layout / presence transitions (without blur filters).
+- SVG sequence animations (typed lines, verification pings, bar fills) — these are the payoff of payoff sections like `github-ats`.
 
 ### Hover states on touch
 
-Cards with hover glow: apply glow **permanently** on mobile. Every hover interaction must have a functional tap equivalent.
+Cards with hover glow: apply glow **permanently** on mobile, or use `aria-pressed` to drive an "active" state. Every hover-only interaction must have a tap-equivalent. Hover-only CTAs (e.g. an `Apply` button that slides in on `group-hover`) must render an always-visible mobile variant via `md:hidden` / `hidden md:flex` paired siblings.
+
+### Layout discipline (canonical)
+
+**Two-column marketing sections must not collapse on mobile.** The desktop reading order — narrative left, artifact right — is preserved at all breakpoints by forcing the grid at every breakpoint and scaling internal spacing/typography instead.
+
+```tsx
+// ✓ Correct: side-by-side preserved at all widths
+<div className="grid grid-cols-12 gap-4 md:gap-12 lg:gap-20">
+  <div className="col-span-5">{/* narrative */}</div>
+  <div className="col-span-7">{/* artifact */}</div>
+</div>
+
+// ✓ Also correct: percent grid
+<div className="grid grid-cols-[45%_55%] gap-4 md:gap-12 lg:gap-16">
+
+// ✗ Wrong: collapses to stack
+<div className="grid grid-cols-1 lg:grid-cols-12">
+```
+
+This rule applies to `how-it-works.tsx`, `github-ats-section.tsx`, and any future "narrative + visual" pairing. Single-column layouts (testimonials image-card, ecosystem bento, gamification grid) may stack/reflow naturally — the rule is about explicit narrative+artifact pairings, not all grids.
+
+### Responsive scale tokens (canonical)
+
+These are the project-wide responsive ramps. Memorize them; do not invent new ones:
+
+| Element | Mobile | Tablet (md) | Desktop (lg+) |
+|---|---|---|---|
+| Section padding | `py-16` | `py-16 md:py-24` | (same) |
+| Container px | `px-4` | `px-4 md:px-6` | (same) |
+| Section header h2 | `text-3xl sm:text-4xl` | `md:text-5xl` | `lg:text-6xl` |
+| Hero h1 | `text-5xl sm:text-6xl` | `md:text-8xl` | `lg:text-[11rem]` |
+| Body lead | `text-sm md:text-xl` | (same) | (same) |
+| Body | `text-xs md:text-base` | (same) | (same) |
+| CTA button | `h-12 md:h-14` | (same) | (same) |
+| Button text | `text-xs md:text-sm` | (same) | (same) |
+| Card padding | `p-3 md:p-7` or `p-4 md:p-8` | (same) | (same) |
+| Card radius | `rounded-2xl md:rounded-3xl` | (same) | (same) |
+| Uppercase label | `text-[9px] md:text-[10px]` | (same) | (same) |
+| Uppercase tracking | `tracking-[0.3em] md:tracking-[0.4em]` | (same) | (same) |
+| Icon (UI) | `size={12}` (mobile) | `md:size={14}` | (same) |
+| Badge gap | `gap-2 md:gap-2.5` | (same) | (same) |
+| Section header mb | `mb-10 md:mb-20` | (same) | (same) |
+
+Mobile CTAs default to **full width** (`w-full sm:w-auto`) with vertical stacking (`flex-col sm:flex-row`).
+
+### Section-specific mobile rules
+
+- **`hero.tsx`**: drop `mt-40` to `mt-16 md:mt-40` for the metrics grid; CTAs full-width on touch.
+- **`how-it-works.tsx`**: 5/7 grid preserved; right-column visual is `aspect-square` at all widths; decorative `-top-10 -right-10` corner brackets `hidden md:block` to prevent horizontal overflow.
+- **`github-ats-section.tsx`**: 45/55 grid preserved; Replay CTA stacks below primary on mobile; SVG card scales naturally inside its column via `viewBox`.
+- **`testimonials.tsx`**: drop `min-h-screen` on mobile (use `py-16 md:min-h-screen`); image card height `h-[60vh] sm:h-[70vh] md:h-150`.
+- **`latest-tasks.tsx`**: hide `Clock` metadata via `hidden md:flex` to fit narrow rows; render an always-visible `md:hidden` Apply button instead of the hover-slide variant.
+- **`ecosystem-grid.tsx`**: drop `auto-rows-[240px]` on mobile (cards become natural-height); "Explore" footer is `opacity-100` on touch (no hover dependence).
+- **`gamification-section.tsx`**: grid is `grid-cols-2 md:grid-cols-3 lg:grid-cols-5` — never `grid-cols-1` on mobile.
 
 ---
 
@@ -852,6 +946,32 @@ Three words, a comma, a period. Cabinet Grotesk Black at 11rem. The Cormorant Ga
 
 ---
 
+## Component Patterns: Marketing Step Process
+
+The "How it Works" section implements a high-fidelity vertical step process designed to bridge logic and visual depth.
+
+### 1. The Container Grid
+- **Desktop**: `grid-cols-12` with a `7/5` or `6/6` split. `items-stretch` ensures the step list and the visual mockup maintain equal height.
+- **Gap**: `tokens.spacing['3xl']` (64px) for desktop, reducing to `xl` (32px) for mobile.
+- **Justification**: `justify-start` to pull content leftward, preventing disconnected voids between columns.
+
+### 2. Equal-Dimension Interactive Cards
+- **Structure**: Cards must occupy identical widths within their column.
+- **Logic**: Use `min-width: 0` on both the card and the internal text containers to prevent overflow expansion.
+- **Shared Layout Transition**: The active state is indicated by a floating background `motion.div` with a unique `layoutId`. This allows the "active bubble" to slide smoothly between steps rather than snapping.
+- **Padding**: `tokens.spacing.lg` (24px) for substantial internal breathing room.
+
+### 3. Visual Mockup (Right Column)
+- **Min-Height**: `520px` on desktop to ensure visual weight.
+- **Aspect Ratio**: `aspect-square` with `max-w-[520px]` to maintain sharpness across resolutions.
+- **Responsive**: Switches to `col-span-12` on mobile, appearing below the step list with `min-height: auto`.
+
+### 4. Accessibility
+- All step triggers must be `button` elements with `aria-pressed` reflecting the current state.
+- Interactive cards must handle `MagneticButton` logic on pointer devices but fallback to standard touch interactions.
+
+---
+
 ## Known Violations
 
 Fix these file by file. Do not introduce new instances.
@@ -868,6 +988,7 @@ Fix these file by file. Do not introduce new instances.
 | `rounded-[40px]` hardcoded | Multiple marketing sections | `rounded-3xl` |
 | Blur values outside {80px, 120px, 180px} | Multiple components | Round to nearest canonical |
 | Scrollbar at 10px | globals.css | Replace with 5px |
+| Any `italic` / `<em>` / `font-serif-accent` usage | Anywhere in `src/` | Remove entirely — see Italics — Prohibited |
 
 ---
 

@@ -62,6 +62,7 @@ The marketing landing page evolved significantly to focus on core product value.
 - **v10.2 (2026-04-25)**: "Editorial Synthesis". Final pass on display typography, asymmetric grids, and the "Rarity Vault" shader cards.
 - **v10.3 (2026-04-26)**: "Surgical Refinement". Refactored GitHub-to-ATS section with high-fidelity SVG geometry, precise alignment, and removed redundant "blurred" filters for maximum clarity. Meta/Stripe logos removed for visual focus.
 - **v10.4 (2026-04-26)**: "Platform Unification". Unified branding (UnfoldLogo), navigation typography, and footer metrics across Marketing and Student shells. Introduced the 4-layer Spatial Background System (Blooms, Dots, Noise) for consistent environmental depth. Refined the "How it Works" section with viewport-aware autoplay and editorial mockups.
+- **v10.5 (2026-04-26)**: "Mobile HyperSaaS". Full mobile-parity audit across every marketing section. Introduced a canonical `useIsTouchDevice` hook (`src/lib/hooks/use-is-touch-device.ts`) that gates pointer-only effects (3D tilt, magnetic buttons, hover glows, parallax, AnimatePresence blur). Forced desktop side-by-side layout on mobile for `how-it-works` and `github-ats` (5/7 + 45/55 grids preserved at all breakpoints). Standardized responsive scale tokens: section padding `py-32 → py-16 md:py-24`, headlines `text-3xl sm:text-4xl md:text-5xl lg:text-6xl`, CTA buttons `h-12 md:h-14`, list/badge gaps halved on mobile, `tracking-[0.4em] → tracking-[0.3em] md:tracking-[0.4em]` for narrow uppercase labels. Eliminated `min-h-screen` viewport-locks on testimonials. Replaced hover-only "Apply" CTA in `latest-tasks` with always-visible touch variant. Disabled GPU-heavy `filter: blur()` AnimatePresence variants on touch devices.
 
 ---
 
@@ -82,6 +83,9 @@ The project is currently in the **"Executive Command"** phase, focusing on dashb
 - **Global Motion Sync**: Centralized `SmoothPageWrapper` ensures identical entrance behavior across all sub-pages.
 - **Find Talent Prototype**: High-fidelity "Coming Soon" page for companies with interactive locked cards.
 - **SVG Layering Standard**: Introduced static `<g>` wrappers for `framer-motion` elements to prevent transform-attribute collisions in complex SVG layouts.
+- **Touch-Device Gating Hook**: `useIsTouchDevice()` (alongside `useReducedMotion()`) is now the canonical primitive for stripping pointer-only motion on mobile. Every component that reads mouse position, applies `rotateX/rotateY` springs, or wraps children in `MagneticButton` must consult it.
+- **Mobile Layout Discipline**: Two-column marketing sections are no longer allowed to collapse to single-column on mobile by default. The desktop reading order (left = narrative, right = artifact) is preserved at every breakpoint via `grid-cols-[45%_55%]` or 12-col `5/7` splits, with internal padding/typography scaled instead.
+- **Italics Prohibition (2026-04-26)**: All italic styling is removed from the product — marketing, app, auth, admin. The "editorial moment" Cormorant Garamond pattern is officially deprecated. Emphasis is now expressed only through weight (`font-bold`/`font-black`) and the violet gradient. Reference: HyperSaaS (Linear, Stripe, Vercel, Ramp, Raycast) all run zero italics; mixing weights reads as more confident than mixing styles. The `font-serif-accent` Tailwind class is now dead code awaiting removal. Periodic grep enforcement: `grep -rn "italic\|<em>\|font-serif-accent" src/` should return zero matches.
 
 ---
 

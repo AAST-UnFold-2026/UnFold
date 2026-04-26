@@ -21,6 +21,7 @@ import {
 } from '@/lib/icons';
 import { tokens } from '@/lib/design-tokens';
 import { playClick, playTick } from '@/utils/audio';
+import { useIsTouchDevice } from '@/lib/hooks/use-is-touch-device';
 
 const EASE = tokens.motion.easing.default;
 
@@ -121,7 +122,7 @@ const COMPANY_FEATURES: Feature[] = [
   }
 ];
 
-function BentoCard({ feature, index }: { feature: Feature, index: number }) {
+function BentoCard({ feature, index, isTouch }: { feature: Feature, index: number, isTouch: boolean }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
@@ -132,6 +133,7 @@ function BentoCard({ feature, index }: { feature: Feature, index: number }) {
   const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-7deg", "7deg"]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isTouch) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const width = rect.width;
     const height = rect.height;
@@ -147,10 +149,12 @@ function BentoCard({ feature, index }: { feature: Feature, index: number }) {
   };
 
   const handleMouseEnter = () => {
+    if (isTouch) return;
     playTick();
   };
 
   const handleMouseLeave = () => {
+    if (isTouch) return;
     x.set(0);
     y.set(0);
   };
@@ -178,37 +182,39 @@ function BentoCard({ feature, index }: { feature: Feature, index: number }) {
         onMouseLeave={handleMouseLeave}
         onClick={handleClick}
         style={{
-          rotateX,
-          rotateY,
+          rotateX: isTouch ? 0 : rotateX,
+          rotateY: isTouch ? 0 : rotateY,
           transformStyle: "preserve-3d",
         }}
-        className="w-full h-full p-px rounded-3xl bg-white/10 transition-colors duration-500 group-hover:bg-violet-500/30 overflow-hidden relative"
+        className="w-full h-full p-px rounded-2xl md:rounded-3xl bg-white/10 transition-colors duration-500 group-hover:bg-violet-500/30 overflow-hidden relative"
       >
-        <div
-          className="pointer-events-none absolute inset-0 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-          style={{
-            background: `radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(155, 77, 255, 0.12), transparent 40%)`
-          }}
-        />
+        {!isTouch && (
+          <div
+            className="pointer-events-none absolute inset-0 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+            style={{
+              background: `radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(155, 77, 255, 0.12), transparent 40%)`
+            }}
+          />
+        )}
 
-        <div className="relative z-20 h-full w-full bg-marketing-bg rounded-[39px] p-8 flex flex-col justify-between overflow-hidden">
+        <div className="relative z-20 h-full w-full bg-marketing-bg rounded-[15px] md:rounded-[39px] p-5 md:p-8 flex flex-col justify-between overflow-hidden">
           <div className="absolute -right-4 -top-4 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-500 group-hover:scale-110">
             <feature.icon size={200} />
           </div>
 
-          <div className="space-y-6 relative z-10">
-            <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} border border-white/10 flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-500 shadow-xl`}>
-              <feature.icon size={24} />
+          <div className="space-y-3 md:space-y-6 relative z-10">
+            <div className={`w-10 h-10 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-gradient-to-br ${feature.color} border border-white/10 flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-500 shadow-xl`}>
+              <feature.icon size={20} className="md:w-6 md:h-6" />
             </div>
 
-            <div className="space-y-3">
-              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500 group-hover:text-violet-400 transition-colors">
+            <div className="space-y-2 md:space-y-3">
+              <span className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-zinc-500 group-hover:text-violet-400 transition-colors">
                 {feature.badge}
               </span>
-              <h3 className="text-2xl font-black font-display text-white tracking-tight leading-tight">
+              <h3 className="text-lg md:text-2xl font-black font-display text-white tracking-tight leading-tight">
                 {feature.title}
               </h3>
-              <p className="text-zinc-400 leading-relaxed text-sm font-medium max-w-[320px]">
+              <p className="text-zinc-400 leading-relaxed text-xs md:text-sm font-medium max-w-[320px]">
                 {feature.description}
               </p>
             </div>
@@ -216,7 +222,7 @@ function BentoCard({ feature, index }: { feature: Feature, index: number }) {
 
           <Link
             href={feature.href}
-            className="mt-8 pt-6 border-t border-white/5 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-500 relative z-10 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.4em] text-violet-400"
+            className={`mt-4 md:mt-8 pt-3 md:pt-6 border-t border-white/5 ${isTouch ? 'opacity-100' : 'opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0'} transition-all duration-500 relative z-10 flex items-center gap-2 text-[9px] md:text-[10px] font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-violet-400`}
           >
             Explore <ArrowUpRight size={14} />
           </Link>
@@ -229,6 +235,7 @@ function BentoCard({ feature, index }: { feature: Feature, index: number }) {
 export default function EcosystemGrid() {
   const [activeTab, setActiveTab] = useState<'student' | 'company'>('student');
   const features = activeTab === 'student' ? STUDENT_FEATURES : COMPANY_FEATURES;
+  const isTouch = useIsTouchDevice();
 
   const handleTabToggle = (tab: 'student' | 'company') => {
     if (tab !== activeTab) {
@@ -238,10 +245,10 @@ export default function EcosystemGrid() {
   };
 
   return (
-    <section className="relative w-full py-24 bg-marketing-bg overflow-hidden">
+    <section className="relative w-full py-16 md:py-24 bg-marketing-bg overflow-hidden">
       {/* Premium Divider */}
       <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
-      
+
       {/* Dynamic Background Glow */}
       <AnimatePresence mode="wait">
         <motion.div
@@ -271,17 +278,17 @@ export default function EcosystemGrid() {
         <rect width="100%" height="100%" filter="url(#noise)" />
       </svg>
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
         {/* Canonical Header */}
-        <div className="flex flex-col items-center text-center space-y-6 mb-16">
+        <div className="flex flex-col items-center text-center space-y-4 md:space-y-6 mb-10 md:mb-16">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.08] backdrop-blur-md"
+            className="inline-flex items-center gap-2 md:gap-2.5 px-3 md:px-4 py-1.5 md:py-2 rounded-full bg-white/[0.03] border border-white/[0.08] backdrop-blur-md"
           >
-            <Layers size={14} className="text-violet-400" />
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-400">Platform Architecture</span>
+            <Layers size={12} className="text-violet-400 md:w-3.5 md:h-3.5" />
+            <span className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-zinc-400">Platform Architecture</span>
           </motion.div>
 
           <motion.h2
@@ -289,14 +296,14 @@ export default function EcosystemGrid() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-4xl md:text-5xl lg:text-6xl font-black font-display tracking-[-0.03em] text-white leading-[1]"
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display tracking-[-0.03em] text-white leading-[1]"
           >
-            One ecosystem. <br /> <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">Infinite growth.</span>
+            One Ecosystem. <br /> <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">Infinite Growth.</span>
           </motion.h2>
         </div>
 
         {/* Toggle Switch */}
-        <div className="flex justify-center mb-24">
+        <div className="flex justify-center mb-10 md:mb-24">
           <div className="inline-flex p-1 rounded-full bg-white/[0.03] border border-white/[0.08] backdrop-blur-3xl relative">
             <motion.div
               layoutId="activeTabGlow"
@@ -309,14 +316,14 @@ export default function EcosystemGrid() {
             />
             <button
               onClick={() => handleTabToggle('student')}
-              className={`relative px-10 py-3 rounded-full text-[10px] font-black uppercase tracking-[0.4em] transition-colors duration-500 z-10 ${activeTab === 'student' ? 'text-black' : 'text-zinc-500 hover:text-white'
+              className={`relative px-5 md:px-10 py-2.5 md:py-3 rounded-full text-[9px] md:text-[10px] font-black uppercase tracking-[0.3em] md:tracking-[0.4em] transition-colors duration-500 z-10 ${activeTab === 'student' ? 'text-black' : 'text-zinc-500 hover:text-white'
                 }`}
             >
               For Students
             </button>
             <button
               onClick={() => handleTabToggle('company')}
-              className={`relative px-10 py-3 rounded-full text-[10px] font-black uppercase tracking-[0.4em] transition-colors duration-500 z-10 ${activeTab === 'company' ? 'text-black' : 'text-zinc-500 hover:text-white'
+              className={`relative px-5 md:px-10 py-2.5 md:py-3 rounded-full text-[9px] md:text-[10px] font-black uppercase tracking-[0.3em] md:tracking-[0.4em] transition-colors duration-500 z-10 ${activeTab === 'company' ? 'text-black' : 'text-zinc-500 hover:text-white'
                 }`}
             >
               For Companies
@@ -325,10 +332,10 @@ export default function EcosystemGrid() {
         </div>
 
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 auto-rows-[240px]">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 md:auto-rows-[240px]">
           <AnimatePresence mode="popLayout">
             {features.map((feature, i) => (
-              <BentoCard key={activeTab + feature.title} feature={feature} index={i} />
+              <BentoCard key={activeTab + feature.title} feature={feature} index={i} isTouch={isTouch} />
             ))}
           </AnimatePresence>
         </div>

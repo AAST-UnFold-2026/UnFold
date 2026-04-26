@@ -20,7 +20,7 @@ const LOGO_CONFIG = [
   { name: 'Netflix', src: '/assets/Netflix_icon.svg' },
   { name: 'Accenture', src: '/assets/Accenture_logo.svg' },
   { name: 'IBM', src: '/assets/IBM_logo_in.jpg' },
-  { name: 'Jumia', src: '/assets/Jumia_Group-Logo.png' },
+  { name: 'Jumia', src: '/assets/Jumia_Logo.jpeg' },
 ];
 
 /**
@@ -110,17 +110,17 @@ export default function CompanyTicker() {
         }}
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 mb-16">
-        <div className="flex flex-col items-center text-center space-y-6">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 mb-8 md:mb-16">
+        <div className="flex flex-col items-center text-center space-y-4 md:space-y-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: EASE }}
-            className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.08]"
+            className="inline-flex items-center gap-2 md:gap-2.5 px-3 md:px-4 py-1.5 md:py-2 rounded-full bg-white/[0.03] border border-white/[0.08]"
           >
             <div className="w-1.5 h-1.5 rounded-full bg-accent" />
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">
+            <span className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-zinc-500">
               Trusted by top companies
             </span>
           </motion.div>
@@ -129,10 +129,10 @@ export default function CompanyTicker() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-            className="text-4xl md:text-5xl lg:text-6xl font-black font-display tracking-[-0.03em] text-white leading-[1]"
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display tracking-[-0.03em] text-white leading-[1]"
           >
-            Where our <br />
-            <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">students work.</span>
+            Where Our
+            <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent"> Students Work</span>
           </motion.h2>
         </div>
       </div>

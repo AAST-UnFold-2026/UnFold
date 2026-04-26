@@ -137,7 +137,7 @@ export default function LatestTasks() {
                 <rect width="100%" height="100%" filter="url(#noise)" />
             </svg>
 
-            <div className="max-w-7xl mx-auto px-6 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
 
                 {/* Header - Enterprise Clean */}
                 <motion.div
@@ -145,20 +145,20 @@ export default function LatestTasks() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.8, ease: EASE }}
-                    className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-20"
+                    className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-8 mb-10 md:mb-20"
                 >
-                    <div className="space-y-4">
-                        <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.08]">
-                            <CircleDot size={12} className="text-accent animate-pulse" />
-                            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">Live Feed</span>
+                    <div className="space-y-3 md:space-y-4">
+                        <div className="inline-flex items-center gap-2 md:gap-2.5 px-3 md:px-4 py-1.5 md:py-2 rounded-full bg-white/[0.03] border border-white/[0.08]">
+                            <CircleDot size={10} className="text-accent animate-pulse md:w-3 md:h-3" />
+                            <span className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-zinc-500">Live Feed</span>
                         </div>
-                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-black font-display text-white tracking-[-0.03em] leading-[1]">
-                            Latest <br />
-                            <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">Tasks.</span>
+                        <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display text-white tracking-[-0.03em] leading-[1]">
+                            Latest
+                            <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent"> Tasks</span>
                         </h2>
                     </div>
                     <div className="max-w-sm">
-                        <p className="text-zinc-400 text-lg font-medium leading-relaxed">
+                        <p className="text-zinc-400 text-sm md:text-lg font-medium leading-relaxed">
                             Tasks from verified teams. Curated from your real-world performance metrics.
                         </p>
                     </div>
@@ -178,7 +178,7 @@ export default function LatestTasks() {
                                 import('@/utils/audio').then(m => m.playTick());
                             }}
                             onMouseLeave={() => setHoveredId(null)}
-                            className="group relative w-full rounded-3xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] hover:border-white/10 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col md:flex-row md:items-center justify-between p-6 gap-6"
+                            className="group relative w-full rounded-2xl md:rounded-3xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] hover:border-white/10 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col md:flex-row md:items-center justify-between p-4 md:p-6 gap-4 md:gap-6"
                         >
                             {/* Dynamic Accent Line */}
                             <div
@@ -187,18 +187,18 @@ export default function LatestTasks() {
                             />
 
                             {/* Left: Company & Title */}
-                            <div className="flex items-center gap-6 md:w-1/3">
-                                <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center p-2.5 relative shrink-0">
-                                    <Image src={card.companyLogo} alt={card.company} fill className="object-contain p-2.5" />
+                            <div className="flex items-center gap-3 md:gap-6 md:w-1/3 min-w-0">
+                                <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-white/5 border border-white/10 flex items-center justify-center p-2 md:p-2.5 relative shrink-0">
+                                    <Image src={card.companyLogo} alt={card.company} fill className="object-contain p-2 md:p-2.5" />
                                 </div>
-                                <div>
-                                    <h3 className="text-lg font-bold text-white tracking-tight mb-1">{card.title}</h3>
-                                    <div className="flex items-center gap-3 text-xs font-medium text-white/40">
+                                <div className="min-w-0">
+                                    <h3 className="text-sm md:text-lg font-bold text-white tracking-tight mb-0.5 md:mb-1 truncate">{card.title}</h3>
+                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 md:gap-3 text-[10px] md:text-xs font-medium text-white/40">
                                         <span>{card.company}</span>
                                         <span className="w-1 h-1 rounded-full bg-white/20" />
-                                        <span className="flex items-center gap-1"><MapPin size={12} /> {card.location}</span>
-                                        <span className="w-1 h-1 rounded-full bg-white/20" />
-                                        <span className="flex items-center gap-1"><Clock size={12} /> {card.timeAgo}</span>
+                                        <span className="flex items-center gap-1"><MapPin size={10} className="md:w-3 md:h-3" /> {card.location}</span>
+                                        <span className="w-1 h-1 rounded-full bg-white/20 hidden md:inline-block" />
+                                        <span className="hidden md:flex items-center gap-1"><Clock size={12} /> {card.timeAgo}</span>
                                     </div>
                                 </div>
                             </div>
@@ -215,14 +215,21 @@ export default function LatestTasks() {
                             </div>
 
                             {/* Right: Meta & CTA */}
-                            <div className="flex items-center justify-between md:justify-end gap-12 md:w-1/3 relative">
-                                <div className="flex flex-col items-start md:items-end gap-1">
-                                    <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/30">Budget</span>
-                                    <span className="text-xl font-black font-display text-white tracking-tight">{card.price}</span>
+                            <div className="flex items-center justify-between md:justify-end gap-6 md:gap-12 md:w-1/3 relative">
+                                <div className="flex flex-col items-start md:items-end gap-0.5 md:gap-1">
+                                    <span className="text-[9px] md:text-[10px] font-bold uppercase tracking-[0.3em] md:tracking-[0.4em] text-white/30">Budget</span>
+                                    <span className="text-base md:text-xl font-black font-display text-white tracking-tight">{card.price}</span>
                                 </div>
 
-                                {/* The "Apply" CTA slides in from the right, replacing the chevron */}
-                                <div className="relative w-24 h-10 flex items-center justify-end">
+                                {/* On mobile: always-visible Apply button. On desktop: slides in on hover. */}
+                                <button
+                                    onClick={(e) => { e.stopPropagation(); import('@/utils/audio').then(m => m.playClick()); }}
+                                    className="md:hidden h-9 px-4 rounded-lg bg-white text-black text-[10px] font-black tracking-[0.3em] uppercase flex items-center gap-1.5 active:scale-95 z-10"
+                                >
+                                    Apply <ArrowRight size={12} />
+                                </button>
+
+                                <div className="hidden md:flex relative w-24 h-10 items-center justify-end">
                                     <button
                                         onClick={(e) => { e.stopPropagation(); import('@/utils/audio').then(m => m.playClick()); }}
                                         className="absolute right-0 h-10 px-5 rounded-lg bg-white text-black text-[10px] font-black tracking-[0.4em] uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10"
@@ -230,7 +237,6 @@ export default function LatestTasks() {
                                         Apply <ArrowRight size={14} />
                                     </button>
 
-                                    {/* Fallback chevron when not hovered */}
                                     <div className="absolute right-0 opacity-100 group-hover:opacity-0 group-hover:-translate-x-4 transition-all duration-300 text-white/20">
                                         <ChevronRight size={20} />
                                     </div>

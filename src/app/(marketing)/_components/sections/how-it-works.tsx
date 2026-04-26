@@ -2,10 +2,9 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring, useInView } from 'framer-motion';
-import { ArrowRight, Search, Zap, Shield, Sparkles, CheckCircle2, Star, Briefcase, Trophy } from '@/lib/icons';
-import Image from 'next/image';
+import { Search, Zap, Shield, Sparkles, CheckCircle2, Star, Briefcase, Trophy } from '@/lib/icons';
 import { tokens } from '@/lib/design-tokens';
-import MagneticButton from '../magnetic-button';
+import { useIsTouchDevice } from '@/lib/hooks/use-is-touch-device';
 
 const EASE = tokens.motion.easing.default;
 
@@ -13,7 +12,7 @@ const STEPS = [
     {
         id: '01',
         tag: 'Browse Tasks',
-        title: 'Explore our Tasks',
+        title: 'Explore Our Tasks',
         description: 'Our feed is curated to match your skills.',
         icon: <Search className="w-5 h-5" />,
         color: tokens.colors.accent.DEFAULT,
@@ -24,7 +23,7 @@ const STEPS = [
     {
         id: '02',
         tag: 'Start Working',
-        title: 'Work in your tasks',
+        title: 'Work In Your Tasks',
         description: 'Work on real-world tasks.',
         icon: <Zap className="w-5 h-5" />,
         color: tokens.colors.accent.DEFAULT,
@@ -35,7 +34,7 @@ const STEPS = [
     {
         id: '03',
         tag: 'Get Hired',
-        title: 'Find your dream job',
+        title: 'Start Earning',
         description: 'Transform verified task history into a professional profile.',
         color: tokens.colors.accent.DEFAULT,
         statLabel: 'Hired Partners',
@@ -49,8 +48,8 @@ export default function HowItWorks() {
     const [isAutoPlaying, setIsAutoPlaying] = useState(true);
     const containerRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(containerRef, { amount: 0.3 });
+    const isTouch = useIsTouchDevice();
 
-    // Scroll Context for Hyper-SaaS Depth
     const { scrollYProgress } = useScroll({
         target: containerRef,
         offset: ["start end", "end start"]
@@ -58,22 +57,24 @@ export default function HowItWorks() {
 
     const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
 
-    // Dynamic parallax transformations
-    const y1 = useTransform(smoothProgress, [0, 1], [0, -200]);
-    const y2 = useTransform(smoothProgress, [0, 1], [0, 200]);
-    const rotate = useTransform(smoothProgress, [0, 1], [0, 5]);
-    const scale = useTransform(smoothProgress, [0, 0.5, 1], [0.9, 1, 0.9]);
+    const y2Raw = useTransform(smoothProgress, [0, 1], [0, 200]);
+    const rotateRaw = useTransform(smoothProgress, [0, 1], [0, 5]);
+    const scaleRaw = useTransform(smoothProgress, [0, 0.5, 1], [0.9, 1, 0.9]);
+
+    const y2 = isTouch ? 0 : y2Raw;
+    const rotate = isTouch ? 0 : rotateRaw;
+    const scale = isTouch ? 1 : scaleRaw;
 
     useEffect(() => {
         if (!isAutoPlaying || !isInView) return;
         const interval = setInterval(() => {
             setCurrentStep((prev) => (prev + 1) % STEPS.length);
-        }, 8000);
+        }, 3000);
         return () => clearInterval(interval);
-    }, [isAutoPlaying, isInView]);
+    }, [isAutoPlaying, isInView, currentStep]);
 
     return (
-        <section id="how-it-works" ref={containerRef} className="relative w-full py-32 bg-marketing-bg overflow-hidden select-none">
+        <section id="how-it-works" ref={containerRef} className="relative w-full py-16 bg-marketing-bg overflow-hidden select-none">
             {/* --- PHASE 1: SPATIAL ENVIRONMENT --- */}
             {/* Layer 1: Base */}
             <div className="absolute inset-0 bg-marketing-bg" style={{ backgroundColor: tokens.colors.marketing.base.background }} />
@@ -105,13 +106,18 @@ export default function HowItWorks() {
                 }}
             />
 
-            <div className="max-w-7xl mx-auto px-6 relative z-40">
-                <div className="grid lg:grid-cols-12 gap-20 items-center">
+            <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-40">
+                <div
+                    className="grid grid-cols-12 items-stretch"
+                    style={{
+                        gap: isTouch ? tokens.spacing.sm : tokens.spacing['3xl'], 
+                        justifyContent: 'start' 
+                    }}
+                >
 
                     {/* Left Column: Logic & Flow */}
                     <motion.div
-                        style={{ y: y1 }}
-                        className="lg:col-span-5 space-y-12"
+                        className="col-span-7 space-y-6 md:space-y-8"
                     >
                         <div className="space-y-6">
                             <motion.div
@@ -123,16 +129,16 @@ export default function HowItWorks() {
                                 <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/50">How it works</span>
                             </motion.div>
 
-                            <div className="space-y-8">
+                            <div className="space-y-6 min-h-[80px] md:min-h-[120px]">
                                 <AnimatePresence mode="wait">
                                     <motion.div
                                         key={currentStep}
-                                        initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
-                                        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                                        exit={{ opacity: 0, y: -20, filter: 'blur(10px)' }}
-                                        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                                        initial={isTouch ? { opacity: 0, y: 12 } : { opacity: 0, y: 30, filter: 'blur(10px)' }}
+                                        animate={isTouch ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+                                        exit={isTouch ? { opacity: 0, y: -10 } : { opacity: 0, y: -20, filter: 'blur(10px)' }}
+                                        transition={{ duration: isTouch ? 0.3 : 0.4, ease: [0.16, 1, 0.3, 1] }}
                                     >
-                                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-black font-display text-white tracking-[-0.03em] leading-[1] mb-8">
+                                        <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black font-display text-white tracking-[-0.03em] leading-[1] mb-4 md:mb-8">
                                             {STEPS[currentStep].title.split(' ').map((word, i) => {
                                                 const words = STEPS[currentStep].title.split(' ');
                                                 const isLast = i === words.length - 1;
@@ -143,9 +149,9 @@ export default function HowItWorks() {
                                                 );
                                             })}
                                         </h2>
-                                        <div className="flex gap-6 items-start">
-                                            <div className="w-1 h-20 bg-linear-to-b from-[#9B4DFF]/50 to-transparent rounded-full" />
-                                            <p className="text-white/40 text-xl font-medium leading-tight tracking-tight max-w-sm">
+                                        <div className="flex gap-3 md:gap-6 items-start">
+                                            <div className="w-1 h-12 md:h-20 bg-linear-to-b from-[#9B4DFF]/50 to-transparent rounded-full" />
+                                            <p className="text-white/40 text-sm md:text-xl font-medium leading-tight tracking-tight max-w-sm">
                                                 {STEPS[currentStep].description}
                                             </p>
                                         </div>
@@ -154,76 +160,130 @@ export default function HowItWorks() {
                             </div>
                         </div>
 
-                        {/* Step Selection Grid */}
-                        <div className="space-y-4">
-                            {STEPS.map((step, i) => (
-                                <div key={step.id} className="relative">
-                                    <MagneticButton intensity={10}>
+                        {/* Step Selection List — EQUAL WIDTH AND HEIGHT FORCED */}
+                        <div
+                            className="flex flex-col relative"
+                            style={{
+                                gap: tokens.spacing.sm,
+                                width: '100%',
+                                overflow: 'hidden',
+                            }}
+                        >
+                            {STEPS.map((step, i) => {
+                                const isActive = i === currentStep;
+
+                                return (
+                                    <div 
+                                        key={step.id} 
+                                        className="relative block w-full"
+                                        style={{ display: 'block', width: '100%' }}
+                                    >
                                         <button
-                                            onClick={() => {
-                                                setCurrentStep(i);
-                                                setIsAutoPlaying(false);
+                                            onClick={() => setCurrentStep(i)}
+                                            aria-pressed={isActive}
+                                            style={{
+                                                width: '100%',
+                                                display: 'flex',
+                                                flexDirection: 'row',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                padding: isTouch ? tokens.spacing.sm : tokens.spacing.lg,
+                                                minWidth: 0,
+                                                overflow: 'hidden',
+                                                zIndex: 1,
                                             }}
-                                            className={`relative w-full group flex items-center justify-between p-7 rounded-[24px] transition-all duration-500 overflow-hidden ${i === currentStep
-                                                ? 'bg-white/[0.04] border-white/10 shadow-[0_16px_48px_rgba(0,0,0,0.4)]'
-                                                : 'bg-transparent border-transparent opacity-40 hover:opacity-100'
-                                                } border backdrop-blur-xl`}
+                                            className={`relative group rounded-xl md:rounded-[24px] transition-all duration-500 ${isActive 
+                                                ? 'bg-white/[0.04] border-white/10 shadow-[0_16px_48px_rgba(0,0,0,0.4)]' 
+                                                : 'opacity-40 hover:opacity-100 border border-transparent'
+                                                } backdrop-blur-xl`}
                                         >
-                                            <div className="flex items-center gap-6">
-                                                <span className={`text-3xl font-black tracking-tighter ${i === currentStep ? 'text-[#9B4DFF]' : 'text-white/10'}`}>
+                                            {/* Text Column */}
+                                            <div
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: isTouch ? tokens.spacing.sm : tokens.spacing.lg,
+                                                    flex: 1,
+                                                    minWidth: 0,
+                                                    paddingRight: isTouch ? tokens.spacing.xs : tokens.spacing.md,
+                                                    overflow: 'hidden',
+                                                    textAlign: 'left'
+                                                }}
+                                            >
+                                                <span className={`text-lg md:text-4xl font-black tracking-tighter shrink-0 ${isActive ? 'text-[#9B4DFF]' : 'text-white/10'}`}>
                                                     {step.id}
                                                 </span>
-                                                <div className="text-left">
-                                                    <span className={`block text-[10px] font-black uppercase tracking-[0.4em] mb-1.5 ${i === currentStep ? 'text-[#9B4DFF]/60' : 'text-white/10'}`}>
+                                                <div className="min-w-0">
+                                                    <span className={`block text-[8px] md:text-[10px] font-black uppercase tracking-[0.2em] md:tracking-[0.4em] mb-0.5 md:mb-1.5 ${isActive ? 'text-[#9B4DFF]/60' : 'text-white/10'}`}>
                                                         {step.badge}
                                                     </span>
-                                                    <span className={`text-xl font-black tracking-tighter ${i === currentStep ? 'text-white' : 'text-white/40'}`}>
+                                                    <span className={`text-[10px] md:text-xl font-black tracking-tighter block truncate ${isActive ? 'text-white' : 'text-white/40'}`}>
                                                         {step.tag}
                                                     </span>
                                                 </div>
                                             </div>
 
-                                            {/* Progress Ring for AutoPlay */}
-                                            {i === currentStep && isAutoPlaying && (
-                                                <div className="absolute right-2 w-8 h-8 pointer-events-none">
-                                                    <svg className="w-full h-full -rotate-90">
-                                                        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="2" className="text-white/5" />
-                                                        <motion.circle
-                                                            cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="2" className="text-[#9B4DFF]"
-                                                            initial={{ pathLength: 0 }}
-                                                            animate={isInView ? { pathLength: 1 } : { pathLength: 0 }}
-                                                            transition={{ duration: 8, ease: "linear" }}
-                                                        />
-                                                    </svg>
-                                                </div>
-                                            )}
-
-                                            {/* Hover Glow */}
-                                            <div className="absolute inset-0 bg-linear-to-r from-[#9B4DFF]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                                            {/* Indicator Slot — Fixed, never shrinks */}
+                                            <div
+                                                style={{
+                                                    width: isTouch ? '24px' : '40px',
+                                                    height: isTouch ? '24px' : '40px',
+                                                    flexShrink: 0,
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                }}
+                                            >
+                                                {isActive && isAutoPlaying && !isTouch ? (
+                                                    <div className="w-6 h-6 md:w-8 md:h-8 relative">
+                                                        <svg className="w-full h-full -rotate-90">
+                                                            <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="2" className="text-white/5" />
+                                                            <motion.circle
+                                                                cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="2" className="text-[#9B4DFF]"
+                                                                initial={{ pathLength: 0 }}
+                                                                animate={isInView ? { pathLength: 1 } : { pathLength: 0 }}
+                                                                transition={{ duration: 3, ease: "linear" }}
+                                                            />
+                                                        </svg>
+                                                    </div>
+                                                ) : (
+                                                    <div style={{ width: isTouch ? '24px' : '40px', height: isTouch ? '24px' : '40px' }} />
+                                                )}
+                                            </div>
                                         </button>
-                                    </MagneticButton>
-                                </div>
-                            ))}
+                                    </div>
+                                );
+                            })}
                         </div>
                     </motion.div>
 
                     {/* Right Column: Visual Depth */}
                     <motion.div
-                        style={{ y: y2, rotateX: rotate, scale }}
-                        className="lg:col-span-7 relative perspective-1000"
+                        style={{
+                            y: y2,
+                            rotateX: rotate,
+                            scale,
+                            minHeight: isTouch ? '220px' : '520px',
+                            height: '100%',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'center',
+                            overflow: 'visible'
+                        }}
+                        className="col-span-5 relative perspective-1000"
                     >
-                        <div className="relative aspect-video lg:aspect-square w-full">
+                        <div className="relative aspect-square w-full h-full max-w-[520px] mx-auto md:mx-0">
                             <AnimatePresence mode="wait">
                                 <motion.div
                                     key={currentStep}
-                                    initial={{ opacity: 0, scale: 0.95, filter: 'blur(20px)' }}
-                                    animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                                    exit={{ opacity: 0, scale: 1.05, filter: 'blur(20px)' }}
-                                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                                    className="relative w-full h-full rounded-3xl overflow-hidden border border-white/10 bg-marketing-surface-1"
+                                    initial={{ opacity: 0, scale: 0.97 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 1.02 }}
+                                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                                    className="relative w-full h-full rounded-2xl md:rounded-3xl overflow-hidden border border-white/10 bg-marketing-surface-1"
                                 >
                                     {/* Dynamic CSS/HTML Dashboard Mockup (Hyper-SaaS) */}
-                                    <div className="absolute inset-0 bg-marketing-surface-2 flex items-center justify-center p-8 overflow-hidden">
+                                    <div className="absolute inset-0 bg-marketing-surface-2 flex items-center justify-center p-3 md:p-8 overflow-hidden">
                                         <motion.div
                                             key={`mockup-${currentStep}`}
                                             initial={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -232,7 +292,7 @@ export default function HowItWorks() {
                                             className="w-full h-full border border-white/10 rounded-2xl bg-black/50 shadow-2xl backdrop-blur-md flex flex-col overflow-hidden"
                                         >
                                             {/* Fake Header */}
-                                            <div className="h-12 border-b border-white/5 flex items-center px-4 gap-2 bg-white/[0.02]">
+                                            <div className="h-8 md:h-12 border-b border-white/5 flex items-center px-2 md:px-4 gap-2 bg-white/[0.02]">
                                                 <div className="flex gap-1.5">
                                                     <div className="w-2.5 h-2.5 rounded-full bg-red-500/50" />
                                                     <div className="w-2.5 h-2.5 rounded-full bg-amber-500/50" />
@@ -244,7 +304,7 @@ export default function HowItWorks() {
                                             </div>
 
                                             {/* Fake Content Area based on Step */}
-                                            <div className="flex-1 p-6 flex gap-6">
+                                            <div className="flex-1 p-2 md:p-6 flex gap-3 md:gap-6 min-h-0">
 
                                                 {/* Step 0: Browse Tasks */}
                                                 {currentStep === 0 && (
@@ -442,8 +502,8 @@ export default function HowItWorks() {
                                 </motion.div>
                             </AnimatePresence>
 
-                            <div className="absolute -top-10 -right-10 w-40 h-40 border-t border-r border-white/5 rounded-tr-[80px]" />
-                            <div className="absolute -bottom-10 -left-10 w-40 h-40 border-b border-l border-white/5 rounded-bl-[80px]" />
+                            <div className="hidden md:block absolute -top-10 -right-10 w-40 h-40 border-t border-r border-white/5 rounded-tr-[80px]" />
+                            <div className="hidden md:block absolute -bottom-10 -left-10 w-40 h-40 border-b border-l border-white/5 rounded-bl-[80px]" />
                         </div>
                     </motion.div>
 

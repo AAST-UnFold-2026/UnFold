@@ -69,8 +69,8 @@ export default function StatsSection() {
         <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-violet-600/10 blur-[180px] rounded-full" />
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        <div className="flex flex-col items-center text-center space-y-6 mb-20">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
+        <div className="flex flex-col items-center text-center space-y-4 md:space-y-6 mb-12 md:mb-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -89,7 +89,7 @@ export default function StatsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-            className="text-5xl md:text-7xl lg:text-8xl font-black font-display text-white leading-[0.9] tracking-[-0.03em]"
+            className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-black font-display text-white leading-[0.9] tracking-[-0.03em]"
           >
             Exponential <br />
             <span className="text-zinc-500">Growth.</span>
@@ -100,13 +100,13 @@ export default function StatsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
-            className="text-zinc-400 font-medium text-lg md:text-xl max-w-2xl leading-relaxed"
+            className="text-zinc-400 font-medium text-sm md:text-xl max-w-2xl leading-relaxed"
           >
             A global community of high-performing engineers and the world's most innovative companies.
           </motion.p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-16 lg:gap-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-16 lg:gap-8">
           {STATS.map((stat, i) => (
             <motion.div
               key={stat.label}

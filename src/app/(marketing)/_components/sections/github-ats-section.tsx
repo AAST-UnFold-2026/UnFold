@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, useInView, useReducedMotion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { tokens } from '@/lib/design-tokens';
 import { Button } from '@/components/ui/button';
+import { useIsTouchDevice } from '@/lib/hooks/use-is-touch-device';
 import MagneticButton from '../magnetic-button';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -324,6 +325,8 @@ export default function GithubAtsSection() {
   const isInView = useInView(containerRef, { once: true, amount: 0.15 });
   const isVisualInView = useInView(visualRef, { once: true, amount: 0.3 });
   const shouldReduceMotion = useReducedMotion();
+  const isTouch = useIsTouchDevice();
+  const disableMouseEffects = !!shouldReduceMotion || isTouch;
   const [replayKey, setReplayKey] = useState(0);
 
   // 3D Tilt Logic
@@ -333,7 +336,7 @@ export default function GithubAtsSection() {
   const rotateY = useSpring(useTransform(mouseX, [-300, 300], [-10, 10]), { damping: 25, stiffness: 300 });
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!visualRef.current) return;
+    if (!visualRef.current || disableMouseEffects) return;
     const rect = visualRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left - rect.width / 2;
     const y = e.clientY - rect.top - rect.height / 2;
@@ -342,12 +345,13 @@ export default function GithubAtsSection() {
   };
 
   const handleMouseLeave = () => {
+    if (disableMouseEffects) return;
     mouseX.set(0);
     mouseY.set(0);
   };
 
   return (
-    <section ref={containerRef} className="relative min-h-[90vh] flex items-center py-24 overflow-hidden bg-marketing-bg select-none">
+    <section ref={containerRef} className="relative min-h-[80vh] md:min-h-[90vh] flex items-center py-16 md:py-24 overflow-hidden bg-marketing-bg select-none">
       {/* --- PHASE 1: SPATIAL ENVIRONMENT --- */}
       {/* Layer 1: Base */}
       <div className="absolute inset-0 bg-marketing-bg" style={{ backgroundColor: tokens.colors.marketing.base.background }} />
@@ -379,50 +383,51 @@ export default function GithubAtsSection() {
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-40 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-[45%_55%] gap-12 lg:gap-16 items-center">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-40 w-full">
+        <div className="grid grid-cols-[45%_55%] gap-4 md:gap-12 lg:gap-16 items-center">
           {/* Editorial Column */}
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.8, ease: EASE, delay: TIMING.EDITORIAL }} className="flex flex-col items-start gap-8">
-            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.08]">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ color: tokens.colors.accent.DEFAULT }}><path d="M 8 2 L 14 5 L 14 11 C 14 14 8 17 8 17 C 8 17 2 14 2 11 L 2 5 Z" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
-              <span className="text-[10px] font-black uppercase tracking-[0.4em]" style={{ color: tokens.colors.marketing.text.secondary }}>YOUR AUTOMATIC ATS CV</span>
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.8, ease: EASE, delay: TIMING.EDITORIAL }} className="flex flex-col items-start gap-3 md:gap-8 min-w-0">
+            <div className="inline-flex items-center gap-2 md:gap-2.5 px-3 md:px-4 py-1.5 md:py-2 rounded-full bg-white/[0.03] border border-white/[0.08]">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style={{ color: tokens.colors.accent.DEFAULT }} className="md:w-4 md:h-4"><path d="M 8 2 L 14 5 L 14 11 C 14 14 8 17 8 17 C 8 17 2 14 2 11 L 2 5 Z" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
+              <span className="text-[8px] md:text-[10px] font-black uppercase tracking-[0.3em] md:tracking-[0.4em] whitespace-nowrap" style={{ color: tokens.colors.marketing.text.secondary }}>YOUR AUTOMATIC ATS CV</span>
             </div>
-            <h2 className="font-display font-black text-[clamp(2.5rem,6vw,5rem)] leading-[0.9] tracking-[-0.03em] max-w-md" style={{ color: tokens.colors.marketing.text.primary }}>Watch your <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">CV</span> write itself.</h2>
-            <p className="text-xl leading-relaxed max-w-xl font-body" style={{ color: tokens.colors.marketing.text.secondary }}>UnFold reads your GitHub, LinkedIn, and existing CV. Then writes a verified, ATS-optimized profile in real time — while you watch.</p>
-            <ul className="flex flex-col gap-3 mt-2">
+            <h2 className="font-display font-black text-[clamp(1.5rem,6vw,5rem)] leading-[0.9] tracking-[-0.03em] max-w-md" style={{ color: tokens.colors.marketing.text.primary }}>Watch Your <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">CV</span> Write Itself</h2>
+            <p className="text-xs md:text-xl leading-relaxed max-w-xl font-body" style={{ color: tokens.colors.marketing.text.secondary }}>UnFold reads your GitHub, LinkedIn, and existing CV. Then writes a verified, ATS-optimized profile in real time — while you watch.</p>
+            <ul className="flex flex-col gap-2 md:gap-3 mt-1 md:mt-2">
               {['Every line verified against production history', 'Every keyword mapped to high-intent roles', 'Cleared for top-tier ATS bars instantly', 'One document. Trusted globally.'].map((text) => (
-                <li key={text} className="flex items-center gap-4">
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className="shrink-0" aria-hidden="true"><path d="M 3 10 L 7 14 L 14 6" stroke="var(--success)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  <span className="text-base font-medium" style={{ color: tokens.colors.marketing.text.primary }}>{text}</span>
+                <li key={text} className="flex items-center gap-2 md:gap-4">
+                  <svg viewBox="0 0 20 20" fill="none" className="shrink-0 w-3.5 h-3.5 md:w-5 md:h-5" aria-hidden="true"><path d="M 3 10 L 7 14 L 14 6" stroke="var(--success)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <span className="text-xs md:text-base font-medium leading-snug" style={{ color: tokens.colors.marketing.text.primary }}>{text}</span>
                 </li>
               ))}
             </ul>
-            <div className="flex flex-wrap items-center gap-4 mt-6">
+            <div className="flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center gap-3 md:gap-4 mt-3 md:mt-6 w-full">
               <Link href="/student/profile/ats" className="contents">
-                <Button className="h-14 px-8 rounded-full bg-white text-black font-black uppercase tracking-widest text-sm hover:bg-white shadow-[0_8px_24px_rgba(255,255,255,0.10)] hover:shadow-[0_8px_32px_rgba(255,255,255,0.18)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">Watch yours generate</Button>
+                <Button className="h-11 md:h-14 px-4 md:px-8 w-full md:w-auto rounded-full bg-white text-black font-black uppercase tracking-widest text-xs md:text-sm hover:bg-white shadow-[0_8px_24px_rgba(255,255,255,0.10)] hover:shadow-[0_8px_32px_rgba(255,255,255,0.18)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">Watch yours</Button>
               </Link>
-              <MagneticButton intensity={15}>
-                <button onClick={() => setReplayKey((k) => k + 1)} className="group h-14 px-8 rounded-full bg-transparent border border-white/20 text-white font-black uppercase tracking-widest text-sm hover:bg-white/5 hover:border-white/40 transition-all duration-300 active:scale-[0.98] flex items-center justify-center">Replay generation</button>
-              </MagneticButton>
+              {isTouch ? (
+                <button onClick={() => setReplayKey((k) => k + 1)} className="h-11 md:h-14 px-4 md:px-8 w-full md:w-auto rounded-full bg-transparent border border-white/20 text-white font-black uppercase tracking-widest text-xs md:text-sm transition-all duration-300 active:scale-[0.98] flex items-center justify-center">Replay generation</button>
+              ) : (
+                <MagneticButton intensity={15}>
+                  <button onClick={() => setReplayKey((k) => k + 1)} className="group h-14 px-8 rounded-full bg-transparent border border-white/20 text-white font-black uppercase tracking-widest text-sm hover:bg-white/5 hover:border-white/40 transition-all duration-300 active:scale-[0.98] flex items-center justify-center">Replay generation</button>
+                </MagneticButton>
+              )}
             </div>
           </motion.div>
 
-          {/* Visual Column with 3D Tilt */}
+          {/* Visual Column with 3D Tilt (desktop only) */}
           <motion.div
             ref={visualRef}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            style={{ rotateX: shouldReduceMotion ? 0 : rotateX, rotateY: shouldReduceMotion ? 0 : rotateY, perspective: 1000 }}
+            style={{ rotateX: disableMouseEffects ? 0 : rotateX, rotateY: disableMouseEffects ? 0 : rotateY, perspective: 1000 }}
             initial={{ opacity: 0, y: 28, scale: 0.97 }}
             animate={isVisualInView ? { opacity: 1, y: 0, scale: 1 } : {}}
             transition={{ duration: 0.8, delay: TIMING.CARD, ease: EASE }}
-            className="relative flex items-center justify-center lg:justify-end w-full cursor-default"
+            className="relative flex items-center justify-center lg:justify-end w-full cursor-default min-w-0"
           >
-            {/* Card Glow Background */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-[320px] bg-violet-600/10 blur-[80px] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
             <div className="w-full max-w-[400px] lg:max-w-none flex justify-center relative z-10">
-              <OutputCardSVG key={replayKey} isInView={isVisualInView} shouldReduceMotion={!!shouldReduceMotion} />
+              <OutputCardSVG key={replayKey} isInView={isVisualInView} shouldReduceMotion={!!shouldReduceMotion || isTouch} />
             </div>
           </motion.div>
         </div>
