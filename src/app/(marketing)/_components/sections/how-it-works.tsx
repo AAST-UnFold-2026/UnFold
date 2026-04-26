@@ -158,7 +158,7 @@ export default function HowItWorks() {
                         <div className="space-y-4">
                             {STEPS.map((step, i) => (
                                 <div key={step.id} className="relative">
-                                    <MagneticButton intensity={10} range={100}>
+                                    <MagneticButton intensity={10}>
                                         <button
                                             onClick={() => {
                                                 setCurrentStep(i);
