@@ -51,11 +51,13 @@ import {
   getLanguages as apiGetLanguages, updateLanguages as apiUpdateLanguages,
   getMilitary as apiGetMilitary, updateMilitary as apiUpdateMilitary,
   getRank as apiGetRank, incrementRank as apiIncrementRank, resetRank as apiResetRank,
+  getProjects as apiGetProjects, updateProjects as apiUpdateProjects,
   resolveAvatarUrl,
 } from "@/services/profile.services";
 import Cropper from 'react-easy-crop';
 import getCroppedImg from '@/lib/crop-image';
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 const graduatePerson = "/assets/graduatePerson.jpg";
 
@@ -473,6 +475,43 @@ export default function ProfilePage() {
     "Student Profile";
 
   const contactDetails = editableContact;
+
+  const extractGithubUsername = (url: string) => {
+    if (!url) return null;
+    const match = url.match(/github\.com\/([^/?#]+)/i);
+    return match ? match[1] : null;
+  };
+
+  const handleGithubBlur = async (url: string) => {
+    const username = extractGithubUsername(url);
+    if (!username) return;
+
+    try {
+      const response = await fetch(`/api/github/pinned?username=${encodeURIComponent(username)}`);
+      const data = await response.json();
+      if (data.projects && data.projects.length > 0) {
+        console.log('🚀 Importing projects from GitHub:', data.projects);
+        apiUpdateProjects(data.projects)
+          .then(res => {
+            console.log('✅ Projects saved to backend:', res);
+            toast.success(`Automatically imported ${data.projects.length} projects from GitHub!`, {
+              description: "Refresh the page to see them in your projects section.",
+            });
+          })
+          .catch(err => console.error('❌ Failed to save imported projects:', err));
+      }
+    } catch (error) {
+      console.error("Error fetching GitHub projects:", error);
+    }
+  };
+
+  const getInitials = (name: string) => {
+    const parts = name.split(' ').filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+    return parts[0] ? parts[0][0].toUpperCase() : '?';
+  };
 
   function startEditing() {
     setDraftContact({ ...editableContact });
@@ -895,14 +934,9 @@ export default function ProfilePage() {
                       crossOrigin="anonymous"
                     />
                   ) : (
-                    <Image
-                      src={graduatePerson}
-                      alt={fullName}
-                      fill
-                      className="object-cover"
-                      sizes="140px"
-                      priority
-                    />
+                    <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-primary to-accent text-5xl font-black text-white">
+                      {getInitials(fullName)}
+                    </div>
                   )}
                 </div>
                 {/* Camera overlay button */}
@@ -1108,6 +1142,21 @@ export default function ProfilePage() {
                   </div>
                 </label>
 
+                {/* LinkedIn */}
+                <label className="flex flex-col gap-2">
+                  <span className="text-[10px] font-black text-primary/60 uppercase tracking-[0.4em] px-1">LinkedIn</span>
+                  <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5 transition-all duration-normal focus-within:border-primary focus-within:shadow-raised">
+                    <Linkedin className="h-5 w-5 text-primary shrink-0" />
+                    <input
+                      type="text"
+                      value={draftContact.linkedin}
+                      onChange={(e) => updateDraft("linkedin", e.target.value)}
+                      className="flex-1 bg-transparent text-sm font-bold text-foreground outline-none placeholder:text-muted-foreground/40"
+                      placeholder="linkedin.com/in/yourprofile"
+                    />
+                  </div>
+                </label>
+
                 {/* GitHub */}
                 <label className="flex flex-col gap-2">
                   <span className="text-[10px] font-black text-primary/60 uppercase tracking-[0.4em] px-1">GitHub</span>
@@ -1117,11 +1166,13 @@ export default function ProfilePage() {
                       type="text"
                       value={draftContact.github}
                       onChange={(e) => updateDraft("github", e.target.value)}
+                      onBlur={(e) => handleGithubBlur(e.target.value)}
                       className="flex-1 bg-transparent text-sm font-bold text-foreground outline-none placeholder:text-muted-foreground/40"
                       placeholder="github.com/yourprofile"
                     />
                   </div>
                 </label>
+
               </div>
             ) : (
               <div className="bg-secondary/20 p-8">

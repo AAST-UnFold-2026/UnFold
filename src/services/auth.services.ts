@@ -31,6 +31,15 @@ export async function signUpUser(formdata: RegisterPayload) {
         password: formdata.password,
         passwordConfirm: formdata.rePassword,
         role: formdata.role,
+        title: formdata.title,
+        location: formdata.location,
+        phone: formdata.phone,
+        linkedin: formdata.linkedin,
+        github: formdata.github,
+        bio: formdata.bio,
+        school: formdata.school,
+        skills: formdata.skills,
+        projects: formdata.projects
       }),
     });
 

@@ -5,8 +5,24 @@ export const registerSchema = z.object({
     email: z.string().nonempty("Email is required").email({message:"Please enter a valid email address"}),
     password: z.string().nonempty("Password is required").min(6, "Password must be at least 6 characters").regex(/^(?=.*[a-zA-Z])(?=.*\d).+$/, "Password must contain at least one letter and one number"),
     rePassword: z.string().nonempty("Please confirm your password").min(6, "Password must be at least 6 characters"),
-    phone: z.string().regex(/^01[0125][0-9]{8}$/, "Please enter a valid Egyptian phone number").optional(),
+    phone: z.string().regex(/^(\+20|0)1[0125][0-9]{8}$/, "Please enter a valid Egyptian phone number").optional().or(z.literal("")),
     role: z.enum(['student', 'company']),
+    // Optional Professional Fields
+    location: z.string().optional(),
+    linkedin: z.string().url("Invalid LinkedIn URL").optional().or(z.literal("")),
+    github: z.string().url("Invalid GitHub URL").optional().or(z.literal("")),
+    title: z.string().optional(),
+    bio: z.string().optional(),
+    // Optional Academic Fields
+    school: z.string().optional(),
+    skills: z.array(z.string()).optional(),
+    projects: z.array(z.object({
+      name: z.string(),
+      description: z.string(),
+      repoUrl: z.string(),
+      deploymentUrl: z.string().optional(),
+      topTechnology: z.string().optional(),
+    })).optional(),
   })
   .refine((data) => data.password === data.rePassword, {
     message: "Passwords must match",
