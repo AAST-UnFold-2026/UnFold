@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { apiGetTaskById, apiApplyToTask } from '@/services/task.services';
 import { resolveAvatarUrl } from '@/services/profile.services';
 import { useSearchParams } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import { tokens } from '@/lib/design-tokens';
 import { ApplicationModal } from '../_components/application-modal';
@@ -125,6 +126,7 @@ function MagBtn({
 // ─── Page Component ───────────────────────────────────────────────────────────
 
 function TaskDetailsContent() {
+  const { data: session } = useSession();
   const [task, setTask] = useState<Task | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAboutFlipped, setIsAboutFlipped] = useState(false);
@@ -258,40 +260,42 @@ function TaskDetailsContent() {
           ))}
         </div>
 
-        {/* Apply Button */}
-        <div className="mb-12 relative z-10">
-          <AnimatePresence mode="wait">
-            {applied ? (
-              <motion.div key="done"
-                initial={{ scale: 0.95, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className="w-full h-14 rounded-full bg-success/10 border border-success/30 flex items-center justify-center gap-3 text-success font-black text-[10px] uppercase tracking-[0.4em]"
-              >
-                <div className="w-5 h-5 rounded-full bg-success text-white flex items-center justify-center">
-                  <Send size={12} strokeWidth={3} />
-                </div>
-                Application Deployed Successfully
-              </motion.div>
-            ) : (
-              <Button
-                onClick={() => setIsModalOpen(true)}
-                className="w-full h-14 rounded-full bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.4em] shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 active:scale-[0.98] group"
-              >
-                Launch Application Protocol
-                <Send size={14} className="ml-2 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" strokeWidth={3} />
-              </Button>
-            )}
-          </AnimatePresence>
-
-          <ApplicationModal 
-            taskId={task.id}
-            taskTitle={task.title}
-            isOpen={isModalOpen}
-            onClose={() => setIsModalOpen(false)}
-            onSuccess={() => setApplied(true)}
-            customFields={task.customFields}
-          />
-        </div>
+        {/* Apply Section (Hidden for Companies) */}
+        {session?.user?.role !== 'company' && session?.user?.role !== 'company_member' && (
+          <div className="mb-12 relative z-10">
+            <AnimatePresence mode="wait">
+              {applied ? (
+                <motion.div key="done"
+                  initial={{ scale: 0.95, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  className="w-full h-14 rounded-full bg-success/10 border border-success/30 flex items-center justify-center gap-3 text-success font-black text-[10px] uppercase tracking-[0.4em]"
+                >
+                  <div className="w-5 h-5 rounded-full bg-success text-white flex items-center justify-center">
+                    <Send size={12} strokeWidth={3} />
+                  </div>
+                  Application Deployed Successfully
+                </motion.div>
+              ) : (
+                <Button
+                  onClick={() => setIsModalOpen(true)}
+                  className="w-full h-14 rounded-full bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.4em] shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 active:scale-[0.98] group"
+                >
+                  Launch Application Protocol
+                  <Send size={14} className="ml-2 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" strokeWidth={3} />
+                </Button>
+              )}
+            </AnimatePresence>
+            
+            <ApplicationModal 
+              taskId={task.id}
+              taskTitle={task.title}
+              isOpen={isModalOpen}
+              onClose={() => setIsModalOpen(false)}
+              onSuccess={() => setApplied(true)}
+              customFields={task.customFields}
+            />
+          </div>
+        )}
 
         {/* Description & Details */}
         <div className="space-y-10 relative z-10">

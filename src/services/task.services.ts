@@ -56,11 +56,19 @@ export async function apiCreateTask(taskData: TaskData) {
   return res.json();
 }
 
-export async function apiGetTasks(filters?: { careerField?: string; status?: string; companyId?: string }) {
+export async function apiGetTasks(filters?: { 
+  careerField?: string; 
+  status?: string; 
+  companyId?: string;
+  search?: string;
+  sort?: string;
+}) {
   const params = new URLSearchParams();
   if (filters?.careerField) params.append("careerField", filters.careerField);
   if (filters?.status) params.append("status", filters.status);
   if (filters?.companyId) params.append("companyId", filters.companyId);
+  if (filters?.search) params.append("search", filters.search);
+  if (filters?.sort) params.append("sort", filters.sort);
 
   const res = await fetch(`${getUrl("tasks")}?${params.toString()}`, {
     headers: authHeaders(),
@@ -76,6 +84,35 @@ export async function apiGetTaskById(id: string) {
   });
 
   if (!res.ok) throw new Error(`Failed to fetch task: ${res.status}`);
+  return res.json();
+}
+
+export async function apiUpdateTask(id: string, taskData: Partial<TaskData>) {
+  const res = await fetch(getUrl(`tasks/${id}`), {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify(taskData),
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to update task: ${res.status}`);
+  }
+
+  return res.json();
+}
+
+export async function apiDeleteTask(id: string) {
+  const res = await fetch(getUrl(`tasks/${id}`), {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to delete task: ${res.status}`);
+  }
+
   return res.json();
 }
 
@@ -116,5 +153,34 @@ export async function apiGetAppliedTasks() {
   });
 
   if (!res.ok) throw new Error(`Failed to fetch applied tasks: ${res.status}`);
+  return res.json();
+}
+
+export async function apiGetApplicationsForTask(taskId: string) {
+  const res = await fetch(getUrl(`tasks/${taskId}/applications`), {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(`Failed to fetch applications: ${res.status}`);
+  return res.json();
+}
+
+export async function apiGetCompanyApplications() {
+  const res = await fetch(getUrl("tasks/all-applications"), {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(`Failed to fetch company applications: ${res.status}`);
+  return res.json();
+}
+
+export async function apiUpdateApplicationStatus(applicationId: string, status: 'Accepted' | 'Rejected', feedback?: string) {
+  const res = await fetch(getUrl(`tasks/applications/${applicationId}/status`), {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify({ status, feedback }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to update status: ${res.status}`);
+  }
   return res.json();
 }

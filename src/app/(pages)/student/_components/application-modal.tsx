@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { apiApplyToTask } from '@/services/task.services';
-import { getProfile, uploadCv } from '@/services/profile.services';
+import { getProfile, uploadCv, getEducation, getExperience } from '@/services/profile.services';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
@@ -85,38 +85,53 @@ export function ApplicationModal({ taskId, taskTitle, isOpen, onClose, onSuccess
     return () => { document.body.style.overflow = 'unset'; };
   }, [isOpen]);
 
-  const handleAutoFill = () => {
-    if (!profileData) return;
-    setForm(prev => ({
-      ...prev,
-      firstName: profileData.firstName || '',
-      lastName: profileData.lastName || '',
-      email: profileData.email || '',
-      phone: profileData.phone || '',
-      linkedin: profileData.linkedin || '',
-      github: profileData.github || '',
-      portfolio: profileData.website || '',
-      bio: profileData.bio || profileData.title || '',
-      cvUrl: profileData.cvUrl || '',
-      useExistingCv: !!profileData.cvUrl,
-      education: (profileData.education && Array.isArray(profileData.education) && profileData.education.length > 0)
-        ? `${profileData.education[0].degree} in ${profileData.education[0].fieldOfStudy} @ ${profileData.education[0].school}`
-        : (typeof profileData.education === 'string' ? profileData.education : ''),
-      experiences: profileData.experience?.map((exp: any) => ({
-        role: exp.role,
-        company: exp.company,
-        duration: exp.duration,
-        description: exp.description,
-        skills: exp.skills || []
-      })) || [],
-      certifications: profileData.certifications?.map((cert: any) => ({
-        name: cert.name,
-        status: cert.status || 'Active'
-      })) || []
-    }));
-    toast.success("Profile data synchronized", {
-      icon: <Sparkles className="text-primary animate-pulse" size={16} />
-    });
+  const handleAutoFill = async () => {
+    setFetchingProfile(true);
+    try {
+      const [profile, eduRes, expRes] = await Promise.all([
+        getProfile(),
+        getEducation().catch(() => ({ education: [] })),
+        getExperience().catch(() => ({ experience: [] }))
+      ]);
+
+      setProfileData(profile);
+      
+      const eduArr = eduRes.education || [];
+      const expArr = expRes.experience || [];
+
+      setForm(prev => ({
+        ...prev,
+        firstName: profile.firstName || '',
+        lastName: profile.lastName || '',
+        email: profile.email || '',
+        phone: profile.phone || '',
+        linkedin: profile.linkedin || '',
+        github: profile.github || '',
+        portfolio: profile.website || '',
+        bio: profile.bio || profile.title || '',
+        cvUrl: profile.cvUrl || '',
+        useExistingCv: !!profile.cvUrl,
+        education: eduArr.length > 0 
+          ? `${eduArr[0].degree} in ${eduArr[0].fieldOfStudy} @ ${eduArr[0].school}`
+          : (profile.education || ''),
+        experiences: expArr.map((exp: any) => ({
+          role: exp.role,
+          company: exp.company,
+          duration: exp.duration || `${exp.startYear} - ${exp.endYear || 'Present'}`,
+          description: exp.description,
+          skills: exp.skills || []
+        })) || [],
+        yearsOfExperience: profile.yearsOfExperience || (expArr.length > 0 ? (new Date().getFullYear() - Math.min(...expArr.map((e: any) => parseInt(e.startYear) || new Date().getFullYear()))) : '')
+      }));
+
+      toast.success("Profile telemetry synchronized", {
+        icon: <Sparkles className="text-primary animate-pulse" size={16} />
+      });
+    } catch (err) {
+      toast.error("Failed to sync deep profile telemetry");
+    } finally {
+      setFetchingProfile(false);
+    }
   };
 
   const addExperience = () => {
@@ -367,7 +382,31 @@ export function ApplicationModal({ taskId, taskTitle, isOpen, onClose, onSuccess
                       <motion.div key="s2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12 pb-10">
                         <div className="space-y-4 border-l-2 border-primary pl-6"><h4 className="text-sm font-black text-white uppercase tracking-[0.4em]">Professional Dossier</h4><p className="text-xs text-slate-500 font-medium uppercase tracking-widest">Academic and professional standing within the matrix.</p></div>
                         <div className="space-y-10">
-                           <div className="space-y-2"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2"><GraduationCap size={14} /> Highest Education</label><input value={form.education} onChange={e => setForm({...form, education: e.target.value})} className="w-full h-14 px-5 rounded-2xl bg-white/[0.03] border border-white/10 focus:border-primary/50 text-sm font-bold text-white outline-none" placeholder="e.g. M.Sc. in Computer Science" /></div>
+                           <div className="grid grid-cols-2 gap-8">
+                             <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2"><GraduationCap size={14} /> Highest Education</label>
+                                <input value={form.education} onChange={e => setForm({...form, education: e.target.value})} className="w-full h-14 px-5 rounded-2xl bg-white/[0.03] border border-white/10 focus:border-primary/50 text-sm font-bold text-white outline-none" placeholder="e.g. M.Sc. in Computer Science" />
+                             </div>
+                             <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2"><BriefcaseIcon size={14} /> Total Experience (Years)</label>
+                                <input type="number" value={form.yearsOfExperience} onChange={e => setForm({...form, yearsOfExperience: e.target.value})} className="w-full h-14 px-5 rounded-2xl bg-white/[0.03] border border-white/10 focus:border-primary/50 text-sm font-bold text-white outline-none" placeholder="e.g. 2" />
+                             </div>
+                           </div>
+
+                           <div className="space-y-2">
+                              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2"><Calendar size={14} /> Availability Status</label>
+                              <select 
+                                value={form.availability} 
+                                onChange={e => setForm({...form, availability: e.target.value})}
+                                className="w-full h-14 px-5 rounded-2xl bg-white/[0.03] border border-white/10 focus:border-primary/50 text-sm font-bold text-white outline-none appearance-none cursor-pointer"
+                              >
+                                <option value="Immediate" className="bg-[#0f172a]">Immediate</option>
+                                <option value="1 Week" className="bg-[#0f172a]">1 Week Notice</option>
+                                <option value="2 Weeks" className="bg-[#0f172a]">2 Weeks Notice</option>
+                                <option value="1 Month" className="bg-[#0f172a]">1 Month Notice</option>
+                                <option value="Custom" className="bg-[#0f172a]">Custom / Negotiable</option>
+                              </select>
+                           </div>
                            
                            <div className="space-y-6">
                               <div className="flex items-center justify-between px-1">
