@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, animate, useInView } from 'framer-motion';
-import { Users, Building2, Briefcase, TrendingUp } from 'lucide-react';
+import { Users, Building2, Briefcase, TrendingUp } from '@/lib/icons';
 
 const STATS = [
   {
@@ -21,7 +21,7 @@ const STATS = [
     label: 'Tasks Completed',
     value: 12000,
     suffix: '+',
-    icon: <Briefcase className="w-6 h-6 text-emerald-400" />,
+    icon: <Briefcase className="w-6 h-6 text-violet-400" />,
   },
   {
     label: 'Success Rate',
@@ -62,7 +62,7 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
 
 export default function StatsSection() {
   return (
-    <section className="relative w-full py-32 bg-marketing-bg overflow-hidden">
+    <section className="relative w-full py-16 bg-marketing-bg overflow-hidden">
       {/* Background Ambience */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-7xl h-full z-0 opacity-20 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-violet-600/20 blur-[180px] rounded-full" />
@@ -70,6 +70,42 @@ export default function StatsSection() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
+        <div className="flex flex-col items-center text-center space-y-6 mb-20">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, ease: EASE }}
+            className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.08]"
+          >
+            <TrendingUp size={14} className="text-accent" />
+            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">
+              By the numbers
+            </span>
+          </motion.div>
+
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
+            className="text-5xl md:text-7xl lg:text-8xl font-black font-display text-white leading-[0.9] tracking-[-0.03em]"
+          >
+            Exponential <br />
+            <span className="text-zinc-500">Growth.</span>
+          </motion.h2>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
+            className="text-zinc-400 font-medium text-lg md:text-xl max-w-2xl leading-relaxed"
+          >
+            A global community of high-performing engineers and the world's most innovative companies.
+          </motion.p>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-16 lg:gap-8">
           {STATS.map((stat, i) => (
             <motion.div

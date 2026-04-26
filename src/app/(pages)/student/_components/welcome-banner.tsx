@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, CheckCircle2, Sparkles } from 'lucide-react';
+import { Trophy, CheckCircle2, Sparkles } from '@/lib/icons';
 
 type Props = {
   userName?: string;

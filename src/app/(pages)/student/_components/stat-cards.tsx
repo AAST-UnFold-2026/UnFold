@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, CheckCircle2, FolderKanban, Award, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, FolderKanban, Award, type LucideIcon } from '@/lib/icons';
 import { playTick, playClick } from '@/utils/audio';
 import Odometer from '@/components/common/odometer';
 

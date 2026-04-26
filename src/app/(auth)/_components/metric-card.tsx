@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { LucideIcon } from "lucide-react";
+import { LucideIcon } from '@/lib/icons';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 

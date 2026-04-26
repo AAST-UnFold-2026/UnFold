@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ProtectedRoute } from "@/components/protected-route";
+import { ProtectedRoute } from "@/components/layout/protected-route";
 import {
   Building2,
   Users,
@@ -20,7 +20,7 @@ import {
   Star,
   FileText,
   Loader2
-} from "lucide-react";
+} from '@/lib/icons';
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle, CardDescription } from "@/components/ui/card";
 import { motion } from "framer-motion";

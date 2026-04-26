@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, BrainCircuit, Rocket, ArrowRight, Bot } from 'lucide-react';
+import { Sparkles, BrainCircuit, Rocket, ArrowRight, Bot } from '@/lib/icons';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
 

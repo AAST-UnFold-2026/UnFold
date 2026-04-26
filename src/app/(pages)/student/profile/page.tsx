@@ -39,8 +39,8 @@ import {
   Lock,
   Globe,
   Sword,
-} from "lucide-react";
-import { ProtectedRoute } from "@/components/protected-route";
+} from '@/lib/icons';
+import { ProtectedRoute } from "@/components/layout/protected-route";
 import {
   getProfile, updateProfile as apiUpdateProfile, uploadAvatar as apiUploadAvatar,
   getSkills as apiGetSkills, updateSkills as apiUpdateSkills,

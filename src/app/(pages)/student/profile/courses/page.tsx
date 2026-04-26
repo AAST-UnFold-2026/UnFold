@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BookOpen, ChevronLeft, Plus, Trash2 } from "lucide-react";
-import { ProtectedRoute } from "@/components/protected-route";
+import { BookOpen, ChevronLeft, Plus, Trash2 } from '@/lib/icons';
+import { ProtectedRoute } from "@/components/layout/protected-route";
 import {
   getCourses as apiGetCourses,
   updateCourses as apiUpdateCourses,

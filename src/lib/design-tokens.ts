@@ -132,10 +132,10 @@ export const tokens = {
       dramatic:  '1200ms',
     },
     easing: {
-      default:  'cubic-bezier(0.16, 1, 0.3, 1)',  // the industrial ease — ALL primary animations
-      enter:    'cubic-bezier(0.0, 0.0, 0.2, 1)',
-      exit:     'cubic-bezier(0.4, 0.0, 1, 1)',
-      dramatic: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      default:  [0.16, 1, 0.3, 1] as [number, number, number, number],  // the industrial ease — ALL primary animations
+      enter:    [0.0, 0.0, 0.2, 1] as [number, number, number, number],
+      exit:     [0.4, 0.0, 1, 1] as [number, number, number, number],
+      dramatic: [0.22, 1, 0.36, 1] as [number, number, number, number],
       linear:   'linear',
       // Framer Motion spring config (not a CSS value — spread into transition prop)
       spring:   { type: 'spring', stiffness: 500, damping: 35 },

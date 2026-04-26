@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { UnfoldLogo } from "@/components/unfold-logo";
-import { Facebook, Instagram, Youtube, ArrowRight } from "lucide-react";
+import { Facebook, Instagram, Youtube, ArrowRight } from '@/lib/icons';
 
 export default function CompanyFooter() {
   const companyLinks = [

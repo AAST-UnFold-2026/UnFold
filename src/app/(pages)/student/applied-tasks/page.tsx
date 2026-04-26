@@ -7,7 +7,7 @@ import {
   Search, ChevronDown, CheckCircle2, Clock, XCircle,
   ExternalLink, Calendar, Building2, Target, Filter,
   ChevronRight, ArrowRight, ArrowUpRight
-} from 'lucide-react';
+} from '@/lib/icons';
 import { apiGetAppliedTasks } from '@/services/task.services';
 import Link from 'next/link';
 

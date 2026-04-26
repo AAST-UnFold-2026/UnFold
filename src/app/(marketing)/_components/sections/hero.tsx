@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Play, Sparkles, Star, Briefcase, MoveRight } from 'lucide-react';
+import { ArrowRight, Play, Sparkles, Star, Briefcase, MoveRight } from '@/lib/icons';
 import ParticleCanvas from "../particle-canvas";
 import MagneticButton from "@/app/(marketing)/_components/magnetic-button";
 import { playClick } from "@/utils/audio";
@@ -26,7 +26,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section ref={containerRef} className="relative min-h-[100vh] flex flex-col items-center justify-center pt-40 pb-24 overflow-hidden bg-marketing-bg">
+    <section ref={containerRef} className="relative min-h-[100vh] flex flex-col items-center justify-center pt-24 pb-12 overflow-hidden bg-marketing-bg">
       {/* Background Ambience & Canvas */}
       <ParticleCanvas />
       <div className="absolute inset-0 z-0">
@@ -58,29 +58,29 @@ export default function Hero() {
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 text-center">
-        {/* Floating "Why" Badge */}
+        {/* Direct Action Badge */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isLoaded ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 1.2, ease: EASE }}
-          className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-3xl mb-12 shadow-[0_0_40px_rgba(255,255,255,0.05)] cursor-default group"
+          className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.08] mb-12 shadow-[0_8px_32px_rgba(0,0,0,0.4)] cursor-default group"
         >
-          <Sparkles size={14} className="text-violet-400 animate-pulse" />
-          <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 group-hover:text-white transition-colors duration-500">
+          <Sparkles size={14} className="text-accent" />
+          <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500 group-hover:text-white transition-colors duration-500">
             Micro-Internships. Evolved.
           </span>
         </motion.div>
 
-        {/* Billion Dollar Headline - Kinetic Reveal */}
+        {/* Display Headline — Aggressive Scale */}
         <motion.h1
           style={{ y: y1, opacity, scale }}
-          className="text-6xl md:text-8xl lg:text-[11rem] font-black font-display text-white tracking-[-0.04em] leading-[0.85] mb-8 select-none flex flex-col items-center origin-center"
+          className="text-6xl md:text-8xl lg:text-[11rem] font-black font-display text-white tracking-[-0.04em] leading-[0.85] mb-12 select-none flex flex-col items-center origin-center"
         >
           <div className="overflow-hidden pb-4">
             <motion.div
               initial={{ y: "100%" }}
               animate={isLoaded ? { y: 0 } : {}}
-              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 1, ease: EASE }}
             >
               Your career,
             </motion.div>
@@ -89,25 +89,25 @@ export default function Hero() {
             <motion.div
               initial={{ y: "100%" }}
               animate={isLoaded ? { y: 0 } : {}}
-              transition={{ duration: 1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="text-transparent bg-clip-text bg-gradient-to-r from-violet-300 via-white to-violet-100 font-serif-accent italic tracking-normal"
+              transition={{ duration: 1, delay: 0.15, ease: EASE }}
+              className="text-white"
             >
               unfolded.
             </motion.div>
           </div>
         </motion.h1>
 
-        {/* Enterprise-Level Subheadline */}
+        {/* Lead Paragraph — Confident & Direct */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={isLoaded ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 1, delay: 0.4, ease: EASE }}
-          className="max-w-4xl mx-auto text-xl md:text-2xl text-slate-400 font-medium leading-[1.6] mb-20"
+          className="max-w-3xl mx-auto text-xl md:text-2xl text-zinc-400 font-medium leading-relaxed mb-20"
         >
-          The bridge between <span className="text-white">"Student"</span> and <span className="text-white">"Senior."</span> Tackle real-world tasks from the world’s best engineering teams and turn your potential into a <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-300 to-violet-100 font-bold italic">living portfolio.</span>
+          The bridge between "student" and "Senior."
         </motion.p>
 
-        {/* Primary CTAs with Magnetic Buttons & Audio */}
+        {/* Standardized Primary CTAs */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isLoaded ? { opacity: 1, y: 0 } : {}}
@@ -120,12 +120,12 @@ export default function Hero() {
                 playClick();
                 document.getElementById('latest-tasks')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="group relative h-14 pl-8 pr-2 rounded-full bg-white text-black font-bold text-sm tracking-[0.4em] uppercase overflow-hidden transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_40px_rgba(255,255,255,0.1)] flex items-center gap-6"
+              className="group relative h-14 pl-8 pr-2 rounded-full bg-white text-black font-black uppercase tracking-widest text-sm overflow-hidden transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-[0_8px_24px_rgba(255,255,255,0.1)] flex items-center gap-6"
             >
               <span className="relative z-10 flex items-center gap-2">
-                Start Exploring <Sparkles size={16} />
+                Explore Tasks
               </span>
-              <div className="relative z-10 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center group-hover:bg-violet-600 transition-colors duration-500">
+              <div className="relative z-10 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center group-hover:bg-accent transition-colors duration-300">
                 <ArrowRight size={18} className="group-hover:translate-x-0.5 transition-transform" />
               </div>
             </button>
@@ -135,35 +135,38 @@ export default function Hero() {
             <button
               onClick={() => {
                 playClick();
-                document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('unified-features')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="group h-14 px-8 rounded-full bg-transparent border border-white/20 text-white font-bold text-sm tracking-[0.4em] uppercase hover:bg-white/5 transition-all duration-300 flex items-center gap-3 active:scale-[0.98]"
+              className="group h-14 px-8 rounded-full bg-transparent border border-white/20 text-white font-black uppercase tracking-widest text-sm hover:bg-white/5 hover:border-white/40 transition-all duration-300 flex items-center gap-3 active:scale-[0.98]"
             >
-              How it Works
+              How it works
             </button>
           </MagneticButton>
         </motion.div>
 
-        {/* Footer Metrics Social Proof */}
+        {/* Specific Social Proof */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={isLoaded ? { opacity: 1 } : {}}
           transition={{ duration: 2, delay: 1 }}
-          className="mt-40 pt-24 border-t border-white/5 grid grid-cols-1 md:grid-cols-3 gap-16"
+          className="mt-40 pt-24 border-t border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-16"
         >
           {[
-            { label: 'Discover opportunities that match your skills', icon: Star, pulseColor: 'bg-violet-500' },
-            { label: 'Learn from real company experiences', icon: Briefcase, pulseColor: 'bg-violet-400' },
-            { label: 'Apply easily and track your progress', icon: MoveRight, pulseColor: 'bg-violet-600' },
+            {
+              label: 'Discover opportunities that match your skills', icon: Star
+            },
+            { label: 'Learn from real company experiences', icon: Briefcase },
+            {
+              label: 'Apply easily and track your progress', icon: MoveRight
+            },
           ].map((item, idx) => (
             <div key={idx} className="flex flex-col items-center md:items-start gap-6 group text-center md:text-left">
               <div className="relative">
-                <div className={`absolute inset-0 ${item.pulseColor} opacity-0 group-hover:opacity-20 blur-xl rounded-full transition-opacity duration-700`} />
-                <div className="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-center text-slate-500 group-hover:text-white group-hover:border-white/20 group-hover:rotate-12 transition-all duration-700">
+                <div className="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-center text-zinc-500 group-hover:text-accent group-hover:border-accent/30 transition-all duration-500">
                   <item.icon size={26} strokeWidth={1.5} />
                 </div>
               </div>
-              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 group-hover:text-slate-300 leading-relaxed transition-colors duration-500">
+              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500 group-hover:text-zinc-300 leading-relaxed transition-colors duration-500">
                 {item.label}
               </span>
             </div>

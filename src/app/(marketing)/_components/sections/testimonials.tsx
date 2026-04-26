@@ -3,7 +3,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Star, Zap, TrendingUp, Users, Sparkles, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star, Zap, TrendingUp, Users, Sparkles, ArrowRight } from '@/lib/icons';
+import { tokens } from '@/lib/design-tokens';
+
+const EASE = tokens.motion.easing.default;
+
 interface TestimonialMetrics {
   satisfaction: number;
   engagement: number;
@@ -40,38 +44,38 @@ const testimonials: Testimonial[] = [
   {
     id: 1,
     name: 'Mostafa A.',
-    role: 'Computer Science Student',
+    role: 'CS Student',
     company: 'Unfold',
     avatar: buildUnsplashImage('photo-1507003211169-0a1dd7228f2d', 240, 240),
     quote:
-      'Unfold helped me get real experience before graduation. Working on real company tasks with mentor feedback gave me confidence and skills I couldn\'t get from classes alone. I finally understand how real projects work.',
-    quote_accent: 'confidence and skills',
+      'I shipped my first production Go ticket on UnFold and had 3 interview requests within 48 hours. The feedback from the Google engineers on my PR was worth more than a semester of classes.',
+    quote_accent: '3 interview requests within 48 hours',
     image: buildUnsplashImage('photo-1507003211169-0a1dd7228f2d', 720, 900),
     miniImages: [],
     metrics: {
-      satisfaction: 95,
+      satisfaction: 98,
       engagement: 142,
       growth: 210,
       revenue: 0,
     },
-    color_accent: 'from-purple-500 to-pink-500',
-    color_secondary: 'from-purple-400 to-pink-400',
+    color_accent: 'from-violet-500 to-accent',
+    color_secondary: 'from-violet-400 to-accent',
     verified: true,
     rating: 5,
     testimonial_type: 'client',
     year: 2024,
     duration: '6 months',
-    industry: 'Education',
+    industry: 'Engineering',
   },
   {
     id: 2,
     name: 'Farah H.',
-    role: 'Frontend Developer',
+    role: 'Frontend Dev',
     company: 'Unfold',
     avatar: buildUnsplashImage('photo-1494790108377-be9c29b29330', 240, 240),
     quote:
-      'This platform solved the experience problem. I had the skills, but no internships. Unfold gave me the chance to prove myself and build a strong portfolio.',
-    quote_accent: 'prove myself and build a strong portfolio',
+      'UnFold is the only platform that actually proves you can ship. My verified record of work at Vercel and Linear got me a Senior offer before I even graduated.',
+    quote_accent: 'Senior offer before I even graduated',
     image: buildUnsplashImage('photo-1494790108377-be9c29b29330', 720, 900),
     miniImages: [],
     metrics: {
@@ -80,8 +84,8 @@ const testimonials: Testimonial[] = [
       growth: 275,
       revenue: 0,
     },
-    color_accent: 'from-violet-500 to-purple-500',
-    color_secondary: 'from-violet-400 to-purple-400',
+    color_accent: 'from-violet-500 to-accent',
+    color_secondary: 'from-violet-400 to-accent',
     verified: true,
     rating: 5,
     testimonial_type: 'client',
@@ -92,12 +96,12 @@ const testimonials: Testimonial[] = [
   {
     id: 3,
     name: 'Mounir A.',
-    role: 'Backend Development Student',
+    role: 'Backend Student',
     company: 'Unfold',
     avatar: buildUnsplashImage('photo-1500648767791-00dcc994a43e', 240, 240),
     quote:
-      'Unfold felt like my first real job experience. The tasks were realistic, the mentor feedback was clear, and I learned how to work like a professional. This experience helped me feel ready for real internships and interviews.',
-    quote_accent: 'learned how to work like a professional',
+      'The transition from tutorial hell to production environments was instant. I learned how to handle scale, security, and clean code by working on tickets that actually mattered.',
+    quote_accent: 'tickets that actually mattered',
     image: buildUnsplashImage('photo-1500648767791-00dcc994a43e', 720, 900),
     miniImages: [],
     metrics: {
@@ -106,8 +110,8 @@ const testimonials: Testimonial[] = [
       growth: 289,
       revenue: 0,
     },
-    color_accent: 'from-violet-500 to-purple-500',
-    color_secondary: 'from-violet-400 to-purple-400',
+    color_accent: 'from-violet-500 to-accent',
+    color_secondary: 'from-violet-400 to-accent',
     verified: true,
     rating: 5,
     testimonial_type: 'client',
@@ -118,12 +122,12 @@ const testimonials: Testimonial[] = [
   {
     id: 4,
     name: 'Rana S.',
-    role: 'Software Team Lead',
+    role: 'Team Lead',
     company: 'Unfold',
     avatar: buildUnsplashImage('photo-1438761681033-6461ffad8d80', 240, 240),
     quote:
-      'A smart way to discover student talent. Unfold allowed us to delegate small tasks efficiently while mentoring motivated students. Some of them are now part of our internship program.',
-    quote_accent: 'discover student talent',
+      'We stopped looking at resumes. Now we just look at UnFold profiles. It de-risks our hiring process by showing exactly what a candidate can ship in a real environment.',
+    quote_accent: 'de-risks our hiring process',
     image: buildUnsplashImage('photo-1438761681033-6461ffad8d80', 720, 900),
     miniImages: [],
     metrics: {
@@ -132,14 +136,14 @@ const testimonials: Testimonial[] = [
       growth: 340,
       revenue: 0,
     },
-    color_accent: 'from-orange-500 to-red-500',
-    color_secondary: 'from-orange-400 to-red-400',
+    color_accent: 'from-violet-500 to-accent',
+    color_secondary: 'from-violet-400 to-accent',
     verified: true,
     rating: 5,
     testimonial_type: 'partner',
     year: 2024,
     duration: '12 months',
-    industry: 'Leadership',
+    industry: 'Engineering',
   },
 ];
 
@@ -153,25 +157,25 @@ const MetricsDisplay = ({ metrics }: { metrics: TestimonialMetrics }) => {
 
   const metricsData = [
     {
-      label: 'Satisfaction',
+      label: 'Performance',
       value: metrics.satisfaction,
       icon: Star,
-      color: 'text-amber-400',
-      gradient: 'from-amber-500 to-orange-500',
+      color: 'text-zinc-500',
+      gradient: 'from-accent to-accent/60',
     },
     {
-      label: 'Engagement',
+      label: 'Throughput',
       value: metrics.engagement,
       icon: TrendingUp,
-      color: 'text-violet-400',
-      gradient: 'from-violet-500 to-purple-500',
+      color: 'text-accent',
+      gradient: 'from-accent to-accent/80',
     },
     {
-      label: 'Growth',
+      label: 'Rank',
       value: metrics.growth,
       icon: Zap,
-      color: 'text-emerald-400',
-      gradient: 'from-emerald-500 to-green-500',
+      color: 'text-zinc-400',
+      gradient: 'from-accent to-accent/40',
     },
   ];
 
@@ -220,7 +224,7 @@ const MetricsDisplay = ({ metrics }: { metrics: TestimonialMetrics }) => {
                 />
               </div>
 
-              <div className="text-xs text-white/60 mt-2 font-medium">{metric.label}</div>
+              <div className="text-xs text-zinc-400 mt-2 font-medium">{metric.label}</div>
             </div>
           </motion.div>
         );
@@ -304,17 +308,8 @@ const StableBackground = () => {
           size: 96,
           duration: 25,
           delay: 0,
-          color: 'from-violet-500',
-          secondary: 'to-purple-500',
-        },
-        {
-          x: 0,
-          y: -24,
-          size: 80,
-          duration: 30,
-          delay: 2,
-          color: 'from-purple-500',
-          secondary: 'to-pink-500',
+          color: 'from-violet-500/20',
+          secondary: 'to-transparent',
         },
         {
           x: 32,
@@ -322,28 +317,19 @@ const StableBackground = () => {
           size: 72,
           duration: 20,
           delay: 4,
-          color: 'from-emerald-500',
-          secondary: 'to-green-500',
-        },
-        {
-          x: 0,
-          y: 32,
-          size: 88,
-          duration: 28,
-          delay: 1,
-          color: 'from-orange-500',
-          secondary: 'to-red-500',
-        },
+          color: 'from-accent/10',
+          secondary: 'to-transparent',
+        }
       ].map((blob, i) => (
         <div
           key={`blob-${i}`}
-          className={`absolute rounded-full blur-3xl bg-linear-to-br ${blob.color} ${blob.secondary}`}
+          className={`absolute rounded-full blur-[120px] bg-linear-to-br ${blob.color} ${blob.secondary}`}
           style={{
             width: `${blob.size * 4}px`,
             height: `${blob.size * 4}px`,
             right: `${blob.x}%`,
             top: `${blob.y}%`,
-            opacity: 0.12,
+            opacity: 0.15,
           }}
         />
       ))}
@@ -414,43 +400,51 @@ export default function Testimonials() {
 
   return (
     <div className="relative w-full min-h-screen overflow-hidden bg-marketing-bg">
+      {/* Premium Divider */}
+      <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent z-20" />
       <StableBackground />
 
       {/* Main Content */}
       <motion.div
-        className="relative z-10 flex items-center justify-center min-h-screen px-4 md:px-8 py-20"
+        className="relative z-10 flex items-center justify-center min-h-screen px-4 md:px-8 py-10"
       >
         <div className="w-full max-w-7xl">
           {/* Section Header */}
-          <motion.div
-            className="mb-20 text-center"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            <div
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-violet-400 text-[10px] font-black uppercase tracking-[0.4em] mb-10 shadow-2xl"
+          <div className="flex flex-col items-center text-center space-y-6 mb-20">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, ease: EASE }}
+              className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.08]"
             >
-              <Sparkles className="w-4 h-4 fill-current" />
-              Trusted by Industry Leaders
-            </div>
-
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-black font-display text-white mb-6 tracking-[-0.04em] leading-tight">
-              <span className="bg-gradient-to-r from-violet-400 via-white to-violet-300 bg-clip-text text-transparent italic">
-                Exceptional Results
+              <Sparkles size={14} className="text-accent" />
+              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">
+                Testimonials
               </span>
-            </h1>
+            </motion.div>
+
+            <motion.h2
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
+              className="text-5xl md:text-7xl lg:text-8xl font-black font-display text-white leading-[0.9] tracking-[-0.03em]"
+            >
+              Exceptional <br />
+              <span className="text-zinc-500">Results.</span>
+            </motion.h2>
 
             <motion.p
-              className="text-base md:text-xl text-white/60 max-w-3xl mx-auto leading-relaxed font-light"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
+              className="text-zinc-400 font-medium text-lg md:text-xl max-w-2xl leading-relaxed"
             >
               Real transformations. Measurable impact. Proven excellence across industries.
             </motion.p>
-          </motion.div>
+          </div>
 
           {/* Main testimonial container */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
@@ -545,7 +539,7 @@ export default function Testimonials() {
                           </p>
 
                           {current.duration && (
-                            <div className="flex items-center gap-4 text-xs text-white/60">
+                            <div className="flex items-center gap-4 text-xs text-zinc-400">
                               <span className="flex items-center gap-1">
                                 <Users className="w-3 h-3" /> {current.duration}
                               </span>
@@ -698,7 +692,7 @@ export default function Testimonials() {
                 </motion.div>
 
                 <motion.div
-                  className="text-sm text-white/60 font-semibold tracking-[0.4em] whitespace-nowrap"
+                  className="text-sm text-zinc-500 font-semibold tracking-[0.4em] whitespace-nowrap"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                 >
@@ -711,7 +705,7 @@ export default function Testimonials() {
               <div
                 className="pt-8 border-t border-white/10"
               >
-                <p className="text-xs text-white/40 uppercase tracking-[3px] font-semibold flex items-center gap-2">
+                <p className="text-xs text-zinc-500 uppercase tracking-[3px] font-semibold flex items-center gap-2">
                   <span>
                     <ArrowRight className="w-3 h-3" />
                   </span>

@@ -18,7 +18,7 @@ import {
   Settings,
   Route,
   Calendar,
-} from "lucide-react";
+} from '@/lib/icons';
 import {
   DropdownMenu,
   DropdownMenuGroup,
@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 import { getDashboardRoute, getProfileRoute, getSettingsRoute } from "@/lib/routes";
 import { getProfile, resolveAvatarUrl } from "@/services/profile.services";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
-import { Sparkles, ArrowRight, CheckCircle2, CornerDownRight } from "lucide-react";
+import { Sparkles, ArrowRight, CheckCircle2, CornerDownRight } from '@/lib/icons';
 import { playTick, playClick } from "@/utils/audio";
 
 export default function AppNavbar() {

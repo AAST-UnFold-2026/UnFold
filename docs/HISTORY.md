@@ -27,6 +27,7 @@ If a file or component seems missing, it was likely renamed or moved as part of 
 | `MetricCard.tsx` | `metric-card.tsx` | kebab-case enforcement. |
 | `navbar_v1.tsx` | `marketing-navbar.tsx` | Role-based separation. |
 | `home/` (marketing) | `_components/sections/` | Architecture cleanup. |
+| `src/components/marketing/github-ats-section.tsx` | `src/app/(marketing)/_components/sections/github-ats-section.tsx` | Moved section to marketing-specific folder for consistency. |
 
 ### Utilities & Lib (`src/lib/` and `src/actions/`)
 | Old Name | New Name | Reason |
@@ -59,6 +60,7 @@ The marketing landing page evolved significantly to focus on core product value.
 - **v10.0 (2026-04-23)**: "Digital Masterpiece". Introduced the Three.js singularity, noise grain, and character-level 3D reveals.
 - **v10.1 (2026-04-23)**: "Artistic Synthesis". Merged the v9.0 narrative clarity (GitHub Synthesis) with v10.0 visuals.
 - **v10.2 (2026-04-25)**: "Editorial Synthesis". Final pass on display typography, asymmetric grids, and the "Rarity Vault" shader cards.
+- **v10.3 (2026-04-26)**: "Surgical Refinement". Refactored GitHub-to-ATS section with high-fidelity SVG geometry, precise alignment, and removed redundant "blurred" filters for maximum clarity. Meta/Stripe logos removed for visual focus.
 
 ---
 
@@ -78,6 +80,7 @@ The project is currently in the **"Executive Command"** phase, focusing on dashb
 - **Executive Command Standard**: Dashboard layout philosophy focused on high-density data and surgical alignment over cinematic heroes.
 - **Global Motion Sync**: Centralized `SmoothPageWrapper` ensures identical entrance behavior across all sub-pages.
 - **Find Talent Prototype**: High-fidelity "Coming Soon" page for companies with interactive locked cards.
+- **SVG Layering Standard**: Introduced static `<g>` wrappers for `framer-motion` elements to prevent transform-attribute collisions in complex SVG layouts.
 
 ---
 

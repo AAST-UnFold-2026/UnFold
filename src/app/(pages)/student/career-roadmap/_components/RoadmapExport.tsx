@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Trophy, CheckCircle2, Clock, BookOpen, Star } from 'lucide-react';
+import { Trophy, CheckCircle2, Clock, BookOpen, Star } from '@/lib/icons';
 
 interface Milestone {
   id: string;

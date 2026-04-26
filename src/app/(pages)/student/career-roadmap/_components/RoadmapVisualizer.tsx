@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, useScroll, useSpring, useTransform, AnimatePresence, useInView } from 'framer-motion';
-import { CheckCircle2, Circle, Clock, BookOpen, Star, Sparkles, ChevronRight, Play, Trophy, Download, Map as MapIcon, MousePointer2, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Circle, Clock, BookOpen, Star, Sparkles, ChevronRight, Play, Trophy, Download, Map as MapIcon, MousePointer2, ArrowRight } from '@/lib/icons';
 import { playClick } from "@/utils/audio";
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';

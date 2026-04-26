@@ -9,7 +9,7 @@ import Link from "next/link";
 import { signIn, getSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, Loader2, Sparkles, Building2, User, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, Sparkles, Building2, User, Eye, EyeOff } from '@/lib/icons';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import CompanyMarquee from "@/app/(auth)/_components/company-marquee";

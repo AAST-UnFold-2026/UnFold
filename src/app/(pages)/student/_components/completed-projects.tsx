@@ -10,7 +10,7 @@ import {
   ChevronDown,
   FolderOpen,
   type LucideIcon,
-} from 'lucide-react';
+} from '@/lib/icons';
 import type { DashboardProject } from '@/services/dashboard.services';
 
 type Props = {

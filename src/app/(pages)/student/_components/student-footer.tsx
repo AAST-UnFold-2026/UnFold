@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Facebook, Instagram, Youtube, ArrowRight } from "lucide-react";
+import { Facebook, Instagram, Youtube, ArrowRight } from '@/lib/icons';
 import { UnfoldLogo } from "@/components/unfold-logo";
 import { motion } from "framer-motion";
 

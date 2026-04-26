@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, ChevronDown, Calendar as CalIcon, Briefcase, Clock, MapPin, FileCheck, AlertCircle, Sparkles, Users, Plus, Trash2, CheckCircle2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, Calendar as CalIcon, Briefcase, Clock, MapPin, FileCheck, AlertCircle, Sparkles, Users, Plus, Trash2, CheckCircle2, X } from '@/lib/icons';
 import { cn } from "@/lib/utils";
 
 type EventType = "job_fair" | "deadline" | "interview" | "workshop" | "application";

@@ -27,7 +27,7 @@ import {
   Monitor,
   Target,
   Trophy
-} from "lucide-react";
+} from '@/lib/icons';
 import { useRouter } from "next/navigation";
 import { apiCreateTask, TaskData, TaskRubric } from "@/services/task.services";
 

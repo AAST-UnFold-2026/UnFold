@@ -25,8 +25,8 @@ import {
   Menu,
   X,
   ArrowRight,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+} from '@/lib/icons';
+import type { LucideIcon } from '@/lib/icons';
 import { useSession, signOut } from "next-auth/react";
 import React, { useState, useEffect, useRef } from 'react';
 import { logoutUser } from '@/services/auth.services';

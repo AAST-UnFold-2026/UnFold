@@ -22,7 +22,7 @@ import {
   Loader2, 
   CheckCircle2,
   Sparkles 
-} from "lucide-react";
+} from '@/lib/icons';
 import CompanyMarquee from "@/app/(auth)/_components/company-marquee";
 import Image from "next/image";
 // Top-tier companies to display as social proof

@@ -11,7 +11,7 @@ import {
   Lock,
   ChevronRight,
   ChevronLeft,
-} from 'lucide-react';
+} from '@/lib/icons';
 import { playTick, playClick } from '@/utils/audio';
 
 const workspaceLinks = [

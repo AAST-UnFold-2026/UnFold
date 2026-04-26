@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronLeft, HeartHandshake, Plus, Trash2, X } from "lucide-react";
-import { ProtectedRoute } from "@/components/protected-route";
+import { ChevronLeft, HeartHandshake, Plus, Trash2, X } from '@/lib/icons';
+import { ProtectedRoute } from "@/components/layout/protected-route";
 import {
   getVolunteering as apiGetVolunteering,
   updateVolunteering as apiUpdateVolunteering,

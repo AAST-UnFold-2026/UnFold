@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useRef, useCallback, useEffect } from "react";
-import { ProtectedRoute } from "@/components/protected-route";
+import { ProtectedRoute } from "@/components/layout/protected-route";
 import {
   Building2, Camera, X, Globe, Users, MapPin, CheckCircle, Leaf, Heart, Briefcase,
   Smile, Edit2, Save, Plus, ArrowUpRight, ExternalLink, Calendar, Map, Mail, Image as ImageIcon, Video, FileText,
   TrendingUp, Eye, Search, BarChart3, GraduationCap, Quote, Loader2, Send, Trash2
-} from "lucide-react";
+} from '@/lib/icons';
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, animate } from "framer-motion";
 import Cropper from "react-easy-crop";

@@ -29,7 +29,7 @@ import {
   Linkedin,
   Mail,
   Phone,
-} from "lucide-react";
+} from '@/lib/icons';
 import {
   getProfile,
   getSkills as apiGetSkills,

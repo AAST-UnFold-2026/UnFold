@@ -16,7 +16,7 @@ import {
   Camera,
   CheckCircle2,
   AlertCircle
-} from "lucide-react";
+} from '@/lib/icons';
 import { getProfile, updateProfile, uploadAvatar, updatePassword, resolveAvatarUrl } from "@/services/profile.services";
 import { toast } from "sonner";
 import { playClick, playTick } from "@/utils/audio";

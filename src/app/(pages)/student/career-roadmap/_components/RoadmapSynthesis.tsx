@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Cpu, Search, Code, Map, ShieldCheck, Zap } from 'lucide-react';
+import { Sparkles, Cpu, Search, Code, Map, ShieldCheck, Zap } from '@/lib/icons';
 import gsap from 'gsap';
 
 interface RoadmapSynthesisProps {

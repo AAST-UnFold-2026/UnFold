@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Instagram, Youtube, Facebook, Send, ArrowRight } from 'lucide-react';
+import { Instagram, Youtube, Facebook, Send, ArrowRight } from '@/lib/icons';
 import Link from 'next/link';
 import { UnfoldLogo } from '@/components/unfold-logo';
 
@@ -25,7 +25,7 @@ const FOOTER_LINKS = [
       { label: 'Dashboard', href: '/company/dashboard' },
       { label: 'Post a Task', href: '/company/dashboard' },
       { label: 'Find Talent', href: '/company/dashboard' },
-      { label: 'Recruitment', href: '/dashboard' },
+      { label: 'Recruitment', href: '/company/dashboard' },
     ],
   },
   {
@@ -97,7 +97,7 @@ export default function MarketingFooter() {
                 )}
               />
             </Link>
-            <p className="text-slate-400 text-lg leading-relaxed max-w-sm">
+            <p className="text-zinc-400 text-lg leading-relaxed max-w-sm">
               Empowering the next generation of talent through real-world micro-internships and expert mentorship.
             </p>
             <div className="flex items-center gap-4">
@@ -105,7 +105,7 @@ export default function MarketingFooter() {
                 <Link
                   key={social.label}
                   href={social.href}
-                  className="p-2 rounded-full bg-white/5 border border-white/10 text-slate-400 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all duration-300"
+                  className="p-2 rounded-full bg-white/5 border border-white/10 text-zinc-400 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all duration-300"
                   aria-label={social.label}
                 >
                   {social.icon}
@@ -126,7 +126,7 @@ export default function MarketingFooter() {
                   <h3 className="text-3xl md:text-4xl font-black font-display text-white tracking-[-0.02em] leading-tight">
                     Stay ahead of the <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">curve.</span>
                   </h3>
-                  <p className="text-slate-400 text-lg font-medium leading-relaxed max-w-xl">
+                  <p className="text-zinc-400 text-lg font-medium leading-relaxed max-w-xl">
                     Get the latest tasks, industry insights, and career-accelerating tips delivered to your inbox weekly.
                   </p>
                 </div>
@@ -138,7 +138,7 @@ export default function MarketingFooter() {
                       placeholder="Enter your email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="h-14 bg-white/[0.05] border-white/10 text-white placeholder:text-slate-600 rounded-2xl focus-visible:ring-violet-500 focus-visible:border-violet-500 transition-all pl-5 text-lg font-medium"
+                      className="h-14 bg-white/[0.05] border-white/10 text-white placeholder:text-zinc-600 rounded-2xl focus-visible:ring-violet-500 focus-visible:border-violet-500 transition-all pl-5 text-lg font-medium"
                     />
                     <div className="absolute inset-0 rounded-2xl border border-violet-500/0 group-focus-within/input:border-violet-500/30 transition-colors pointer-events-none" />
                   </div>
@@ -152,7 +152,7 @@ export default function MarketingFooter() {
                   </Button>
                 </form>
 
-                <p className="text-[10px] text-slate-600 font-bold uppercase tracking-[0.4em]">
+                <p className="text-[10px] text-zinc-600 font-bold uppercase tracking-[0.4em]">
                   No spam. Just value. Unsubscribe anytime.
                 </p>
               </div>
@@ -171,7 +171,7 @@ export default function MarketingFooter() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-slate-500 hover:text-white transition-all duration-300 inline-block text-sm font-medium hover:translate-x-1"
+                      className="text-zinc-500 hover:text-white transition-all duration-300 inline-block text-sm font-medium hover:translate-x-1"
                     >
                       {link.label}
                     </Link>
@@ -183,7 +183,7 @@ export default function MarketingFooter() {
         </div>
 
         {/* Bottom Section: Copyright + Legal */}
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-slate-500">
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-zinc-500">
           <p>© 2026 Unfold. All rights reserved.</p>
           <div className="flex flex-wrap justify-center gap-8">
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>

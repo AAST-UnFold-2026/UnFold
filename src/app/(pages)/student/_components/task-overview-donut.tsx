@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
-import { Plus } from 'lucide-react';
+import { Plus } from '@/lib/icons';
 
 type Props = {
   completedTasks?: number;

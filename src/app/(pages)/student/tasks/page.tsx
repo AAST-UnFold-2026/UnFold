@@ -7,7 +7,7 @@ import {
   ChevronDown, PanelLeftClose, PanelLeftOpen, ArrowUpRight,
   Sparkles, Briefcase, TrendingUp, Star, X, Zap,
   CheckCircle, Bookmark, BookmarkCheck,
-} from 'lucide-react';
+} from '@/lib/icons';
 import { apiGetTasks, apiApplyToTask } from '@/services/task.services';
 import { resolveAvatarUrl } from '@/services/profile.services';
 import Link from 'next/link';

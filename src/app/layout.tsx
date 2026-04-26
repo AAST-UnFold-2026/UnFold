@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Cormorant_Garamond, Inter, Geist } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "sonner";
@@ -33,14 +33,9 @@ const satoshi = localFont({
   display: "swap",
 });
 
-const cabinetGrotesk = localFont({
-  src: [
-    {
-      path: "../../public/fonts/cabinet-grotesk/CabinetGrotesk-Variable.woff2",
-      style: "normal",
-    },
-  ],
+const geist = Geist({
   variable: "--font-display",
+  subsets: ["latin"],
   display: "swap",
 });
 
@@ -79,7 +74,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
         />
       </head>
       <body
-        className={`${inter.variable} ${cormorantGaramond.variable} ${satoshi.variable} ${cabinetGrotesk.variable} antialiased`}
+        className={`${inter.variable} ${cormorantGaramond.variable} ${satoshi.variable} ${geist.variable} antialiased`}
       >
         <ThemeProvider
           attribute="class"

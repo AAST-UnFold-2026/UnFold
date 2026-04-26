@@ -5,11 +5,11 @@ import {
   Search, Filter, Sparkles, User, Briefcase, GraduationCap,
   ChevronRight, Star, BadgeCheck, Zap, ArrowUpRight, Lock,
   Trophy, Code, Brain, Globe, Github, Linkedin, Mail
-} from "lucide-react";
+} from '@/lib/icons';
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ProtectedRoute } from "@/components/protected-route";
+import { ProtectedRoute } from "@/components/layout/protected-route";
 
 // --- MOCK TALENT DATA ---
 const MOCK_TALENT = [

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Briefcase, ChevronLeft, Plus, Trash2 } from "lucide-react";
-import { ProtectedRoute } from "@/components/protected-route";
+import { Briefcase, ChevronLeft, Plus, Trash2 } from '@/lib/icons';
+import { ProtectedRoute } from "@/components/layout/protected-route";
 import {
   getExperience as apiGetExperience,
   updateExperience as apiUpdateExperience,

@@ -40,4 +40,4 @@ Every page must feel premium and mathematically precise.
 - **Precision**: 8px grid alignment, `-0.03em` tracking.
 - **Depth**: Glassmorphism (`backdrop-blur-xl`) and 1px borders.
 - **Motion**: Eased reveals and magnetic interactions.
-- **Theme**: Monochromatic base (`Zinc-950`) with "Electric Violet" (`#842DFF`) accents.
+- **Theme**: Monochromatic base (`Zinc-950`) with "Electric Violet" (`#9B4DFF`) accents.

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, ArrowRight, Check, Target, Layers, Clock, Zap } from 'lucide-react';
+import { Sparkles, ArrowRight, Check, Target, Layers, Clock, Zap } from '@/lib/icons';
 import { playClick } from "@/utils/audio";
 import MagneticButton from "@/app/(marketing)/_components/magnetic-button";
 

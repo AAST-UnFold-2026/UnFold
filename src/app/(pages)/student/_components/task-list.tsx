@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Check, ListChecks } from 'lucide-react';
+import { Plus, Check, ListChecks } from '@/lib/icons';
 import { playTick, playClick } from '@/utils/audio';
 
 type Task = { name: string; tag: string; completed: boolean };

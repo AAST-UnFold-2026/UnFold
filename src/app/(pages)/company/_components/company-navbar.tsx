@@ -16,7 +16,7 @@ import {
   Settings,
   PlusCircle,
   Users,
-} from "lucide-react";
+} from '@/lib/icons';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 import { getSettingsRoute } from "@/lib/routes";
 import { getProfile, resolveAvatarUrl } from "@/services/profile.services";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from '@/lib/icons';
 
 export default function CompanyNavbar() {
   const { data: session } = useSession();

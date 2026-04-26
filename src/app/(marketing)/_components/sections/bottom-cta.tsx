@@ -2,12 +2,15 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, ArrowRight, Building2 } from 'lucide-react';
+import { Sparkles, ArrowRight, Building2 } from '@/lib/icons';
 import MagneticButton from '@/app/(marketing)/_components/magnetic-button';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { playClick } from '@/utils/audio';
 import { getDashboardRoute } from '@/lib/routes';
+import { tokens } from '@/lib/design-tokens';
+
+const EASE = tokens.motion.easing.default;
 
 export default function BottomCTA() {
   const router = useRouter();
@@ -24,10 +27,10 @@ export default function BottomCTA() {
   };
 
   return (
-    <section className="relative w-full py-32 bg-marketing-bg overflow-hidden">
+    <section className="relative w-full py-16 bg-marketing-bg overflow-hidden">
       {/* Dynamic Background */}
       <div className="absolute inset-0 z-0">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-violet-600/10 blur-[150px] rounded-full pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-violet-600/10 blur-[180px] rounded-full pointer-events-none" />
         <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-violet-600/10 blur-[120px] rounded-full pointer-events-none" />
         <div
           className="absolute inset-0 opacity-[0.03]"
@@ -40,25 +43,25 @@ export default function BottomCTA() {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-8"
+          transition={{ duration: 1, ease: EASE }}
+          className="flex flex-col items-center text-center space-y-6"
         >
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-xl mx-auto">
-            <Sparkles size={14} className="text-violet-400 animate-pulse" />
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/70">
-              Your future starts here
+          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.08] mx-auto">
+            <Sparkles size={14} className="text-accent" />
+            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">
+              Your future starts here.
             </span>
           </div>
 
           {/* Headline */}
-          <h2 className="text-6xl md:text-8xl font-black font-display text-white tracking-[-0.04em] leading-[0.9]">
+          <h2 className="text-6xl md:text-8xl font-black font-display text-white tracking-[-0.03em] leading-[0.9]">
             Stop applying. <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-violet-200 italic">Start working.</span>
+            <span className="text-zinc-500">Start working.</span>
           </h2>
 
-          <p className="text-xl text-slate-400 font-medium max-w-2xl mx-auto leading-relaxed pt-4 pb-8">
-            Join thousands of students building their verified portfolios and top companies discovering the next generation of engineering talent.
+          <p className="text-lg md:text-xl text-zinc-400 font-medium max-w-2xl mx-auto leading-relaxed pt-2 pb-8">
+            The era of the resume is over. Build your verified portfolio, solve actual production tickets, and earn your place in the world’s best engineering teams.
           </p>
 
           {/* Buttons */}

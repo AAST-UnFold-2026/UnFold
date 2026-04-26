@@ -1,36 +1,23 @@
-﻿"use client";
+﻿"use client"
 
-import { ThreeDots } from 'react-loader-spinner';
+import { Loader2 } from '@/lib/icons'
+import { cn } from '@/lib/utils'
 
 interface SpinnerProps {
-  size?: number | string;
-  className?: string;
+  size?: 'sm' | 'md' | 'lg' | number
+  className?: string
 }
 
-export function Spinner({ size = 15, className = "" }: SpinnerProps) {
-  // Convert string sizes to numbers
-  let spinnerSize = 15;
-  if (typeof size === 'string') {
-    switch(size) {
-      case 'sm': spinnerSize = 15; break;
-      case 'md': spinnerSize = 24; break;
-      case 'lg': spinnerSize = 32; break;
-      default: spinnerSize = parseInt(size) || 15;
-    }
-  } else {
-    spinnerSize = size;
-  }
+const sizeMap = { sm: 16, md: 24, lg: 32 } as const
 
+export function Spinner({ size = 'sm', className }: SpinnerProps) {
+  const px = typeof size === 'number' ? size : sizeMap[size]
   return (
-    <ThreeDots
-      height={spinnerSize}
-      width={spinnerSize}
-      radius="9"
-      color="currentColor"
-      ariaLabel="loading"
-      wrapperStyle={{}}
-      wrapperClass={className}
-      visible={true}
+    <Loader2
+      width={px}
+      height={px}
+      className={cn('animate-spin', className)}
+      aria-hidden="true"
     />
-  );
+  )
 }
