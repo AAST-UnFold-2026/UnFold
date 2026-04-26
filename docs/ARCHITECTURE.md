@@ -44,6 +44,11 @@ We use **Route Groups** to enforce layout boundaries without affecting URLs.
 3. Backend returns a JWT.
 4. NextAuth `jwt` callback decodes and stores the token.
 5. `session` callback surfaces the token and user info to the frontend.
+6. **Multi-Step Registration (Students)**:
+   - **Step 0-3**: All data is collected on the client side without intermediate API calls. This allows users to navigate back and edit their information (including password) at any point.
+   - **Final Step**: `signUpUser` is called only at the end (Step 3 or Skip), sending the full profile and education data in a single request.
+   - **Skip Logic**: Each optional step can be skipped. If a student skips to the end, the account is created with the information accumulated up to that point.
+   - **Selective Validation**: We use `react-hook-form` with a shared schema but perform manual `trigger()` calls on specific field subsets for intermediate steps to bypass global validation (e.g., password validation in step 0).
 
 ### Mutations (Server Actions)
 We use **Next.js Server Actions** (`src/actions/`) for all data mutations.
