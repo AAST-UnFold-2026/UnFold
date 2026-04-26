@@ -11,7 +11,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { resolveAvatarUrl } from "@/services/profile.services";
 
-import { ProtectedRoute } from "@/components/protected-route";
+import { ProtectedRoute } from "@/components/layout/protected-route";
 
 // We'll need an API to fetch any user profile. For now, we'll simulate it or use a new service.
 async function fetchPublicProfile(id: string) {

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ProtectedRoute } from "@/components/protected-route";
+import { ProtectedRoute } from "@/components/layout/protected-route";
 import {
   Building2, Users, Briefcase, Search, Activity, Loader2, X, Zap, 
   GraduationCap, Award, History, Mail, Globe, ArrowLeft, ArrowRight,
