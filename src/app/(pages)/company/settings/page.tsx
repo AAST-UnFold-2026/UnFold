@@ -2,14 +2,14 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Settings, 
-  Building2, 
-  Lock, 
-  Globe, 
-  Linkedin, 
-  Github, 
-  ExternalLink, 
+import {
+  Settings,
+  Building2,
+  Lock,
+  Globe,
+  Linkedin,
+  Github,
+  ExternalLink,
   ShieldCheck,
   Save,
   Loader2,
@@ -159,7 +159,7 @@ export default function CompanySettingsPage() {
   }
 
   return (
-    <div className="relative mx-auto max-w-7xl px-6 pt-32 pb-20">
+    <div className="relative mx-auto max-w-[1400px] px-6 pt-32 pb-20">
       {/* ── Header ── */}
       <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
@@ -178,9 +178,8 @@ export default function CompanySettingsPage() {
             <button
               key={tab}
               onClick={() => { setActiveTab(tab); playTick(); }}
-              className={`relative px-6 py-2.5 text-[10px] font-black uppercase tracking-[0.4em] transition-all duration-300 rounded-xl ${
-                activeTab === tab ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`relative px-6 py-2.5 text-[10px] font-black uppercase tracking-[0.4em] transition-all duration-300 rounded-xl ${activeTab === tab ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}
             >
               {activeTab === tab && (
                 <motion.div
@@ -474,7 +473,7 @@ export default function CompanySettingsPage() {
                   </div>
                 )}
               </div>
-              
+
               <label className="absolute -bottom-2 -right-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border/40 bg-background/80 shadow-lg backdrop-blur-md transition-all hover:scale-110 hover:bg-background group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary/50">
                 <Camera size={18} />
                 <input type="file" className="hidden" accept="image/*" onChange={handleAvatarUpload} />

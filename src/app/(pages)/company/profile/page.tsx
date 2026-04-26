@@ -592,7 +592,7 @@ export default function CompanyProfile() {
 
       {/* Main Page Background */}
       <div className="min-h-screen text-foreground font-sans pb-20 pt-32 px-6 selection:bg-primary/30">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_315px] gap-6 items-start">
+        <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_315px] gap-6 items-start">
 
           {/* ── LEFT COLUMN ── */}
           <div className="flex flex-col gap-5">

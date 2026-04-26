@@ -48,9 +48,13 @@ export function ProtectedRoute({ children, requiredRoles }: ProtectedRouteProps)
   }
 
   if (requiredRoles?.length) {
-    const role = session?.user?.role
-    // Admin bypass: admins can view any page regardless of requiredRoles
-    if (!role || (!requiredRoles.includes(role) && role !== "admin")) {
+    const role = session?.user?.role;
+    
+    // Normalize role check: treat 'company_member' as 'company' for route access
+    const isAllowedCompany = requiredRoles.includes("company") && (role === "company" || role === "company_member");
+    
+    // Admin bypass: Admins can view any page regardless of requiredRoles
+    if (!role || (!requiredRoles.includes(role) && !isAllowedCompany && role !== "admin")) {
       return (
         <div className="flex min-h-screen items-center justify-center bg-marketing-bg px-4 text-marketing-text relative overflow-hidden">
           <div className="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-destructive/5 blur-[120px] rounded-full" />

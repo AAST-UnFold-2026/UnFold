@@ -69,16 +69,23 @@ export default function CompanyNavbar() {
   });
 
   const role = session?.user?.role as string | undefined;
+  const companyRole = session?.user?.companyRole as string | undefined;
+  const isRootAdmin = role === 'company';
+  const canManageTasks = isRootAdmin || ['recruiter', 'technical_lead', 'mentor', 'designer', 'product_manager'].includes(companyRole || '');
+  const canFindTalent = isRootAdmin || ['recruiter', 'hr_manager', 'engineering_manager'].includes(companyRole || '');
+
   const dashboardRoute = "/company/dashboard";
   const profileRoute = "/company/profile";
   const settingsRoute = getSettingsRoute(role);
   const postTaskRoute = "/company/post-task";
   
-  const links = [
-    { href: dashboardRoute, label: "Dashboard", icon: Home },
-    { href: postTaskRoute, label: "Post Task", icon: PlusCircle },
-    { href: "/company/find-talent", label: "Find Talent", icon: Users },
+  const allLinks = [
+    { href: dashboardRoute, label: "Dashboard", icon: Home, show: true },
+    { href: postTaskRoute, label: "Post Task", icon: PlusCircle, show: canManageTasks },
+    { href: "/company/find-talent", label: "Find Talent", icon: Users, show: canFindTalent },
   ];
+  
+  const links = allLinks.filter(link => link.show);
 
   const handleSignOut = async () => {
     await logoutUser();
@@ -100,7 +107,7 @@ export default function CompanyNavbar() {
         isScrolled ? "bg-background/80 backdrop-blur-xl border-b border-border shadow-sm" : "bg-transparent border-b border-transparent"
       )}>
       <div className="relative h-16 w-full">
-        <div className="h-full max-w-7xl mx-auto px-6 flex items-center">
+        <div className="h-full max-w-[1400px] mx-auto px-6 flex items-center">
 
           <Link href="/" className="mr-auto shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl group" style={{ textDecoration: "none" }}>
             <UnfoldLogo
