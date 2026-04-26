@@ -395,30 +395,23 @@ export async function updateLanguages(languages: LanguagePayload[]) {
 /* ── Military Service ── */
 
 export type MilitaryPayload = {
-  branch: string;
-  rank: string;
-  role?: string;
-  startMonth: string;
-  startYear: string;
-  endMonth?: string;
-  endYear?: string;
-  description?: string;
+  status: 'Completed' | 'Exempted' | 'Postponed';
 };
 
 export async function getMilitary() {
   const res = await fetch(getUrl("profile/military"), { headers: authHeaders() });
   if (!res.ok) throw new Error(`GET /profile/military failed: ${res.status}`);
-  return res.json() as Promise<{ success: boolean; military: MilitaryPayload[] }>;
+  return res.json() as Promise<{ success: boolean; military: MilitaryPayload | null }>;
 }
 
-export async function updateMilitary(military: MilitaryPayload[]) {
+export async function updateMilitary(status: 'Completed' | 'Exempted' | 'Postponed') {
   const res = await fetch(getUrl("profile/military"), {
     method: "POST",
     headers: authHeaders(),
-    body: JSON.stringify({ military }),
+    body: JSON.stringify({ status }),
   });
   if (!res.ok) throw new Error(`POST /profile/military failed: ${res.status}`);
-  return res.json() as Promise<{ success: boolean; military: MilitaryPayload[] }>;
+  return res.json() as Promise<{ success: boolean; military: MilitaryPayload }>;
 }
 
 /* ── Rank ── */

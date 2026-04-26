@@ -212,7 +212,7 @@ type EducationEntry = { school: string; degree: string; fieldOfStudy: string; st
 type ExperienceEntry = { company: string; role: string; employmentType: string; location: string; startMonth: string; startYear: string; endMonth: string; endYear: string; description: string; skills: string[] };
 type CertificationEntry = { name: string; organization: string; issueMonth: string; issueYear: string; expirationMonth: string; expirationYear: string; credentialId: string; credentialUrl: string; skills: string[] };
 type LanguageEntry = { language: string; proficiency: "native" | "fluent" | "intermediate" | "basic" };
-type MilitaryEntry = { branch: string; rank: string; role?: string; startMonth: string; startYear: string; endMonth?: string; endYear?: string; description?: string };
+type MilitaryEntry = { status: 'Completed' | 'Exempted' | 'Postponed' };
 type VolunteeringEntry = { id?: string | null; organization: string; role: string; period: string; description: string };
 
 const months = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -289,7 +289,7 @@ const defaultExperience: ExperienceEntry[] = [
 
 const defaultCertifications: CertificationEntry[] = [];
 const defaultLanguages: LanguageEntry[] = [];
-const defaultMilitary: MilitaryEntry[] = [];
+const defaultMilitary: MilitaryEntry | null = null;
 const defaultVolunteering: VolunteeringEntry[] = [];
 
 /* ─── Page ─── */
@@ -328,8 +328,8 @@ export default function ProfilePage() {
   const [languages, setLanguages] = useState(defaultLanguages);
   const [draftLanguages, setDraftLanguages] = useState(defaultLanguages);
 
-  const [military, setMilitary] = useState(defaultMilitary);
-  const [draftMilitary, setDraftMilitary] = useState(defaultMilitary);
+  const [military, setMilitary] = useState<MilitaryEntry | null>(defaultMilitary);
+  const [draftMilitary, setDraftMilitary] = useState<MilitaryEntry | null>(defaultMilitary);
 
   const [volunteering, setVolunteering] = useState(defaultVolunteering);
   const [draftVolunteering, setDraftVolunteering] = useState(defaultVolunteering);
@@ -420,8 +420,10 @@ export default function ProfilePage() {
         }
 
         if (milRes.status === "fulfilled" && milRes.value?.military) {
-          setMilitary(milRes.value.military);
-          setDraftMilitary(milRes.value.military);
+          // milRes.value.military is now a single object or null
+          const milData = milRes.value.military as unknown as MilitaryEntry | null;
+          setMilitary(milData);
+          setDraftMilitary(milData);
         }
 
         if (volRes.status === "fulfilled" && volRes.value?.volunteering) {
@@ -436,7 +438,7 @@ export default function ProfilePage() {
         if (volRes.status === "fulfilled" && volRes.value?.volunteering) counts.volunteering = volRes.value.volunteering.length;
         if (certsRes.status === "fulfilled" && certsRes.value?.certifications) counts.certifications = certsRes.value.certifications.length;
         if (langRes.status === "fulfilled" && langRes.value?.languages) counts.languages = langRes.value.languages.length;
-        if (milRes.status === "fulfilled" && milRes.value?.military) counts.military = milRes.value.military.length;
+        if (milRes.status === "fulfilled" && milRes.value?.military) counts.military = 1;
         setItemCounts(counts);
 
         if (rankRes.status === "fulfilled" && rankRes.value) {
@@ -682,7 +684,7 @@ export default function ProfilePage() {
     if (section === "certifications") { setDraftCertifications([...certifications]); }
     if (section === "volunteering") { setDraftVolunteering([...volunteering]); }
     if (section === "languages") { setDraftLanguages([...languages]); }
-    if (section === "military") { setDraftMilitary([...military]); }
+    if (section === "military") { setDraftMilitary(military ? { ...military } : null); }
     setModalOpen(section);
   }
   function closeModal() {
@@ -718,32 +720,21 @@ export default function ProfilePage() {
   }
 
   /* Military helpers */
-  function saveMilitary() {
-    setMilitary([...draftMilitary]);
-    setModalOpen(null);
-    console.log('💾 Saving military:', draftMilitary);
-    apiUpdateMilitary(draftMilitary)
-      .then(res => {
-        if (res?.success) {
-          console.log('✅ Military saved successfully');
-          setMilitary(res.military || draftMilitary);
-        } else {
-          console.error('❌ Failed to save military:', res);
-        }
-      })
-      .catch(err => {
-        console.error('❌ Error saving military:', err);
-      });
-  }
-  function updateMilitary(idx: number, field: keyof MilitaryEntry, value: string) {
-    setDraftMilitary((prev) => prev.map((e, i) => (i === idx ? { ...e, [field]: value } : e)));
-  }
-  function addMilitary() {
-    setDraftMilitary([...draftMilitary, { branch: "", rank: "", role: "", startMonth: "", startYear: "", endMonth: "", endYear: "", description: "" }]);
-  }
-  function deleteMilitary(idx: number) {
-    setDraftMilitary((prev) => prev.filter((_, i) => i !== idx));
-  }
+  const saveMilitary = async () => {
+    if (!draftMilitary) return;
+    try {
+      console.log('💾 Saving military:', draftMilitary);
+      const res = await apiUpdateMilitary(draftMilitary.status);
+      if (res.success) {
+        setMilitary(res.military as unknown as MilitaryEntry);
+        closeModal();
+        toast.success("Military status updated!");
+      }
+    } catch (err) {
+      console.error('❌ Error saving military:', err);
+      toast.error("Failed to save military status");
+    }
+  };
 
   /* Volunteering helpers */
   function saveVolunteering() {
@@ -1804,26 +1795,20 @@ export default function ProfilePage() {
                     </div>
                     <button type="button" onClick={() => openModal("military")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit military service"><Edit3 className="h-4.5 w-4.5" /></button>
                   </div>
-                  <div className="mt-6 space-y-3">
-                    {military.length === 0 && <p className="text-sm text-muted-foreground">No military service added yet.</p>}
-                    {military.map((entry, idx) => (
-                      <div key={idx} className="group/entry overflow-hidden rounded-xl border border-border bg-secondary/30 transition-all duration-normal hover:border-primary/30 hover:bg-card hover:shadow-floating">
-                        <div className="flex">
-                          <div className="w-1.5 shrink-0 bg-primary transition-all duration-normal group-hover/entry:w-2" />
-                          <div className="flex-1 px-6 py-4">
-                            <div className="flex flex-col gap-1.5">
-                              <p className="text-lg font-black leading-tight text-foreground tracking-tight">{entry.rank}</p>
-                              <p className="text-sm font-bold text-primary">{entry.branch}</p>
-                              {entry.role && <p className="text-sm font-medium text-muted-foreground">{entry.role}</p>}
-                              <p className="text-[13px] font-medium text-muted-foreground/60">
-                                {entry.startMonth && entry.startYear ? `${entry.startMonth.slice(0, 3)} ${entry.startYear}` : ""}{entry.startYear && entry.endYear ? " – " : ""}{entry.endMonth && entry.endYear ? `${entry.endMonth.slice(0, 3)} ${entry.endYear}` : entry.endYear ? entry.endYear : "Present"}
-                              </p>
-                              {entry.description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{entry.description}</p>}
-                            </div>
-                          </div>
+                  <div className="mt-6">
+                    {!military ? (
+                      <p className="text-sm text-muted-foreground">No military status added yet.</p>
+                    ) : (
+                      <div className="inline-flex items-center gap-3 rounded-2xl border border-primary/20 bg-primary/5 px-6 py-4 shadow-sm">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                          <Check className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60">Status</p>
+                          <p className="text-lg font-black text-foreground tracking-tight">{military.status}</p>
                         </div>
                       </div>
-                    ))}
+                    )}
                   </div>
                 </section>
 
@@ -2234,65 +2219,55 @@ export default function ProfilePage() {
 
       {/* ── Military Modal ── */}
       <ProfileModal open={modalOpen === "military"} onClose={closeModal} title="Edit Military Service">
-        <p className="mb-4 text-xs font-medium text-muted-foreground"><span className="text-error">*</span> Indicates required</p>
         <div className="space-y-6">
-          {draftMilitary.map((entry, idx) => (
-            <div key={idx} className="rounded-2xl border border-border bg-muted/20 p-5">
-              <div className="flex flex-col gap-4">
-                <div className="flex justify-end">
-                  <button type="button" onClick={() => deleteMilitary(idx)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-error transition hover:bg-error/10 hover:text-error"><Trash2 className="h-4 w-4" /></button>
+          <p className="text-sm font-medium text-muted-foreground text-center">Select your current military service status in Egypt.</p>
+          
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {(['Completed', 'Exempted', 'Postponed'] as const).map((status) => (
+              <button
+                key={status}
+                type="button"
+                onClick={() => setDraftMilitary({ status })}
+                className={cn(
+                  "relative flex flex-col items-center gap-3 rounded-2xl border-2 p-6 transition-all duration-normal active:scale-95",
+                  draftMilitary?.status === status 
+                    ? "border-primary bg-primary/5 shadow-raised ring-4 ring-primary/10" 
+                    : "border-border bg-secondary/20 hover:border-primary/40 hover:bg-secondary/40"
+                )}
+              >
+                <div className={cn(
+                  "flex h-12 w-12 items-center justify-center rounded-xl transition-colors",
+                  draftMilitary?.status === status ? "bg-primary text-white" : "bg-muted text-muted-foreground"
+                )}>
+                  {status === 'Completed' && <Check className="h-6 w-6" />}
+                  {status === 'Exempted' && <Shield className="h-6 w-6" />}
+                  {status === 'Postponed' && <ChevronRight className="h-6 w-6" />}
                 </div>
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-muted-foreground">Branch <span className="text-error">*</span></span>
-                  <input type="text" value={entry.branch} onChange={(e) => updateMilitary(idx, "branch", e.target.value)} placeholder="Ex: U.S. Army, Navy, etc." className="rounded-lg border border-border bg-secondary/20 px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20" />
-                </label>
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-muted-foreground">Rank <span className="text-error">*</span></span>
-                  <input type="text" value={entry.rank} onChange={(e) => updateMilitary(idx, "rank", e.target.value)} placeholder="Ex: Sergeant, Captain, etc." className="rounded-lg border border-border bg-secondary/20 px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20" />
-                </label>
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-muted-foreground">Role</span>
-                  <input type="text" value={entry.role} onChange={(e) => updateMilitary(idx, "role", e.target.value)} placeholder="Ex: Infantry Specialist" className="rounded-lg border border-border bg-secondary/20 px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20" />
-                </label>
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-muted-foreground">Service period</span>
-                  <div className="flex gap-3">
-                    <select value={entry.startMonth} onChange={(e) => updateMilitary(idx, "startMonth", e.target.value)} className="flex-1 rounded-lg border border-border bg-secondary/20 px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20">
-                      <option value="">Start Month</option>
-                      {months.filter(Boolean).map((m) => <option key={m}>{m}</option>)}
-                    </select>
-                    <select value={entry.startYear} onChange={(e) => updateMilitary(idx, "startYear", e.target.value)} className="flex-1 rounded-lg border border-border bg-secondary/20 px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20">
-                      <option value="">Year</option>
-                      {years.map((y) => <option key={y}>{y}</option>)}
-                    </select>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-muted-foreground">End date (leave blank if ongoing)</span>
-                  <div className="flex gap-3">
-                    <select value={entry.endMonth} onChange={(e) => updateMilitary(idx, "endMonth", e.target.value)} className="flex-1 rounded-lg border border-border bg-secondary/20 px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20">
-                      <option value="">End Month</option>
-                      {months.filter(Boolean).map((m) => <option key={m}>{m}</option>)}
-                    </select>
-                    <select value={entry.endYear} onChange={(e) => updateMilitary(idx, "endYear", e.target.value)} className="flex-1 rounded-lg border border-border bg-secondary/20 px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20">
-                      <option value="">Year</option>
-                      {years.map((y) => <option key={y}>{y}</option>)}
-                    </select>
-                  </div>
-                </div>
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">Description</span>
-                  <textarea value={entry.description} onChange={(e) => updateMilitary(idx, "description", e.target.value)} placeholder="Describe your responsibilities and achievements..." rows={3} className="rounded-lg border border-border bg-secondary/20 px-3 py-2.5 text-[15px] text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none" />
-                </label>
-              </div>
-            </div>
-          ))}
-          <button type="button" onClick={addMilitary} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border py-4 text-[10px] font-black uppercase tracking-[0.4em] text-primary transition-all hover:border-primary/50 hover:bg-secondary hover:shadow-raised">
-            <Plus className="h-4 w-4" /> Add Military Service
-          </button>
-          <div className="flex justify-end gap-3 pt-6">
-            <button type="button" onClick={closeModal} className="h-12 px-8 rounded-xl border border-border bg-card text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground transition-all hover:bg-secondary">Cancel</button>
-            <button type="button" onClick={saveMilitary} className="h-12 px-8 rounded-xl bg-primary text-[10px] font-black uppercase tracking-[0.4em] text-white shadow-lg shadow-primary/25 transition-all hover:brightness-105">Save Changes</button>
+                <span className={cn(
+                  "text-sm font-black uppercase tracking-widest",
+                  draftMilitary?.status === status ? "text-primary" : "text-muted-foreground"
+                )}>{status}</span>
+                
+                {draftMilitary?.status === status && (
+                  <motion.div 
+                    layoutId="military-glow"
+                    className="absolute inset-0 rounded-2xl bg-primary/5 blur-xl -z-10"
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-8 flex justify-end gap-3 pt-4 border-t border-border">
+            <button type="button" onClick={closeModal} className="h-12 px-6 rounded-xl text-sm font-bold text-muted-foreground hover:bg-secondary transition-colors">Cancel</button>
+            <button 
+              type="button" 
+              onClick={saveMilitary} 
+              disabled={!draftMilitary}
+              className="h-12 px-8 rounded-xl bg-primary text-[10px] font-black uppercase tracking-[0.4em] text-white shadow-lg shadow-primary/25 transition-all hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Save Status
+            </button>
           </div>
         </div>
       </ProfileModal>
