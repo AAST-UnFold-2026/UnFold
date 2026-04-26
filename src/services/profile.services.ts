@@ -103,6 +103,39 @@ export async function deleteAvatar() {
   if (!res.ok && res.status !== 204) throw new Error(`DELETE /profile/avatar failed: ${res.status}`);
 }
 
+/* ── CV ── */
+
+export async function uploadCv(file: File) {
+  const token = getToken();
+  const formData = new FormData();
+  formData.append("cv", file);
+
+  const res = await fetch(getUrl("profile/cv"), {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: formData,
+  });
+
+  if (!res.ok) {
+    let errorMsg = `Upload failed: ${res.status}`;
+    try {
+      const errorData = await res.json();
+      errorMsg = errorData.message || errorMsg;
+    } catch { }
+    throw new Error(errorMsg);
+  }
+
+  return res.json() as Promise<{ cvUrl: string }>;
+}
+
+export async function deleteCv() {
+  const res = await fetch(getUrl("profile/cv"), {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  if (!res.ok && res.status !== 204) throw new Error(`DELETE /profile/cv failed: ${res.status}`);
+}
+
 /* ── Skills ── */
 
 export async function getSkills() {

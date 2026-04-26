@@ -3,33 +3,140 @@
 import React, { useState, useEffect } from "react";
 import { ProtectedRoute } from "@/components/protected-route";
 import {
-  Building2,
-  Users,
-  Briefcase,
-  Plus,
-  LayoutDashboard,
-  BarChart3,
-  MessageSquare,
-  Calendar,
-  Settings,
-  MoreVertical,
-  ChevronRight,
-  TrendingUp,
-  Clock,
-  ArrowUpRight,
-  Star,
-  FileText,
-  Loader2
-} from "lucide-react";
+  Building2, Users, Briefcase, Plus, LayoutDashboard, BarChart3,
+  MessageSquare, Calendar, Settings, MoreVertical, ChevronRight,
+  TrendingUp, Clock, ArrowUpRight, Star, FileText, Loader2,
+  Shield, Crown, Code2, Palette, UserCheck, BookOpen, Megaphone,
+  Wrench, X, CheckCircle2, Sparkles, ChevronDown, Mail, Phone,
+  Linkedin, ArrowLeft, UserPlus, Trash2, Globe, ChevronUp, Zap, Radio, Target
+} from '@/lib/icons';
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle, CardDescription } from "@/components/ui/card";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import Odometer from "@/components/common/odometer";
 import { apiGetTasks } from "@/services/task.services";
+import { apiGetTeam, apiInviteTeamMember, apiRemoveTeamMember } from "@/services/team.services";
+import { getProfile } from "@/services/profile.services";
 import { playClick, playTick } from "@/utils/audio";
+import { toast } from "sonner";
+
+// ── Company Roles Definition ──────────────────────────────────────────────────
+const COMPANY_ROLES = [
+  {
+    id: "ceo",
+    title: "CEO / Founder",
+    subtitle: "Executive Leadership",
+    icon: Crown,
+    color: "from-amber-500 to-orange-600",
+    glow: "shadow-amber-500/20",
+    border: "border-amber-500/30 hover:border-amber-500/60",
+    badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+    description: "Full control over all company operations, team management, and strategic decisions.",
+    access: ["All Dashboards", "Team Management", "Financial Reports", "Company Settings"],
+  },
+  {
+    id: "recruiter",
+    title: "Recruiter",
+    subtitle: "Talent Acquisition",
+    icon: UserCheck,
+    color: "from-violet-500 to-purple-600",
+    glow: "shadow-violet-500/20",
+    border: "border-violet-500/30 hover:border-violet-500/60",
+    badge: "bg-violet-500/10 text-violet-400 border-violet-500/20",
+    description: "Source, screen, and onboard top talent. Manage the full candidate pipeline.",
+    access: ["Applicant Tracking", "Task Posting", "Candidate Profiles", "Interview Scheduling"],
+  },
+  {
+    id: "mentor",
+    title: "Mentor",
+    subtitle: "Learning & Development",
+    icon: BookOpen,
+    color: "from-emerald-500 to-teal-600",
+    glow: "shadow-emerald-500/20",
+    border: "border-emerald-500/30 hover:border-emerald-500/60",
+    badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+    description: "Guide junior talent through tasks, review submissions, and provide structured feedback.",
+    access: ["Task Reviews", "Student Progress", "Feedback Tools", "Session Scheduling"],
+  },
+  {
+    id: "technical_lead",
+    title: "Technical Lead",
+    subtitle: "Engineering",
+    icon: Code2,
+    color: "from-blue-500 to-cyan-600",
+    glow: "shadow-blue-500/20",
+    border: "border-blue-500/30 hover:border-blue-500/60",
+    badge: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+    description: "Define technical standards, review code quality, and manage engineering task assignments.",
+    access: ["Technical Tasks", "Code Reviews", "Tech Stack Config", "Engineer Analytics"],
+  },
+  {
+    id: "hr_manager",
+    title: "HR Manager",
+    subtitle: "Human Resources",
+    icon: Shield,
+    color: "from-rose-500 to-pink-600",
+    glow: "shadow-rose-500/20",
+    border: "border-rose-500/30 hover:border-rose-500/60",
+    badge: "bg-rose-500/10 text-rose-400 border-rose-500/20",
+    description: "Oversee policies, team wellbeing, onboarding workflows, and compliance management.",
+    access: ["Team Directory", "Onboarding Flows", "Policy Management", "Compliance Reports"],
+  },
+  {
+    id: "product_manager",
+    title: "Product Manager",
+    subtitle: "Product Strategy",
+    icon: Megaphone,
+    color: "from-indigo-500 to-violet-600",
+    glow: "shadow-indigo-500/20",
+    border: "border-indigo-500/30 hover:border-indigo-500/60",
+    badge: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20",
+    description: "Define product vision, prioritise the task backlog, and align teams around outcomes.",
+    access: ["Product Roadmap", "Task Backlog", "Stakeholder Reports", "OKR Tracking"],
+  },
+  {
+    id: "engineering_manager",
+    title: "Engineering Manager",
+    subtitle: "Team Operations",
+    icon: Wrench,
+    color: "from-slate-400 to-slate-600",
+    glow: "shadow-slate-400/20",
+    border: "border-slate-400/30 hover:border-slate-400/60",
+    badge: "bg-slate-400/10 text-slate-300 border-slate-400/20",
+    description: "Coordinate sprints, remove blockers, and ensure engineering teams deliver on time.",
+    access: ["Sprint Planning", "Team Velocity", "Blocker Tracking", "Delivery Reports"],
+  },
+  {
+    id: "designer",
+    title: "UX Designer",
+    subtitle: "Design & Experience",
+    icon: Palette,
+    color: "from-fuchsia-500 to-pink-600",
+    glow: "shadow-fuchsia-500/20",
+    border: "border-fuchsia-500/30 hover:border-fuchsia-500/60",
+    badge: "bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/20",
+    description: "Craft user experiences, review design-related tasks, and maintain brand consistency.",
+    access: ["Design Tasks", "Asset Library", "Brand Guidelines", "UX Analytics"],
+  },
+];
+
+// ── Email Validation Helpers ────────────────────────────────────────────────
+const PUBLIC_DOMAINS = [
+  'gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com',
+  'icloud.com', 'me.com', 'msn.com', 'aol.com', 'protonmail.com', 'zoho.com',
+  'yandex.com', 'mail.ru', 'gmx.com'
+];
+
+const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+const isCompanyEmail = (email: string) => {
+  if (!isValidEmail(email)) return false;
+  const domain = email.split('@')[1]?.toLowerCase();
+  return !PUBLIC_DOMAINS.includes(domain);
+};
 
 export default function CompanyDashboard() {
   const { data: session } = useSession();
@@ -37,15 +144,141 @@ export default function CompanyDashboard() {
   const [tasks, setTasks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // ── Modal / Onboarding State ──────────────────────────────────────────────
+  const [teamModalOpen, setTeamModalOpen] = useState(false);
+  const [modalStep, setModalStep]         = useState<1|2|3>(1);
+  const [pickedRoleId, setPickedRoleId]   = useState<string>('');
+  const [isSubmitting, setIsSubmitting]   = useState(false);
+  const [submitError, setSubmitError]     = useState('');
+
+  const userRole = session?.user?.role;
+  const companyRole = session?.user?.companyRole;
+  const userEmail = session?.user?.email;
+  const myRoleId = userRole === 'company_member' ? companyRole : null;
+  const currentRole = COMPANY_ROLES.find(r => r.id === (myRoleId || 'ceo'));
+
+  // RBAC Access Flags
+  const isRootAdmin = userRole === 'company';
+  const canManageApplicants = isRootAdmin || ['recruiter', 'hr_manager', 'engineering_manager'].includes(companyRole || '');
+  const canManageTasks = isRootAdmin || ['recruiter', 'technical_lead', 'mentor', 'designer', 'product_manager'].includes(companyRole || '');
+  const canInviteTeam = isRootAdmin;
+
+  // ── Team Members State ───────────────────────────────────────────────────
+  const [teamMembers, setTeamMembers] = useState<any[]>([]);
+  const [teamLoading, setTeamLoading] = useState(false);
+
+  const EMPTY_FORM = { email:'', contactEmail:'' };
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [inviteLink, setInviteLink] = useState('');
+  const [targetDomain, setTargetDomain] = useState<string>('');
+
   useEffect(() => {
-    if (session?.user?.id) {
-      fetchTasks();
+    // 1. Try to get domain from owner's email first as a quick start
+    const ownerEmailDomain = session?.user?.email?.split('@')[1]?.toLowerCase();
+    if (ownerEmailDomain && !PUBLIC_DOMAINS.includes(ownerEmailDomain)) {
+      setTargetDomain(ownerEmailDomain);
     }
+
+    // 2. Fetch profile to get official website domain
+    getProfile().then(p => {
+      if (p.website && !p.website.includes('microsoft.com')) {
+        const domain = p.website.replace(/https?:\/\/(www\.)?/, '').split('/')[0].split('?')[0].toLowerCase();
+        if (domain) {
+          setTargetDomain(domain);
+          return;
+        }
+      }
+      
+      // 3. Fallback to company name (firstName) from session
+      if (session?.user?.firstName && session.user.firstName.toLowerCase() !== 'microsoft') {
+        const nameDomain = session.user.firstName.toLowerCase().replace(/\s+/g, '') + ".com";
+        setTargetDomain(nameDomain);
+      }
+    }).catch(() => {
+      if (!targetDomain && session?.user?.firstName && session.user.firstName.toLowerCase() !== 'microsoft') {
+        const nameDomain = session.user.firstName.toLowerCase().replace(/\s+/g, '') + ".com";
+        setTargetDomain(nameDomain);
+      }
+    });
+  }, [session]);
+
+  function openModal() {
+    setPickedRoleId('');
+    setForm(EMPTY_FORM);
+    setSubmitError('');
+    setModalStep(1);
+    setTeamModalOpen(true);
+  }
+
+  function closeModal() {
+    setTeamModalOpen(false);
+    setTimeout(() => { setModalStep(1); setPickedRoleId(''); setForm(EMPTY_FORM); setSubmitError(''); setInviteLink(''); }, 300);
+  }
+
+  async function fetchTeam() {
+    const cid = session?.user?.companyId || session?.user?.id;
+    if (!cid) return;
+    setTeamLoading(true);
+    try { setTeamMembers(await apiGetTeam(cid)); }
+    catch { setTeamMembers([]); }
+    finally { setTeamLoading(false); }
+  }
+
+  async function handleAddMember() {
+    if (!form.email.trim()) { setSubmitError('Email is required.'); return; }
+    
+    const emailDomain = form.email.split('@')[1]?.toLowerCase();
+    
+    // If we have a target company domain (from website or owner email)
+    if (targetDomain) {
+      if (emailDomain !== targetDomain) {
+        setSubmitError(`Only @${targetDomain} emails are allowed for this company.`);
+        return;
+      }
+    } else {
+      // Fallback: strictly block public domains if no specific company domain is found
+      if (!isCompanyEmail(form.email)) {
+        setSubmitError('Please use a corporate email address (not a public provider like Gmail).');
+        return;
+      }
+    }
+
+    setIsSubmitting(true); setSubmitError('');
+    try {
+      const result = await apiInviteTeamMember({ 
+        email: form.email, 
+        role: pickedRoleId,
+        contactEmail: form.contactEmail
+      });
+      setTeamMembers(prev => [result.member, ...prev]);
+      setInviteLink(result.inviteLink);
+      setModalStep(3);
+      toast.success("Invite generated");
+    } catch (err: any) {
+      setSubmitError(err.message || 'Something went wrong.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleRemoveMember(id: string) {
+    try { 
+      await apiRemoveTeamMember(id); 
+      setTeamMembers(prev => prev.filter(m => m._id !== id)); 
+      toast.success("Member removed");
+    }
+    catch { toast.error("Failed to remove member"); }
+  }
+
+  useEffect(() => {
+    if (session?.user?.id) { fetchTasks(); fetchTeam(); }
   }, [session]);
 
   const fetchTasks = async () => {
     try {
-      const data = await apiGetTasks({ companyId: session?.user?.id });
+      const cid = session?.user?.companyId || session?.user?.id;
+      if (!cid) return;
+      const data = await apiGetTasks({ companyId: cid });
       setTasks(data);
     } catch (error) {
       console.error("Failed to fetch tasks", error);
@@ -55,8 +288,123 @@ export default function CompanyDashboard() {
   };
 
   return (
-    <ProtectedRoute requiredRoles={["company"]}>
+    <ProtectedRoute requiredRoles={["company", "company_member"]}>
       <div className="selection:bg-primary/30 selection:text-primary">
+
+        {/* ══════════════════════════════════════════════════════════
+            3-STEP TEAM MEMBER ONBOARDING MODAL
+        ══════════════════════════════════════════════════════════ */}
+        <AnimatePresence>
+          {teamModalOpen && (() => {
+            const pickedRole = COMPANY_ROLES.find(r => r.id === pickedRoleId);
+            const STEPS = ['Select Role', 'Details', 'Done'];
+            return (
+              <motion.div key="team-modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                <motion.div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={closeModal} />
+                <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                  className="relative z-10 w-full max-w-2xl rounded-3xl border border-border bg-card p-8 shadow-2xl overflow-hidden">
+                  
+                  <div className="flex items-center justify-between mb-8">
+                    <h2 className="text-2xl font-black text-foreground uppercase tracking-tight">{STEPS[modalStep - 1]}</h2>
+                    <button onClick={closeModal} className="text-muted-foreground hover:text-foreground"><X size={20} /></button>
+                  </div>
+
+                  <div className="max-h-[50vh] overflow-y-auto custom-scrollbar pr-2">
+                    {modalStep === 1 && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {COMPANY_ROLES.map((role) => (
+                          <button key={role.id} onClick={() => setPickedRoleId(role.id)}
+                            className={cn("text-left p-4 rounded-2xl border transition-all", pickedRoleId === role.id ? "bg-primary/5 border-primary" : "bg-muted/20 border-transparent hover:border-border")}>
+                            <div className="flex items-center gap-3 mb-2">
+                              <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center text-white bg-gradient-to-br", role.color)}><role.icon size={16} /></div>
+                              <p className="text-sm font-bold text-foreground">{role.title}</p>
+                            </div>
+                            <p className="text-[10px] text-muted-foreground leading-relaxed">{role.description}</p>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {modalStep === 2 && (
+                      <div className="space-y-6">
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Colleague's Personal Email (To receive the invite)</label>
+                          <input autoFocus value={form.contactEmail} 
+                            onChange={e => {
+                              setForm({ ...form, contactEmail: e.target.value });
+                              if (submitError) setSubmitError('');
+                            }}
+                            placeholder="colleague@gmail.com" 
+                            className="w-full h-12 px-4 rounded-xl bg-muted/20 border border-border outline-none focus:border-primary transition-all text-sm font-bold" 
+                          />
+                          <p className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest">The invitation link will be sent here.</p>
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Corporate / Company Email (For their profile)</label>
+                          <input value={form.email} 
+                            onChange={e => {
+                              setForm({ ...form, email: e.target.value });
+                              if (submitError) setSubmitError('');
+                            }}
+                            placeholder={targetDomain ? `colleague@${targetDomain}` : "colleague@company.com"} 
+                            className={cn(
+                              "w-full h-12 px-4 rounded-xl bg-muted/20 border outline-none transition-all text-sm font-bold",
+                              form.email && (
+                                (targetDomain && form.email.split('@')[1]?.toLowerCase() !== targetDomain) ||
+                                (!targetDomain && !isCompanyEmail(form.email))
+                              ) ? "border-destructive/50 focus:border-destructive" : "border-border focus:border-primary"
+                            )} 
+                          />
+                          {targetDomain && (
+                            <p className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mt-1">
+                              Domain Required: <span className="text-primary">@{targetDomain}</span>
+                            </p>
+                          )}
+                        </div>
+                        {submitError && <p className="text-destructive text-xs font-bold">{submitError}</p>}
+                      </div>
+                    )}
+
+                    {modalStep === 3 && (
+                      <div className="text-center py-6">
+                        <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4"><CheckCircle2 className="text-success" size={32} /></div>
+                        <h3 className="text-xl font-black text-foreground mb-2">Invite Ready!</h3>
+                        <p className="text-muted-foreground text-sm mb-6">Send this link to your colleague to finalize onboarding.</p>
+                        <div className="bg-muted/30 p-4 rounded-xl border border-border flex items-center gap-3">
+                          <p className="flex-1 text-xs font-mono truncate">{inviteLink}</p>
+                          <Button onClick={() => { navigator.clipboard.writeText(inviteLink); toast.success("Copied!"); }} size="sm">Copy</Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-8 flex justify-end gap-3 border-t border-border pt-6">
+                    {modalStep < 3 ? (
+                      <>
+                        <Button variant="ghost" onClick={closeModal} className="font-bold">Cancel</Button>
+                        <Button onClick={modalStep === 1 ? () => setModalStep(2) : handleAddMember} 
+                          disabled={modalStep === 1 ? !pickedRoleId : (
+                            !form.email.trim() || 
+                            !form.contactEmail.trim() ||
+                            isSubmitting ||
+                            (targetDomain && form.email.split('@')[1]?.toLowerCase() !== targetDomain) ||
+                            (!targetDomain && !isCompanyEmail(form.email))
+                          )} 
+                          className="font-black px-8">
+                          {isSubmitting ? <Loader2 className="animate-spin" /> : (modalStep === 1 ? "Next Step" : "Invite Now")}
+                        </Button>
+                      </>
+                    ) : (
+                      <Button onClick={closeModal} className="w-full font-black py-6">Close Terminal</Button>
+                    )}
+                  </div>
+                </motion.div>
+              </motion.div>
+            );
+          })()}
+        </AnimatePresence>
 
         <div className="pt-24 pb-20 px-6 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr_300px] gap-8">
 
@@ -87,9 +435,9 @@ export default function CompanyDashboard() {
 
               <div className="relative space-y-2">
                 <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 px-4 pb-2">Management</p>
-                <SubNavButton icon={<Users size={16} />} label="Applicants" count={12} />
-                <SubNavButton icon={<Briefcase size={16} />} label="Tasks" count={tasks.length} />
-                <SubNavButton icon={<FileText size={16} />} label="Reports" />
+                {canManageApplicants && <SubNavButton icon={<Users size={16} />} label="Applicants" count={12} />}
+                {canManageTasks && <SubNavButton icon={<Briefcase size={16} />} label="Tasks" count={tasks.length} />}
+                {isRootAdmin && <SubNavButton icon={<FileText size={16} />} label="Reports" />}
               </div>
 
               <div className="my-6 h-px bg-border/40 mx-2" />
@@ -98,6 +446,24 @@ export default function CompanyDashboard() {
                 <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 px-4 pb-2">Community</p>
                 <SubNavButton icon={<MessageSquare size={16} />} label="Messages" />
                 <SubNavButton icon={<Calendar size={16} />} label="Events" />
+              </div>
+
+              <div className="my-6 h-px bg-border/40 mx-2" />
+
+              {/* Identity Token Section */}
+              <div className="relative">
+                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 px-4 pb-2">Auth Token</p>
+                {currentRole && (
+                  <div className={cn("flex items-center gap-3 p-3 rounded-2xl border bg-muted/10", currentRole.border)}>
+                    <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center text-white bg-gradient-to-br flex-shrink-0", currentRole.color)}>
+                      <currentRole.icon size={16} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-black text-foreground truncate">{currentRole.title}</p>
+                      <p className="text-[8px] font-black uppercase tracking-widest text-muted-foreground/60">{currentRole.subtitle}</p>
+                    </div>
+                  </div>
+                )}
               </div>
             </Card>
           </aside>
@@ -110,7 +476,6 @@ export default function CompanyDashboard() {
               animate={{ opacity: 1, y: 0 }}
               className="relative overflow-hidden rounded-3xl border border-border bg-card/30 p-8 shadow-2xl backdrop-blur-xl group"
             >
-              {/* Subtle Industrial Background */}
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,var(--primary-foreground),transparent)] opacity-[0.03] pointer-events-none" />
               <div className="absolute top-0 right-0 h-full w-1/2 bg-linear-to-l from-primary/5 to-transparent pointer-events-none" />
               
@@ -236,9 +601,54 @@ export default function CompanyDashboard() {
 
           {/* Right Sidebar */}
           <aside className="space-y-6">
+            {/* Team Management Panel */}
             <Card className="bg-card/40 border border-border backdrop-blur-xl rounded-3xl p-6 shadow-xl">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-display font-black text-foreground uppercase tracking-tight">Best Performers</h3>
+                <div>
+                  <h3 className="text-sm font-black text-foreground uppercase tracking-widest">Command Team</h3>
+                  <p className="text-[9px] text-muted-foreground/60 font-bold uppercase tracking-widest mt-1">{teamMembers.length} Active Units</p>
+                </div>
+                {canInviteTeam && (
+                  <button onClick={openModal} className="w-9 h-9 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center hover:bg-primary hover:text-white transition-all">
+                    <UserPlus size={16} />
+                  </button>
+                )}
+              </div>
+
+              {teamLoading ? (
+                <div className="flex justify-center py-4"><Loader2 size={20} className="animate-spin text-muted-foreground/20" /></div>
+              ) : (
+                <div className="space-y-3">
+                  {teamMembers.map((m: any) => {
+                    const role = COMPANY_ROLES.find(r => r.id === m.role);
+                    const Icon = role?.icon || Users;
+                    return (
+                      <div key={m._id} className="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-muted/20 border border-transparent hover:border-border transition-all group/member">
+                        <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center text-white text-xs font-bold bg-gradient-to-br flex-shrink-0", role?.color || "from-slate-500 to-slate-700")}>
+                          {m.fullName?.charAt(0)}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[13px] font-bold text-foreground truncate leading-none mb-1">{m.fullName}</p>
+                          <div className="flex items-center gap-1.5 opacity-60">
+                             <Icon size={10} />
+                             <p className="text-[9px] font-black uppercase tracking-widest truncate">{m.role}</p>
+                          </div>
+                        </div>
+                        {canInviteTeam && (
+                          <button onClick={() => handleRemoveMember(m._id)} className="opacity-0 group-hover/member:opacity-100 text-muted-foreground hover:text-destructive transition-all">
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </Card>
+
+            <Card className="bg-card/40 border border-border backdrop-blur-xl rounded-3xl p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-lg font-display font-black text-foreground uppercase tracking-tight">Performers</h3>
                 <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground hover:bg-muted/20 rounded-full h-8 w-8">
                   <MoreVertical size={18} />
                 </Button>
@@ -263,33 +673,15 @@ export default function CompanyDashboard() {
                     ))
                   ) : (
                     <div className="text-center py-4">
-                      <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">No recent activity</p>
+                      <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">No signals</p>
                     </div>
                   )}
                 </div>
-                <Button
-                  variant="ghost"
-                  onClick={() => playClick()}
-                  onMouseEnter={() => playTick()}
-                  className="w-full mt-6 text-primary hover:text-primary/80 hover:bg-primary/5 font-black text-[10px] uppercase tracking-[0.4em] rounded-xl py-6 border border-primary/10 transition-all"
-                >
-                  View All Activity
+                <Button variant="ghost" onClick={() => playClick()} className="w-full mt-6 text-primary hover:text-primary/80 hover:bg-primary/5 font-black text-[10px] uppercase tracking-[0.4em] rounded-xl py-6 border border-primary/10">
+                  Full Logs
                 </Button>
               </div>
             </Card>
-
-            {/* Support Card */}
-            <div className="bg-linear-to-br from-primary/10 to-transparent rounded-[30px] p-6 border border-border/40 backdrop-blur-sm">
-              <h4 className="font-bold text-foreground mb-2">Need help?</h4>
-              <p className="text-muted-foreground text-sm mb-4 leading-relaxed">Our dedicated team is ready to assist you with talent acquisition.</p>
-              <Button
-                onClick={() => playClick()}
-                onMouseEnter={() => playTick()}
-                className="w-full bg-muted/20 hover:bg-muted/40 text-foreground border border-border rounded-xl h-10 text-[10px] font-black uppercase tracking-[0.4em]"
-              >
-                Contact Support
-              </Button>
-            </div>
           </aside>
         </div>
       </div>
@@ -343,12 +735,7 @@ function MetricCard({ label, value, icon, progress, total }: any) {
         <div className="p-3 bg-muted/20 rounded-2xl border border-border/40 group-hover:scale-110 transition-transform duration-500 group-hover:bg-primary/10 group-hover:border-primary/20">
           {icon}
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => playClick()}
-          className="h-8 w-8 text-muted-foreground rounded-full transition-all"
-        >
+        <Button variant="ghost" size="icon" onClick={() => playClick()} className="h-8 w-8 text-muted-foreground rounded-full transition-all">
           <ArrowUpRight size={18} />
         </Button>
       </div>
@@ -361,12 +748,7 @@ function MetricCard({ label, value, icon, progress, total }: any) {
       </div>
       {progress && (
         <div className="mt-6 h-1.5 w-full bg-muted/20 rounded-full overflow-hidden">
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${progress}%` }}
-            transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
-            className="h-full bg-primary"
-          />
+          <motion.div initial={{ width: 0 }} animate={{ width: `${progress}%` }} transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }} className="h-full bg-primary" />
         </div>
       )}
     </Card>
@@ -375,21 +757,16 @@ function MetricCard({ label, value, icon, progress, total }: any) {
 
 function PerformerItem({ name, score }: any) {
   return (
-    <div
-      className="flex items-center gap-3 group cursor-pointer"
-      onMouseEnter={() => playTick()}
-    >
+    <div className="flex items-center gap-3 group cursor-pointer" onMouseEnter={() => playTick()}>
       <div className="w-10 h-10 rounded-full bg-linear-to-br from-primary to-indigo-600 border border-border/40 flex items-center justify-center font-black text-xs text-white ring-0 group-hover:ring-4 ring-primary/20 transition-all">
         {name.split(' ').map((n: string) => n[0]).join('')}
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-bold text-sm text-foreground truncate group-hover:text-primary transition-colors">{name}</p>
-        <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mt-0.5">Engagement Score</p>
+        <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mt-0.5">Engagement</p>
       </div>
       <div className="text-right">
-        <span className="text-sm font-black text-success">
-          <Odometer value={score} />%
-        </span>
+        <span className="text-sm font-black text-success"><Odometer value={score} />%</span>
       </div>
     </div>
   );
@@ -403,10 +780,7 @@ function TaskItem({ title, status }: any) {
   };
 
   return (
-    <div
-      className="flex items-center justify-between p-3 rounded-2xl hover:bg-muted/20 border border-transparent hover:border-border/40 transition-all group"
-      onMouseEnter={() => playTick()}
-    >
+    <div className="flex items-center justify-between p-3 rounded-2xl hover:bg-muted/20 border border-transparent hover:border-border/40 transition-all group" onMouseEnter={() => playTick()}>
       <div className="flex items-center gap-3">
         <div className="w-1.5 h-1.5 rounded-full bg-primary group-hover:scale-150 transition-transform" />
         <span className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[120px]">{title}</span>

@@ -1,4 +1,4 @@
-﻿import "next-auth";
+import "next-auth";
 import type { User as UserInfoI } from "@/interfaces/user";
 
 export {};
@@ -24,5 +24,7 @@ declare module "next-auth/jwt" {
     lastName?: string;
     role?: string;
     status?: string;
+    companyId?: string | null;
+    companyRole?: string;
   }
 }
