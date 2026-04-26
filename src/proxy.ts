@@ -45,9 +45,12 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL("/student/dashboard", req.url));
   }
 
-  // Company restriction: cannot access student or admin routes
-  if (role === "company" && (path.startsWith("/student") || path.startsWith("/admin"))) {
-    return NextResponse.redirect(new URL("/company/dashboard", req.url));
+  // Company roles restriction: cannot access student or admin routes, EXCEPT for student profiles and mission details
+  if ((role === "company" || role === "company_member") && (path.startsWith("/student") || path.startsWith("/admin"))) {
+    const isAllowedStudentPath = path.startsWith("/student/profile/") || path.startsWith("/student/tasks-details");
+    if (!isAllowedStudentPath) {
+      return NextResponse.redirect(new URL("/company/dashboard", req.url));
+    }
   }
 
   return NextResponse.next();

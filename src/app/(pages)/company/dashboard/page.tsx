@@ -8,7 +8,9 @@ import {
   TrendingUp, Clock, ArrowUpRight, Star, FileText, Loader2,
   Shield, Crown, Code2, Palette, UserCheck, BookOpen, Megaphone,
   Wrench, X, CheckCircle2, Sparkles, ChevronDown, Mail, Phone,
-  Linkedin, ArrowLeft, UserPlus, Trash2, Globe, ChevronUp, Zap, Radio, Target
+  Linkedin, ArrowLeft, UserPlus, Trash2, Globe, ChevronUp, Zap, Radio, Target,
+  Search, Activity, History, ArrowRight, ShieldCheck, GraduationCap, Award,
+  PencilLine, ExternalLink
 } from '@/lib/icons';
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle, CardDescription } from "@/components/ui/card";
@@ -17,11 +19,19 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import Odometer from "@/components/common/odometer";
-import { apiGetTasks } from "@/services/task.services";
+import { 
+  apiGetTasks, 
+  apiGetApplicationsForTask, 
+  apiUpdateApplicationStatus, 
+  apiGetCompanyApplications,
+  apiDeleteTask,
+  apiUpdateTask
+} from "@/services/task.services";
 import { apiGetTeam, apiInviteTeamMember, apiRemoveTeamMember } from "@/services/team.services";
 import { getProfile } from "@/services/profile.services";
 import { playClick, playTick } from "@/utils/audio";
 import { toast } from "sonner";
+import EditTaskModal from "../_components/edit-task-modal";
 
 // ── Company Roles Definition ──────────────────────────────────────────────────
 const COMPANY_ROLES = [
@@ -159,7 +169,7 @@ export default function CompanyDashboard() {
 
   // RBAC Access Flags
   const isRootAdmin = userRole === 'company';
-  const canManageApplicants = isRootAdmin || ['recruiter', 'hr_manager', 'engineering_manager'].includes(companyRole || '');
+  const canManageApplicants = isRootAdmin || ['recruiter', 'hr_manager', 'engineering_manager', 'mentor', 'technical_lead'].includes(companyRole || '');
   const canManageTasks = isRootAdmin || ['recruiter', 'technical_lead', 'mentor', 'designer', 'product_manager'].includes(companyRole || '');
   const canInviteTeam = isRootAdmin;
 
@@ -171,6 +181,13 @@ export default function CompanyDashboard() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [inviteLink, setInviteLink] = useState('');
   const [targetDomain, setTargetDomain] = useState<string>('');
+
+  // ── Applicant Pipeline Snapshot ─────────────────────────────────────────
+  const [applicants, setApplicants] = useState<any[]>([]);
+  const [loadingApps, setLoadingApps] = useState(false);
+
+  // ── Task Management State ───────────────────────────────────────────────
+  // Note: Detailed task management has been moved to /company/tasks
 
   useEffect(() => {
     // 1. Try to get domain from owner's email first as a quick start
@@ -271,8 +288,25 @@ export default function CompanyDashboard() {
   }
 
   useEffect(() => {
-    if (session?.user?.id) { fetchTasks(); fetchTeam(); }
+    if (session?.user?.id) { 
+      fetchTasks(); 
+      fetchTeam(); 
+      fetchAllApplications();
+    }
   }, [session]);
+
+  const fetchAllApplications = async () => {
+    setLoadingApps(true);
+    try {
+      const data = await apiGetCompanyApplications();
+      setApplicants(data);
+    } catch (err: any) {
+      console.error("Failed to fetch all applicants", err);
+      toast.error(err.message || "Failed to decrypt student signals.");
+    } finally {
+      setLoadingApps(false);
+    }
+  };
 
   const fetchTasks = async () => {
     try {
@@ -286,6 +320,7 @@ export default function CompanyDashboard() {
       setLoading(false);
     }
   };
+
 
   return (
     <ProtectedRoute requiredRoles={["company", "company_member"]}>
@@ -435,9 +470,17 @@ export default function CompanyDashboard() {
 
               <div className="relative space-y-2">
                 <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 px-4 pb-2">Management</p>
-                {canManageApplicants && <SubNavButton icon={<Users size={16} />} label="Applicants" count={12} />}
-                {canManageTasks && <SubNavButton icon={<Briefcase size={16} />} label="Tasks" count={tasks.length} />}
-                {isRootAdmin && <SubNavButton icon={<FileText size={16} />} label="Reports" />}
+                {canManageApplicants && (
+                  <Link href="/company/applicants">
+                    <SubNavButton isActive={false} icon={<Users size={16} />} label="Applicants" count={applicants.length} />
+                  </Link>
+                )}
+                {canManageTasks && (
+                  <Link href="/company/tasks">
+                    <SubNavButton isActive={false} icon={<Briefcase size={16} />} label="Tasks" count={tasks.length} />
+                  </Link>
+                )}
+                {isRootAdmin && <SubNavButton isActive={activeTab === "reports"} onClick={() => setActiveTab("reports")} icon={<FileText size={16} />} label="Reports" />}
               </div>
 
               <div className="my-6 h-px bg-border/40 mx-2" />
@@ -559,44 +602,45 @@ export default function CompanyDashboard() {
             </div>
 
             {/* Main Analytics Chart Section */}
-            <Card className="bg-card/40 border border-border backdrop-blur-xl rounded-3xl p-8">
-              <div className="flex items-center justify-between mb-10">
-                <div className="space-y-1">
-                  <CardTitle className="text-2xl font-display font-black tracking-tight text-foreground uppercase">Task Completion Rates</CardTitle>
-                  <CardDescription className="text-muted-foreground font-medium">Performance metrics across the current year</CardDescription>
-                </div>
-                <Button variant="outline" className="bg-muted/20 border-border hover:bg-muted/40 text-foreground rounded-full px-6 h-10 text-[10px] font-black uppercase tracking-[0.4em]">
-                  Monthly <ChevronRight size={14} className="ml-2 rotate-90" />
-                </Button>
-              </div>
-
-              {/* Mock Bar Chart */}
-              <div className="h-[300px] flex items-end justify-between gap-1 group/chart">
-                {[149, 219, 94, 131, 202, 298, 181, 149, 68, 195, 259, 184].map((height, i) => (
-                  <div key={i} className="flex-1 flex flex-col items-center gap-3">
-                    <motion.div
-                      initial={{ height: 0 }}
-                      animate={{ height: height }}
-                      transition={{ duration: 1, delay: i * 0.05, ease: "circOut" }}
-                      className={cn(
-                        "w-full max-w-[40px] rounded-t-xl transition-all duration-300 relative group/bar mt-auto",
-                        i === 5 ? "bg-primary shadow-[0_0_20px_rgba(var(--primary),0.3)]" : "bg-muted/40 group-hover/chart:bg-muted/60"
-                      )}
-                    >
-                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover/bar:opacity-100 transition-opacity bg-foreground text-background text-[10px] font-bold px-2 py-1 rounded pointer-events-none">
-                        {Math.round(height / 3)}%
-                      </div>
-                    </motion.div>
-                    <span className={cn(
-                      "text-[10px] font-black uppercase tracking-[0.4em]",
-                      i === 5 ? "text-primary" : "text-muted-foreground/60"
-                    )}>
-                      {["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][i]}
-                    </span>
+            {activeTab === "dashboard" && (
+              <Card className="bg-card/40 border border-border backdrop-blur-xl rounded-3xl p-8">
+                <div className="flex items-center justify-between mb-10">
+                  <div className="space-y-1">
+                    <CardTitle className="text-2xl font-display font-black tracking-tight text-foreground uppercase">Task Completion Rates</CardTitle>
+                    <CardDescription className="text-muted-foreground font-medium">Performance metrics across the current year</CardDescription>
                   </div>
-                ))}
-              </div>
-            </Card>
+                  <Button variant="outline" className="bg-muted/20 border-border hover:bg-muted/40 text-foreground rounded-full px-6 h-10 text-[10px] font-black uppercase tracking-[0.4em]">
+                    Monthly <ChevronRight size={14} className="ml-2 rotate-90" />
+                  </Button>
+                </div>
+
+                <div className="h-[300px] flex items-end justify-between gap-1 group/chart">
+                  {[149, 219, 94, 131, 202, 298, 181, 149, 68, 195, 259, 184].map((height, i) => (
+                    <div key={i} className="flex-1 flex flex-col items-center gap-3">
+                      <motion.div
+                        initial={{ height: 0 }}
+                        animate={{ height: height }}
+                        transition={{ duration: 1, delay: i * 0.05, ease: "circOut" }}
+                        className={cn(
+                          "w-full max-w-[40px] rounded-t-xl transition-all duration-300 relative group/bar mt-auto",
+                          i === 5 ? "bg-primary shadow-[0_0_20px_rgba(var(--primary),0.3)]" : "bg-muted/40 group-hover/chart:bg-muted/60"
+                        )}
+                      >
+                        <div className="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover/bar:opacity-100 transition-opacity bg-foreground text-background text-[10px] font-bold px-2 py-1 rounded pointer-events-none">
+                          {Math.round(height / 3)}%
+                        </div>
+                      </motion.div>
+                      <span className={cn(
+                        "text-[10px] font-black uppercase tracking-[0.4em]",
+                        i === 5 ? "text-primary" : "text-muted-foreground/60"
+                      )}>
+                        {["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][i]}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
           </main>
 
           {/* Right Sidebar */}
@@ -710,17 +754,23 @@ function NavButton({ icon, label, isActive, onClick, suffix }: any) {
   );
 }
 
-function SubNavButton({ icon, label, count }: any) {
+function SubNavButton({ icon, label, count, isActive, onClick }: any) {
   return (
     <button
-      onClick={() => playClick()}
+      onClick={() => { onClick(); playClick(); }}
       onMouseEnter={() => playTick()}
-      className="w-full flex items-center gap-3 px-4 py-2 rounded-xl text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all duration-200 group"
+      className={cn(
+        "w-full flex items-center gap-3 px-4 py-2 rounded-xl text-muted-foreground transition-all duration-200 group",
+        isActive ? "bg-primary/10 text-primary" : "hover:text-primary hover:bg-primary/5"
+      )}
     >
-      <span className="group-hover:scale-110 transition-transform">{icon}</span>
+      <span className={cn("group-hover:scale-110 transition-transform", isActive ? "scale-110" : "")}>{icon}</span>
       <span className="text-[10px] font-black uppercase tracking-[0.4em]">{label}</span>
       {count !== undefined && (
-        <span className="ml-auto text-[10px] font-bold bg-muted/20 px-2 py-0.5 rounded-full text-muted-foreground group-hover:text-primary group-hover:bg-primary/10 transition-colors">
+        <span className={cn(
+          "ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full transition-colors",
+          isActive ? "bg-primary text-white" : "bg-muted/20 text-muted-foreground group-hover:text-primary group-hover:bg-primary/10"
+        )}>
           {count}
         </span>
       )}

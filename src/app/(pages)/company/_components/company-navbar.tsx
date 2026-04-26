@@ -16,6 +16,7 @@ import {
   Settings,
   PlusCircle,
   Users,
+  Search,
 } from '@/lib/icons';
 import {
   DropdownMenu,
@@ -73,16 +74,17 @@ export default function CompanyNavbar() {
   const isRootAdmin = role === 'company';
   const canManageTasks = isRootAdmin || ['recruiter', 'technical_lead', 'mentor', 'designer', 'product_manager'].includes(companyRole || '');
   const canFindTalent = isRootAdmin || ['recruiter', 'hr_manager', 'engineering_manager'].includes(companyRole || '');
+  const canManageApplicants = isRootAdmin || ['recruiter', 'hr_manager', 'engineering_manager', 'mentor', 'technical_lead'].includes(companyRole || '');
 
   const dashboardRoute = "/company/dashboard";
   const profileRoute = "/company/profile";
   const settingsRoute = getSettingsRoute(role);
   const postTaskRoute = "/company/post-task";
-  
   const allLinks = [
     { href: dashboardRoute, label: "Dashboard", icon: Home, show: true },
+    { href: "/company/applicants", label: "Applicants", icon: Users, show: canManageApplicants },
     { href: postTaskRoute, label: "Post Task", icon: PlusCircle, show: canManageTasks },
-    { href: "/company/find-talent", label: "Find Talent", icon: Users, show: canFindTalent },
+    { href: "/company/find-talent", label: "Find Talent", icon: Search, show: canFindTalent },
   ];
   
   const links = allLinks.filter(link => link.show);
