@@ -65,7 +65,7 @@ import {
   PencilLine
 } from '@/lib/icons';
 import { apiCreateTask, TaskData, TaskRubric } from "@/services/task.services";
-import { ProtectedRoute } from "@/components/protected-route";
+import { ProtectedRoute } from "@/components/layout/protected-route";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";

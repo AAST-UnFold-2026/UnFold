@@ -9,7 +9,7 @@ export default function StudentDashboardLayout({
   return (
     <div className="flex flex-1 min-w-0 flex-col bg-background">
       <StudentNavbar />
-      <div className="flex-1">{children}</div>
+      <div className="flex-1 pt-20">{children}</div>
       <StudentFooter />
     </div>
   );

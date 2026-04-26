@@ -164,6 +164,30 @@ gradient.border-glow:
 
 gradient.card:
   linear-gradient(145deg, #1A1A1E 0%, #141417 100%)
+
+### Unified Marketing Background (Canonical)
+
+Every section on the marketing page must use this exact background treatment to ensure continuity:
+
+- **Base**: `bg-marketing-bg` (#09090B)
+- **Top Divider**: `1px` gradient hairline (`via-white/10`) at `top-0`.
+- **Dot Pattern**: 
+  - `backgroundImage`: `radial-gradient(circle, white 1px, transparent 1px)`
+  - `backgroundSize`: `48px 48px`
+  - `opacity`: `0.03`
+- **Ambient Depth**: Large violet glows (`bg-violet-600/5` or `10`) with `blur-[120px]` or `blur-[180px]`.
+
+```tsx
+{/* Canonical Background implementation */}
+<div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
+<div
+  className="absolute inset-0 opacity-[0.03] pointer-events-none"
+  style={{
+    backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+    backgroundSize: '48px 48px'
+  }}
+/>
+```
 ```
 
 ---
@@ -384,6 +408,18 @@ Large fixed-dimension glows are used to create "stages" for content. These are *
 | `200px - 300px` | `stage.md` | Card-level hover glows |
 
 Using fixed pixels for decorative glows ensures consistent blur density across different screen resolutions, preventing the "muddy" look of scaled percentage-based gradients.
+
+### Premium Navbar Transition (Canonical)
+
+Both Marketing and App navbars implement a smooth transition to maximize vertical space and signal premium quality while remaining full-width.
+
+- **Initial State (ScrollY < 20):** Full width, `bg-transparent`, `border-transparent`.
+- **Scrolled State (ScrollY >= 20):** 
+  - **Surface:** `bg-background/80` (app) or `bg-marketing-bg/80` (marketing) with `backdrop-blur-xl`.
+  - **Border:** `1px solid var(--border)` at bottom.
+  - **Shadow:** `shadow-sm` for subtle lift.
+
+---
 
 ### Shadow Levels
 
@@ -977,10 +1013,13 @@ focus-visible:ring-[3px]
 - `stats-section.tsx`: [UPDATE] Converted emerald icon to violet-400. Reduced padding to `py-16`.
 - **GLOBAL**: Reduced all section padding from `py-32` to `py-16` (halved) to prevent excessive whitespace between content blocks. Updated Hero to `pt-24 pb-12`. Standardized premium gradient dividers between all sections.
 - `gamification-section.tsx`: [UPDATE] Reduced excessive spacing to comply with standard section padding. Adjusted card aspect ratios and rarity colors (Rare: Blue, Legendary: Gold) per user request.
+- **Background Unification**: [UPDATE] Unified all 8 marketing sections to use a consistent subtle dot pattern (48px, 0.03 opacity) and ambient violet glows. Removed inconsistent 3D grids and complex starfields.
 
 **Compliance status:**
 - **Single Accent Discipline:** ✅ Compliant (with user-requested rarity exceptions in Gamification).
 - **Italics Prohibition:** ✅ Compliant.
 - **Typography Scale:** ✅ Compliant.
-- **Spacing Standards:** ✅ Compliant. Standardized all section padding to `py-32`.
+- **Spacing Standards:** ✅ Compliant. Standardized all section padding to `py-16`.
+- **Background Uniformity**: ✅ Compliant. All sections use the 48px/0.03 dot pattern.
 - **Interactive Audio:** ✅ Compliant. Integrated `playTick`/`playClick` across all primary marketing sections.
+

@@ -173,16 +173,17 @@ export default function GamificationSection() {
     >
       {/* Premium Divider */}
       <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
-      {/* 3D Grid Floor - Industrial Luxury implementation */}
+      {/* Unified Dot Pattern */}
       <div
-        className="absolute inset-0 opacity-[0.15] pointer-events-none"
+        className="absolute inset-0 opacity-[0.03] pointer-events-none"
         style={{
-          backgroundImage: `linear-gradient(rgba(155, 77, 255, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(155, 77, 255, 0.2) 1px, transparent 1px)`,
-          backgroundSize: '80px 80px',
-          transform: 'rotateX(70deg) translateY(-10%) scale(2.5)',
-          transformOrigin: 'top center'
+          backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+          backgroundSize: '48px 48px'
         }}
       />
+
+      {/* Ambient Glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[600px] bg-violet-600/10 blur-[180px] rounded-full pointer-events-none" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="flex flex-col items-center text-center space-y-6 mb-20">
@@ -229,8 +230,7 @@ export default function GamificationSection() {
         </div>
       </div>
 
-      {/* Subtle Bottom Fade */}
-      <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-b from-transparent to-marketing-bg pointer-events-none" />
+
     </section>
   );
 }

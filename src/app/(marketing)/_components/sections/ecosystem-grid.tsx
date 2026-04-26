@@ -253,6 +253,15 @@ export default function EcosystemGrid() {
         />
       </AnimatePresence>
 
+      {/* Unified Dot Pattern */}
+      <div
+        className="absolute inset-0 opacity-[0.03] pointer-events-none"
+        style={{
+          backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+          backgroundSize: '48px 48px'
+        }}
+      />
+
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         {/* Toggle Switch */}
         <div className="flex justify-center mb-24">

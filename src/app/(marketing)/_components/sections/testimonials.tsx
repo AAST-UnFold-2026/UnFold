@@ -249,112 +249,7 @@ const generateStableParticles = () => {
   return particles;
 };
 
-// Lightweight static background
-const StableBackground = () => {
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const particles = useMemo(() => generateStableParticles(), []);
-
-  if (!mounted) return null;
-
-  return (
-    <>
-      {/* Starfield Background */}
-      <div className="absolute inset-0">
-        {particles.map((particle) => (
-          <div
-            key={`star-${particle.id}`}
-            className="absolute rounded-full bg-white"
-            style={{
-              width: `${particle.size}px`,
-              height: `${particle.size}px`,
-              left: `${particle.x}%`,
-              top: `${particle.y}%`,
-              opacity: 0.5,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Multi-layer grid - STABLE */}
-      <div className="absolute inset-0 opacity-[0.02]">
-        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="grid-lg" width="200" height="200" patternUnits="userSpaceOnUse">
-              <path d="M 200 0 L 0 0 0 200" fill="none" stroke="white" strokeWidth="0.5" />
-            </pattern>
-            <pattern id="grid-md" width="100" height="100" patternUnits="userSpaceOnUse">
-              <path d="M 100 0 L 0 0 0 100" fill="none" stroke="white" strokeWidth="0.3" />
-            </pattern>
-            <pattern id="grid-sm" width="50" height="50" patternUnits="userSpaceOnUse">
-              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="white" strokeWidth="0.2" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#grid-lg)" opacity="0.5" />
-          <rect width="100%" height="100%" fill="url(#grid-md)" opacity="0.3" />
-          <rect width="100%" height="100%" fill="url(#grid-sm)" opacity="0.2" />
-        </svg>
-      </div>
-
-      {/* Stable Blob System - NO VIBRATION */}
-      {[
-        {
-          x: -32,
-          y: 0,
-          size: 96,
-          duration: 25,
-          delay: 0,
-          color: 'from-violet-500/20',
-          secondary: 'to-transparent',
-        },
-        {
-          x: 32,
-          y: 0,
-          size: 72,
-          duration: 20,
-          delay: 4,
-          color: 'from-accent/10',
-          secondary: 'to-transparent',
-        }
-      ].map((blob, i) => (
-        <div
-          key={`blob-${i}`}
-          className={`absolute rounded-full blur-[120px] bg-linear-to-br ${blob.color} ${blob.secondary}`}
-          style={{
-            width: `${blob.size * 4}px`,
-            height: `${blob.size * 4}px`,
-            right: `${blob.x}%`,
-            top: `${blob.y}%`,
-            opacity: 0.15,
-          }}
-        />
-      ))}
-
-      {/* Static radial glow */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle at 50% 32%, rgba(139, 92, 246, 0.12) 0%, rgba(139, 92, 246, 0.06) 24%, transparent 48%)',
-        }}
-      />
-
-      {/* Performance Circles - STABLE */}
-      <div
-        className="absolute -top-40 -right-40 w-96 h-96 rounded-full border border-white/5"
-        style={{ opacity: 0.2 }}
-      />
-
-      <div
-        className="absolute -top-24 -right-24 w-72 h-72 rounded-full border border-white/3"
-        style={{ opacity: 0.15 }}
-      />
-    </>
-  );
-};
 
 export default function Testimonials() {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -402,7 +297,19 @@ export default function Testimonials() {
     <div className="relative w-full min-h-screen overflow-hidden bg-marketing-bg">
       {/* Premium Divider */}
       <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent z-20" />
-      <StableBackground />
+
+      {/* Unified Dot Pattern */}
+      <div
+        className="absolute inset-0 opacity-[0.03] pointer-events-none"
+        style={{
+          backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+          backgroundSize: '48px 48px'
+        }}
+      />
+
+      {/* Ambient Glows */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[800px] bg-violet-600/5 blur-[180px] rounded-full pointer-events-none" />
+
 
       {/* Main Content */}
       <motion.div
@@ -715,14 +622,6 @@ export default function Testimonials() {
             </motion.div>
           </div>
 
-          {/* Bottom accent */}
-          <motion.div
-            className="mt-24 h-px bg-linear-to-r from-transparent via-white/20 to-transparent"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            transition={{ duration: 1.5 }}
-            viewport={{ once: true }}
-          />
         </div>
       </motion.div>
     </div>

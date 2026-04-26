@@ -1,6 +1,6 @@
 /* ==========================
    Imports (MUST be first)
-========================== */
+ ========================== */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -10,7 +10,7 @@
    size-adjust prevents layout shift when the
    variable font swaps in from FOUT/FOIT.
    Tune ascent/descent if CLS != 0 in DevTools.
-========================== */
+ ========================== */
 @font-face {
   font-family: 'CabinetGroteskFallback';
   src: local('Arial');
@@ -22,7 +22,7 @@
 
 /* ==========================
    Light Mode (Default)
-========================== */
+ ========================== */
 :root {
 
   /* ─── Canvas ──────────────────────────────────────────────────────────────── */
@@ -237,7 +237,7 @@
 
 /* ==========================
    Dark Mode
-========================== */
+ ========================== */
 .dark {
 
   /* ─── Canvas ──────────────────────────────────────────────────────────────── */
@@ -342,7 +342,7 @@
    @theme — Tailwind v4 token
    exposure (all CSS vars mapped
    to utility classes)
-========================== */
+ ========================== */
 @theme inline {
 
   /* Radii */
@@ -430,12 +430,28 @@
   --font-body: var(--font-body), system-ui, sans-serif;
   --font-serif-accent: var(--font-serif-accent), Georgia, serif;
   --font-wordmark: var(--font-wordmark), sans-serif;
+
+  /* ─── Sign-in Page Animations ───────────────────────────────────────────── */
+  @keyframes fadeSlideIn {
+    from { opacity: 0; filter: blur(10px); transform: translateY(20px); }
+    to { opacity: 1; filter: blur(0px); transform: translateY(0px); }
+  }
+
+  @keyframes slideRightIn {
+    from { opacity: 0; filter: blur(10px); transform: translateX(-30px); }
+    to { opacity: 1; filter: blur(0px); transform: translateX(0px); }
+  }
+
+  @keyframes testimonialIn {
+    from { opacity: 0; filter: blur(10px); transform: translateY(30px) scale(0.9); }
+    to { opacity: 1; filter: blur(0px); transform: translateY(0px) scale(1); }
+  }
 }
 
 
 /* ==========================
    Base Styles
-========================== */
+ ========================== */
 @layer base {
   * {
     @apply border-border outline-ring/50 box-border;
@@ -586,7 +602,7 @@
 
 /* ==========================
    Component Utilities
-========================== */
+ ========================== */
 @layer components {
 
   /* ─── Inputs ──────────────────────────────────────────────────────────────── */
@@ -611,7 +627,7 @@
     z-index: 9999;
     opacity: 0.035;
     mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -803,371 +819,37 @@
       filter: blur(0);
     }
   }
-
-  @keyframes marketing-nav-menu-drop-out {
-    from {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-    to {
-      opacity: 0;
-      transform: translateY(-8px) scale(0.94);
-    }
-  }
-
-  .marketing-nav-dropdown[data-state="open"] {
-    animation: marketing-nav-menu-drop-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  .marketing-nav-dropdown[data-state="closed"] {
-    animation: marketing-nav-menu-drop-out 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
-  }
-
-  @keyframes marketing-nav-item-in {
-    from {
-      opacity: 0;
-      transform: translateX(-10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  .marketing-nav-dropdown[data-state="open"] .marketing-nav-dd-item-1 {
-    animation: marketing-nav-item-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.03s both;
-  }
-
-  .marketing-nav-dropdown[data-state="open"] .marketing-nav-dd-item-2 {
-    animation: marketing-nav-item-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
-  }
-
-  .marketing-nav-dropdown[data-state="open"] .marketing-nav-dd-item-3 {
-    animation: marketing-nav-item-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.11s both;
-  }
-
-  .marketing-nav-dropdown[data-state="open"] .marketing-nav-dd-item-4 {
-    animation: marketing-nav-item-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
-  }
-
-  .marketing-nav-item-icon {
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .marketing-nav-dropdown .group:hover .marketing-nav-item-icon {
-    transform: rotate(-6deg) scale(1.12);
-  }
-
-  /* Pure grey page bg — purple never touches this directly                      */
-  .marketing-section {
-    background-color: var(--marketing-bg);
-    color: var(--marketing-text);
-  }
-
-  /* One step lighter grey — alternate sections create rhythm without colour     */
-  .marketing-surface {
-    background-color: var(--marketing-bg-secondary);
-    color: var(--marketing-text);
-  }
-
-  /* Cards / feature blocks — gradient shimmer lifts them off the flat grey      */
-  .marketing-raised {
-    background: var(--marketing-card-bg);
-    color: var(--marketing-text);
-    border: 1px solid var(--marketing-border);
-  }
-
-  /* ─── Marketing — p override ──────────────────────────────────────────────── */
-  /*                                                                              */
-  /*  FIX: override the global `p { text-muted-foreground }` for all marketing   */
-  /*  contexts. Without this, app's dark grey muted text (#52596B) renders on    */
-  /*  near-black bg — illegible.                                                  */
-  /*                                                                              */
-  .marketing-section p,
-  .marketing-surface p,
-  .marketing-raised p,
-  .marketing-hero p,
-  .marketing-glow-section p,
-  .marketing-gradient-border p {
-    color: var(--marketing-text-muted);
-  }
-
-  /* ─── Marketing — Hero ────────────────────────────────────────────────────── */
-  /* Grey base + top purple bloom on ::before — children stay above it           */
-  .marketing-hero {
-    position: relative;
-    background-color: var(--marketing-bg);
-    color: var(--marketing-text);
-    overflow: hidden;
-  }
-
-  .marketing-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: var(--marketing-glow-hero);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .marketing-hero>* {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* ─── Marketing — Section glow ────────────────────────────────────────────── */
-  .marketing-glow-section {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .marketing-glow-section::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: var(--marketing-glow-section);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .marketing-glow-section>* {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* ─── Marketing — Gradient text ───────────────────────────────────────────── */
-  /* Apply to headings: white → purple fade                                      */
-  .marketing-gradient-text {
-    background: var(--marketing-gradient-text);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* ─── Marketing — Gradient border card ───────────────────────────────────── */
-  /* 1px gradient ring around a card — purple at corners, white midpoint         */
-  .marketing-gradient-border {
-    position: relative;
-    background: var(--marketing-card-bg);
-    border-radius: var(--radius-2xl);
-  }
-
-  .marketing-gradient-border::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: var(--marketing-card-border);
-    -webkit-mask:
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-
-  /* ─── Marketing — Spot glow ───────────────────────────────────────────────── */
-  /* Drop behind a CTA button or icon to make it feel lit from within            */
-  .marketing-glow-spot {
-    position: relative;
-  }
-
-  .marketing-glow-spot::before {
-    content: "";
-    position: absolute;
-    inset: -40px;
-    background: var(--marketing-glow-spot);
-    filter: blur(20px);
-    pointer-events: none;
-    z-index: -1;
-  }
-
-  /* ─── Grain Overlay ───────────────────────────────────────────────────────── */
-  /* Fixed film grain over the marketing shell — present but subliminal (0.035). */
-  /* z-index: -1 (NOT 1) — bumping to 1 blocks unstacked content in some browsers */
-  /* despite pointer-events: none. Use isolation: isolate on the layout root if   */
-  /* the grain disappears under an opaque parent background.                      */
-  .grain-overlay {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: -1;
-    opacity: 0.035;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 256px 256px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .grain-overlay {
-      display: none;
-    }
-  }
 }
-
 
 /* ==========================
-   Animations & Transitions
-========================== */
-.transition-industrial {
-  transition: all var(--ease-industrial) 500ms;
-}
-
-@keyframes fadeUp {
-  from {
+   Sign-in Page Utilities
+   ========================== */
+@layer utilities {
+  .animate-element {
     opacity: 0;
-    transform: translateY(20px);
+    animation: fadeSlideIn 0.8s var(--ease-industrial) forwards;
   }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .animate-slide-right {
+    opacity: 0;
+    animation: slideRightIn 1s var(--ease-industrial) forwards;
   }
-}
 
-.animate-fade-up {
-  animation: fadeUp 0.8s var(--ease-industrial) forwards;
-}
+  .animate-testimonial {
+    opacity: 0;
+    animation: testimonialIn 0.8s var(--ease-industrial) forwards;
+  }
 
-/* ─── 3D & Parallax Utilities ──────────────────────────────────────── */
-.perspective-hero {
-  perspective: 1200px;
-  perspective-origin: 50% 50%;
-}
-
-.perspective-section {
-  perspective: 1000px;
-  perspective-origin: 50% 40%;
-}
-
-.preserve-3d {
-  transform-style: preserve-3d;
-}
-
-/* GSAP scroll-reveal base state — elements start hidden, GSAP animates them in */
-.gsap-reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  will-change: transform, opacity;
-}
-
-.gsap-reveal-left {
-  opacity: 0;
-  transform: translateX(-60px) rotateY(8deg);
-  will-change: transform, opacity;
-}
-
-.gsap-reveal-right {
-  opacity: 0;
-  transform: translateX(60px) rotateY(-8deg);
-  will-change: transform, opacity;
-}
-
-.gsap-reveal-scale {
-  opacity: 0;
-  transform: scale(0.88);
-  will-change: transform, opacity;
-}
-
-.gsap-char {
-  opacity: 0;
-  transform: translateY(100%) rotateX(-80deg);
-  transform-origin: bottom center;
-  will-change: transform, opacity;
-}
-
-/* ─── Ambient Floating Animations ────────────────────────────────── */
-@keyframes float-gentle {
-  0%, 100% { transform: translateY(0) translateX(0) rotate(0deg); }
-  25% { transform: translateY(-12px) translateX(5px) rotate(1deg); }
-  50% { transform: translateY(-6px) translateX(-3px) rotate(-0.5deg); }
-  75% { transform: translateY(-18px) translateX(2px) rotate(0.5deg); }
-}
-
-@keyframes float-3d {
-  0%, 100% { transform: translateY(0) translateZ(0) rotateX(0deg) rotateY(0deg); }
-  33% { transform: translateY(-15px) translateZ(20px) rotateX(3deg) rotateY(-2deg); }
-  66% { transform: translateY(-8px) translateZ(10px) rotateX(-2deg) rotateY(3deg); }
-}
-
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.15; transform: scale(1); }
-  50% { opacity: 0.25; transform: scale(1.08); }
-}
-
-@keyframes horizontal-drift {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(30px); }
-}
-
-@keyframes shimmer-text {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-@keyframes ripple-pulse {
-  0% { transform: scale(0.8); opacity: 0.6; }
-  100% { transform: scale(2.5); opacity: 0; }
-}
-
-@keyframes xp-orb-rise {
-  0% { transform: translateY(0) scale(1); opacity: 0.6; }
-  100% { transform: translateY(-120px) scale(0.3); opacity: 0; }
-}
-
-.animate-float-gentle { animation: float-gentle 6s ease-in-out infinite; }
-.animate-float-3d { animation: float-3d 8s ease-in-out infinite; }
-.animate-pulse-glow { animation: pulse-glow 4s ease-in-out infinite; }
-.animate-drift { animation: horizontal-drift 10s ease-in-out infinite; }
-.animate-shimmer-text {
-  background-size: 200% 100%;
-  animation: shimmer-text 6s ease-in-out infinite;
-}
-
-/* Stagger delay utilities for CSS-only float offsets */
-.delay-100 { animation-delay: 0.1s; }
-.delay-200 { animation-delay: 0.2s; }
-.delay-300 { animation-delay: 0.3s; }
-.delay-500 { animation-delay: 0.5s; }
-.delay-700 { animation-delay: 0.7s; }
-.delay-1000 { animation-delay: 1s; }
-.delay-1500 { animation-delay: 1.5s; }
-.delay-2000 { animation-delay: 2s; }
-
-/* ScrollTrigger pinned section body fix */
-.has-pin {
-  overflow-x: clip;
-}
-
-
-/* ==========================
-   Marketing Shell Scrollbar
-   5px accent-purple — canonical.
-   The global 5px scrollbar is in @layer base above (app shell).
-   This override applies only within the marketing shell.
-========================== */
-[data-marketing-shell] ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-
-[data-marketing-shell] ::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-[data-marketing-shell] ::-webkit-scrollbar-thumb {
-  background: rgba(155, 77, 255, 0.30);
-  border-radius: 9999px;
-}
-
-[data-marketing-shell] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(155, 77, 255, 0.50);
-}
-
-/* Firefox */
-[data-marketing-shell] * {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(155, 77, 255, 0.30) transparent;
+  .animate-delay-100 { animation-delay: 100ms; }
+  .animate-delay-200 { animation-delay: 200ms; }
+  .animate-delay-300 { animation-delay: 300ms; }
+  .animate-delay-400 { animation-delay: 400ms; }
+  .animate-delay-500 { animation-delay: 500ms; }
+  .animate-delay-600 { animation-delay: 600ms; }
+  .animate-delay-700 { animation-delay: 700ms; }
+  .animate-delay-800 { animation-delay: 800ms; }
+  .animate-delay-900 { animation-delay: 900ms; }
+  .animate-delay-1000 { animation-delay: 1000ms; }
+  .animate-delay-1200 { animation-delay: 1200ms; }
+  .animate-delay-1400 { animation-delay: 1400ms; }
 }

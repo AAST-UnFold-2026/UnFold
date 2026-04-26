@@ -165,8 +165,10 @@ export default function MarketingNavbar() {
       <header
         data-marketing-top-nav
         className={cn(
-          "fixed top-0 z-50 w-full transition-all duration-500",
-          isScrolled ? "bg-marketing-bg/80 backdrop-blur-lg border-b border-marketing-border shadow-sm" : "bg-transparent border-b border-transparent"
+          "fixed top-0 left-0 right-0 z-50 w-full transition-all duration-500 ease-in-out",
+          isScrolled
+            ? "bg-marketing-bg/80 backdrop-blur-xl border-b border-marketing-border shadow-sm"
+            : "bg-transparent border-b border-transparent"
         )}
       >
         <div className="relative h-16 w-full">

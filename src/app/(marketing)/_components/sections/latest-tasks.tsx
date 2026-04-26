@@ -120,6 +120,15 @@ export default function LatestTasks() {
             <div className="absolute top-0 right-[20%] w-[600px] h-[600px] bg-violet-600/5 blur-[120px] rounded-full pointer-events-none" />
             <div className="absolute bottom-0 left-[10%] w-[600px] h-[600px] bg-violet-600/5 blur-[120px] rounded-full pointer-events-none" />
 
+            {/* Unified Dot Pattern */}
+            <div
+                className="absolute inset-0 opacity-[0.03] pointer-events-none"
+                style={{
+                    backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+                    backgroundSize: '48px 48px'
+                }}
+            />
+
             <div className="max-w-7xl mx-auto px-6 relative z-10">
 
                 {/* Header - Enterprise Clean */}

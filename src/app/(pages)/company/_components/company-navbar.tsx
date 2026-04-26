@@ -103,15 +103,17 @@ export default function CompanyNavbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-500",
-        isScrolled ? "bg-background/80 backdrop-blur-xl border-b border-border shadow-sm" : "bg-transparent border-b border-transparent"
+        "fixed top-0 left-0 right-0 z-50 w-full transition-all duration-500 ease-in-out",
+        isScrolled
+          ? "bg-background/80 backdrop-blur-xl border-b border-border shadow-sm"
+          : "bg-transparent border-b border-transparent"
       )}>
       <div className="relative h-16 w-full">
         <div className="h-full max-w-[1400px] mx-auto px-6 flex items-center">
 
           <Link href="/" className="mr-auto shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl group" style={{ textDecoration: "none" }}>
             <UnfoldLogo
-              size={14}
+              size={16}
               className="text-foreground"
               text="BUSINESS"
               markWrapper={(mark) => (

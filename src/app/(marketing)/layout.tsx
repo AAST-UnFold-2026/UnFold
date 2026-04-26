@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import MarketingNavbar from "./_components/marketing-navbar";
 import MarketingFooter from "./_components/marketing-footer";
+import CustomCursor from "./_components/custom-cursor";
 
 export const metadata: Metadata = {
   title: "UnFold — Your career, unfolded.",
@@ -39,6 +40,7 @@ function GrainOverlay() {
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
     <div data-marketing-shell className="dark min-h-screen bg-marketing-bg text-marketing-text">
+      <CustomCursor />
       <GrainOverlay />
       <MarketingNavbar />
       <main>{children}</main>

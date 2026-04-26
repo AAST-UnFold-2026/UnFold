@@ -27,14 +27,14 @@ export default function BottomCTA() {
   };
 
   return (
-    <section className="relative w-full py-16 bg-marketing-bg overflow-hidden">
+    <section className="relative w-full py-24 bg-marketing-bg overflow-hidden flex items-center min-h-[60vh]">
       {/* Dynamic Background */}
       <div className="absolute inset-0 z-0">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-violet-600/10 blur-[180px] rounded-full pointer-events-none" />
         <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-violet-600/10 blur-[120px] rounded-full pointer-events-none" />
         <div
           className="absolute inset-0 opacity-[0.03]"
-          style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '40px 40px' }}
+          style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '48px 48px' }}
         />
       </div>
 
@@ -44,53 +44,59 @@ export default function BottomCTA() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 1, ease: EASE }}
-          className="flex flex-col items-center text-center space-y-6"
+          className="flex flex-col items-center text-center space-y-8"
         >
-          {/* Badge */}
+          {/* Overline Badge */}
           <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.08] mx-auto">
-            <Sparkles size={14} className="text-accent" />
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">
+            <Sparkles size={14} style={{ color: tokens.colors.accent.DEFAULT }} />
+            <span className="text-[10px] font-black uppercase tracking-[0.4em]" style={{ color: tokens.colors.marketing.text.secondary }}>
               Your future starts here.
             </span>
           </div>
 
           {/* Headline */}
-          <h2 className="text-6xl md:text-8xl font-black font-display text-white tracking-[-0.03em] leading-[0.9]">
+          <h2 
+            className="text-6xl md:text-8xl font-black font-display tracking-[-0.03em] leading-[0.9]"
+            style={{ color: tokens.colors.marketing.text.primary }}
+          >
             Stop applying. <br />
-            <span className="text-zinc-500">Start working.</span>
+            <span style={{ color: tokens.colors.marketing.text.secondary }}>Start working.</span>
           </h2>
 
-          <p className="text-lg md:text-xl text-zinc-400 font-medium max-w-2xl mx-auto leading-relaxed pt-2 pb-8">
+          <p 
+            className="text-lg md:text-xl font-medium max-w-2xl mx-auto leading-relaxed pt-2"
+            style={{ color: tokens.colors.marketing.text.secondary }}
+          >
             The era of the resume is over. Build your verified portfolio, solve actual production tickets, and earn your place in the world’s best engineering teams.
           </p>
 
           {/* Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 pt-4">
             {status === 'authenticated' ? (
-              <MagneticButton intensity={20}>
+              <MagneticButton intensity={15}>
                 <button
                   onClick={() => {
                     playClick();
                     router.push(getDashboardRoute(session?.user?.role));
                   }}
-                  className="group relative h-16 pl-8 pr-2 rounded-full bg-white text-black font-bold text-sm tracking-[0.4em] uppercase overflow-hidden transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_40px_rgba(255,255,255,0.15)] flex items-center gap-6"
+                  className="group relative h-14 pl-8 pr-2 rounded-full bg-white text-black font-black text-sm tracking-widest uppercase overflow-hidden transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] shadow-[0_8px_24px_rgba(255,255,255,0.10)] flex items-center gap-6"
                 >
                   <span className="relative z-10">Dashboard</span>
-                  <div className="relative z-10 w-12 h-12 rounded-full bg-black text-white flex items-center justify-center group-hover:bg-violet-600 transition-colors duration-500">
-                    <ArrowRight size={18} className="group-hover:translate-x-0.5 transition-transform" />
+                  <div className="relative z-10 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center group-hover:bg-violet-600 transition-colors duration-500">
+                    <ArrowRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </button>
               </MagneticButton>
             ) : (
               <>
-                <MagneticButton intensity={20}>
+                <MagneticButton intensity={15}>
                   <button
                     onClick={handleStudentClick}
-                    className="group relative h-16 pl-8 pr-2 rounded-full bg-white text-black font-bold text-sm tracking-[0.4em] uppercase overflow-hidden transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_40px_rgba(255,255,255,0.15)] flex items-center gap-6"
+                    className="group relative h-14 pl-8 pr-2 rounded-full bg-white text-black font-black text-sm tracking-widest uppercase overflow-hidden transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] shadow-[0_8px_24px_rgba(255,255,255,0.10)] flex items-center gap-6"
                   >
                     <span className="relative z-10">Continue as Student</span>
-                    <div className="relative z-10 w-12 h-12 rounded-full bg-black text-white flex items-center justify-center group-hover:bg-violet-600 transition-colors duration-500">
-                      <ArrowRight size={18} className="group-hover:translate-x-0.5 transition-transform" />
+                    <div className="relative z-10 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center group-hover:bg-violet-600 transition-colors duration-500">
+                      <ArrowRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
                     </div>
                   </button>
                 </MagneticButton>
@@ -98,7 +104,7 @@ export default function BottomCTA() {
                 <MagneticButton intensity={15}>
                   <button
                     onClick={handleCompanyClick}
-                    className="group h-16 px-8 rounded-full bg-transparent border border-white/20 text-white font-bold text-sm tracking-[0.4em] uppercase hover:bg-white/5 transition-all duration-300 flex items-center gap-3 active:scale-[0.98]"
+                    className="group h-14 px-8 rounded-full bg-transparent border border-white/20 text-white font-black text-sm tracking-widest uppercase hover:bg-white/5 hover:border-white/40 transition-all duration-300 flex items-center gap-3 active:scale-[0.98]"
                   >
                     <Building2 size={18} className="text-white/50 group-hover:text-white transition-colors" />
                     Continue as Company

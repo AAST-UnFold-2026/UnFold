@@ -93,8 +93,8 @@ export default function LoginPage() {
         className="w-full lg:w-1/2 flex flex-col items-center justify-center p-8 lg:p-24 overflow-y-auto"
       >
         <div className="w-full max-w-120">
-          <Link 
-            href="/" 
+          <Link
+            href="/"
             className="group flex items-center gap-3 text-slate-500 hover:text-white transition-all mb-12 w-fit"
           >
             <div className="p-2 rounded-full bg-white/5 border border-white/10 group-hover:border-white/20 transition-all">
@@ -122,7 +122,7 @@ export default function LoginPage() {
                   name="email"
                   control={control}
                   render={({ field }) => (
-                    <Input 
+                    <Input
                       {...field}
                       type="email"
                       placeholder="name@example.com"
@@ -141,8 +141,8 @@ export default function LoginPage() {
                 <label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
                   Password
                 </label>
-                <Link 
-                  href="/forget-pass" 
+                <Link
+                  href="/forget-pass"
                   className="text-[10px] font-black uppercase tracking-[0.2em] text-violet-400/80 hover:text-violet-300 transition-colors"
                 >
                   Forgot Password?
@@ -154,7 +154,7 @@ export default function LoginPage() {
                   control={control}
                   render={({ field }) => (
                     <div className="relative">
-                      <Input 
+                      <Input
                         {...field}
                         type={showPassword ? "text" : "password"}
                         placeholder="••••••••"
@@ -176,7 +176,7 @@ export default function LoginPage() {
               {errors.password && <p className="text-[11px] text-red-400 font-bold mt-1 ml-1">{errors.password.message}</p>}
             </div>
 
-            <Button 
+            <Button
               disabled={isSubmitting}
               type="submit"
               className="w-full h-14 bg-white text-black hover:bg-white/90 font-black uppercase tracking-widest rounded-full mt-4 shadow-lg shadow-white/5"
@@ -217,7 +217,7 @@ export default function LoginPage() {
               <div className="w-2 h-2 rounded-full bg-violet-500 animate-pulse" />
               <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/50">Enterprise Verified</span>
             </motion.div>
-            
+
             <h2 className="text-6xl font-black text-white tracking-tighter leading-[0.85] font-display">
               Accelerate your<br />
               <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-300 via-white to-violet-100 italic">Evolution.</span>

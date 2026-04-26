@@ -7,32 +7,34 @@ import { tokens } from '@/lib/design-tokens';
 
 const EASE = tokens.motion.easing.default;
 
-// ─── Assets (Using Public Static Strings for Performance & Consistency) ───────
+// ─── Assets (Filtered for maximum reliability and visibility) ──────────────
 const LOGO_CONFIG = [
   { name: 'Google', src: '/assets/Google_2015_logo.svg' },
   { name: 'Meta', src: '/assets/Meta_Platforms_Inc._logo_(cropped).svg' },
   { name: 'Amazon', src: '/assets/Amazon_logo.svg' },
   { name: 'Apple', src: '/assets/Apple_logo_grey.svg' },
-  { name: 'Microsoft', src: '/assets/Microsoft_logo.svg' },
-  { name: 'Vodafone', src: '/assets/Vodafone_Logo.svg' },
+  { name: 'Oracle', src: '/assets/Oracle_Logo.svg' },
   { name: 'Swvl', src: '/assets/Swvl_Logo.png' },
   { name: 'PayMob', src: '/assets/PayMob.png' },
-  { name: 'CIB', src: '/assets/Cib_Logo.svg' },
   { name: 'Orange', src: '/assets/Orange_logo.svg' },
   { name: 'Netflix', src: '/assets/Netflix_icon.svg' },
-  { name: 'Fawry', src: '/assets/فوري.png' },
+  { name: 'Accenture', src: '/assets/Accenture_logo.svg' },
+  { name: 'IBM', src: '/assets/IBM_logo_in.jpg' },
+  { name: 'Jumia', src: '/assets/Jumia_Group-Logo.png' },
 ];
 
 /**
  * EnterpriseTickerRow - A high-performance, seamless scrolling row of logos.
+ * Uses dual-div marquee pattern for mathematical infinity.
  */
 function EnterpriseTickerRow({ reverse = false, duration = 40 }: { reverse?: boolean; duration?: number }) {
-  const items = [...LOGO_CONFIG, ...LOGO_CONFIG, ...LOGO_CONFIG];
+  const items = [...LOGO_CONFIG];
 
   return (
     <div className="group relative flex overflow-hidden py-10 select-none">
+      {/* Container 1 */}
       <motion.div
-        className="flex flex-nowrap min-w-full shrink-0 items-center gap-24"
+        className="flex flex-nowrap shrink-0 items-center gap-24 pr-24"
         animate={{
           x: reverse ? ['-100%', '0%'] : ['0%', '-100%'],
         }}
@@ -44,7 +46,35 @@ function EnterpriseTickerRow({ reverse = false, duration = 40 }: { reverse?: boo
       >
         {items.map((logo, idx) => (
           <div key={`${logo.name}-${idx}`} className="flex items-center justify-center shrink-0">
-            <div className="relative flex items-center justify-center opacity-30 hover:opacity-100 transition-all duration-700 grayscale hover:grayscale-0 contrast-[1.1] hover:scale-110">
+            <div className="relative flex items-center justify-center opacity-40 hover:opacity-100 transition-all duration-700 grayscale hover:grayscale-0 contrast-[1.1] hover:scale-110">
+              <Image
+                src={logo.src}
+                alt={`${logo.name} logo`}
+                width={140}
+                height={32}
+                className="max-h-8 w-auto object-contain brightness-[1.2]"
+                draggable={false}
+              />
+            </div>
+          </div>
+        ))}
+      </motion.div>
+
+      {/* Container 2 (Identical clone for seamlessness) */}
+      <motion.div
+        className="flex flex-nowrap shrink-0 items-center gap-24 pr-24"
+        animate={{
+          x: reverse ? ['-100%', '0%'] : ['0%', '-100%'],
+        }}
+        transition={{
+          duration,
+          repeat: Infinity,
+          ease: 'linear',
+        }}
+      >
+        {items.map((logo, idx) => (
+          <div key={`${logo.name}-clone-${idx}`} className="flex items-center justify-center shrink-0">
+            <div className="relative flex items-center justify-center opacity-40 hover:opacity-100 transition-all duration-700 grayscale hover:grayscale-0 contrast-[1.1] hover:scale-110">
               <Image
                 src={logo.src}
                 alt={`${logo.name} logo`}
@@ -70,6 +100,15 @@ export default function CompanyTicker() {
       {/* Premium Divider */}
       <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-5xl bg-violet-600/5 blur-[120px] pointer-events-none" />
+
+      {/* Unified Dot Pattern */}
+      <div
+        className="absolute inset-0 opacity-[0.03] pointer-events-none"
+        style={{
+          backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+          backgroundSize: '48px 48px'
+        }}
+      />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 mb-16">
         <div className="flex flex-col items-center text-center space-y-6">
@@ -99,8 +138,9 @@ export default function CompanyTicker() {
       </div>
 
       <div className="relative w-full">
-        <div className="absolute left-0 top-0 bottom-0 w-32 md:w-64 z-20 to-transparent pointer-events-none bg-gradient-to-r from-marketing-bg to-transparent" />
-        <div className="absolute right-0 top-0 bottom-0 w-32 md:w-64 z-20 to-transparent pointer-events-none bg-gradient-to-l from-marketing-bg to-transparent" />
+        {/* Edge Fades for Cinematic Depth */}
+        <div className="absolute left-0 top-0 bottom-0 w-32 md:w-64 z-20 pointer-events-none bg-gradient-to-r from-marketing-bg via-marketing-bg/80 to-transparent" />
+        <div className="absolute right-0 top-0 bottom-0 w-32 md:w-64 z-20 pointer-events-none bg-gradient-to-l from-marketing-bg via-marketing-bg/80 to-transparent" />
 
         <EnterpriseTickerRow duration={60} />
         <EnterpriseTickerRow reverse duration={50} />

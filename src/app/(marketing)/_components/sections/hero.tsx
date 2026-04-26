@@ -2,62 +2,102 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Play, Sparkles, Star, Briefcase, MoveRight } from '@/lib/icons';
+import { tokens } from '@/lib/design-tokens';
+import { ArrowRight, Sparkles } from '@/lib/icons';
+import { playClick } from "@/utils/audio";
 import ParticleCanvas from "../particle-canvas";
 import MagneticButton from "@/app/(marketing)/_components/magnetic-button";
-import { playClick } from "@/utils/audio";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
+// --- Constants & Config ---
+
+const EASE = tokens.motion.easing.default;
+
+// --- Sub-components ---
+
+/**
+ * Layered spatial background
+ */
+const HeroBackground = ({ opacity: scrollOpacity }: { opacity: any }) => {
+  return (
+    <motion.div style={{ opacity: scrollOpacity }} className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+      {/* Layer 1: Base */}
+      <div className="absolute inset-0 bg-marketing-bg" style={{ backgroundColor: tokens.colors.marketing.base.background }} />
+
+      {/* Layer 2: Primary Bloom */}
+      <div 
+        className="absolute inset-0 z-10"
+        style={{ 
+          background: tokens.colors.gradient.heroBg,
+        }} 
+      />
+
+      {/* Layer 3: Orthogonal Dot Grid */}
+      <div 
+        className="absolute inset-0 z-20 hidden md:block"
+        style={{
+          backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.07) 0.75px, transparent 0.75px)',
+          backgroundSize: '32px 32px',
+          maskImage: 'radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 100%)',
+        }}
+      />
+
+      {/* Layer 4: Noise Texture */}
+      <div 
+        className="absolute inset-0 z-30 opacity-[0.025]"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
+        }}
+      />
+
+      {/* Light Source (Ceiling Light) */}
+      <div 
+        className="absolute z-40 blur-[80px]"
+        style={{
+          width: '600px',
+          height: '600px',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(155,77,255,0.15) 0%, transparent 70%)',
+          top: '-100px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+        }}
+      />
+    </motion.div>
+  );
+};
+
+// --- Main Hero Component ---
 
 export default function Hero() {
   const [isLoaded, setIsLoaded] = useState(false);
-  const containerRef = useRef(null);
-  const { scrollYProgress, scrollY } = useScroll({
+  const containerRef = useRef<HTMLElement>(null);
+
+  // Scroll Transforms
+  const { scrollY } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"]
   });
 
-  const scale = useTransform(scrollY, [0, 300], [1, 0.95]);
-  const opacity = useTransform(scrollY, [0, 300], [1, 0]);
-  const y1 = useTransform(scrollY, [0, 500], [0, 200]);
+  const scrollScale = useTransform(scrollY, [0, 300], [1, 0.95]);
+  const scrollOpacity = useTransform(scrollY, [0, 300], [1, 0]);
+  const scrollYMove = useTransform(scrollY, [0, 500], [0, 200]);
 
   useEffect(() => {
     setIsLoaded(true);
   }, []);
 
   return (
-    <section ref={containerRef} className="relative min-h-[100vh] flex flex-col items-center justify-center pt-24 pb-12 overflow-hidden bg-marketing-bg">
-      {/* Background Ambience & Canvas */}
+    <section 
+      ref={containerRef} 
+      className="relative min-h-[100vh] flex flex-col items-center justify-center pt-24 pb-12 overflow-hidden select-none"
+    >
       <ParticleCanvas />
-      <div className="absolute inset-0 z-0">
-        <div
-          className="absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
-            backgroundSize: '48px 48px'
-          }}
-        />
+      
+      {/* --- PHASE 1: SPATIAL ENVIRONMENT --- */}
+      <HeroBackground opacity={scrollOpacity} />
 
-        {/* Prime Glows */}
-        <motion.div
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.1, 0.2, 0.1],
-          }}
-          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-[-20%] left-[-10%] w-[1000px] h-[1000px] bg-violet-600/30 blur-[180px] rounded-full"
-        />
-        <motion.div
-          animate={{
-            scale: [1, 1.1, 1],
-            opacity: [0.08, 0.15, 0.08],
-          }}
-          transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute bottom-[-20%] right-[-10%] w-[900px] h-[900px] bg-violet-600/10 blur-[180px] rounded-full"
-        />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-6 text-center">
+      <div className="relative z-50 max-w-7xl mx-auto px-6 text-center flex flex-col items-center">
         {/* Direct Action Badge */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -65,15 +105,15 @@ export default function Hero() {
           transition={{ duration: 1.2, ease: EASE }}
           className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.08] mb-12 shadow-[0_8px_32px_rgba(0,0,0,0.4)] cursor-default group"
         >
-          <Sparkles size={14} className="text-accent" />
+          <Sparkles size={14} className="text-[#9B4DFF]" />
           <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500 group-hover:text-white transition-colors duration-500">
             Micro-Internships. Evolved.
           </span>
         </motion.div>
 
-        {/* Display Headline — Aggressive Scale */}
+        {/* Display Headline */}
         <motion.h1
-          style={{ y: y1, opacity, scale }}
+          style={{ y: scrollYMove, opacity: scrollOpacity, scale: scrollScale }}
           className="text-6xl md:text-8xl lg:text-[11rem] font-black font-display text-white tracking-[-0.04em] leading-[0.85] mb-12 select-none flex flex-col items-center origin-center"
         >
           <div className="overflow-hidden pb-4">
@@ -90,14 +130,14 @@ export default function Hero() {
               initial={{ y: "100%" }}
               animate={isLoaded ? { y: 0 } : {}}
               transition={{ duration: 1, delay: 0.15, ease: EASE }}
-              className="text-white"
+              className="text-white relative"
             >
-              unfolded.
+              unfolded<span style={{ color: tokens.colors.accent.DEFAULT }}>.</span>
             </motion.div>
           </div>
         </motion.h1>
 
-        {/* Lead Paragraph — Confident & Direct */}
+        {/* Lead Paragraph */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={isLoaded ? { opacity: 1, y: 0 } : {}}
@@ -107,7 +147,7 @@ export default function Hero() {
           The bridge between "student" and "Senior."
         </motion.p>
 
-        {/* Standardized Primary CTAs */}
+        {/* Reverted Primary CTAs */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isLoaded ? { opacity: 1, y: 0 } : {}}
@@ -125,7 +165,7 @@ export default function Hero() {
               <span className="relative z-10 flex items-center gap-2">
                 Explore Tasks
               </span>
-              <div className="relative z-10 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center group-hover:bg-accent transition-colors duration-300">
+              <div className="relative z-10 w-10 h-10 rounded-full bg-black text-white flex items-center justify-center group-hover:bg-[#9B4DFF] transition-colors duration-300">
                 <ArrowRight size={18} className="group-hover:translate-x-0.5 transition-transform" />
               </div>
             </button>
@@ -142,35 +182,6 @@ export default function Hero() {
               How it works
             </button>
           </MagneticButton>
-        </motion.div>
-
-        {/* Specific Social Proof */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={isLoaded ? { opacity: 1 } : {}}
-          transition={{ duration: 2, delay: 1 }}
-          className="mt-40 pt-24 border-t border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-16"
-        >
-          {[
-            {
-              label: 'Discover opportunities that match your skills', icon: Star
-            },
-            { label: 'Learn from real company experiences', icon: Briefcase },
-            {
-              label: 'Apply easily and track your progress', icon: MoveRight
-            },
-          ].map((item, idx) => (
-            <div key={idx} className="flex flex-col items-center md:items-start gap-6 group text-center md:text-left">
-              <div className="relative">
-                <div className="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-center text-zinc-500 group-hover:text-accent group-hover:border-accent/30 transition-all duration-500">
-                  <item.icon size={26} strokeWidth={1.5} />
-                </div>
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500 group-hover:text-zinc-300 leading-relaxed transition-colors duration-500">
-                {item.label}
-              </span>
-            </div>
-          ))}
         </motion.div>
       </div>
     </section>

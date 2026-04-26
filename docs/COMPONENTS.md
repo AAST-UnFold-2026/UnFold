@@ -473,7 +473,7 @@ Document the new component in this file before creating it.
 These live inside route groups and are colocated with their pages per CLAUDE.md. They are not moved to `src/components/`. They compose primitives from `ui/`, `navigation/`, and `layout/`.
 
 ### Marketing Shell
-- [marketing-navbar.tsx](../src/app/(marketing)/_components/marketing-navbar.tsx) — Sticky glassmorphism navbar with scroll behavior and session-aware auth links
+- [marketing-navbar.tsx](../src/app/(marketing)/_components/marketing-navbar.tsx) — Premium full-width navbar with scroll-triggered transition, glassmorphism, and session-aware auth links
 - [marketing-footer.tsx](../src/app/(marketing)/_components/marketing-footer.tsx) — Full footer with newsletter, links, and social icons
 - [magnetic-button.tsx](../src/app/(marketing)/_components/magnetic-button.tsx) — Mouse-tracking magnetic wrapper for hero CTAs
 
@@ -521,7 +521,7 @@ These live inside route groups and are colocated with their pages per CLAUDE.md.
 ---
 
 ## Page-Level Components
-- [student-navbar.tsx](../src/app/(pages)/student/_components/student-navbar.tsx) — Top nav with task dropdown and profile menu
+- [student-navbar.tsx](../src/app/(pages)/student/_components/student-navbar.tsx) — Top nav with premium full-width transition, task dropdown, and profile menu
 - [dashboard-sidebar.tsx](../src/app/(pages)/student/_components/dashboard-sidebar.tsx) — Collapsible workspace sidebar
 - [student-footer.tsx](../src/app/(pages)/student/_components/student-footer.tsx) — App footer
 - [student-page-wrapper.tsx](../src/app/(pages)/student/_components/student-page-wrapper.tsx) — Page entry animation + background glows
@@ -536,7 +536,7 @@ These live inside route groups and are colocated with their pages per CLAUDE.md.
 - [task-performance-chart.tsx](../src/app/(pages)/student/_components/task-performance-chart.tsx) — Recharts bar chart
 
 ### Company App Shell
-- [company-navbar.tsx](../src/app/(pages)/company/_components/company-navbar.tsx) — Top nav for company users
+- [company-navbar.tsx](../src/app/(pages)/company/_components/company-navbar.tsx) — Top nav for company users with premium full-width transition
 - [company-footer.tsx](../src/app/(pages)/company/_components/company-footer.tsx) — Company app footer
 
 ---
