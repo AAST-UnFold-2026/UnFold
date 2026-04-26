@@ -129,10 +129,10 @@ export default function CompanyTicker() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-            className="text-4xl md:text-6xl lg:text-8xl font-black font-display tracking-[-0.03em] text-white leading-[0.9]"
+            className="text-4xl md:text-5xl lg:text-6xl font-black font-display tracking-[-0.03em] text-white leading-[1]"
           >
             Where our <br />
-            <span className="text-zinc-500">students work.</span>
+            <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">students work.</span>
           </motion.h2>
         </div>
       </div>

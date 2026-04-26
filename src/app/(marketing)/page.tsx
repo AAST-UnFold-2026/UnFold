@@ -2,6 +2,7 @@ import Hero from '@/app/(marketing)/_components/sections/hero';
 import CompanyTicker from '@/app/(marketing)/_components/sections/company-ticker';
 import EcosystemGrid from '@/app/(marketing)/_components/sections/ecosystem-grid';
 import LatestTasks from '@/app/(marketing)/_components/sections/latest-tasks';
+import HowItWorks from '@/app/(marketing)/_components/sections/how-it-works';
 import GithubAtsSection from '@/app/(marketing)/_components/sections/github-ats-section';
 import GamificationSection from '@/app/(marketing)/_components/sections/gamification-section';
 import Testimonial from '@/app/(marketing)/_components/sections/testimonials';
@@ -13,6 +14,7 @@ export default function Home() {
       <Hero />
       <EcosystemGrid />
       <CompanyTicker />
+      <HowItWorks />
       <LatestTasks />
       <GithubAtsSection />
       <GamificationSection />

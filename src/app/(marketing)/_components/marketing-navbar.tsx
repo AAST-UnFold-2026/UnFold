@@ -175,36 +175,25 @@ export default function MarketingNavbar() {
           <div className="h-full max-w-7xl mx-auto px-6 flex items-center">
             {/* Logo */}
             <Link href="/" className="mr-auto shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg group" style={{ textDecoration: "none" }}>
-              <UnfoldLogo
-                size={16}
-                className="text-marketing-text"
-                markWrapper={(mark) => (
-                  <motion.div
-                    className="flex items-center justify-center shrink-0"
-                    style={{ width: "38px", height: "38px" }}
-                    whileHover={{ scale: 1.12, rotate: -8 }}
-                    whileTap={{ scale: 0.9, rotate: 0 }}
-                    transition={{ type: "spring", bounce: 0.35, duration: 0.4 }}
-                  >
-                    <motion.div
-                      animate={{
-                        filter: [
-                          "drop-shadow(0 0 0px transparent)",
-                          "drop-shadow(0 0 6px color-mix(in srgb, var(--marketing-primary) 40%, transparent))",
-                          "drop-shadow(0 0 0px transparent)",
-                        ],
-                      }}
-                      transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                    >
-                      {mark}
-                    </motion.div>
-                  </motion.div>
-                )}
-              />
+            <UnfoldLogo
+              size={16}
+              className="text-marketing-text"
+              markWrapper={(mark) => (
+                <motion.div
+                  className="flex items-center justify-center shrink-0"
+                  style={{ width: "38px", height: "38px" }}
+                  whileHover={{ scale: 1.12, rotate: -8 }}
+                  whileTap={{ scale: 0.9, rotate: 0 }}
+                  transition={{ type: "spring", bounce: 0.35, duration: 0.4 }}
+                >
+                  {mark}
+                </motion.div>
+              )}
+            />
             </Link>
 
             {/* Center: absolute center pill nav */}
-            <nav className="hidden md:flex items-center p-[5px] rounded-full border border-white/5 bg-white/[0.03] shadow-[0_1px_3px_rgba(0,0,0,0.06)] absolute left-1/2 -translate-x-1/2 gap-1 backdrop-blur-2xl">
+            <nav className="hidden md:flex items-center p-[5px] rounded-full border border-white/10 bg-white/[0.04] shadow-elevated absolute left-1/2 -translate-x-1/2 gap-1 backdrop-blur-2xl">
               {isProfilePage ? (
                 profileNavItems.map((item, i) => {
                   const active = item.active;
@@ -244,7 +233,7 @@ export default function MarketingNavbar() {
                           transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                         />
                       )}
-                      <span className={cn("relative z-10 text-[13px] font-semibold transition-colors", active ? "text-marketing-text" : "text-marketing-text-muted group-hover:text-marketing-text")}>
+                      <span className={cn("relative z-10 text-sm font-semibold transition-colors px-1", active ? "text-marketing-text" : "text-marketing-text-muted group-hover:text-marketing-text")}>
                         {label}
                       </span>
                     </Link>
@@ -275,27 +264,27 @@ export default function MarketingNavbar() {
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
-                      className="marketing-nav-anim-cta hidden h-9 cursor-pointer items-center gap-2 rounded-full border border-marketing-border pl-1.5 pr-3 outline-none transition-all duration-200 hover:border-white/20 hover:bg-white/[0.04] md:flex"
+                      className="marketing-nav-anim-cta hidden h-10 cursor-pointer items-center gap-2.5 rounded-full border border-marketing-border pl-1.5 pr-4 outline-none transition-all duration-200 hover:border-white/20 hover:bg-white/[0.04] md:flex"
                     >
-                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/25 overflow-hidden">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/25 overflow-hidden">
                         {avatarUrl ? (
                           <Image
                             src={avatarUrl}
                             alt="Profile"
-                            width={24}
-                            height={24}
+                            width={28}
+                            height={28}
                             unoptimized
                             className="h-full w-full object-cover"
                           />
                         ) : initial ? (
-                          <span className="text-[10px] font-bold leading-none text-marketing-text">{initial}</span>
+                          <span className="text-[11px] font-bold leading-none text-marketing-text">{initial}</span>
                         ) : (
-                          <User size={10} className="text-marketing-text" />
+                          <User size={12} className="text-marketing-text" />
                         )}
                       </div>
-                      <span className="max-w-[80px] truncate text-[13px] font-medium text-marketing-text-muted">{firstName ?? 'Account'}</span>
+                      <span className="max-w-[100px] truncate text-sm font-semibold text-marketing-text-muted transition-colors group-hover:text-marketing-text">{firstName ?? 'Account'}</span>
                       <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25 }}>
-                        <ChevronDown size={12} className="text-marketing-text-subtle" />
+                        <ChevronDown size={14} className="text-marketing-text-subtle" />
                       </motion.div>
                     </button>
                   </DropdownMenuTrigger>

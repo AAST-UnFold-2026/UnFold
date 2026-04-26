@@ -129,6 +129,14 @@ export default function LatestTasks() {
                 }}
             />
 
+            {/* Noise Layer */}
+            <svg className="absolute inset-0 w-full h-full opacity-[0.02] mix-blend-overlay pointer-events-none">
+                <filter id="noise">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
+                </filter>
+                <rect width="100%" height="100%" filter="url(#noise)" />
+            </svg>
+
             <div className="max-w-7xl mx-auto px-6 relative z-10">
 
                 {/* Header - Enterprise Clean */}
@@ -144,9 +152,9 @@ export default function LatestTasks() {
                             <CircleDot size={12} className="text-accent animate-pulse" />
                             <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">Live Feed</span>
                         </div>
-                        <h2 className="text-5xl md:text-6xl lg:text-7xl font-black font-display text-white tracking-[-0.03em] leading-[0.9]">
+                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-black font-display text-white tracking-[-0.03em] leading-[1]">
                             Latest <br />
-                            <span className="text-zinc-500">Tasks.</span>
+                            <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">Tasks.</span>
                         </h2>
                     </div>
                     <div className="max-w-sm">

@@ -56,11 +56,11 @@ export default function BottomCTA() {
 
           {/* Headline */}
           <h2 
-            className="text-6xl md:text-8xl font-black font-display tracking-[-0.03em] leading-[0.9]"
+            className="text-4xl md:text-6xl font-black font-display tracking-[-0.03em] leading-[1]"
             style={{ color: tokens.colors.marketing.text.primary }}
           >
             Stop applying. <br />
-            <span style={{ color: tokens.colors.marketing.text.secondary }}>Start working.</span>
+            <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">Start working.</span>
           </h2>
 
           <p 

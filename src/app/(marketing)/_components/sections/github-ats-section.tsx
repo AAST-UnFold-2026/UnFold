@@ -347,13 +347,39 @@ export default function GithubAtsSection() {
   };
 
   return (
-    <section ref={containerRef} className="relative min-h-[90vh] flex items-center py-24 overflow-hidden bg-marketing-bg">
-      <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '48px 48px' }} />
-      <div className="absolute top-1/2 left-[10%] w-[600px] h-[600px] bg-violet-600/5 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-0 right-[-5%] w-[500px] h-[500px] bg-violet-600/5 blur-[120px] rounded-full pointer-events-none" />
+    <section ref={containerRef} className="relative min-h-[90vh] flex items-center py-24 overflow-hidden bg-marketing-bg select-none">
+      {/* --- PHASE 1: SPATIAL ENVIRONMENT --- */}
+      {/* Layer 1: Base */}
+      <div className="absolute inset-0 bg-marketing-bg" style={{ backgroundColor: tokens.colors.marketing.base.background }} />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10 w-full">
+      {/* Layer 2: Primary Bloom (Flipped to Right) */}
+      <div
+        className="absolute inset-0 z-10"
+        style={{
+          background: `radial-gradient(circle at 80% 40%, ${tokens.colors.accent[15]} 0%, transparent 50%)`,
+        }}
+      />
+
+      {/* Layer 3: Orthogonal Dot Grid */}
+      <div
+        className="absolute inset-0 z-20"
+        style={{
+          backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.05) 0.75px, transparent 0.75px)',
+          backgroundSize: '32px 32px',
+          maskImage: 'radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%)',
+        }}
+      />
+
+      {/* Layer 4: Noise Texture */}
+      <div
+        className="absolute inset-0 z-30 opacity-[0.02]"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
+        }}
+      />
+
+      <div className="max-w-7xl mx-auto px-6 relative z-40 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-[45%_55%] gap-12 lg:gap-16 items-center">
           {/* Editorial Column */}
           <motion.div initial={{ opacity: 0, y: 16 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.8, ease: EASE, delay: TIMING.EDITORIAL }} className="flex flex-col items-start gap-8">
@@ -361,7 +387,7 @@ export default function GithubAtsSection() {
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ color: tokens.colors.accent.DEFAULT }}><path d="M 8 2 L 14 5 L 14 11 C 14 14 8 17 8 17 C 8 17 2 14 2 11 L 2 5 Z" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
               <span className="text-[10px] font-black uppercase tracking-[0.4em]" style={{ color: tokens.colors.marketing.text.secondary }}>YOUR AUTOMATIC ATS CV</span>
             </div>
-            <h2 className="font-display font-black text-[clamp(2.5rem,6vw,5rem)] leading-[0.9] tracking-[-0.03em] max-w-md" style={{ color: tokens.colors.marketing.text.primary }}>Watch your CV write itself.</h2>
+            <h2 className="font-display font-black text-[clamp(2.5rem,6vw,5rem)] leading-[0.9] tracking-[-0.03em] max-w-md" style={{ color: tokens.colors.marketing.text.primary }}>Watch your <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">CV</span> write itself.</h2>
             <p className="text-xl leading-relaxed max-w-xl font-body" style={{ color: tokens.colors.marketing.text.secondary }}>UnFold reads your GitHub, LinkedIn, and existing CV. Then writes a verified, ATS-optimized profile in real time — while you watch.</p>
             <ul className="flex flex-col gap-3 mt-2">
               {['Every line verified against production history', 'Every keyword mapped to high-intent roles', 'Cleared for top-tier ATS bars instantly', 'One document. Trusted globally.'].map((text) => (

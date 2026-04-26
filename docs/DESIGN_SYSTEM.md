@@ -167,26 +167,39 @@ gradient.card:
 
 ### Unified Marketing Background (Canonical)
 
-Every section on the marketing page must use this exact background treatment to ensure continuity:
+Every section on the marketing page must use this exact 4-layer background system to ensure continuity and spatial depth:
 
-- **Base**: `bg-marketing-bg` (#09090B)
-- **Top Divider**: `1px` gradient hairline (`via-white/10`) at `top-0`.
-- **Dot Pattern**: 
-  - `backgroundImage`: `radial-gradient(circle, white 1px, transparent 1px)`
-  - `backgroundSize`: `48px 48px`
-  - `opacity`: `0.03`
-- **Ambient Depth**: Large violet glows (`bg-violet-600/5` or `10`) with `blur-[120px]` or `blur-[180px]`.
+1.  **Base Layer**: `bg-marketing-bg` (#09090B) with a `1px` gradient hairline (`via-white/10`) at the top.
+2.  **Bloom Layer**: Ambient radial glows using `bg-violet-600/5` or `10` with `blur-[120px]`. These should be placed strategically behind content to create focus.
+3.  **Dot Grid Layer**: 
+    - `backgroundImage`: `radial-gradient(circle, white 1px, transparent 1px)`
+    - `backgroundSize`: `48px 48px`
+    - `opacity`: `0.03`
+4.  **Noise Layer**: A fixed SVG noise texture (`feTurbulence`) at `opacity-[0.02]` or `0.03` to add filmic grain and prevent color banding.
 
 ```tsx
-{/* Canonical Background implementation */}
-<div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
-<div
-  className="absolute inset-0 opacity-[0.03] pointer-events-none"
-  style={{
-    backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
-    backgroundSize: '48px 48px'
-  }}
-/>
+{/* Canonical Background Implementation */}
+<div className="absolute inset-0 bg-marketing-bg overflow-hidden pointer-events-none">
+  {/* 1. Hairline */}
+  <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
+  
+  {/* 2. Blooms */}
+  <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-violet-600/5 blur-[120px]" />
+  
+  {/* 3. Dot Grid */}
+  <div 
+    className="absolute inset-0 opacity-[0.03]" 
+    style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '48px 48px' }} 
+  />
+  
+  {/* 4. Noise */}
+  <svg className="absolute inset-0 w-full h-full opacity-[0.02] mix-blend-overlay">
+    <filter id="noise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#noise)" />
+  </svg>
+</div>
 ```
 ```
 
@@ -619,6 +632,22 @@ Disable on touch: `const isTouchDevice = window.matchMedia('(hover: none)').matc
 **Marketing → app shell:** Full crossfade, `400ms`. No slide or scale.
 
 **No route-change loading bar.**
+
+---
+
+## Branding Unification (Canonical)
+
+To maintain a premium, editorial feel, the logo and core navigation typography must remain consistent across all platform entry points (Marketing & Student Shells).
+
+### Logo Standards (`UnfoldLogo`)
+- **Navbars**: `size={16}` | `markWrapper`: `38px x 38px`.
+- **Footers**: `size={14}` | `markWrapper`: `26px x 26px`.
+- **Animation**: Smooth spring transition (`bounce: 0.35`) with a subtle hover rotation (`-8deg`).
+
+### Typography Standards
+- **Nav Links (Pill)**: `text-sm font-semibold`.
+- **Footer Headers**: `text-[10px] font-black uppercase tracking-[0.4em]`.
+- **Footer Links**: `text-sm` with subtle horizontal hover offsets.
 
 ---
 

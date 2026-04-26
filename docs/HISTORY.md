@@ -61,6 +61,7 @@ The marketing landing page evolved significantly to focus on core product value.
 - **v10.1 (2026-04-23)**: "Artistic Synthesis". Merged the v9.0 narrative clarity (GitHub Synthesis) with v10.0 visuals.
 - **v10.2 (2026-04-25)**: "Editorial Synthesis". Final pass on display typography, asymmetric grids, and the "Rarity Vault" shader cards.
 - **v10.3 (2026-04-26)**: "Surgical Refinement". Refactored GitHub-to-ATS section with high-fidelity SVG geometry, precise alignment, and removed redundant "blurred" filters for maximum clarity. Meta/Stripe logos removed for visual focus.
+- **v10.4 (2026-04-26)**: "Platform Unification". Unified branding (UnfoldLogo), navigation typography, and footer metrics across Marketing and Student shells. Introduced the 4-layer Spatial Background System (Blooms, Dots, Noise) for consistent environmental depth. Refined the "How it Works" section with viewport-aware autoplay and editorial mockups.
 
 ---
 

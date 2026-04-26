@@ -205,10 +205,10 @@ export default function GamificationSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-            className="text-5xl md:text-7xl lg:text-8xl font-black font-display text-white leading-[0.9] tracking-[-0.03em]"
+            className="text-4xl md:text-5xl lg:text-6xl font-black font-display text-white leading-[1] tracking-[-0.03em]"
           >
             Work. <br />
-            <span className="text-zinc-500">Gamified.</span>
+            <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">Gamified.</span>
           </motion.h2>
 
           <motion.p

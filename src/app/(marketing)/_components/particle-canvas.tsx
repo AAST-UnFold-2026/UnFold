@@ -51,7 +51,7 @@ export default function ParticleCanvas() {
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = 'rgba(139, 92, 246, 0.4)';
+      ctx.fillStyle = 'rgba(155, 77, 255, 0.4)';
 
       for (let i = 0; i < numParticles; i++) {
         const p = particles[i];
@@ -75,7 +75,7 @@ export default function ParticleCanvas() {
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(mouseX, mouseY);
-          ctx.strokeStyle = 'rgba(139, 92, 246, 0.15)';
+          ctx.strokeStyle = 'rgba(155, 77, 255, 0.15)';
           ctx.stroke();
         }
 

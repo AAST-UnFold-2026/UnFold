@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -49,9 +50,9 @@ const FOOTER_LINKS = [
 ];
 
 const SOCIAL_LINKS = [
-  { icon: <Instagram className="w-5 h-5" />, label: 'Instagram', href: '#' },
-  { icon: <Youtube className="w-5 h-5" />, label: 'YouTube', href: '#' },
-  { icon: <Facebook className="w-5 h-5" />, label: 'Facebook', href: '#' },
+  { icon: <Instagram size={16} />, label: 'Instagram', href: '#' },
+  { icon: <Youtube size={16} />, label: 'YouTube', href: '#' },
+  { icon: <Facebook size={16} />, label: 'Facebook', href: '#' },
 ];
 
 // ─── Components ──────────────────────────────────────────────────────────────
@@ -82,12 +83,14 @@ export default function MarketingFooter() {
         {/* Top Section: Brand + Newsletter */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-12">
           <div className="lg:col-span-4 space-y-8">
-            <Link href="/" className="inline-block group">
+            <Link href="/" className="inline-block select-none group" style={{ textDecoration: "none" }}>
               <UnfoldLogo
-                size={22}
+                size={14}
                 className="text-white"
                 markWrapper={(mark) => (
                   <motion.div
+                    className="flex items-center justify-center shrink-0"
+                    style={{ width: "26px", height: "26px" }}
                     whileHover={{ scale: 1.1, rotate: -8 }}
                     whileTap={{ scale: 0.95 }}
                     transition={{ type: "spring", stiffness: 400, damping: 25 }}
@@ -163,7 +166,7 @@ export default function MarketingFooter() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-12 py-16 border-y border-white/5">
           {FOOTER_LINKS.map((column) => (
             <div key={column.title} className="space-y-8">
-              <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-white/30">
                 {column.title}
               </h4>
               <ul className="space-y-4">
@@ -171,7 +174,7 @@ export default function MarketingFooter() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-zinc-500 hover:text-white transition-all duration-300 inline-block text-sm font-medium hover:translate-x-1"
+                      className="text-sm text-zinc-500 transition-colors hover:text-white hover:translate-x-1 inline-block"
                     >
                       {link.label}
                     </Link>

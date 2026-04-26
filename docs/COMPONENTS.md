@@ -455,13 +455,12 @@ Document the new component in this file before creating it.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `size` | number | `16` | Font size in px; mark scales proportionally |
-| `text` | string | `'UNFOLD'` | Wordmark text |
-| `showMark` | boolean | `true` | Show/hide the SVG mark |
-| `className` | string | — | Color overrides only (e.g. `text-white`) |
 | `markWrapper` | `(mark: ReactElement) => ReactNode` | — | For animating the mark independently |
+| `showText` | boolean | `true` | Show/hide the wordmark text |
 
 **Usage rules:**
+- **Navbars**: Use `size={16}` with a `38px x 38px` mark wrapper.
+- **Footers**: Use `size={14}` with a `26px x 26px` mark wrapper.
 - `className` controls color only — do not pass `font-*`, `tracking-*`, or `text-[size]`
 - Use `markWrapper` for motion effects on the mark (hover spin, entrance animation)
 - Never hardcode the SVG path in other files
@@ -473,8 +472,8 @@ Document the new component in this file before creating it.
 These live inside route groups and are colocated with their pages per CLAUDE.md. They are not moved to `src/components/`. They compose primitives from `ui/`, `navigation/`, and `layout/`.
 
 ### Marketing Shell
-- [marketing-navbar.tsx](../src/app/(marketing)/_components/marketing-navbar.tsx) — Premium full-width navbar with scroll-triggered transition, glassmorphism, and session-aware auth links
-- [marketing-footer.tsx](../src/app/(marketing)/_components/marketing-footer.tsx) — Full footer with newsletter, links, and social icons
+- [marketing-navbar.tsx](../src/app/(marketing)/_components/marketing-navbar.tsx) — Premium full-width navbar with scroll-triggered transition, glassmorphism, and session-aware auth links. Links use `text-sm font-semibold`.
+- [marketing-footer.tsx](../src/app/(marketing)/_components/marketing-footer.tsx) — Full footer with newsletter, links, and social icons. Headers use `text-[10px] font-black uppercase tracking-[0.4em]`.
 - [magnetic-button.tsx](../src/app/(marketing)/_components/magnetic-button.tsx) — Mouse-tracking magnetic wrapper for hero CTAs
 
 ### Marketing Sections

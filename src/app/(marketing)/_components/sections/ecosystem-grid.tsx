@@ -238,9 +238,10 @@ export default function EcosystemGrid() {
   };
 
   return (
-    <section className="relative w-full py-16 bg-marketing-bg overflow-hidden">
+    <section className="relative w-full py-24 bg-marketing-bg overflow-hidden">
       {/* Premium Divider */}
       <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
+      
       {/* Dynamic Background Glow */}
       <AnimatePresence mode="wait">
         <motion.div
@@ -262,7 +263,38 @@ export default function EcosystemGrid() {
         }}
       />
 
+      {/* Noise Layer */}
+      <svg className="absolute inset-0 w-full h-full opacity-[0.02] mix-blend-overlay pointer-events-none">
+        <filter id="noise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#noise)" />
+      </svg>
+
       <div className="max-w-7xl mx-auto px-6 relative z-10">
+        {/* Canonical Header */}
+        <div className="flex flex-col items-center text-center space-y-6 mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.08] backdrop-blur-md"
+          >
+            <Layers size={14} className="text-violet-400" />
+            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-400">Platform Architecture</span>
+          </motion.div>
+
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+            className="text-4xl md:text-5xl lg:text-6xl font-black font-display tracking-[-0.03em] text-white leading-[1]"
+          >
+            One ecosystem. <br /> <span className="bg-gradient-to-r from-violet-400 to-violet-200 bg-clip-text text-transparent">Infinite growth.</span>
+          </motion.h2>
+        </div>
+
         {/* Toggle Switch */}
         <div className="flex justify-center mb-24">
           <div className="inline-flex p-1 rounded-full bg-white/[0.03] border border-white/[0.08] backdrop-blur-3xl relative">
