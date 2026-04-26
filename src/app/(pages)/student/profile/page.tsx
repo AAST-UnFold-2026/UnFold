@@ -1755,6 +1755,43 @@ export default function ProfilePage() {
                   </div>
                 </section>
 
+                {/* ── Volunteering Experience card ── */}
+                <section id="volunteering" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
+                  <div className="relative flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary shadow-sm">
+                        <HeartHandshake className="h-4.5 w-4.5" />
+                      </div>
+                      <h2 className="font-display text-lg font-black text-foreground uppercase tracking-[0.2em]">Volunteering Experience</h2>
+                    </div>
+                    <button type="button" onClick={() => openModal("volunteering")} className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground/60 transition-all duration-normal hover:bg-secondary hover:text-primary hover:shadow-raised" aria-label="Edit volunteering"><Edit3 className="h-4.5 w-4.5" /></button>
+                  </div>
+                  <div className="mt-6 space-y-3">
+                    {volunteering.length === 0 && <p className="text-sm text-muted-foreground">No volunteering experience added yet.</p>}
+                    {volunteering.map((entry, idx) => (
+                      <motion.div
+                        key={idx}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: idx * 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                        className="group/entry overflow-hidden rounded-xl border border-border bg-secondary/30 transition-all duration-normal hover:border-primary/30 hover:bg-card hover:shadow-floating"
+                      >
+                        <div className="flex">
+                          <div className="w-1.5 shrink-0 bg-primary transition-all duration-normal group-hover/entry:w-2" />
+                          <div className="flex-1 px-6 py-4">
+                            <div className="flex flex-col gap-1.5">
+                              <p className="text-lg font-black leading-tight text-foreground tracking-tight">{entry.role}</p>
+                              <p className="text-sm font-bold text-primary">{entry.organization}</p>
+                              {entry.period && <p className="text-[13px] font-medium text-muted-foreground/60">{entry.period}</p>}
+                              {entry.description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{entry.description}</p>}
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </section>
+
                 {/* ── Languages card ── */}
                 <section id="languages" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
                   <div className="relative flex items-center justify-between">

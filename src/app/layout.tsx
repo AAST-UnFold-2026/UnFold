@@ -74,6 +74,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
       </head>
       <body
         className={`${inter.variable} ${cormorantGaramond.variable} ${satoshi.variable} ${geist.variable} antialiased`}
+        suppressHydrationWarning
       >
         <div className="grain-overlay" />
         <ThemeProvider
