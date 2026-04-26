@@ -17,6 +17,7 @@ import CompanyMarquee from "@/app/(auth)/_components/company-marquee";
 import MetricCard from "@/app/(auth)/_components/metric-card";
 import { getDashboardRoute } from "@/lib/routes";
 import { setTokenCookie } from "@/lib/cookie-token";
+import { playClick } from "@/utils/audio";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -47,6 +48,14 @@ export default function LoginPage() {
   const searchParams = useSearchParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [activeRole, setActiveRole] = useState<'student' | 'company'>('student');
+
+  const handleRoleToggle = (role: 'student' | 'company') => {
+    if (role !== activeRole) {
+      playClick();
+      setActiveRole(role);
+    }
+  };
 
   const {
     control,
@@ -103,6 +112,37 @@ export default function LoginPage() {
             </div>
             <span className="text-[10px] font-black uppercase tracking-[0.4em]">Back to Home</span>
           </Link>
+
+          {/* Role Toggle */}
+          <div className="flex justify-center mb-8">
+            <div className="inline-flex p-1 rounded-full bg-white/[0.03] border border-white/[0.08] backdrop-blur-3xl relative">
+              <motion.div
+                layoutId="activeRoleGlow"
+                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                className="absolute inset-y-1 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,0.2)]"
+                style={{
+                  width: 'calc(50% - 4px)',
+                  left: activeRole === 'student' ? '4px' : 'calc(50%)',
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => handleRoleToggle('student')}
+                className={`relative w-32 md:w-40 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.4em] transition-colors duration-500 z-10 ${activeRole === 'student' ? 'text-black' : 'text-zinc-500 hover:text-white'
+                  }`}
+              >
+                Student
+              </button>
+              <button
+                type="button"
+                onClick={() => handleRoleToggle('company')}
+                className={`relative w-32 md:w-40 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.4em] transition-colors duration-500 z-10 ${activeRole === 'company' ? 'text-black' : 'text-zinc-500 hover:text-white'
+                  }`}
+              >
+                Company
+              </button>
+            </div>
+          </div>
 
           <div className="mb-12 text-left">
             <h2 className="text-5xl font-black text-white tracking-tighter mb-4 leading-none font-display">
