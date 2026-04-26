@@ -79,10 +79,27 @@ export async function apiGetTaskById(id: string) {
   return res.json();
 }
 
-export async function apiApplyToTask(taskId: string) {
+export async function apiApplyToTask(taskId: string, data: { 
+  firstName: string; 
+  lastName: string; 
+  email: string; 
+  phone?: string; 
+  bio?: string; 
+  cvUrl?: string; 
+  linkedin?: string;
+  github?: string;
+  portfolio?: string;
+  yearsOfExperience?: number;
+  availability?: string;
+  education?: string;
+  experiences?: any[];
+  certifications?: any[];
+  customResponses?: any;
+}) {
   const res = await fetch(getUrl(`tasks/${taskId}/apply`), {
     method: "POST",
     headers: authHeaders(),
+    body: JSON.stringify(data),
   });
 
   if (!res.ok) {

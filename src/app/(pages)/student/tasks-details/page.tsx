@@ -21,6 +21,7 @@ import { resolveAvatarUrl } from '@/services/profile.services';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { tokens } from '@/lib/design-tokens';
+import { ApplicationModal } from '../_components/application-modal';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -35,6 +36,7 @@ interface RawTask {
     lastName: string;
     avatarUrl?: string;
   };
+  customFields?: any[];
 }
 
 interface Task {
@@ -51,6 +53,11 @@ interface Task {
   applicants: number;
   deadline: string;
   logoUrl?: string;
+  customFields?: Array<{
+    label: string;
+    fieldType: 'text' | 'textarea' | 'link' | 'file';
+    required: boolean;
+  }>;
 }
 
 const LEVEL_CFG = {
@@ -83,6 +90,7 @@ function mapRaw(t: RawTask): Task {
     deadline: t.deadline
       ? new Date(t.deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '1 Week',
     logoUrl,
+    customFields: (t as any).customFields || []
   };
 }
 
@@ -122,6 +130,7 @@ function TaskDetailsContent() {
   const [isAboutFlipped, setIsAboutFlipped] = useState(false);
   const [applied, setApplied] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const searchParams = useSearchParams();
   const taskId = searchParams.get('id');
@@ -265,15 +274,7 @@ function TaskDetailsContent() {
               </motion.div>
             ) : (
               <Button
-                onClick={async () => {
-                  try {
-                    await apiApplyToTask(task.id);
-                    setApplied(true);
-                    toast.success("Applied successfully!");
-                  } catch (err: any) {
-                    toast.error(err.message || "Failed to apply");
-                  }
-                }}
+                onClick={() => setIsModalOpen(true)}
                 className="w-full h-14 rounded-full bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.4em] shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 active:scale-[0.98] group"
               >
                 Launch Application Protocol
@@ -281,6 +282,15 @@ function TaskDetailsContent() {
               </Button>
             )}
           </AnimatePresence>
+
+          <ApplicationModal 
+            taskId={task.id}
+            taskTitle={task.title}
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            onSuccess={() => setApplied(true)}
+            customFields={task.customFields}
+          />
         </div>
 
         {/* Description & Details */}

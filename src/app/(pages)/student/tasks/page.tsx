@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { apiGetTasks, apiApplyToTask } from '@/services/task.services';
 import { resolveAvatarUrl } from '@/services/profile.services';
+import { ApplicationModal } from '../_components/application-modal';
 import { cn } from "@/lib/utils";
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -29,6 +30,7 @@ interface RawTask {
     lastName: string;
     avatarUrl?: string;
   };
+  customFields?: any[];
 }
 
 interface Task {
@@ -40,6 +42,7 @@ interface Task {
   postedTime: string; description: string;
   skills: string[]; applicants: number; deadline: string;
   logoUrl?: string;
+  customFields?: any[];
 }
 
 interface ExpandedSections {
@@ -141,6 +144,7 @@ function mapRaw(t: RawTask, i: number): Task {
     deadline: t.deadline
       ? new Date(t.deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '1 Week',
     logoUrl,
+    customFields: t.customFields || []
   };
 }
 
@@ -259,10 +263,9 @@ function FS({ label, expanded, onToggle, children }: {
 
 // ─── Task Card ────────────────────────────────────────────────────────────────
 
-function TaskCard({ task, index, view }: { task: Task; index: number; view: 'list' | 'grid' }) {
+function TaskCard({ task, index, view, onApply }: { task: Task; index: number; view: 'list' | 'grid'; onApply: (task: Task) => void }) {
   const [applied, setApplied] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -426,21 +429,8 @@ function TaskCard({ task, index, view }: { task: Task; index: number; view: 'lis
 
           <div className="flex gap-4">
             <button
-              disabled={applied || isSubmitting}
-              onClick={async () => {
-                if (!applied) {
-                  setIsSubmitting(true);
-                  try {
-                    await apiApplyToTask(task.id);
-                    setApplied(true);
-                    toast.success("Application successful!");
-                  } catch (err: any) {
-                    toast.error(err.message || "Failed to apply");
-                  } finally {
-                    setIsSubmitting(false);
-                  }
-                }
-              }}
+              disabled={applied}
+              onClick={() => onApply(task)}
               className={cn(
                 "flex-1 h-16 rounded-[24px] font-black text-[13px] uppercase tracking-[0.25em] transition-all relative overflow-hidden group/btn flex items-center justify-center",
                 applied
@@ -448,15 +438,9 @@ function TaskCard({ task, index, view }: { task: Task; index: number; view: 'lis
                   : "bg-primary text-primary-foreground hover:scale-[1.04] active:scale-[0.96] shadow-xl shadow-primary/20"
               )}
             >
-              {isSubmitting ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <>
-                  <span className="relative z-10">{applied ? "Confirmed" : "Apply Now"}</span>
-                  {!applied && (
-                    <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000" />
-                  )}
-                </>
+              <span className="relative z-10">{applied ? "Confirmed" : "Apply Now"}</span>
+              {!applied && (
+                <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000" />
               )}
             </button>
 
@@ -521,6 +505,8 @@ export default function AllTasksPage() {
   const [sidebar, setSidebar] = useState(true);
   const [showMoreC, setShowMoreC] = useState(false);
   const [showMoreCi, setShowMoreCi] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const [exp, setExp] = useState<ExpandedSections>({
     workspace: true, country: false, city: false,
     taskLevel: true, taskCategory: false, datePosted: false,
@@ -790,7 +776,18 @@ export default function AllTasksPage() {
             <div className={cn(
               view === 'grid' ? "grid grid-cols-1 md:grid-cols-2 gap-8" : "flex flex-col gap-6"
             )}>
-              {filtered.map((t, i) => <TaskCard key={t.id} task={t} index={i} view={view} />)}
+              {filtered.map((t, i) => (
+                <TaskCard
+                  key={t.id}
+                  task={t}
+                  index={i}
+                  view={view}
+                  onApply={(task) => {
+                    setSelectedTask(task);
+                    setIsApplyModalOpen(true);
+                  }}
+                />
+              ))}
             </div>
           )}
 
@@ -814,6 +811,19 @@ export default function AllTasksPage() {
           )}
         </main>
       </div>
+
+      {selectedTask && (
+        <ApplicationModal
+          isOpen={isApplyModalOpen}
+          onClose={() => setIsApplyModalOpen(false)}
+          taskId={selectedTask.id}
+          taskTitle={selectedTask.title}
+          companyName={selectedTask.company}
+          logoUrl={selectedTask.logoUrl}
+          onSuccess={() => { }}
+          customFields={selectedTask.customFields}
+        />
+      )}
     </div>
   );
 }
