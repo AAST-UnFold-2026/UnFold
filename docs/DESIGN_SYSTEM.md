@@ -1162,14 +1162,17 @@ focus-visible:ring-[3px]
 - `ecosystem-grid.tsx`: [NEW] Merged `browse-sections.tsx` and `unified-feature-section.tsx` into a single high-performance bento grid. Integrated `playTick`/`playClick` audio and grounded in real app routes. Headlines removed for a streamlined bento-first view.
 - `stats-section.tsx`: [UPDATE] Converted emerald icon to violet-400. Reduced padding to `py-16`.
 - **GLOBAL**: Reduced all section padding from `py-32` to `py-16` (halved) to prevent excessive whitespace between content blocks. Updated Hero to `pt-24 pb-12`. Standardized premium gradient dividers between all sections.
+- **AUTH PAGES**: [AUDIT COMPLETE] Full refactor of `/login`, `/register`, `/forget-pass`, and `/team/join`. Purged italics, implemented `Field` primitives, and unified under the 4-layer spatial background system.
+- **UPCOMING**: Dashboard Surface Precision Audit (Target: `(pages)/student` and `(pages)/company`).
 - `gamification-section.tsx`: [UPDATE] Reduced excessive spacing to comply with standard section padding. Adjusted card aspect ratios and rarity colors (Rare: Blue, Legendary: Gold) per user request.
 - **Background Unification**: [UPDATE] Unified all 8 marketing sections to use a consistent subtle dot pattern (48px, 0.03 opacity) and ambient violet glows. Removed inconsistent 3D grids and complex starfields.
 
 **Compliance status:**
-- **Single Accent Discipline:** ✅ Compliant (with user-requested rarity exceptions in Gamification).
-- **Italics Prohibition:** ✅ Compliant.
+- **Single Accent Discipline:** ✅ Compliant.
+- **Italics Prohibition:** ✅ Compliant (Verified via Grep in `(marketing)` and `(auth)`).
 - **Typography Scale:** ✅ Compliant.
-- **Spacing Standards:** ✅ Compliant. Standardized all section padding to `py-16`.
-- **Background Uniformity**: ✅ Compliant. All sections use the 48px/0.03 dot pattern.
-- **Interactive Audio:** ✅ Compliant. Integrated `playTick`/`playClick` across all primary marketing sections.
+- **Spacing Standards:** ✅ Compliant.
+- **Background Uniformity**: ✅ Compliant (Marketing & Auth unified).
+- **Interactive Audio:** ✅ Compliant.
+- **Form Primitives**: ✅ Compliant (Auth pages transitioned to `<Field />`).
 

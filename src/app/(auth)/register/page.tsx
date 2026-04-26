@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -24,8 +25,7 @@ import {
   Sparkles 
 } from '@/lib/icons';
 import CompanyMarquee from "@/app/(auth)/_components/company-marquee";
-import Image from "next/image";
-// Top-tier companies to display as social proof
+
 const PARTNER_LOGOS = [
   "/assets/Accenture_logo.svg",
   "/assets/Amazon_logo.svg",
@@ -41,8 +41,6 @@ const PARTNER_LOGOS = [
   "/assets/Cib_Logo.svg",
   "/assets/Meta_Platforms_Inc._logo_(cropped).svg",
   "/assets/Swvl_Logo.png",
-  "/assets/فوري.png",
-  "/assets/PayMob.png",
 ];
 
 type Role = 'student' | 'company' | undefined;
@@ -53,7 +51,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 export default function RegisterPage() {
   return (
     <React.Suspense fallback={
-      <div className="min-h-screen w-full bg-marketing-bg flex items-center justify-center">
+      <div className="min-h-screen w-full bg-transparent flex items-center justify-center">
         <Loader2 className="w-10 h-10 text-violet-500 animate-spin" />
       </div>
     }>
@@ -121,24 +119,6 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
     }
   };
 
-  function FieldError({ message }: { message?: string }) {
-    return (
-      <AnimatePresence mode="wait">
-        {message && (
-          <motion.div
-            initial={{ opacity: 0, y: -5, height: 0 }}
-            animate={{ opacity: 1, y: 0, height: "auto" }}
-            exit={{ opacity: 0, y: -5, height: 0 }}
-            className="flex items-center gap-2 mt-2 ml-1"
-          >
-            <div className="w-1 h-1 rounded-full bg-red-500" />
-            <p className="text-[10px] text-red-400 font-bold tracking-tight">{message}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    );
-  }
-
   const nextStep = async () => {
     const fieldsToValidate: (keyof RegisterFormData)[] = ["name", "email", "phone"];
     const isValid = await trigger(fieldsToValidate);
@@ -152,20 +132,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-marketing-bg flex items-center justify-center p-6 lg:p-0 overflow-hidden">
-      {/* Background Elements */}
-      <div className="absolute inset-0 z-0 text-left pointer-events-none">
-        <div className="absolute top-[-10%] right-[-10%] w-200 h-200 bg-violet-600/5 blur-[120px] rounded-full opacity-50" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-150 h-150 bg-violet-500/5 blur-[100px] rounded-full opacity-30" />
-        <div 
-          className="absolute inset-0 opacity-[0.03]"
-          style={{ 
-            backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
-            backgroundSize: '40px 40px' 
-          }}
-        />
-      </div>
-
+    <div className="relative min-h-screen w-full bg-transparent flex items-center justify-center p-6 lg:p-0 overflow-hidden">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -192,7 +159,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                 </motion.div>
                 <h1 className="text-5xl md:text-7xl font-black text-white tracking-tighter leading-tight font-display">
                   Choose your <br />
-                  <span className="bg-linear-to-r from-violet-400 to-violet-600 bg-clip-text text-transparent italic">perspective.</span>
+                  <span className="bg-linear-to-r from-violet-400 to-violet-600 bg-clip-text text-transparent">perspective.</span>
                 </h1>
               </div>
 
@@ -202,14 +169,12 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                   description="Build an immutable professional DNA through real-world micro-internships and expert-led tasks."
                   icon={<User size={32} />}
                   onClick={() => { setRole('student'); setValue('role', 'student'); }}
-                  accent="violet"
                 />
                 <RoleCard 
                   title="Companies"
                   description="Scale your productivity by deploying high-impact micro-tasks to a vetted network of elite talent."
                   icon={<Building2 size={32} />}
                   onClick={() => { setRole('company'); setValue('role', 'company'); }}
-                  accent="violet"
                 />
               </div>
             </motion.div>
@@ -227,7 +192,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                 <div className="w-full max-w-120">
                   <button 
                     onClick={prevStep}
-                    className="group flex items-center gap-3 text-slate-500 hover:text-white transition-all mb-12"
+                    className="group flex items-center gap-3 text-zinc-500 hover:text-white transition-all mb-12"
                   >
                     <div className="p-2 rounded-full bg-white/5 border border-white/10 group-hover:border-white/20 transition-all">
                       <ArrowLeft size={16} />
@@ -252,7 +217,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                         ? (role === 'company' ? "Register Company" : "Register as Student") 
                         : "Secure Account"}
                     </h2>
-                    <p className="text-slate-400 font-medium text-base">
+                    <p className="text-zinc-400 font-medium text-base">
                       {step === 0 
                         ? (role === 'company' 
                             ? "Scale your business with expert micro-tasks." 
@@ -271,10 +236,10 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                           exit={{ opacity: 0, x: -10 }}
                           className="space-y-6 text-left"
                         >
-                          <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">
+                          <Field>
+                            <FieldLabel className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">
                               {role === 'company' ? 'Company Name' : 'Full Name'}
-                            </label>
+                            </FieldLabel>
                             <Controller
                               name="name"
                               control={control}
@@ -286,10 +251,13 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                                 />
                               )}
                             />
-                            <FieldError message={errors.name?.message} />
-                          </div>
-                          <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">Email Address</label>
+                            <FieldError className="mt-1 ml-1 font-bold text-red-400">
+                              {errors.name?.message}
+                            </FieldError>
+                          </Field>
+
+                          <Field>
+                            <FieldLabel className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">Email Address</FieldLabel>
                             <Controller
                               name="email"
                               control={control}
@@ -306,10 +274,13 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                                 />
                               )}
                             />
-                            <FieldError message={errors.email?.message} />
-                          </div>
-                          <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">Phone Number</label>
+                            <FieldError className="mt-1 ml-1 font-bold text-red-400">
+                              {errors.email?.message}
+                            </FieldError>
+                          </Field>
+
+                          <Field>
+                            <FieldLabel className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">Phone Number</FieldLabel>
                             <Controller
                               name="phone"
                               control={control}
@@ -321,8 +292,11 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                                 />
                               )}
                             />
-                            <FieldError message={errors.phone?.message} />
-                          </div>
+                            <FieldError className="mt-1 ml-1 font-bold text-red-400">
+                              {errors.phone?.message}
+                            </FieldError>
+                          </Field>
+
                           <Button 
                             type="submit"
                             className="w-full h-14 bg-white text-black hover:bg-white/90 font-black uppercase tracking-widest rounded-full mt-4"
@@ -338,8 +312,8 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                           exit={{ opacity: 0, x: -10 }}
                           className="space-y-6 text-left"
                         >
-                          <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">Password</label>
+                          <Field>
+                            <FieldLabel className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">Password</FieldLabel>
                             <div className="relative">
                               <Controller
                                 name="password"
@@ -356,15 +330,18 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                               <button 
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors"
+                                className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white transition-colors"
                               >
                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                               </button>
                             </div>
-                            <FieldError message={errors.password?.message} />
-                          </div>
-                          <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">Confirm Password</label>
+                            <FieldError className="mt-1 ml-1 font-bold text-red-400">
+                              {errors.password?.message}
+                            </FieldError>
+                          </Field>
+
+                          <Field>
+                            <FieldLabel className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">Confirm Password</FieldLabel>
                             <Controller
                               name="rePassword"
                               control={control}
@@ -377,8 +354,11 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                                 />
                               )}
                             />
-                            <FieldError message={errors.rePassword?.message} />
-                          </div>
+                            <FieldError className="mt-1 ml-1 font-bold text-red-400">
+                              {errors.rePassword?.message}
+                            </FieldError>
+                          </Field>
+
                           <Button 
                             disabled={isSubmitting}
                             type="submit"
@@ -392,7 +372,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                   </form>
                   
                   <div className="mt-8 pt-8 border-t border-white/5 text-center">
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-zinc-500">
                       Already have an account?{" "}
                       <Link href="/login" className="text-white font-bold hover:underline decoration-violet-500 underline-offset-4">
                         Sign in
@@ -438,7 +418,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                         : <>Join the next generation of <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-violet-600">top talent.</span></>
                       }
                     </h3>
-                    <p className="text-xl text-slate-400 leading-relaxed max-w-md">
+                    <p className="text-xl text-zinc-400 leading-relaxed max-w-md">
                       {role === 'company'
                         ? "The most efficient way to scale project output through validated micro-tasks and expert contributors."
                         : "Used by the world's most innovative companies to find, vet, and hire elite students."}
@@ -484,21 +464,19 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
   );
 }
 
-function RoleCard({ title, description, icon, onClick, accent }: { title: string, description: string, icon: React.ReactNode, onClick: () => void, accent: 'violet' }) {
-  const accentClasses = 'hover:border-violet-500/50 group-hover:bg-violet-500/5 text-violet-400';
-  
+function RoleCard({ title, description, icon, onClick }: { title: string, description: string, icon: React.ReactNode, onClick: () => void }) {
   return (
     <motion.button
       whileHover={{ y: -5 }}
       whileTap={{ scale: 0.98 }}
       onClick={onClick}
-      className={`group relative p-10 rounded-3xl bg-white/3 border border-white/10 backdrop-blur-xl text-left transition-all duration-500 ${accentClasses}`}
+      className="group relative p-10 rounded-3xl bg-white/3 border border-white/10 backdrop-blur-xl text-left transition-all duration-500 hover:border-violet-500/50"
     >
-      <div className={`mb-8 p-4 rounded-2xl bg-white/5 border border-white/10 w-fit transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3`}>
+      <div className="mb-8 p-4 rounded-2xl bg-white/5 border border-white/10 w-fit transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3 text-violet-400">
         {icon}
       </div>
       <h3 className="text-3xl font-black text-white tracking-tight mb-4 group-hover:translate-x-1 transition-transform">{title}</h3>
-      <p className="text-slate-400 leading-relaxed font-medium group-hover:text-slate-300 transition-colors">{description}</p>
+      <p className="text-zinc-400 leading-relaxed font-medium group-hover:text-zinc-300 transition-colors">{description}</p>
       
       <div className="mt-8 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.4em] opacity-0 group-hover:opacity-100 transition-all -translate-x-2.5 group-hover:translate-x-0">
         Select this role <ArrowRight size={14} />
@@ -506,4 +484,15 @@ function RoleCard({ title, description, icon, onClick, accent }: { title: string
     </motion.button>
   );
 }
-function MetricCard({ label, value, icon }: { label: string, value: string, icon: React.ReactNode }) { return ( <div className="p-6 rounded-3xl bg-white/3 border border-white/10 transition-colors hover:border-white/20"> <div className="flex items-center gap-3 text-white/40 mb-3"> {icon} <span className="text-[10px] font-black uppercase tracking-[0.4em]">{label}</span> </div> <div className="text-3xl font-black text-white tracking-tighter">{value}</div> </div> ); }
+
+function MetricCard({ label, value, icon }: { label: string, value: string, icon: React.ReactNode }) { 
+  return ( 
+    <div className="p-6 rounded-3xl bg-white/3 border border-white/10 transition-colors hover:border-white/20"> 
+      <div className="flex items-center gap-3 text-white/40 mb-3"> 
+        {icon} 
+        <span className="text-[10px] font-black uppercase tracking-[0.4em]">{label}</span> 
+      </div> 
+      <div className="text-3xl font-black text-white tracking-tighter">{value}</div> 
+    </div> 
+  ); 
+}

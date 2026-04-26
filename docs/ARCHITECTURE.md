@@ -25,9 +25,9 @@ We use **Route Groups** to enforce layout boundaries without affecting URLs.
 - **Scope**: Home (`/`), About, Contact.
 
 ### `(auth)/` — Authentication
-- **Aesthetic**: Minimal, focused (Vercel/Stripe style).
-- **Chrome**: Minimal brand continuity via Marketing Navbar.
-- **Scope**: Login, Register, Forgot Password.
+- **Aesthetic**: Unified with Marketing Shell via a shared 4-layer spatial background. Focused, editorial, and high-fidelity.
+- **Chrome**: Marketing-branded header continuity.
+- **Scope**: Login, Register, Forgot Password, Team Join.
 
 ### `(pages)/` — Authenticated Dashboard
 - **Aesthetic**: Theme-aware (Light default, toggle support).

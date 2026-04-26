@@ -8,7 +8,7 @@ import {
   ChevronRight, Search, LayoutDashboard, Users,
   MessageSquare, Calendar, FileText, Sparkles, DollarSign,
   TrendingUp, Zap, Clock, ShieldCheck, Filter, ChevronDown,
-  BarChart3, Globe, ZapIcon
+  BarChart3, Globe
 } from '@/lib/icons';
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

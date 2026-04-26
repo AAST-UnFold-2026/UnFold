@@ -7,5 +7,6 @@ export interface User {
   role?: string;
   companyId?: string | null;
   companyRole?: string;
+  image?: string | null;
   [key: string]: unknown; // Allow additional properties
 }

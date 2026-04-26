@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Loader2, Sparkles, Building2, User, Eye, EyeOff } from '@/lib/icons';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import CompanyMarquee from "@/app/(auth)/_components/company-marquee";
 import MetricCard from "@/app/(auth)/_components/metric-card";
 import { getDashboardRoute } from "@/lib/routes";
@@ -46,7 +47,6 @@ export default function LoginPage() {
   const searchParams = useSearchParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   const {
     control,
@@ -85,7 +85,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-marketing-bg text-marketing-text overflow-hidden">
+    <div className="flex min-h-screen bg-transparent text-white overflow-hidden">
+      {/* Left Column: Form */}
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
@@ -95,7 +96,7 @@ export default function LoginPage() {
         <div className="w-full max-w-120">
           <Link
             href="/"
-            className="group flex items-center gap-3 text-slate-500 hover:text-white transition-all mb-12 w-fit"
+            className="group flex items-center gap-3 text-zinc-500 hover:text-white transition-all mb-12 w-fit"
           >
             <div className="p-2 rounded-full bg-white/5 border border-white/10 group-hover:border-white/20 transition-all">
               <ArrowLeft size={16} />
@@ -107,40 +108,38 @@ export default function LoginPage() {
             <h2 className="text-5xl font-black text-white tracking-tighter mb-4 leading-none font-display">
               Welcome <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-violet-600">Back.</span>
             </h2>
-            <p className="text-slate-400 font-medium text-lg leading-relaxed">
+            <p className="text-zinc-400 font-medium text-lg leading-relaxed">
               Login to your account to continue.
             </p>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">
+            <Field>
+              <FieldLabel className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">
                 Email Address
-              </label>
-              <div className="relative group/input">
-                <Controller
-                  name="email"
-                  control={control}
-                  render={({ field }) => (
-                    <Input
-                      {...field}
-                      type="email"
-                      placeholder="name@example.com"
-                      onFocus={() => setFocusedField('email')}
-                      onBlur={() => setFocusedField(null)}
-                      className="h-14 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl focus-visible:ring-violet-500/50 focus-visible:border-violet-500/50 transition-all font-medium"
-                    />
-                  )}
-                />
-              </div>
-              {errors.email && <p className="text-[11px] text-red-400 font-bold mt-1 ml-1">{errors.email.message}</p>}
-            </div>
+              </FieldLabel>
+              <Controller
+                name="email"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    type="email"
+                    placeholder="name@example.com"
+                    className="h-14 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl focus-visible:ring-violet-500/50 focus-visible:border-violet-500/50 transition-all font-medium"
+                  />
+                )}
+              />
+              <FieldError className="text-[11px] text-red-400 font-bold mt-1 ml-1">
+                {errors.email?.message}
+              </FieldError>
+            </Field>
 
-            <div className="space-y-2">
+            <Field>
               <div className="flex items-center justify-between ml-1">
-                <label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+                <FieldLabel className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
                   Password
-                </label>
+                </FieldLabel>
                 <Link
                   href="/forget-pass"
                   className="text-[10px] font-black uppercase tracking-[0.2em] text-violet-400/80 hover:text-violet-300 transition-colors"
@@ -148,33 +147,31 @@ export default function LoginPage() {
                   Forgot Password?
                 </Link>
               </div>
-              <div className="relative group/input">
+              <div className="relative">
                 <Controller
                   name="password"
                   control={control}
                   render={({ field }) => (
-                    <div className="relative">
-                      <Input
-                        {...field}
-                        type={showPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        onFocus={() => setFocusedField('password')}
-                        onBlur={() => setFocusedField(null)}
-                        className="h-14 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl focus-visible:ring-violet-500/50 focus-visible:border-violet-500/50 transition-all font-medium pr-12"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-white transition-colors"
-                      >
-                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                      </button>
-                    </div>
+                    <Input
+                      {...field}
+                      type={showPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      className="h-14 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl focus-visible:ring-violet-500/50 focus-visible:border-violet-500/50 transition-all font-medium pr-12"
+                    />
                   )}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-600 hover:text-white transition-colors"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
-              {errors.password && <p className="text-[11px] text-red-400 font-bold mt-1 ml-1">{errors.password.message}</p>}
-            </div>
+              <FieldError className="text-[11px] text-red-400 font-bold mt-1 ml-1">
+                {errors.password?.message}
+              </FieldError>
+            </Field>
 
             <Button
               disabled={isSubmitting}
@@ -186,7 +183,7 @@ export default function LoginPage() {
           </form>
 
           <div className="mt-12 pt-10 border-t border-white/5 text-center">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-zinc-500">
               Don't have an account?{" "}
               <Link href="/register" className="text-white font-bold hover:underline decoration-violet-500 underline-offset-4 transition-all">
                 Register Now
@@ -196,6 +193,7 @@ export default function LoginPage() {
         </div>
       </motion.div>
 
+      {/* Right Column: Institutional Identity */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -220,7 +218,7 @@ export default function LoginPage() {
 
             <h2 className="text-6xl font-black text-white tracking-tighter leading-[0.85] font-display">
               Accelerate your<br />
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-300 via-white to-violet-100 italic">Evolution.</span>
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-300 via-white to-violet-100">Evolution.</span>
             </h2>
           </div>
 
@@ -230,8 +228,6 @@ export default function LoginPage() {
             <MetricCard icon={User} label="Projects Completed" value="12K+" delay={0.6} />
           </div>
         </div>
-
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-200 h-200 bg-violet-600/10 blur-[180px] rounded-full -z-10 pointer-events-none" />
       </motion.div>
     </div>
   );
