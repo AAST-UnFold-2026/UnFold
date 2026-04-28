@@ -376,6 +376,14 @@ export async function updateProjects(projects: ProjectPayload[]) {
   return res.json() as Promise<{ success?: boolean; projects: ProjectPayload[] }>;
 }
 
+export async function deleteProjectEntry(id: string) {
+  const res = await fetch(getUrl(`profile/projects/${id}`), {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  if (!res.ok && res.status !== 204) throw new Error(`DELETE /profile/projects/${id} failed: ${res.status}`);
+}
+
 export async function getLanguages() {
   const res = await fetch(getUrl("profile/languages"), { headers: authHeaders() });
   if (!res.ok) throw new Error(`GET /profile/languages failed: ${res.status}`);

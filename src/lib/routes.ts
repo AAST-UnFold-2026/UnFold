@@ -17,3 +17,8 @@ export function getSettingsRoute(role: AppRole): string {
   if (role === "company" || role === "company_member") return "/company/settings";
   return "/student/settings";
 }
+
+export function getProjectsRoute(role: AppRole): string {
+  if (role === "student") return "/student/projects";
+  return "/projects";
+}

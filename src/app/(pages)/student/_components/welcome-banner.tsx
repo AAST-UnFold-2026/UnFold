@@ -22,12 +22,12 @@ export default function WelcomeBanner({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className="relative w-full overflow-hidden rounded-2xl border border-border bg-card/50 p-6 shadow-sm backdrop-blur-md"
+      className="relative w-full overflow-hidden rounded-2xl border border-border bg-card/50 p-5 shadow-sm backdrop-blur-md"
     >
       {/* ── Animated Background Layers ── */}
       <div className="absolute inset-0 pointer-events-none">
         {/* Primary Mesh */}
-        <div 
+        <div
           className="absolute inset-0 opacity-[0.15] dark:opacity-[0.12] transition-opacity duration-1000"
           style={{
             background: `
@@ -45,46 +45,44 @@ export default function WelcomeBanner({
 
       <div className="relative flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
         <div className="min-w-0 flex-1">
-          <div className="mb-2 flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-primary" strokeWidth={2.25} />
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">
+          <div className="mb-1.5 flex items-center gap-2">
+            <Sparkles className="h-3.5 w-3.5 text-primary" strokeWidth={2.5} />
+            <span className="text-[9px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">
               Dashboard
             </span>
           </div>
-          <h2 className="mb-2 font-display text-3xl font-black tracking-tight text-foreground sm:text-4xl">
+          <h2 className="mb-1 font-display text-2xl font-black tracking-tight text-foreground sm:text-3xl">
             Welcome back, {userName}
           </h2>
-          <p className="max-w-xl text-[15px] font-medium leading-relaxed text-muted-foreground/90">
+          <p className="max-w-xl text-sm font-medium leading-relaxed text-muted-foreground/90">
             You&apos;ve completed{' '}
             <span className="font-semibold text-foreground">{progress}%</span>{' '}
-            of your sprint goals this week. Keep pushing — you&apos;re ranked as{' '}
-            <span className="font-semibold text-primary">{rankName}</span> with{' '}
-            <span className="font-semibold text-foreground">{completedTasks}</span>{' '}
-            tasks done.
+            of your sprint goals this week. You&apos;re currently ranked as{' '}
+            <span className="font-semibold text-primary">{rankName}</span>.
           </p>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <motion.span
               whileHover={{ y: -1 }}
               transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.1em] text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.1em] text-foreground"
             >
-              <Trophy className="h-3.5 w-3.5 text-warning" strokeWidth={2.25} />
+              <Trophy className="h-3 w-3 text-warning" strokeWidth={2.5} />
               {rankName}
             </motion.span>
             <motion.span
               whileHover={{ y: -1 }}
               transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.1em] text-primary"
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.1em] text-primary"
             >
-              <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2.25} />
-              {completedTasks} Tasks Done
+              <CheckCircle2 className="h-3 w-3" strokeWidth={2.5} />
+              {completedTasks} Tasks
             </motion.span>
           </div>
         </div>
 
         <div className="hidden shrink-0 lg:block">
-          <div className="relative flex h-[100px] w-[180px] items-center justify-center overflow-hidden rounded-2xl border border-border bg-card backdrop-blur-sm shadow-elevated">
+          <div className="relative flex h-[80px] w-[140px] items-center justify-center overflow-hidden rounded-xl border border-border bg-card backdrop-blur-sm shadow-elevated">
             <svg
               aria-hidden
               className="absolute inset-0 h-full w-full opacity-30"
@@ -111,10 +109,10 @@ export default function WelcomeBanner({
               />
             </svg>
             <div className="relative flex flex-col items-center">
-              <span className="font-display text-[32px] font-black tracking-tighter text-primary tabular-nums">
+              <span className="font-display text-2xl font-black tracking-tighter text-primary tabular-nums">
                 {progress}%
               </span>
-              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-primary/60">
+              <span className="text-[9px] font-black uppercase tracking-[0.3em] text-primary/60">
                 Weekly Sprint
               </span>
             </div>

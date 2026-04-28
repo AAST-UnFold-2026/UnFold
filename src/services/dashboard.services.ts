@@ -40,6 +40,10 @@ export type DashboardProject = {
   progress: number;
   tags: string[];
   topTechnology: string;
+  repoUrl?: string;
+  deploymentUrl?: string;
+  createdAt?: string;
+  pinned?: boolean;
 };
 
 export type DashboardData = {
