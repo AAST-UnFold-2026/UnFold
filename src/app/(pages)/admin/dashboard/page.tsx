@@ -2,80 +2,158 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ChevronDown, CheckCircle2, XCircle, Plus, Edit2, MoreHorizontal, HelpCircle } from "lucide-react";
-import {
-  StatCard, BarChart, DonutChart,
-  STATS, APPROVALS, TASKS, MATCHING, ANALYTICS_ROWS,
-} from "./_components";
-
-/* ─── tiny helpers ─── */
-const Badge = ({ label, color, bg }: { label:string; color:string; bg:string }) => (
-  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ color, background: bg }}>{label}</span>
-);
-
-const SectionCard = ({ title, action, children, className="" }: { title:string; action?:React.ReactNode; children:React.ReactNode; className?:string }) => (
-  <div className={`bg-white rounded-2xl border border-[#e9e3ff] shadow-sm p-5 ${className}`}>
-    <div className="flex items-center justify-between mb-4">
-      <h2 className="font-bold text-[#1a0050] text-sm">{title}</h2>
-      {action}
-    </div>
-    {children}
-  </div>
-);
+import { ChevronDown, CheckCircle2, XCircle, Plus, Edit2, HelpCircle } from "lucide-react";
+import { StatCard, BarChart, DonutChart, ANALYTICS_ROWS } from "./_components";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { tokens } from "@/lib/design-tokens";
+import { getAdminDashboardData, AdminDashboardData } from "@/services/admin-dashboard.services";
 
 /* ─── Page ─── */
 export default function AdminDashboard() {
   const [animated, setAnimated] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setAnimated(true), 350); return () => clearTimeout(t); }, []);
+  const [data, setData] = useState<AdminDashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const t = setTimeout(() => setAnimated(true), 350);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    getAdminDashboardData().then((res) => {
+      setData(res);
+      setLoading(false);
+    });
+  }, []);
+
+  if (loading || !data) {
+    return (
+      <div className="admin-dash p-6 flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  // Derived stats arrays
+  const STATS = [
+    { icon: "👨‍🎓", value: data.stats.totalStudents.toString(), label: "Total Students", sub: "Active today: ", action: data.stats.activeToday.toString(), trend: "+12%", trendUp: true },
+    { icon: "🏢", value: data.stats.totalCompanies.toString(), label: "Total Companies", sub: "Pending verifications: ", action: data.stats.pendingApprovals.toString(), trend: "+4%", trendUp: true },
+    { icon: "📝", value: data.stats.totalTasks.toString(), label: "Active Tasks", sub: "Across all fields", trend: "-2%", trendUp: false },
+    { icon: "🎯", value: data.stats.totalApplications.toString(), label: "Applications", sub: "Avg completion rate: ", action: "94%", trend: "+18%", trendUp: true },
+  ];
+
+  const totalMatching = data.stats.acceptedApplications + data.stats.rejectedApplications + data.stats.pendingApplications || 1;
+  const acceptedPct = Math.round((data.stats.acceptedApplications / totalMatching) * 100);
+  const pendingPct = Math.round((data.stats.pendingApplications / totalMatching) * 100);
+  const rejectedPct = Math.round((data.stats.rejectedApplications / totalMatching) * 100);
+
+  const MATCHING = [
+    { label: "Total Applications", value: data.stats.totalApplications, color: tokens.colors.accent.appLight, pct: 100 },
+    { label: "Accepted", value: data.stats.acceptedApplications, color: tokens.colors.accent["60"], pct: acceptedPct },
+    { label: "Pending", value: data.stats.pendingApplications, color: tokens.colors.semantic.warning.light, pct: pendingPct },
+    { label: "Rejected", value: data.stats.rejectedApplications, color: tokens.colors.semantic.error.light, pct: rejectedPct },
+  ];
+
+  const donutSegments = [
+    { pct: acceptedPct, color: tokens.colors.accent["60"] },
+    { pct: pendingPct, color: tokens.colors.semantic.warning.light },
+    { pct: rejectedPct, color: tokens.colors.semantic.error.light }
+  ].filter(s => s.pct > 0);
+
+  // Pad or slice monthly registrations for the BarChart
+  const barData = data.monthlyRegistrations.slice(-12).map(m => m.count);
 
   return (
     <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-        .admin-dash { font-family:'Inter',sans-serif; }
-        .bar-grow { transition: width 0.9s cubic-bezier(0.16,1,0.3,1); }
-      `}</style>
-
       <div className="admin-dash p-6 space-y-6 max-w-[1400px] mx-auto">
-
-        {/* ── PAGE HEADER ── */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-xl font-bold text-[#1a0050] flex items-center gap-2">
-              Admin Dashboard <HelpCircle size={16} className="text-[#9ca3af]" />
+            <h1 className="text-2xl font-display font-black text-foreground flex items-center gap-2 tracking-tight">
+              Admin Dashboard <HelpCircle size={18} className="text-muted-foreground/40" />
             </h1>
-            <p className="text-xs text-[#9ca3af] mt-0.5">Welcome back, Admin — here&apos;s what&apos;s happening today</p>
+            <p className="text-[10px] font-black text-muted-foreground mt-1 uppercase tracking-[0.4em]">Welcome back, Admin — here&apos;s what&apos;s happening today</p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#e5e7eb] text-sm font-medium text-[#374151] hover:bg-[#f3f4f6] transition-colors">
+          <div className="flex items-center gap-3 shrink-0">
+            <Button variant="outline" size="sm" className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 border-border bg-transparent hover:bg-surface-raised">
               📤 Export Report
-            </button>
-            <button className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7c3aed] text-white text-sm font-semibold hover:bg-[#6d28d9] transition-colors shadow-sm">
-              <Plus size={14} /> Add New Task
-            </button>
+            </Button>
+            <Button size="sm" className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 bg-primary shadow-shadow-primary hover:scale-[1.02] active:scale-[0.98]">
+              <Plus size={14} className="mr-1" /> Add New Task
+            </Button>
           </div>
         </div>
 
-        {/* ── WELCOME BANNER ── */}
-        <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.5 }}
-          className="relative rounded-2xl overflow-hidden p-6 text-white"
-          style={{ background:"linear-gradient(135deg,#4c1d95 0%,#7c3aed 60%,#6d28d9 100%)" }}>
-          <div className="absolute right-0 top-0 w-1/2 h-full opacity-20 pointer-events-none"
-            style={{ background:"radial-gradient(circle at 80% 50%,#a78bfa,transparent 70%)" }} />
-          <div className="relative z-10">
-            <h2 className="text-2xl font-bold mb-1">Welcome Back, Admin! 👋</h2>
-            <p className="text-white/70 text-sm mb-4">
-              You have <span className="text-white font-bold">12 pending approvals</span> and{" "}
-              <span className="text-white font-bold">3 new complaints</span> awaiting your review.
-              Platform activity is up 18% this month — keep it up!
-            </p>
-            <div className="flex gap-8">
-              {[{v:"94%",l:"Success Rate"},{v:"248",l:"Active Users"},{v:"+18%",l:"Growth"}].map((s,i)=>(
-                <div key={i} className={`px-4 py-2 rounded-xl text-center ${i===2?"bg-green-400/20":i===1?"bg-white/10":"bg-white/10"}`}>
-                  <p className="text-lg font-bold text-white">{s.v}</p>
-                  <p className="text-[10px] text-white/60 font-medium">{s.l}</p>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: tokens.motion.easing.default }}
+          className="relative rounded-3xl overflow-hidden p-8 border border-border bg-card shadow-shadow-primary/5 group"
+        >
+          {/* ── Animated Background Layers ── */}
+          <div className="absolute inset-0 pointer-events-none">
+            {/* Mesh Glows */}
+            <div 
+              className="absolute inset-0 opacity-[0.08] dark:opacity-[0.12] transition-opacity duration-1000"
+              style={{
+                background: `
+                  radial-gradient(at 0% 0%, var(--primary) 0, transparent 50%),
+                  radial-gradient(at 100% 0%, ${tokens.colors.accent.DEFAULT} 0, transparent 50%),
+                  radial-gradient(at 100% 100%, var(--primary) 0, transparent 50%),
+                  radial-gradient(at 0% 100%, ${tokens.colors.accent.DEFAULT} 0, transparent 50%)
+                `,
+                filter: 'blur(80px)',
+              }}
+            />
+            {/* Dot Grid */}
+            <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05]" 
+              style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '24px 24px' }} 
+            />
+          </div>
+
+          <div className="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">System Status: Optimal</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-display font-black mb-2 tracking-tight text-foreground">Welcome Back, Admin! 👋</h2>
+              <p className="text-muted-foreground text-sm mb-6 max-w-xl font-medium leading-relaxed">
+                You have <span className="text-foreground font-black">{data.stats.pendingApprovals} pending approvals</span> and{" "}
+                <span className="text-foreground font-black">3 new complaints</span> awaiting your review.
+                Platform activity is up <span className="text-primary font-black">+18.4%</span> this month.
+              </p>
+              <div className="flex gap-3">
+                {[{ v: "94%", l: "Accuracy" }, { v: data.stats.activeToday.toString(), l: "Active" }, { v: "+18%", l: "Growth" }].map((s, i) => (
+                  <div key={i} className="px-4 py-2.5 rounded-2xl bg-surface-sunken border border-border/50 text-center min-w-[90px]">
+                    <p className="text-lg font-black text-foreground font-display tracking-tight">{s.v}</p>
+                    <p className="text-[9px] text-muted-foreground/50 font-black uppercase tracking-[0.4em] mt-0.5">{s.l}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Visual Element: Mini Stats Graph */}
+            <div className="hidden xl:block shrink-0">
+              <div className="relative h-[120px] w-[220px] rounded-2xl border border-border bg-background/50 backdrop-blur-sm p-4 flex flex-col justify-between shadow-elevated">
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] font-black uppercase tracking-[0.4em] text-muted-foreground/40">Real-time Traffic</span>
+                  <span className="text-[10px] font-black text-primary">Live</span>
                 </div>
-              ))}
+                <div className="flex items-end gap-1 h-[40px]">
+                  {[3,5,4,6,8,5,7,9,6,8,5].map((h, i) => (
+                    <motion.div 
+                      key={i} 
+                      initial={{ height: 0 }}
+                      animate={{ height: `${h * 4}px` }}
+                      transition={{ delay: i * 0.05, duration: 0.5 }}
+                      className="flex-1 bg-primary/20 rounded-t-sm" 
+                    />
+                  ))}
+                </div>
+                <div className="flex justify-between items-baseline">
+                  <span className="text-2xl font-black text-foreground font-display tracking-tight">1.2k</span>
+                  <span className="text-[9px] font-black text-green-500">+4.2%</span>
+                </div>
+              </div>
             </div>
           </div>
         </motion.div>
@@ -85,193 +163,234 @@ export default function AdminDashboard() {
           {STATS.map((s, i) => <StatCard key={i} {...s} />)}
         </div>
 
-        {/* ── CHARTS ROW ── */}
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_280px] gap-5">
+        <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-6">
           {/* Bar chart */}
-          <SectionCard title="Tasks Completion Rates"
-            action={
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-3 text-[10px] text-[#6b7280]">
-                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-[#7c3aed] inline-block"/>Tasks</span>
-                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-[#a5f3fc] inline-block"/>Applications</span>
+          <Card className="p-6 border-border shadow-sm bg-card">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">User Registrations</h2>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4 text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">
+                  <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-primary inline-block" />Users</span>
                 </div>
-                <button className="text-[11px] text-[#6b7280] bg-[#f3f4f6] px-2.5 py-1 rounded-lg flex items-center gap-1">Monthly <ChevronDown size={10}/></button>
+                <button className="text-[10px] font-black text-muted-foreground bg-surface-sunken px-3 py-1.5 rounded-lg flex items-center gap-1 hover:bg-border transition-colors uppercase tracking-[0.4em]">Monthly <ChevronDown size={10} /></button>
               </div>
-            }>
-            <BarChart animated={animated} />
-          </SectionCard>
+            </div>
+            <BarChart animated={animated} data={barData} />
+          </Card>
 
           {/* Donut */}
-          <SectionCard title="Total Performers"
-            action={<button className="text-[11px] text-[#7c3aed] font-semibold">More →</button>}>
-            <div className="flex flex-col items-center gap-4">
-              <DonutChart />
-              <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 w-full">
-                {[{l:"Students",v:"38%",c:"#7c3aed"},{l:"Companies",v:"22%",c:"#0ea5e9"},{l:"Tasks",v:"28%",c:"#22c55e"},{l:"Badges",v:"12%",c:"#f59e0b"}].map((x,i)=>(
-                  <div key={i} className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ background:x.c }}/>
-                    <span className="text-[11px] text-[#6b7280]">{x.l}</span>
-                    <span className="text-[11px] font-bold text-[#374151] ml-auto">{x.v}</span>
+          <Card className="p-6 border-border shadow-sm bg-card">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">Application Outcomes</h2>
+              <button className="text-[10px] text-primary font-black uppercase tracking-[0.4em] hover:underline">More →</button>
+            </div>
+            <div className="flex flex-col items-center gap-6">
+              <DonutChart segments={donutSegments} />
+              <div className="grid grid-cols-2 gap-x-8 gap-y-2 w-full">
+                {[
+                  { l: "Accepted", v: `${acceptedPct}%`, c: tokens.colors.accent["60"] },
+                  { l: "Pending", v: `${pendingPct}%`, c: tokens.colors.semantic.warning.light },
+                  { l: "Rejected", v: `${rejectedPct}%`, c: tokens.colors.semantic.error.light },
+                ].map((x, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ background: x.c }} />
+                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">{x.l}</span>
+                    <span className="text-[11px] font-black text-foreground ml-auto">{x.v}</span>
                   </div>
                 ))}
               </div>
             </div>
-          </SectionCard>
+          </Card>
         </div>
 
         {/* ── PENDING APPROVALS ── */}
-        <SectionCard title="🕐 Pending User Approvals"
-          action={
-            <div className="flex items-center gap-2">
-              <button className="text-[11px] text-[#6b7280] bg-[#f3f4f6] px-2.5 py-1 rounded-lg flex items-center gap-1">All Users <ChevronDown size={10}/></button>
-              <button className="text-[11px] text-[#7c3aed] font-semibold">View All →</button>
+        <Card className="p-6 border-border shadow-sm bg-card">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">🕐 Pending User Approvals</h2>
+            <div className="flex items-center gap-3">
+              <button className="text-[10px] font-black text-muted-foreground bg-surface-sunken px-3 py-1.5 rounded-lg flex items-center gap-1 hover:bg-border transition-colors uppercase tracking-[0.4em]">All Users <ChevronDown size={10} /></button>
+              <button className="text-[10px] text-primary font-black uppercase tracking-[0.4em] hover:underline">View All →</button>
             </div>
-          }>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#f3f4f6]">
-                  {["Name","Type","Email","Submitted","Status","Actions"].map(h=>(
-                    <th key={h} className="text-left text-[10px] font-bold text-[#9ca3af] uppercase tracking-wide pb-2 pr-4">{h}</th>
+                <tr className="border-b border-border">
+                  {["Name", "Type", "Email", "Submitted", "Status", "Actions"].map(h => (
+                    <th key={h} className="text-left text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] pb-4 pr-4">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f9fafb]">
-                {APPROVALS.map((row, i) => (
-                  <tr key={i} className="hover:bg-[#f9fafb] transition-colors group">
-                    <td className="py-2.5 pr-4">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0" style={{ background:row.color }}>{row.initials}</div>
-                        <span className="text-[13px] font-medium text-[#1a0050]">{row.name}</span>
+              <tbody className="divide-y divide-border">
+                {data.pendingUsers.map((user) => (
+                  <tr key={user._id} className="hover:bg-surface-sunken transition-colors group">
+                    <td className="py-4 pr-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[10px] font-black shrink-0 shadow-sm" style={{ background: user.role === 'company' ? tokens.colors.accent["60"] : tokens.colors.accent.appLight }}>
+                          {user.firstName?.[0]}{user.lastName?.[0]}
+                        </div>
+                        <span className="text-[13px] font-bold text-foreground">{user.firstName} {user.lastName}</span>
                       </div>
                     </td>
-                    <td className="py-2.5 pr-4">
-                      <Badge label={row.type} color={row.typeColor} bg={row.typeColor+"18"} />
+                    <td className="py-4 pr-4">
+                      <Badge variant="outline" className="text-[10px] font-black uppercase tracking-[0.4em] px-2 py-0.5 border-border bg-surface-sunken text-muted-foreground">
+                        {user.role}
+                      </Badge>
                     </td>
-                    <td className="py-2.5 pr-4 text-[12px] text-[#6b7280]">{row.email}</td>
-                    <td className="py-2.5 pr-4 text-[12px] text-[#9ca3af]">{row.submitted}</td>
-                    <td className="py-2.5 pr-4">
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ color:row.statusColor, background:row.statusColor+"18" }}>{row.status}</span>
+                    <td className="py-4 pr-4 text-[12px] font-medium text-muted-foreground/70">{user.email}</td>
+                    <td className="py-4 pr-4 text-[12px] font-medium text-muted-foreground/50">{new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td className="py-4 pr-4">
+                      <span className="text-[10px] font-black uppercase tracking-[0.4em] px-2 py-0.5 rounded-full" style={{ color: tokens.colors.semantic.warning.light, background: tokens.colors.semantic.warning.light + "15" }}>Pending</span>
                     </td>
-                    <td className="py-2.5">
-                      <div className="flex items-center gap-1.5">
-                        <button className="w-6 h-6 rounded-md bg-[#f0fdf4] hover:bg-green-100 flex items-center justify-center transition-colors"><CheckCircle2 size={13} className="text-green-500"/></button>
-                        <button className="w-6 h-6 rounded-md bg-[#fff7ed] hover:bg-red-50 flex items-center justify-center transition-colors"><XCircle size={13} className="text-red-400"/></button>
-                        <button className="w-6 h-6 rounded-md bg-[#f3f4f6] hover:bg-[#e5e7eb] flex items-center justify-center transition-colors"><Plus size={12} className="text-[#9ca3af]"/></button>
+                    <td className="py-4">
+                      <div className="flex items-center gap-2">
+                        <button className="w-8 h-8 rounded-xl bg-green-500/10 hover:bg-green-500/20 flex items-center justify-center transition-all hover:scale-110"><CheckCircle2 size={14} className="text-green-500" /></button>
+                        <button className="w-8 h-8 rounded-xl bg-red-500/10 hover:bg-red-500/20 flex items-center justify-center transition-all hover:scale-110"><XCircle size={14} className="text-red-400" /></button>
                       </div>
                     </td>
                   </tr>
                 ))}
+                {data.pendingUsers.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="py-8 text-center text-muted-foreground text-xs font-medium uppercase tracking-widest">No pending approvals</td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-        </SectionCard>
+        </Card>
 
         {/* ── BOTTOM ROW 1: Task Queue + Badge System + Matching ── */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
           {/* Task Queue */}
-          <SectionCard title="📋 Task Queue"
-            action={<button className="text-[10px] bg-[#f3f4f6] px-2.5 py-1 rounded-lg text-[#6b7280]">All</button>}>
-            <div className="space-y-2.5">
-              {TASKS.map((t, i) => (
-                <div key={i} className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#f9fafb] transition-colors">
-                  <div className="w-2 h-2 rounded-full mt-1 shrink-0" style={{ background:t.statusColor }}/>
+          <Card className="p-6 border-border shadow-sm bg-card">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">📋 Recent Tasks</h2>
+              <button className="text-[10px] font-black text-muted-foreground bg-surface-sunken px-3 py-1.5 rounded-lg uppercase tracking-[0.4em]">All</button>
+            </div>
+            <div className="space-y-3">
+              {data.recentTasks.map((t) => (
+                <div key={t._id} className="flex items-start gap-4 p-3 rounded-2xl hover:bg-surface-sunken transition-all group">
+                  <div className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: t.status === 'open' ? tokens.colors.semantic.success.light : tokens.colors.semantic.error.light }} />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-semibold text-[#1a0050] truncate">{t.name}</p>
-                    <p className="text-[10px] text-[#9ca3af] truncate">{t.company}</p>
+                    <p className="text-[12px] font-bold text-foreground truncate">{t.title}</p>
+                    <p className="text-[10px] font-black text-muted-foreground mt-0.5 truncate uppercase tracking-[0.4em]">{t.company?.firstName} {t.company?.lastName}</p>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style={{ color:t.statusColor, background:t.statusColor+"18" }}>{t.status}</span>
+                  <span className="text-[9px] font-black uppercase tracking-[0.4em] px-2 py-0.5 rounded-full shrink-0" style={{ color: tokens.colors.accent.appLight, background: tokens.colors.accent.appLight + "15" }}>{t.applicationsCount} APPS</span>
                 </div>
               ))}
+              {data.recentTasks.length === 0 && (
+                <p className="text-center text-muted-foreground text-xs font-medium uppercase tracking-widest py-4">No tasks yet</p>
+              )}
             </div>
-            <p className="text-[11px] text-[#9ca3af] mt-3 pt-3 border-t border-[#f3f4f6]">
-              3/5 Completed · <button className="text-[#7c3aed] font-semibold">3 awaiting review</button>
-            </p>
-          </SectionCard>
+          </Card>
 
           {/* Badge System */}
-          <SectionCard title="🏅 Badge System"
-            action={<button className="text-[11px] text-[#7c3aed] font-semibold px-2.5 py-1 bg-[#f3f0ff] rounded-lg">Manage</button>}>
-            <div className="grid grid-cols-3 gap-2 mb-3">
-              {[{e:"🏆",l:"Top Performer",n:"528 awarded"},{e:"🚀",l:"Fast Finisher",n:"47 awarded"},{e:"💡",l:"Innovator",n:"35 awarded"},{e:"🤝",l:"Team Player",n:"33 awarded"},{e:"⭐",l:"Star Intern",n:"41 awarded"},{e:"🆕",l:"New Badge",n:"7 days left",isNew:true}].map((b,i)=>(
-                <div key={i} className={`flex flex-col items-center gap-1 p-2 rounded-xl text-center ${b.isNew?"border-2 border-dashed border-[#c4b5fd] bg-[#f5f3ff]":"bg-[#f9fafb]"}`}>
-                  <span className="text-xl">{b.e}</span>
-                  <p className="text-[9px] font-bold text-[#374151] leading-tight">{b.l}</p>
-                  <p className="text-[8px] text-[#9ca3af]">{b.n}</p>
+          <Card className="p-6 border-border shadow-sm bg-card">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">🏅 Badge System</h2>
+              <button className="text-[10px] font-black text-primary uppercase tracking-[0.4em] px-3 py-1.5 bg-primary/5 rounded-lg hover:bg-primary/10 transition-all">Manage</button>
+            </div>
+            <div className="grid grid-cols-3 gap-3 mb-6">
+              {[
+                { e: "🏆", l: "Top Performer", n: "528 awarded" },
+                { e: "🚀", l: "Fast Finisher", n: "47 awarded" },
+                { e: "💡", l: "Innovator", n: "35 awarded" },
+                { e: "🤝", l: "Team Player", n: "33 awarded" },
+                { e: "⭐", l: "Star Intern", n: "41 awarded" },
+                { e: "🆕", l: "New Badge", n: "7 days left", isNew: true }
+              ].map((b, i) => (
+                <div key={i} className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl text-center transition-all hover:scale-105 ${b.isNew ? "border-2 border-dashed border-primary/30 bg-primary/5" : "bg-surface-sunken border border-transparent hover:border-border"}`}>
+                  <span className="text-2xl">{b.e}</span>
+                  <p className="text-[9px] font-black text-foreground leading-tight uppercase tracking-[0.4em]">{b.l}</p>
+                  <p className="text-[8px] font-black text-muted-foreground/60 uppercase tracking-widest">{b.n}</p>
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-[#6b7280]">Auto-assign accuracy</span>
-              <span className="font-bold text-[#7c3aed]">92%</span>
+            <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-[0.4em]">
+              <span className="text-muted-foreground">Auto-assign accuracy</span>
+              <span className="text-primary">92%</span>
             </div>
-            <div className="h-1.5 bg-[#e5e7eb] rounded-full mt-1.5 overflow-hidden">
-              <div className="h-full bg-[#7c3aed] rounded-full bar-grow" style={{ width: animated ? "92%" : "0%" }}/>
+            <div className="h-1.5 bg-surface-sunken rounded-full mt-2.5 overflow-hidden">
+              <div className="h-full bg-primary rounded-full transition-all duration- industrial" style={{ width: animated ? "92%" : "0%" }} />
             </div>
-          </SectionCard>
+          </Card>
 
           {/* Matching Overview */}
-          <SectionCard title="💛 Matching Overview"
-            action={<button className="text-[11px] text-[#7c3aed] font-semibold">Details →</button>}>
-            <div className="space-y-3">
+          <Card className="p-6 border-border shadow-sm bg-card">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">💛 Matching Overview</h2>
+              <button className="text-[10px] text-primary font-black uppercase tracking-[0.4em] hover:underline">Details →</button>
+            </div>
+            <div className="space-y-4">
               {MATCHING.map((m, i) => (
                 <div key={i}>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[12px] text-[#374151]">{m.label}</span>
-                    <span className="text-[12px] font-bold" style={{ color:m.color }}>{m.value}</span>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">{m.label}</span>
+                    <span className="text-[11px] font-black" style={{ color: m.color }}>{m.value}</span>
                   </div>
-                  <div className="h-1.5 bg-[#e5e7eb] rounded-full overflow-hidden">
-                    <div className="h-full rounded-full bar-grow transition-all duration-700" style={{ width: animated ? `${m.pct}%`:"0%", background:m.color, transitionDelay:`${i*80}ms` }}/>
+                  <div className="h-1.5 bg-surface-sunken rounded-full overflow-hidden">
+                    <div className="h-full rounded-full transition-all duration- industrial" style={{ width: animated ? `${m.pct}%` : "0%", background: m.color, transitionDelay: `${i * 80}ms` }} />
                   </div>
                 </div>
               ))}
             </div>
-            <div className="mt-4 pt-3 border-t border-[#f3f4f6] flex items-center justify-between">
-              <span className="text-[11px] text-[#6b7280]">Overall success rate</span>
-              <span className="text-base font-bold text-[#7c3aed]" style={{ fontFamily:"JetBrains Mono,monospace" }}>94%</span>
+            <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
+              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">Acceptance rate</span>
+              <span className="text-lg font-black text-primary font-display tracking-tight">{acceptedPct}%</span>
             </div>
-          </SectionCard>
+          </Card>
         </div>
 
+
+
+
         {/* ── BOTTOM ROW 2: Analytics + Content + Complaints ── */}
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px_300px] gap-5">
+        <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px_320px] gap-6">
 
           {/* Platform Analytics */}
-          <SectionCard title="📊 Platform Analytics"
-            action={<button className="text-[10px] text-[#6b7280] bg-[#f3f4f6] px-2.5 py-1 rounded-lg flex items-center gap-1">This Month <ChevronDown size={10}/></button>}>
-            <div className="grid grid-cols-3 gap-3 mb-5">
-              {[{v:"1,248",l:"Total Students",c:"#7c3aed"},{v:"342",l:"Companies",c:"#0ea5e9"},{v:"4,891",l:"Tasks Done",c:"#22c55e"}].map((s,i)=>(
-                <div key={i} className="rounded-xl p-3 text-center" style={{ background:s.c+"12" }}>
-                  <p className="text-lg font-bold" style={{ color:s.c, fontFamily:"JetBrains Mono,monospace" }}>{s.v}</p>
-                  <p className="text-[10px] text-[#6b7280] font-medium mt-0.5">{s.l}</p>
-                  <div className="h-1 rounded-full mt-2 overflow-hidden bg-[#e5e7eb]">
-                    <div className="h-full rounded-full bar-grow" style={{ width: animated?"75%":"0%", background:s.c }}/>
+          <Card className="p-6 border-border shadow-sm bg-card">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">📊 Platform Analytics</h2>
+              <button className="text-[10px] font-black text-muted-foreground bg-surface-sunken px-3 py-1.5 rounded-lg flex items-center gap-1 uppercase tracking-[0.4em]">This Month <ChevronDown size={10} /></button>
+            </div>
+            <div className="grid grid-cols-3 gap-4 mb-8">
+              {[
+                { v: data.stats.totalStudents.toString(), l: "Total Students", c: tokens.colors.accent.appLight },
+                { v: data.stats.totalCompanies.toString(), l: "Companies", c: tokens.colors.accent["60"] },
+                { v: data.stats.acceptedApplications.toString(), l: "Tasks Done", c: tokens.colors.semantic.success.light }
+              ].map((s, i) => (
+                <div key={i} className="rounded-2xl p-4 text-center border border-border bg-surface-sunken">
+                  <p className="text-xl font-black font-display" style={{ color: s.c }}>{s.v}</p>
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] mt-1">{s.l}</p>
+                  <div className="h-1 rounded-full mt-3 overflow-hidden bg-muted">
+                    <div className="h-full rounded-full transition-all duration- industrial" style={{ width: animated ? "75%" : "0%", background: s.c }} />
                   </div>
                 </div>
               ))}
             </div>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#f3f4f6]">
-                  {["Metric","This Month","Last Month","Change","Trend"].map(h=>(
-                    <th key={h} className="text-left text-[10px] font-bold text-[#9ca3af] uppercase tracking-wide pb-2 pr-3">{h}</th>
+                <tr className="border-b border-border">
+                  {["Metric", "This Month", "Last Month", "Change", "Trend"].map(h => (
+                    <th key={h} className="text-left text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] pb-4 pr-3">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f9fafb]">
+              <tbody className="divide-y divide-border">
                 {ANALYTICS_ROWS.map((row, i) => (
-                  <tr key={i} className="hover:bg-[#f9fafb] transition-colors">
-                    <td className="py-2 pr-3 text-[12px] font-medium text-[#374151]">{row.metric}</td>
-                    <td className="py-2 pr-3 text-[12px] font-bold text-[#1a0050]">{row.thisMonth}</td>
-                    <td className="py-2 pr-3 text-[12px] text-[#9ca3af]">{row.lastMonth}</td>
-                    <td className="py-2 pr-3">
-                      <span className={`text-[11px] font-bold ${row.up?"text-green-600":"text-red-500"}`}>{row.change}</span>
+                  <tr key={i} className="hover:bg-surface-sunken transition-colors">
+                    <td className="py-3 pr-3 text-[12px] font-bold text-foreground">{row.metric}</td>
+                    <td className="py-3 pr-3 text-[12px] font-black text-foreground">{row.thisMonth}</td>
+                    <td className="py-3 pr-3 text-[12px] font-medium text-muted-foreground">{row.lastMonth}</td>
+                    <td className="py-3 pr-3">
+                      <span className={`text-[11px] font-black uppercase tracking-wider ${row.up ? "text-green-600" : "text-red-500"}`}>{row.change}</span>
                     </td>
-                    <td className="py-2">
-                      <div className="flex gap-0.5">
-                        {[3,5,4,6,5,4].map((h,j)=>(
-                          <div key={j} className="w-2 rounded-sm" style={{ height:`${h*4}px`, background: row.up?"#7c3aed":"#ef4444", opacity:0.3+j*0.1 }}/>
+                    <td className="py-3">
+                      <div className="flex gap-0.5 items-end h-6">
+                        {[3, 5, 4, 6, 5, 4].map((h, j) => (
+                          <div key={j} className="w-1.5 rounded-sm" style={{ height: `${h * 4}px`, background: row.up ? tokens.colors.accent.appLight : tokens.colors.semantic.error.light, opacity: 0.3 + j * 0.1 }} />
                         ))}
                       </div>
                     </td>
@@ -279,49 +398,63 @@ export default function AdminDashboard() {
                 ))}
               </tbody>
             </table>
-          </SectionCard>
+          </Card>
 
           {/* Content Management */}
-          <SectionCard title="✏️ Content Management"
-            action={<button className="text-[11px] text-[#7c3aed] font-semibold">Edit →</button>}>
-            <div className="space-y-2.5">
-              {[{title:"Career Roadmap — Frontend",sub:"Last updated 2 days ago",icon:"🖥️"},{title:"Career Roadmap — Backend",sub:"Last updated 4 days ago",icon:"⚙️"},{title:"Career Page Hero Content",sub:"Last updated 1 week ago",icon:"🌟"}].map((c,i)=>(
-                <div key={i} className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#f9fafb] transition-colors group">
-                  <span className="text-lg">{c.icon}</span>
+          <Card className="p-6 border-border shadow-sm bg-card">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">✏️ Content Management</h2>
+              <button className="text-[10px] text-primary font-black uppercase tracking-[0.4em] hover:underline">Edit →</button>
+            </div>
+            <div className="space-y-3">
+              {[
+                { title: "Career Roadmap — Frontend", sub: "Last updated 2 days ago", icon: "🖥️" },
+                { title: "Career Roadmap — Backend", sub: "Last updated 4 days ago", icon: "⚙️" },
+                { title: "Career Page Hero Content", sub: "Last updated 1 week ago", icon: "🌟" }
+              ].map((c, i) => (
+                <div key={i} className="flex items-center gap-4 p-3 rounded-2xl hover:bg-surface-sunken transition-all group border border-transparent hover:border-border">
+                  <span className="text-xl">{c.icon}</span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-semibold text-[#1a0050] truncate">{c.title}</p>
-                    <p className="text-[10px] text-[#9ca3af]">{c.sub}</p>
+                    <p className="text-[12px] font-bold text-foreground truncate">{c.title}</p>
+                    <p className="text-[10px] font-black text-muted-foreground mt-0.5 uppercase tracking-[0.4em]">{c.sub}</p>
                   </div>
-                  <button className="opacity-0 group-hover:opacity-100 transition-opacity text-[#9ca3af] hover:text-[#7c3aed]"><Edit2 size={12}/></button>
+                  <button className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground/30 hover:text-primary"><Edit2 size={12} /></button>
                 </div>
               ))}
             </div>
-            <button className="mt-3 w-full py-2 rounded-xl border border-dashed border-[#c4b5fd] text-[12px] text-[#7c3aed] font-semibold hover:bg-[#f5f3ff] transition-colors">
+            <Button variant="outline" className="mt-4 w-full py-2.5 rounded-xl border-dashed border-primary/30 text-[10px] text-primary font-black uppercase tracking-[0.4em] hover:bg-primary/5 hover:border-primary/50 transition-all">
               + Add New Content
-            </button>
-          </SectionCard>
+            </Button>
+          </Card>
 
           {/* Complaints */}
-          <SectionCard title="⚠️ Complaints"
-            action={<span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-500">3 New</span>}>
-            <div className="space-y-3">
-              {[{a:"AK",ac:"#7c3aed",n:"Ahmed K. — TechNova",msg:"Student submitted incomplete work and requirements changed after acceptance.",time:"2 hours ago",status:"Under Review",sc:"#f59e0b"},{a:"PM",ac:"#0ea5e9",n:"Pixel Masters — Sara M.",msg:"Student submitted incomplete work and missed the deadline without notice.",time:"5 hours ago",status:"Resolved",sc:"#22c55e"},{a:"OR",ac:"#ef4444",n:"Omar R. — CloudSoft",msg:"Company has not responded to messages for 2 weeks.",time:"1 day ago",status:"Escalated",sc:"#ef4444"}].map((c,i)=>(
-                <div key={i} className="p-3 rounded-xl bg-[#f9fafb] hover:bg-[#f3f4f6] transition-colors">
-                  <div className="flex items-start gap-2.5 mb-1.5">
-                    <div className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0" style={{ background:c.ac }}>{c.a}</div>
+          <Card className="p-6 border-border shadow-sm bg-card">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">⚠️ Complaints</h2>
+              <Badge variant="destructive" className="text-[9px] font-black uppercase tracking-[0.4em] rounded-full bg-red-500/10 text-red-500 border-red-500/20">3 New</Badge>
+            </div>
+            <div className="space-y-4">
+              {[
+                { a: "AK", ac: tokens.colors.accent.appLight, n: "Ahmed K. — TechNova", msg: "Student submitted incomplete work and requirements changed after acceptance.", time: "2 hours ago", status: "Under Review", sc: tokens.colors.semantic.warning.light },
+                { a: "PM", ac: tokens.colors.accent["60"], n: "Pixel Masters — Sara M.", msg: "Student submitted incomplete work and missed the deadline without notice.", time: "5 hours ago", status: "Resolved", sc: tokens.colors.semantic.success.light },
+                { a: "OR", ac: tokens.colors.semantic.error.light, n: "Omar R. — CloudSoft", msg: "Company has not responded to messages for 2 weeks.", time: "1 day ago", status: "Escalated", sc: tokens.colors.semantic.error.light }
+              ].map((c, i) => (
+                <div key={i} className="p-4 rounded-2xl bg-surface-sunken border border-border hover:bg-muted transition-all group">
+                  <div className="flex items-start gap-3 mb-2.5">
+                    <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-[9px] font-black shrink-0 shadow-sm" style={{ background: c.ac }}>{c.a}</div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[11px] font-bold text-[#1a0050]">{c.n}</p>
-                      <p className="text-[10px] text-[#6b7280] mt-0.5 line-clamp-2">{c.msg}</p>
+                      <p className="text-[11px] font-black text-foreground uppercase tracking-tight">{c.n}</p>
+                      <p className="text-[10px] font-medium text-muted-foreground mt-1 line-clamp-2 leading-relaxed">{c.msg}</p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] text-[#9ca3af]">{c.time}</span>
-                    <span className="text-[9px] font-bold px-2 py-0.5 rounded-full" style={{ color:c.sc, background:c.sc+"18" }}>{c.status}</span>
+                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
+                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">{c.time}</span>
+                    <span className="text-[9px] font-black uppercase tracking-[0.4em] px-2 py-0.5 rounded-full" style={{ color: c.sc, background: c.sc + "15" }}>{c.status}</span>
                   </div>
                 </div>
               ))}
             </div>
-          </SectionCard>
+          </Card>
         </div>
 
       </div>

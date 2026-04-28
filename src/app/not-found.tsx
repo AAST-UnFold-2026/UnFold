@@ -1,11 +1,29 @@
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Home, ArrowLeft, Search } from '@/lib/icons';
 
+/** Pre-computed particle positions — deterministic so SSR and client render identically. */
+const PARTICLES = [
+  { left: 12.5,  top: 23.4,  duration: 3.8, delay: 0.2 },
+  { left: 34.1,  top: 67.8,  duration: 4.3, delay: 0.7 },
+  { left: 58.9,  top: 11.2,  duration: 3.2, delay: 1.1 },
+  { left: 75.3,  top: 88.5,  duration: 4.8, delay: 0.4 },
+  { left: 22.7,  top: 45.6,  duration: 3.5, delay: 1.6 },
+  { left: 47.6,  top: 72.3,  duration: 4.1, delay: 0.9 },
+  { left: 83.2,  top: 33.1,  duration: 3.9, delay: 0.3 },
+  { left: 61.4,  top: 55.9,  duration: 4.6, delay: 1.4 },
+];
+
 export default function NotFound() {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   return (
     <div className="relative min-h-screen w-full bg-background flex items-center justify-center overflow-hidden">
       {/* ─── PREMIUM BACKGROUND ACCENTS ────────────────────────────────────────── */}
@@ -83,8 +101,8 @@ export default function NotFound() {
         </motion.div>
       </div>
 
-      {/* Floating Particles */}
-      {[...Array(8)].map((_, i) => (
+      {/* Floating Particles — rendered client-side only to avoid SSR/hydration mismatch */}
+      {isMounted && PARTICLES.map((p, i) => (
         <motion.div
           key={i}
           className="absolute w-1 h-1 bg-primary/30 rounded-full"
@@ -94,17 +112,16 @@ export default function NotFound() {
             opacity: [0, 0.5, 0],
           }}
           transition={{
-            duration: 3 + Math.random() * 2,
+            duration: p.duration,
             repeat: Infinity,
-            delay: Math.random() * 2,
+            delay: p.delay,
           }}
           style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
+            left: `${p.left}%`,
+            top: `${p.top}%`,
           }}
         />
       ))}
     </div>
   );
 }
-
