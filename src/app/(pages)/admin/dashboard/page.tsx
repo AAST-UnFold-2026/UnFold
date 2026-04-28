@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, CheckCircle2, XCircle, Plus, Edit2, HelpCircle } from "lucide-react";
 import { StatCard, BarChart, DonutChart, ANALYTICS_ROWS } from "./_components";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -79,9 +80,11 @@ export default function AdminDashboard() {
             <Button variant="outline" size="sm" className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 border-border bg-transparent hover:bg-surface-raised">
               📤 Export Report
             </Button>
-            <Button size="sm" className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 bg-primary shadow-shadow-primary hover:scale-[1.02] active:scale-[0.98]">
-              <Plus size={14} className="mr-1" /> Add New Task
-            </Button>
+            <Link href="/admin/tasks">
+              <Button size="sm" className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 bg-primary shadow-shadow-primary hover:scale-[1.02] active:scale-[0.98]">
+                <Plus size={14} className="mr-1" /> Add New Task
+              </Button>
+            </Link>
           </div>
         </div>
 
@@ -267,7 +270,9 @@ export default function AdminDashboard() {
           <Card className="p-6 border-border shadow-sm bg-card">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">📋 Recent Tasks</h2>
-              <button className="text-[10px] font-black text-muted-foreground bg-surface-sunken px-3 py-1.5 rounded-lg uppercase tracking-[0.4em]">All</button>
+              <Link href="/admin/tasks">
+                <button className="text-[10px] font-black text-muted-foreground bg-surface-sunken px-3 py-1.5 rounded-lg uppercase tracking-[0.4em] hover:bg-border transition-colors">All</button>
+              </Link>
             </div>
             <div className="space-y-3">
               {data.recentTasks.map((t) => (

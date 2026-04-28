@@ -51,11 +51,6 @@ const NAV = [
     icon: CheckSquare,
     href: "/admin/tasks",
     badge: 3,
-    children: [
-      { label: "Approve Tasks", href: "/admin/tasks/approve" },
-      { label: "Remove Tasks",  href: "/admin/tasks/remove" },
-      { label: "Task Progress", href: "/admin/tasks/progress" },
-    ],
   },
   {
     label: "Matching",
@@ -112,8 +107,8 @@ function NavItem({
   return (
     <div>
       <Link
-        href={item.children ? "#" : item.href}
-        onClick={item.children ? (e) => { e.preventDefault(); setOpen(!open); } : undefined}
+        href={item.href}
+        onClick={item.children ? () => setOpen(!open) : undefined}
         className={cn(
           "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group relative",
           isActive
