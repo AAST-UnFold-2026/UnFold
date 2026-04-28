@@ -3,9 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { getDashboardData, type DashboardData } from '@/services/dashboard.services';
+import { getLeaderboard } from '@/services/leaderboard.services';
+import type { LeaderboardMe } from '@/interfaces/leaderboard';
 import { useSession } from 'next-auth/react';
 import WelcomeBanner from '../_components/welcome-banner';
 import StatCards from '../_components/stat-cards';
+import RankContextCard from '../_components/rank-context-card';
 import TaskPerformanceChart from '../_components/task-performance-chart';
 import TaskOverviewDonut from '../_components/task-overview-donut';
 import TaskList from '../_components/task-list';
@@ -46,6 +49,7 @@ function DashboardSkeleton() {
 
 export default function StudentDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
+  const [me, setMe] = useState<LeaderboardMe | null>(null);
   const [loading, setLoading] = useState(true);
   const { data: session } = useSession();
 
@@ -54,6 +58,10 @@ export default function StudentDashboard() {
       .then(setData)
       .catch(() => { })
       .finally(() => setLoading(false));
+
+    getLeaderboard(1)
+      .then((res) => setMe(res.me))
+      .catch(() => {});
   }, []);
 
   if (loading) {
@@ -88,11 +96,18 @@ export default function StudentDashboard() {
         progress={progress}
       />
 
-      <StatCards
-        completedTasks={completedTasks}
-        totalProjects={totalProjects}
-        certCount={certCount}
-      />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
+        <div className="lg:col-span-3">
+          <StatCards
+            completedTasks={completedTasks}
+            totalProjects={totalProjects}
+            certCount={certCount}
+          />
+        </div>
+        <div className="lg:col-span-1">
+          <RankContextCard me={me} />
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 lg:gap-8">
         <div className="lg:col-span-3">

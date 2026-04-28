@@ -18,6 +18,7 @@ import {
   Settings,
   Route,
   Calendar,
+  Trophy,
 } from '@/lib/icons';
 import {
   DropdownMenu,
@@ -82,11 +83,13 @@ export default function AppNavbar() {
   const appliedTasksRoute = role === "student" ? "/student/applied-tasks" : "/applied-tasks";
   const roadmapRoute = role === "student" ? "/student/career-roadmap" : "/roadmap";
   const eventsRoute = role === "student" ? "/student/events" : "/events";
+  const leaderboardRoute = role === "student" ? "/student/leaderboard" : "/leaderboard";
   const links = [
     { href: dashboardRoute, label: "Dashboard", icon: Home },
     { href: tasksRoute, label: "Tasks", icon: ListTodo },
     { href: roadmapRoute, label: "Roadmap", icon: Route },
     { href: eventsRoute, label: "Events", icon: Calendar },
+    { href: leaderboardRoute, label: "Leaderboard", icon: Trophy },
   ];
   const taskMenuItems = [
     {
@@ -133,6 +136,7 @@ export default function AppNavbar() {
   const isDashboardActive = pathname === dashboardRoute || pathname?.startsWith(`${dashboardRoute}/`);
   const isRoadmapActive = pathname === roadmapRoute || pathname?.startsWith(`${roadmapRoute}/`);
   const isEventsActive = pathname === eventsRoute || pathname?.startsWith(`${eventsRoute}/`);
+  const isLeaderboardActive = pathname === leaderboardRoute || pathname?.startsWith(`${leaderboardRoute}/`);
 
   return (
     <header className={cn(
@@ -257,6 +261,20 @@ export default function AppNavbar() {
               </DropdownMenuContent>
             </DropdownMenu>
 
+
+            <Link
+              href={leaderboardRoute}
+              onMouseEnter={() => playTick()}
+              className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
+              title="Leaderboard"
+            >
+              {isLeaderboardActive && <motion.div layoutId="nav-pill" className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
+              <span className="relative z-10 flex items-center justify-center w-full h-full">
+                <Trophy size={17} strokeWidth={2.5} className={cn("transition-colors", isLeaderboardActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+              </span>
+            </Link>
+            
+            
             <Link
               href={roadmapRoute}
               onMouseEnter={() => playTick()}
@@ -280,6 +298,8 @@ export default function AppNavbar() {
                 <Calendar size={17} strokeWidth={2.5} className={cn("transition-colors", isEventsActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
               </span>
             </Link>
+
+
           </nav>
 
           <div className="flex items-center gap-3 ml-auto">
