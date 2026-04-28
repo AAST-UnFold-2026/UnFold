@@ -146,8 +146,11 @@ export {
   DollarSign,
   Gauge,
   Layers,
+  Medal,
+  Minus,
   Star,
   Target,
+  TrendingDown,
   TrendingUp,
   Trophy,
 
