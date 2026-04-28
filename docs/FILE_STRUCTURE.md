@@ -35,3 +35,5 @@ Annotated map of the current UnFold project structure. All files and folders fol
 - `(pages)/student/_components/` - Student-specific navigation and footer.
 - `(pages)/company/_components/` - Company-specific navigation and footer.
 - `(pages)/_components/` - Global app wrappers (SmoothPageWrapper).
+- `(pages)/student/leaderboard/` - Student leaderboard page and podium/table components.
+- `(pages)/student/projects/` - All-projects portfolio management page.

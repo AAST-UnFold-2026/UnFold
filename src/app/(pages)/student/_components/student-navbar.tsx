@@ -19,6 +19,7 @@ import {
   Route,
   Calendar,
   Trophy,
+  FolderKanban,
 } from '@/lib/icons';
 import {
   DropdownMenu,
@@ -30,7 +31,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { getDashboardRoute, getProfileRoute, getSettingsRoute } from "@/lib/routes";
+import { getDashboardRoute, getProfileRoute, getSettingsRoute, getProjectsRoute } from "@/lib/routes";
 import { getProfile, resolveAvatarUrl } from "@/services/profile.services";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { Sparkles, ArrowRight, CheckCircle2, CornerDownRight } from '@/lib/icons';
@@ -84,11 +85,12 @@ export default function AppNavbar() {
   const roadmapRoute = role === "student" ? "/student/career-roadmap" : "/roadmap";
   const eventsRoute = role === "student" ? "/student/events" : "/events";
   const leaderboardRoute = role === "student" ? "/student/leaderboard" : "/leaderboard";
+  const projectsRoute = getProjectsRoute(role);
   const links = [
     { href: dashboardRoute, label: "Dashboard", icon: Home },
     { href: tasksRoute, label: "Tasks", icon: ListTodo },
+    { href: projectsRoute, label: "Portfolio", icon: FolderKanban },
     { href: roadmapRoute, label: "Roadmap", icon: Route },
-    { href: eventsRoute, label: "Events", icon: Calendar },
     { href: leaderboardRoute, label: "Leaderboard", icon: Trophy },
   ];
   const taskMenuItems = [
@@ -137,6 +139,7 @@ export default function AppNavbar() {
   const isRoadmapActive = pathname === roadmapRoute || pathname?.startsWith(`${roadmapRoute}/`);
   const isEventsActive = pathname === eventsRoute || pathname?.startsWith(`${eventsRoute}/`);
   const isLeaderboardActive = pathname === leaderboardRoute || pathname?.startsWith(`${leaderboardRoute}/`);
+  const isProjectsActive = pathname === projectsRoute || pathname?.startsWith(`${projectsRoute}/`);
 
   return (
     <header className={cn(
@@ -276,6 +279,18 @@ export default function AppNavbar() {
             
             
             <Link
+              href={projectsRoute}
+              onMouseEnter={() => playTick()}
+              className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
+              title="Portfolio"
+            >
+              {isProjectsActive && <motion.div layoutId="nav-pill" className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
+              <span className="relative z-10 flex items-center justify-center w-full h-full">
+                <FolderKanban size={17} strokeWidth={2.5} className={cn("transition-colors", isProjectsActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+              </span>
+            </Link>
+
+            <Link
               href={roadmapRoute}
               onMouseEnter={() => playTick()}
               className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
@@ -373,6 +388,16 @@ export default function AppNavbar() {
                           <User size={14} />
                         </div>
                         <span className="text-sm font-semibold text-foreground">My Profile</span>
+                        <ArrowRight size={14} className="ml-auto opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-muted-foreground" />
+                      </Link>
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem asChild className="rounded-xl focus:bg-muted/60 focus:text-foreground cursor-pointer transition-all duration-normal p-0">
+                      <Link href={projectsRoute} className="flex items-center w-full px-2.5 py-2.5 gap-3 group">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-background border border-border shadow-elevated text-muted-foreground group-hover:text-foreground transition-colors">
+                          <FolderKanban size={14} />
+                        </div>
+                        <span className="text-sm font-semibold text-foreground">My Portfolio</span>
                         <ArrowRight size={14} className="ml-auto opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-muted-foreground" />
                       </Link>
                     </DropdownMenuItem>

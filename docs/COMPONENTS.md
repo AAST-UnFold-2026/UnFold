@@ -528,11 +528,18 @@ These live inside route groups and are colocated with their pages per CLAUDE.md.
 
 ### Student Dashboard Widgets
 - [welcome-banner.tsx](../src/app/(pages)/student/_components/welcome-banner.tsx) — User greeting, sprint progress, rank display
-- [stat-cards.tsx](../src/app/(pages)/student/_components/stat-cards.tsx) — Three-column metric cards
+- [stat-cards.tsx](../src/app/(pages)/student/_components/stat-cards.tsx) — Metric cards for tasks, certs, and sprint progress
+- [rank-context-card.tsx](../src/app/(pages)/student/_components/rank-context-card.tsx) — Numeric ranking and percentile widget
 - [task-list.tsx](../src/app/(pages)/student/_components/task-list.tsx) — Interactive task list with completion and tags
-- [completed-projects.tsx](../src/app/(pages)/student/_components/completed-projects.tsx) — Project grid with status badges
+- [completed-projects.tsx](../src/app/(pages)/student/_components/completed-projects.tsx) — Project grid with status badges and pinning support
+- [project-card.tsx](../src/app/(pages)/student/_components/project-card.tsx) — Reusable project card with pin/delete actions and progress
 - [task-overview-donut.tsx](../src/app/(pages)/student/_components/task-overview-donut.tsx) — Recharts donut chart
-- [task-performance-chart.tsx](../src/app/(pages)/student/_components/task-performance-chart.tsx) — Recharts bar chart
+- [task-performance-chart.tsx](../src/app/(pages)/student/_components/task-performance-chart.tsx) — Recharts bar chart with daily/monthly/yearly toggles
+
+### Student Leaderboard
+- [leaderboard-podium.tsx](../src/app/(pages)/student/leaderboard/_components/leaderboard-podium.tsx) — High-fidelity top-3 editorial showcase with Crown and Medal motifs
+- [leaderboard-table.tsx](../src/app/(pages)/student/leaderboard/_components/leaderboard-table.tsx) — Dense ranking table with "You" row highlighting and delta tracking
+- [leaderboard-you-anchor.tsx](../src/app/(pages)/student/leaderboard/_components/leaderboard-you-anchor.tsx) — Sticky viewport anchor for quick navigation to user's rank
 
 ### Company App Shell
 - [company-navbar.tsx](../src/app/(pages)/company/_components/company-navbar.tsx) — Top nav for company users with premium full-width transition
