@@ -3,7 +3,7 @@ import { mockLeaderboard } from '@/lib/mock/leaderboard.mock';
 import type { LeaderboardResponse } from '@/interfaces/leaderboard';
 
 const API_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5001/api';
-const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_LEADERBOARD === 'true';
+const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_LEADERBOARD !== 'false'; // Default to true until backend is implemented
 
 function getUrl(path: string) {
   return `${API_URL.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;

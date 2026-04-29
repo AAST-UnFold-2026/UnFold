@@ -43,7 +43,7 @@ const FOOTER_LINKS = [
     links: [
       { label: 'About Us', href: '/about' },
       { label: 'Careers', href: '/' },
-      { label: 'Partners', href: '/' },
+      { label: "Companies", href: '/' },
       { label: 'Contact', href: '/contact' },
     ],
   },
@@ -101,7 +101,7 @@ export default function MarketingFooter() {
               />
             </Link>
             <p className="text-zinc-400 text-lg leading-relaxed max-w-sm">
-              Empowering the next generation of talent through real-world micro-internships and expert mentorship.
+              Empowering the next generation of students through real-world micro-internships and expert mentorship.
             </p>
             <div className="flex items-center gap-4">
               {SOCIAL_LINKS.map((social) => (

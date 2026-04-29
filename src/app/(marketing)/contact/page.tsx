@@ -11,7 +11,7 @@ export default function ContactPage() {
           Get in <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-violet-200">Touch.</span>
         </h1>
         <p className="text-base md:text-xl text-slate-400 leading-relaxed font-medium mb-8 md:mb-12">
-          Have questions about partnering with us or joining as a student? Our team is ready to help.
+          Have questions about joining as a company or joining as a student? Our team is ready to help.
         </p>
         <a
           href="mailto:hello@unfold.com"

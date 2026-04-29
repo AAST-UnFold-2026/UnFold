@@ -26,7 +26,7 @@ import {
 } from '@/lib/icons';
 import CompanyMarquee from "@/app/(auth)/_components/company-marquee";
 
-const PARTNER_LOGOS = [
+const COMPANY_LOGOS = [
   "/assets/Accenture_logo.svg",
   "/assets/Amazon_logo.svg",
   "/assets/Apple_logo_grey.svg",
@@ -217,7 +217,7 @@ function JoinTeamContent() {
                 WebkitMaskImage: 'linear-gradient(to top, black, transparent)'
               }}
             >
-              <CompanyMarquee logos={PARTNER_LOGOS} speed={80} className="scale-150 py-12" />
+              <CompanyMarquee logos={COMPANY_LOGOS} speed={80} className="scale-150 py-12" />
             </div>
           </div>
 
@@ -253,7 +253,7 @@ function JoinTeamContent() {
                   WebkitMaskImage: 'linear-gradient(to right, transparent, black 15%, black 85%, transparent)'
                 }}
               >
-                <CompanyMarquee logos={PARTNER_LOGOS} speed={120} />
+                <CompanyMarquee logos={COMPANY_LOGOS} speed={120} />
               </div>
             </div>
           </div>

@@ -118,9 +118,9 @@ export default function RoadmapSetup({ onComplete }: RoadmapSetupProps) {
                 <button 
                   disabled={formData.skills.length < 3}
                   onClick={nextStep}
-                  className={`h-14 px-10 rounded-full font-bold uppercase tracking-widest text-sm transition-all duration-500 flex items-center gap-3 ${
+                  className={`h-14 px-10 rounded-full font-bold uppercase tracking-[0.4em] text-sm transition-all duration-500 flex items-center gap-3 ${
                     formData.skills.length >= 3 
-                    ? 'bg-primary text-white shadow-primary hover:scale-[1.05] active:scale-[0.95]' 
+                    ? 'bg-primary text-primary-foreground shadow-primary hover:scale-[1.05] active:scale-[0.95]'
                     : 'bg-muted text-muted-foreground cursor-not-allowed opacity-50'
                   }`}
                 >

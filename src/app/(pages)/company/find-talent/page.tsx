@@ -174,7 +174,7 @@ export default function FindTalentPage() {
               </div>
               <h1 className="text-5xl md:text-6xl font-display font-black text-foreground tracking-tight leading-[0.9]">
                 Find the next <br />
-                <span className="text-primary italic">generation</span> of builders.
+                <span className="text-primary">generation</span> of builders.
               </h1>
               <p className="text-muted-foreground text-[18px] max-w-xl font-medium pt-2">
                 UnFold analyzes technical contributions and project outcomes to surface the top 1% of student talent.

@@ -535,6 +535,7 @@ These live inside route groups and are colocated with their pages per CLAUDE.md.
 - [project-card.tsx](../src/app/(pages)/student/_components/project-card.tsx) — Reusable project card with pin/delete actions and progress
 - [task-overview-donut.tsx](../src/app/(pages)/student/_components/task-overview-donut.tsx) — Recharts donut chart
 - [task-performance-chart.tsx](../src/app/(pages)/student/_components/task-performance-chart.tsx) — Recharts bar chart with daily/monthly/yearly toggles
+- [magnet-button.tsx](../src/app/(pages)/student/_components/magnet-button.tsx) — Shared magnetic cursor-tracking button (Framer Motion springs, `tokens.motion.easing.spring`, touch-gated). Single canonical implementation replacing three divergent local versions.
 
 ### Student Leaderboard
 - [leaderboard-podium.tsx](../src/app/(pages)/student/leaderboard/_components/leaderboard-podium.tsx) — High-fidelity top-3 editorial showcase with Crown and Medal motifs

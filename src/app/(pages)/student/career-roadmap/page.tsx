@@ -5,8 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import RoadmapSetup from './_components/RoadmapSetup';
 import RoadmapSynthesis from './_components/RoadmapSynthesis';
 import RoadmapVisualizer from './_components/RoadmapVisualizer';
-import ParticleCanvas from "@/app/(marketing)/_components/particle-canvas";
-
 type Phase = 'setup' | 'synthesis' | 'roadmap';
 
 export default function CareerRoadmapPage() {
@@ -18,7 +16,6 @@ export default function CareerRoadmapPage() {
   }, []);
 
   const handleSetupComplete = (data: any) => {
-    console.log('Setup data:', data);
     setPhase('synthesis');
   };
 

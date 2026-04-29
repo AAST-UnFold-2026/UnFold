@@ -92,7 +92,7 @@ const COMPANY_FEATURES: Feature[] = [
   },
   {
     title: "Backlog Offloading",
-    description: "Scale your output instantly by offloading non-core tickets to motivated, verified talent.",
+    description: "Scale your output instantly by offloading non-core tickets to motivated, verified students.",
     icon: Cpu,
     badge: "Efficiency",
     colSpan: "md:col-span-4",
