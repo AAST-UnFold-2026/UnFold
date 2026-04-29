@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { HelpCircle, Plus, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,135 +12,78 @@ import { TasksTable } from './TasksTable';
 import { TaskDetailsModal } from './TaskDetailsModal';
 import { EditTaskModal } from './EditTaskModal';
 import { ConfirmModal } from './ConfirmModal';
+import { apiGetAdminTasks, apiUpdateTaskStatusAdmin, apiDeleteTask, apiUpdateTask } from '@/services/task.services';
+import { toast } from 'sonner';
 
-const MOCK_TASKS: Task[] = [
-  {
-    id: '1',
-    title: 'Build Login UI',
-    company: 'Microsoft',
-    companyInitials: 'M',
-    companyColor: '#0078D4',
-    skills: ['React', 'CSS', 'TypeScript'],
-    status: 'Pending',
-    difficulty: 'Low',
-    deadline: 'May 15, 2025',
-    applicants: 18,
-    description: 'We need a modern, responsive login UI built with React and TailwindCSS. It should include social login buttons and a clean aesthetic.'
-  },
-  {
-    id: '2',
-    title: 'Fix API Endpoints',
-    company: 'Amazon',
-    companyInitials: 'A',
-    companyColor: '#FF9900',
-    skills: ['Node.js', 'Express', 'SQL'],
-    status: 'Pending',
-    difficulty: 'Medium',
-    deadline: 'May 18, 2025',
-    applicants: 11,
-    description: 'Optimize existing Express.js API endpoints for better performance and fix occasional timeout issues.'
-  },
-  {
-    id: '3',
-    title: 'ML Recommendation Engine',
-    company: 'Google',
-    companyInitials: 'G',
-    companyColor: '#DB4437',
-    skills: ['Python', 'Machine Learning'],
-    status: 'Pending',
-    difficulty: 'High',
-    deadline: 'May 20, 2025',
-    applicants: 25,
-    description: 'Develop a proof-of-concept recommendation engine using collaborative filtering.'
-  },
-  {
-    id: '4',
-    title: 'Admin Dashboard Redesign',
-    company: 'TechNova',
-    companyInitials: 'T',
-    companyColor: '#8B5CF6',
-    skills: ['UI/UX', 'Figma', 'React'],
-    status: 'Pending',
-    difficulty: 'Medium',
-    deadline: 'May 22, 2025',
-    applicants: 9,
-    description: 'Redesign the internal admin dashboard to improve usability and add new data visualization widgets.'
-  },
-  {
-    id: '5',
-    title: 'Mobile App — Auth Flow',
-    company: 'CloudSoft',
-    companyInitials: 'C',
-    companyColor: '#06B6D4',
-    skills: ['Flutter', 'Dart'],
-    status: 'Pending',
-    difficulty: 'Low',
-    deadline: 'May 25, 2025',
-    applicants: 7,
-    description: 'Implement the authentication flow (Login/Register/Forgot Password) in our existing Flutter app.'
-  },
-  {
-    id: '6',
-    title: 'Optimize Database Queries',
-    company: 'Meta',
-    companyInitials: 'M',
-    companyColor: '#0668E1',
-    skills: ['PostgreSQL', 'Performance'],
-    status: 'Active',
-    difficulty: 'High',
-    deadline: 'Jun 01, 2025',
-    applicants: 5,
-    description: 'Analyze and optimize slow running queries in our main PostgreSQL database.'
-  },
-  {
-    id: '7',
-    title: 'Landing Page Copywriting',
-    company: 'Stripe',
-    companyInitials: 'S',
-    companyColor: '#635BFF',
-    skills: ['Copywriting', 'Marketing'],
-    status: 'Completed',
-    difficulty: 'Low',
-    deadline: 'Apr 10, 2025',
-    applicants: 12,
-    description: 'Write engaging copy for our new product landing page aimed at developers.'
-  },
-  {
-    id: '8',
-    title: 'Security Audit',
-    company: 'CyberGuard',
-    companyInitials: 'C',
-    companyColor: '#10B981',
-    skills: ['Security', 'Pen Testing'],
-    status: 'Rejected',
-    difficulty: 'High',
-    deadline: 'Apr 15, 2025',
-    applicants: 3,
-    description: 'Perform a comprehensive security audit of our web platform.'
-  }
-];
+const statusMap: Record<string, TaskStatus> = {
+  pending: 'Pending',
+  open: 'Active',
+  completed: 'Completed',
+  rejected: 'Rejected',
+};
+
+const revStatusMap: Record<TaskStatus, string> = {
+  Pending: 'pending',
+  Active: 'open',
+  Completed: 'completed',
+  Rejected: 'rejected',
+};
+
+
 
 export function TaskManagementPage() {
-  const [tasks, setTasks] = useState<Task[]>(MOCK_TASKS);
-  const [activeTab, setActiveTab] = useState<TaskStatus>('Pending');
+  const [tasks, setTasks] = React.useState<Task[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [activeTab, setActiveTab] = React.useState<TaskStatus>('Pending');
   
   // Filters
-  const [searchQuery, setSearchQuery] = useState('');
-  const [companyFilter, setCompanyFilter] = useState('');
-  const [skillFilter, setSkillFilter] = useState('');
-  const [difficultyFilter, setDifficultyFilter] = useState('');
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const [companyFilter, setCompanyFilter] = React.useState('');
+  const [skillFilter, setSkillFilter] = React.useState('');
+  const [difficultyFilter, setDifficultyFilter] = React.useState('');
 
   // Modals state
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
-  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [selectedTask, setSelectedTask] = React.useState<Task | null>(null);
+  const [detailsModalOpen, setDetailsModalOpen] = React.useState(false);
+  const [editModalOpen, setEditModalOpen] = React.useState(false);
   
   // Confirm Modal state
-  const [confirmModalOpen, setConfirmModalOpen] = useState(false);
-  const [confirmAction, setConfirmAction] = useState<{type: 'approve' | 'reject' | 'delete', task: Task | null}>({ type: 'approve', task: null });
+  const [confirmModalOpen, setConfirmModalOpen] = React.useState(false);
+  const [confirmAction, setConfirmAction] = React.useState<{type: 'approve' | 'reject' | 'delete', task: Task | null}>({ type: 'approve', task: null });
+
+  const fetchTasks = async () => {
+    try {
+      setLoading(true);
+      const data = await apiGetAdminTasks();
+      
+      const mappedTasks: Task[] = data.map((t: any) => ({
+        id: t._id,
+        title: t.title,
+        company: t.companyId?.firstName || 'Unknown',
+        companyInitials: (t.companyId?.firstName?.[0] || 'U').toUpperCase(),
+        companyColor: '#8B5CF6', // Default or pick from theme
+        skills: t.tags || [],
+        status: statusMap[t.status] || 'Pending',
+        difficulty: t.storyPoints >= 5 ? 'High' : t.storyPoints >= 3 ? 'Medium' : 'Low',
+        deadline: new Date(t.deadline).toLocaleDateString(),
+        applicants: t.applicationsCount || 0,
+        description: t.description,
+      }));
+      
+      setTasks(mappedTasks);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to fetch tasks');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchTasks();
+  }, []);
 
   // Filtered Tasks
-  const filteredTasks = useMemo(() => {
+  const filteredTasks = React.useMemo(() => {
     return tasks.filter(task => {
       const matchesTab = task.status === activeTab;
       const matchesSearch = task.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -154,10 +97,10 @@ export function TaskManagementPage() {
   }, [tasks, activeTab, searchQuery, companyFilter, skillFilter, difficultyFilter]);
 
   // Derived Filter Options
-  const companies = useMemo(() => Array.from(new Set(tasks.map(t => t.company))), [tasks]);
-  const skills = useMemo(() => Array.from(new Set(tasks.flatMap(t => t.skills))), [tasks]);
+  const companies = React.useMemo(() => Array.from(new Set(tasks.map(t => t.company))), [tasks]);
+  const skills = React.useMemo(() => Array.from(new Set(tasks.flatMap(t => t.skills))), [tasks]);
   
-  const counts = useMemo(() => {
+  const counts = React.useMemo(() => {
     return tasks.reduce((acc, task) => {
       acc[task.status] = (acc[task.status] || 0) + 1;
       return acc;
@@ -165,20 +108,49 @@ export function TaskManagementPage() {
   }, [tasks]);
 
   // Actions
-  const handleApprove = (task: Task) => {
-    setTasks(prev => prev.map(t => t.id === task.id ? { ...t, status: 'Active' } : t));
+  const handleApprove = async (task: Task) => {
+    try {
+      await apiUpdateTaskStatusAdmin(task.id, 'open');
+      toast.success('Task approved successfully');
+      fetchTasks();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to approve task');
+    }
   };
 
-  const handleReject = (task: Task) => {
-    setTasks(prev => prev.map(t => t.id === task.id ? { ...t, status: 'Rejected' } : t));
+  const handleReject = async (task: Task) => {
+    try {
+      await apiUpdateTaskStatusAdmin(task.id, 'rejected');
+      toast.success('Task rejected successfully');
+      fetchTasks();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to reject task');
+    }
   };
 
-  const handleDelete = (task: Task) => {
-    setTasks(prev => prev.filter(t => t.id !== task.id));
+  const handleDelete = async (task: Task) => {
+    try {
+      await apiDeleteTask(task.id);
+      toast.success('Task deleted successfully');
+      fetchTasks();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to delete task');
+    }
   };
 
-  const handleEditSave = (updatedTask: Task) => {
-    setTasks(prev => prev.map(t => t.id === updatedTask.id ? updatedTask : t));
+  const handleEditSave = async (updatedTask: Task) => {
+    try {
+      await apiUpdateTask(updatedTask.id, {
+        title: updatedTask.title,
+        description: updatedTask.description,
+        tags: updatedTask.skills,
+        deadline: new Date(updatedTask.deadline).toISOString(),
+      });
+      toast.success('Task updated successfully');
+      fetchTasks();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to update task');
+    }
   };
 
   const executeConfirmAction = () => {
@@ -272,21 +244,27 @@ export function TaskManagementPage() {
         counts={counts as Record<TaskStatus, number>} 
       />
 
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        key={activeTab}
-        transition={{ duration: 0.3 }}
-      >
-        <TasksTable 
-          tasks={filteredTasks}
-          onView={(task) => { setSelectedTask(task); setDetailsModalOpen(true); }}
-          onEdit={(task) => { setSelectedTask(task); setEditModalOpen(true); }}
-          onApprove={(task) => { handleApprove(task); }} // Direct approve, or use confirm modal if desired
-          onReject={(task) => { setConfirmAction({ type: 'reject', task }); setConfirmModalOpen(true); }}
-          onDelete={(task) => { setConfirmAction({ type: 'delete', task }); setConfirmModalOpen(true); }}
-        />
-      </motion.div>
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        </div>
+      ) : (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          key={activeTab}
+          transition={{ duration: 0.3 }}
+        >
+          <TasksTable 
+            tasks={filteredTasks}
+            onView={(task) => { setSelectedTask(task); setDetailsModalOpen(true); }}
+            onEdit={(task) => { setSelectedTask(task); setEditModalOpen(true); }}
+            onApprove={(task) => { handleApprove(task); }} // Direct approve, or use confirm modal if desired
+            onReject={(task) => { setConfirmAction({ type: 'reject', task }); setConfirmModalOpen(true); }}
+            onDelete={(task) => { setConfirmAction({ type: 'delete', task }); setConfirmModalOpen(true); }}
+          />
+        </motion.div>
+      )}
 
       {/* Modals */}
       <TaskDetailsModal 
