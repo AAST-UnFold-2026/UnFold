@@ -37,6 +37,12 @@ import {
   type CompanyApplication,
   type VerificationStatus,
 } from "./_components";
+import {
+  getVerifications,
+  getVerificationStats,
+  updateVerificationStatus,
+  type VerificationStats,
+} from "@/services/admin-verification.services";
 
 const ITEMS_PER_PAGE = 6;
 
@@ -59,56 +65,69 @@ export default function CompanyVerificationPage() {
   const [industryFilter, setIndustryFilter] = useState<string>("Industry: All");
   const [levelFilter, setLevelFilter] = useState<string>("Level: All");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedCompany, setSelectedCompany] = useState<CompanyApplication | null>(
-    MOCK_COMPANIES[0]
-  );
+  const [limit] = useState(ITEMS_PER_PAGE);
   const [activeTab, setActiveTab] = useState<"checklist" | "profile">("checklist");
+  
+  const [companies, setCompanies] = useState<CompanyApplication[]>([]);
+  const [stats, setStats] = useState<VerificationStats | null>(null);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [selectedCompany, setSelectedCompany] = useState<CompanyApplication | null>(null);
+  const [adminNotes, setAdminNotes] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  /* ── FILTERING ── */
-  const filtered = useMemo(() => {
-    return MOCK_COMPANIES.filter((c) => {
-      if (
-        searchQuery &&
-        !c.companyName.toLowerCase().includes(searchQuery.toLowerCase()) &&
-        !c.email.toLowerCase().includes(searchQuery.toLowerCase())
-      ) {
-        return false;
-      }
-      if (statusFilter !== "All" && c.status.toLowerCase() !== statusFilter.toLowerCase()) {
-        return false;
-      }
-      if (industryFilter !== "Industry: All" && c.industry !== industryFilter) {
-        return false;
-      }
-      if (levelFilter !== "Level: All" && c.level !== levelFilter) {
-        return false;
-      }
-      return true;
-    });
-  }, [searchQuery, statusFilter, industryFilter, levelFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
-  const paginated = filtered.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  );
-
-  /* ── STATS ── */
-  const pendingCount = MOCK_COMPANIES.filter((c) => c.status === "PENDING").length;
-  const approvedCount = MOCK_COMPANIES.filter((c) => c.status === "APPROVED").length;
-  const rejectedCount = MOCK_COMPANIES.filter((c) => c.status === "REJECTED").length;
-  const successRate = Math.round(
-    (approvedCount / (approvedCount + rejectedCount || 1)) * 100
-  );
-
-  // Auto-select first if none selected
   useEffect(() => {
-    if (paginated.length > 0 && (!selectedCompany || !paginated.find(c => c.id === selectedCompany.id))) {
-      setSelectedCompany(paginated[0]);
-    } else if (paginated.length === 0) {
+    async function loadData() {
+      setLoading(true);
+      
+      const statsRes = await getVerificationStats();
+      if (statsRes) setStats(statsRes);
+
+      const params = {
+        page: currentPage,
+        limit,
+        search: searchQuery,
+        status: statusFilter,
+        industry: industryFilter,
+        level: levelFilter,
+      };
+      
+      const res = await getVerifications(params);
+      setCompanies(res.verifications);
+      setTotalPages(res.totalPages);
+      setTotalCount(res.totalCount);
+      
+      setLoading(false);
+    }
+    const delayDebounceFn = setTimeout(() => {
+      loadData();
+    }, 300);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [currentPage, limit, searchQuery, statusFilter, industryFilter, levelFilter]);
+
+  useEffect(() => {
+    if (companies.length > 0 && (!selectedCompany || !companies.find(c => c.id === selectedCompany.id))) {
+      setSelectedCompany(companies[0]);
+    } else if (companies.length === 0) {
       setSelectedCompany(null);
     }
-  }, [paginated, selectedCompany]);
+  }, [companies]);
+
+  const handleStatusUpdate = async (status: VerificationStatus) => {
+    if (!selectedCompany) return;
+    const success = await updateVerificationStatus(selectedCompany.id, status, adminNotes);
+    if (success) {
+      const statsRes = await getVerificationStats();
+      if (statsRes) setStats(statsRes);
+      
+      const res = await getVerifications({
+        page: currentPage, limit, search: searchQuery, status: statusFilter, industry: industryFilter, level: levelFilter
+      });
+      setCompanies(res.verifications);
+      setAdminNotes("");
+    }
+  };
 
   return (
     <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
@@ -140,7 +159,7 @@ export default function CompanyVerificationPage() {
           </div>
         </div>
         <Badge className="text-[9px] font-black uppercase tracking-[0.4em] rounded-full bg-amber-500/10 text-amber-500 border-amber-500/20 px-3 py-1 mt-2 flex items-center gap-1.5 w-fit">
-          <Clock size={10} /> {pendingCount} Pending Verifications
+          <Clock size={10} /> {stats?.pending || 0} Pending Verifications
         </Badge>
       </div>
 
@@ -149,7 +168,7 @@ export default function CompanyVerificationPage() {
         <VerificationStatCard
           icon={<Clock size={20} className="text-amber-500" aria-hidden="true" />}
           iconBg="rgba(245,158,11,0.10)"
-          value={pendingCount}
+          value={stats?.pending || 0}
           label="PENDING"
           trend={
             <span className="text-[9px] font-black text-green-500 uppercase tracking-[0.2em] flex flex-col items-end">
@@ -161,7 +180,7 @@ export default function CompanyVerificationPage() {
         <VerificationStatCard
           icon={<CheckCircle2 size={20} className="text-green-500" aria-hidden="true" />}
           iconBg="rgba(16,185,129,0.10)"
-          value={approvedCount}
+          value={stats?.approved || 0}
           label="APPROVED"
           trend={
             <span className="text-[9px] font-black text-green-500 uppercase tracking-[0.2em] flex flex-col items-end">
@@ -173,7 +192,7 @@ export default function CompanyVerificationPage() {
         <VerificationStatCard
           icon={<XCircle size={20} className="text-red-500" aria-hidden="true" />}
           iconBg="rgba(239,68,68,0.10)"
-          value={rejectedCount}
+          value={stats?.rejected || 0}
           label="REJECTED"
           trend={
             <span className="text-[9px] font-black text-red-500 uppercase tracking-[0.2em] flex flex-col items-end">
@@ -185,7 +204,7 @@ export default function CompanyVerificationPage() {
         <VerificationStatCard
           icon={<Activity size={20} className="text-primary" aria-hidden="true" />}
           iconBg={tokens.colors.accent["10"]}
-          value={`${successRate}%`}
+          value={`${stats?.successRate || 0}%`}
           label="SUCCESS RATE"
           trend={
             <span className="text-[9px] font-black text-green-500 uppercase tracking-[0.2em] flex flex-col items-end">
@@ -271,7 +290,7 @@ export default function CompanyVerificationPage() {
           </h2>
           <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">
             Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}-
-            {Math.min(currentPage * ITEMS_PER_PAGE, filtered.length)} of {filtered.length} companies
+            {Math.min(currentPage * ITEMS_PER_PAGE, totalCount)} of {totalCount} companies
           </span>
         </div>
         <div className="overflow-x-auto">
@@ -289,7 +308,13 @@ export default function CompanyVerificationPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {paginated.map((company) => (
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em]">
+                    Loading...
+                  </td>
+                </tr>
+              ) : companies.map((company) => (
                 <tr
                   key={company.id}
                   onClick={() => setSelectedCompany(company)}
@@ -362,7 +387,7 @@ export default function CompanyVerificationPage() {
                   </td>
                 </tr>
               ))}
-              {paginated.length === 0 && (
+              {!loading && companies.length === 0 && (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em]">
                     No companies match your filters
@@ -377,17 +402,18 @@ export default function CompanyVerificationPage() {
         <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-surface-sunken/30">
           <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">
             Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}-
-            {Math.min(currentPage * ITEMS_PER_PAGE, filtered.length)} of {filtered.length} results
+            {Math.min(currentPage * ITEMS_PER_PAGE, totalCount)} of {totalCount} results
           </span>
           <div className="flex items-center gap-1.5">
-            {/* Pagination mocked for visual structure */}
-            <button className="w-8 h-8 rounded-lg flex items-center justify-center border border-border text-muted-foreground hover:bg-surface-sunken">&lt;</button>
-            <button className="w-8 h-8 rounded-lg flex items-center justify-center bg-primary text-white text-[11px] font-black shadow-sm">1</button>
-            <button className="w-8 h-8 rounded-lg flex items-center justify-center border border-border text-muted-foreground text-[11px] font-black hover:bg-surface-sunken">2</button>
-            <button className="w-8 h-8 rounded-lg flex items-center justify-center border border-border text-muted-foreground text-[11px] font-black hover:bg-surface-sunken">3</button>
-            <span className="px-1 text-muted-foreground">...</span>
-            <button className="w-8 h-8 rounded-lg flex items-center justify-center border border-border text-muted-foreground text-[11px] font-black hover:bg-surface-sunken">11</button>
-            <button className="w-8 h-8 rounded-lg flex items-center justify-center border border-border text-muted-foreground hover:bg-surface-sunken">&gt;</button>
+            <button 
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage(p => p - 1)}
+              className="w-8 h-8 rounded-lg flex items-center justify-center border border-border text-muted-foreground hover:bg-surface-sunken disabled:opacity-50">&lt;</button>
+            <button className="w-8 h-8 rounded-lg flex items-center justify-center bg-primary text-white text-[11px] font-black shadow-sm">{currentPage}</button>
+            <button 
+              disabled={currentPage === totalPages || totalPages === 0}
+              onClick={() => setCurrentPage(p => p + 1)}
+              className="w-8 h-8 rounded-lg flex items-center justify-center border border-border text-muted-foreground hover:bg-surface-sunken disabled:opacity-50">&gt;</button>
           </div>
         </div>
       </Card>
@@ -461,14 +487,20 @@ export default function CompanyVerificationPage() {
                 <textarea
                   className="w-full h-20 p-3 rounded-xl bg-black/20 border border-white/10 text-[12px] font-medium text-white placeholder:text-white/40 resize-none focus:outline-none focus:border-white/40 transition-colors"
                   placeholder="E.g. All documents verified. Domain matches. Recommend approval."
+                  value={adminNotes}
+                  onChange={(e) => setAdminNotes(e.target.value)}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3 relative z-10">
-                <button className="flex items-center justify-center gap-1.5 py-3 rounded-xl bg-green-500 hover:bg-green-600 text-white text-[10px] font-black uppercase tracking-[0.2em] transition-all shadow-lg hover:scale-[1.02] active:scale-[0.98]">
+                <button 
+                  onClick={() => handleStatusUpdate("APPROVED")}
+                  className="flex items-center justify-center gap-1.5 py-3 rounded-xl bg-green-500 hover:bg-green-600 text-white text-[10px] font-black uppercase tracking-[0.2em] transition-all shadow-lg hover:scale-[1.02] active:scale-[0.98]">
                   <Check size={14} /> Approve
                 </button>
-                <button className="flex items-center justify-center gap-1.5 py-3 rounded-xl bg-red-500 hover:bg-red-600 text-white text-[10px] font-black uppercase tracking-[0.2em] transition-all shadow-lg hover:scale-[1.02] active:scale-[0.98]">
+                <button 
+                  onClick={() => handleStatusUpdate("REJECTED")}
+                  className="flex items-center justify-center gap-1.5 py-3 rounded-xl bg-red-500 hover:bg-red-600 text-white text-[10px] font-black uppercase tracking-[0.2em] transition-all shadow-lg hover:scale-[1.02] active:scale-[0.98]">
                   <XCircle size={14} /> Reject
                 </button>
                 <button className="col-span-2 flex items-center justify-center gap-1.5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-black uppercase tracking-[0.2em] transition-all shadow-lg hover:scale-[1.02] active:scale-[0.98]">
@@ -485,9 +517,13 @@ export default function CompanyVerificationPage() {
                 </h3>
               </div>
               <div className="p-5 pt-3">
-                {MOCK_VERIFICATION_HISTORY.map((item) => (
-                  <VerificationHistoryItemRow key={item.id} item={item} />
-                ))}
+                {selectedCompany.history?.length > 0 ? (
+                  selectedCompany.history.map((item) => (
+                    <VerificationHistoryItemRow key={`${item.id}-${item.date}`} item={{ ...item, companyName: selectedCompany.companyName }} />
+                  ))
+                ) : (
+                  <p className="text-[10px] font-medium text-muted-foreground">No history available for this company.</p>
+                )}
               </div>
             </Card>
           </div>

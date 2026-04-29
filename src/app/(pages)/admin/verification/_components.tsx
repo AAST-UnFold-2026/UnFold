@@ -52,6 +52,7 @@ export interface CompanyApplication {
   companySize?: string;
   headquarters?: string;
   specialties?: string;
+  history?: VerificationHistoryItem[];
 }
 
 /* ── MOCK DATA ── */
@@ -380,7 +381,7 @@ export function LevelBadge({ level }: { level: CompanyLevel }) {
   );
 }
 
-export function ChecklistItemRow({ item }: { item: ChecklistItem }) {
+export const ChecklistItemRow: React.FC<{ item: ChecklistItem }> = ({ item }) => {
   const config = {
     success: {
       icon: <Check size={14} className="text-green-500" />,
@@ -423,7 +424,7 @@ export function ChecklistItemRow({ item }: { item: ChecklistItem }) {
   );
 }
 
-export function VerificationHistoryItemRow({ item }: { item: VerificationHistoryItem }) {
+export const VerificationHistoryItemRow: React.FC<{ item: VerificationHistoryItem }> = ({ item }) => {
   return (
     <div className="flex gap-3 relative">
       {/* Timeline connector */}
@@ -458,7 +459,7 @@ export function VerificationHistoryItemRow({ item }: { item: VerificationHistory
   );
 }
 
-export function CompanyProfilePanel({ company }: { company: CompanyApplication }) {
+export const CompanyProfilePanel: React.FC<{ company: CompanyApplication }> = ({ company }) => {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
