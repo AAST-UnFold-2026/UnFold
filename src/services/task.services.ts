@@ -116,6 +116,39 @@ export async function apiDeleteTask(id: string) {
   return res.json();
 }
 
+export async function apiGetAdminTasks(filters?: { 
+  status?: string; 
+  search?: string;
+  careerField?: string;
+}) {
+  const params = new URLSearchParams();
+  if (filters?.status) params.append("status", filters.status);
+  if (filters?.search) params.append("search", filters.search);
+  if (filters?.careerField) params.append("careerField", filters.careerField);
+
+  const res = await fetch(`${getUrl("tasks/admin")}?${params.toString()}`, {
+    headers: authHeaders(),
+  });
+
+  if (!res.ok) throw new Error(`Failed to fetch admin tasks: ${res.status}`);
+  return res.json();
+}
+
+export async function apiUpdateTaskStatusAdmin(id: string, status: string) {
+  const res = await fetch(getUrl(`tasks/${id}/status`), {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify({ status }),
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to update task status: ${res.status}`);
+  }
+
+  return res.json();
+}
+
 export async function apiApplyToTask(taskId: string, data: { 
   firstName: string; 
   lastName: string; 
