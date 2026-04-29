@@ -1,5 +1,19 @@
-import { getUrl, authHeaders } from "./api.config";
+import { getTokenCookie } from "@/lib/cookie-token";
 import type { CompanyApplication, VerificationStatus } from "@/app/(pages)/admin/verification/_components";
+
+const API_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5001/api";
+
+function getUrl(path: string) {
+  return `${API_URL.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
+}
+
+function authHeaders(): Record<string, string> {
+  const token = getTokenCookie();
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
 
 export interface VerificationStats {
   total: number;
