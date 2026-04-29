@@ -28,6 +28,15 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { UnfoldLogo } from "@/components/unfold-logo";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useSession, signOut } from "next-auth/react";
+import { logoutUser } from "@/services/auth.services";
 
 /* ── Nav items ── */
 const NAV = [
@@ -76,6 +85,12 @@ const NAV = [
     label: "Content Mgmt",
     icon: FileText,
     href: "/admin/content",
+  },
+  {
+    label: "Verification",
+    icon: Shield,
+    href: "/admin/verification",
+    badge: 8,
   },
   {
     label: "Complaints",
@@ -177,8 +192,22 @@ function NavItem({
 
 /* ── Admin Layout ── */
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { data: session } = useSession();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleSignOut = async () => {
+    await logoutUser();
+    await signOut({ callbackUrl: "/" });
+  };
+
+  const userName = session?.user?.name ?? "Admin";
+  const initials = userName
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
 
   return (
     <ProtectedRoute requiredRoles={["admin"]}>
@@ -292,12 +321,66 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Bell size={16} />
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary" />
               </button>
-              <button className="w-9 h-9 rounded-xl bg-surface-sunken flex items-center justify-center text-muted-foreground hover:bg-border transition-colors">
-                <Settings size={16} />
-              </button>
-              <div className="w-9 h-9 rounded-xl bg-accent-light flex items-center justify-center text-white text-xs font-black shadow-glow-sm">
-                AD
-              </div>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="relative h-9 w-9 rounded-xl overflow-hidden border border-border bg-surface-sunken shadow-elevated outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-colors hover:border-foreground/30 flex items-center justify-center text-muted-foreground font-black text-xs"
+                    aria-label="Open profile menu"
+                  >
+                    {initials}
+                  </motion.button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="w-[280px] rounded-2xl border p-2 shadow-overlay backdrop-blur-3xl overflow-hidden"
+                  style={{
+                    borderColor: "color-mix(in srgb, var(--border) 80%, transparent)",
+                    background: "color-mix(in srgb, var(--surface-floating) 90%, var(--background))",
+                  }}
+                >
+                  <div className="flex items-center gap-3 px-3 py-3 mb-1">
+                    <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border shadow-elevated flex items-center justify-center bg-primary/10 text-primary font-bold text-xs">
+                      {initials}
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <p className="text-sm font-bold text-foreground truncate">{userName}</p>
+                      <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mt-0.5">Admin</p>
+                    </div>
+                  </div>
+
+                  <div className="px-1">
+                    <DropdownMenuSeparator className="mb-2 bg-border/50" />
+
+                    <div className="space-y-0.5">
+                      <DropdownMenuItem asChild className="rounded-xl focus:bg-muted/60 focus:text-foreground cursor-pointer transition-all duration-normal p-0">
+                        <Link href="/admin/settings" className="flex items-center w-full px-2.5 py-2.5 gap-3 group">
+                          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-background border border-border shadow-elevated text-muted-foreground group-hover:text-foreground transition-colors">
+                            <Settings size={14} />
+                          </div>
+                          <span className="text-sm font-semibold text-foreground">Account Settings</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    </div>
+
+                    <DropdownMenuSeparator className="my-2 bg-border/50" />
+
+                    <DropdownMenuItem
+                      onClick={handleSignOut}
+                      className="rounded-xl focus:bg-destructive/10 text-destructive focus:text-destructive cursor-pointer transition-all duration-normal p-0"
+                    >
+                      <div className="flex items-center w-full px-2.5 py-2 gap-3 group">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-destructive/10 border border-destructive/20 text-destructive group-hover:bg-destructive group-hover:text-destructive-foreground transition-colors">
+                          <LogOut size={14} />
+                        </div>
+                        <span className="text-sm font-bold">Sign Out</span>
+                      </div>
+                    </DropdownMenuItem>
+                  </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </header>
 

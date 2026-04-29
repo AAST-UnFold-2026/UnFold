@@ -28,6 +28,8 @@ import {
   Pagination,
   ReportDetailPanel,
   type Report,
+  type ReportPriority,
+  type ReportStatus,
 } from "./_components";
 
 const ITEMS_PER_PAGE = 8;
