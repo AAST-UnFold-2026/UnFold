@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   Users,
@@ -18,7 +18,8 @@ import ProfileModal from "./ProfileModal";
 import UserActionModal, { ActionType } from "./UserActionModal";
 import Pagination from "./Pagination";
 import { UserStatus } from "./StatusBadge";
-import { User, Student, Company, MOCK_STUDENTS, MOCK_COMPANIES } from "./data";
+import { User, Student, Company } from "./data";
+import { fetchUsers, updateUserStatus, bulkUpdateUserStatus } from "@/services/admin-users.services";
 
 /* ── Constants ── */
 const ITEMS_PER_PAGE = 7;
@@ -55,10 +56,7 @@ function StatCard({ icon: Icon, value, label, color, bg }: StatCardProps) {
         <Icon size={18} style={{ color }} />
       </div>
       <div>
-        <p
-          className="text-xl font-bold text-foreground"
-          className="font-mono"
-        >
+        <p className="text-xl font-bold text-foreground font-mono">
           {value}
         </p>
         <p className="text-[11px] text-muted-foreground font-medium">{label}</p>
@@ -76,9 +74,29 @@ export default function UserManagementPage({ initialTab = "students" }: UserMana
   /* Tab */
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
 
-  /* Data state (mutable so actions update UI) */
-  const [students, setStudents] = useState<Student[]>(MOCK_STUDENTS);
-  const [companies, setCompanies] = useState<Company[]>(MOCK_COMPANIES);
+  /* Data state */
+  const [students, setStudents] = useState<Student[]>([]);
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadUsers = async () => {
+      try {
+        setIsLoading(true);
+        const fetchedUsers = await fetchUsers();
+        setStudents(fetchedUsers.filter(u => u.type === 'student') as Student[]);
+        setCompanies(fetchedUsers.filter(u => u.type === 'company') as Company[]);
+        setError(null);
+      } catch (err) {
+        setError('Failed to fetch users.');
+        console.error(err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadUsers();
+  }, []);
 
   /* Filters */
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
@@ -176,14 +194,25 @@ export default function UserManagementPage({ initialTab = "students" }: UserMana
 
   /* Apply status mutation */
   const applyStatus = useCallback(
-    (ids: string[], newStatus: UserStatus) => {
-      setStudents((prev) =>
-        prev.map((s) => (ids.includes(s.id) ? { ...s, status: newStatus } : s))
-      );
-      setCompanies((prev) =>
-        prev.map((c) => (ids.includes(c.id) ? { ...c, status: newStatus } : c))
-      );
-      setSelectedIds(new Set());
+    async (ids: string[], newStatus: UserStatus) => {
+      try {
+        if (ids.length === 1) {
+          await updateUserStatus(ids[0], newStatus);
+        } else if (ids.length > 1) {
+          await bulkUpdateUserStatus(ids, newStatus);
+        }
+
+        setStudents((prev) =>
+          prev.map((s) => (ids.includes(s.id) ? { ...s, status: newStatus } : s))
+        );
+        setCompanies((prev) =>
+          prev.map((c) => (ids.includes(c.id) ? { ...c, status: newStatus } : c))
+        );
+        setSelectedIds(new Set());
+      } catch (err) {
+        console.error("Failed to update status", err);
+        alert("Failed to update user status. Please try again.");
+      }
     },
     []
   );
