@@ -15,6 +15,11 @@ export {
   MoveRight,
   PanelLeftClose,
   PanelLeftOpen,
+  ArrowUp,
+  ArrowDown,
+  ChevronsUp,
+  ChevronsDown,
+  GripHorizontal,
 
   // Actions
   Check,
@@ -79,6 +84,8 @@ export {
   Settings2,
   Tag,
   XCircle,
+  ToggleLeft,
+  ToggleRight,
 
   // People & orgs
   Award,
@@ -187,6 +194,14 @@ export {
   Sun,
   Twitter,
   Youtube,
+  Paperclip,
+  PanelLeft,
+  Flag,
+  Columns,
+  GitBranch,
+  GitPullRequest,
+  GitCommit,
+  Gitlab,
 
   // Icon-suffixed aliases (used by Radix-based ui/ primitives)
   CheckIcon,
@@ -198,4 +213,11 @@ export {
   Loader2Icon,
   OctagonXIcon,
   TriangleAlertIcon,
+  Maximize,
+  Maximize2,
+  Minimize,
+  Minimize2,
+  RefreshCw,
+  Search as SearchIcon,
+  Filter as FilterIcon,
 } from 'lucide-react'

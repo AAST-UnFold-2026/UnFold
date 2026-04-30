@@ -853,3 +853,60 @@
   .animate-delay-1200 { animation-delay: 1200ms; }
   .animate-delay-1400 { animation-delay: 1400ms; }
 }
+
+/* -- Jira-inspired Design System -- */
+:root {
+  --jira-card-shadow: 0px 1px 1px rgba(9,30,66,0.25), 0px 0px 1px rgba(9,30,66,0.31);
+  --jira-card-shadow-hover: 0px 4px 8px -2px rgba(9,30,66,0.15), 0px 0px 1px rgba(9,30,66,0.31);
+}
+
+.jira-card {
+  background: hsl(var(--card));
+  border-radius: 4px;
+  box-shadow: var(--jira-card-shadow);
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.15, 1, 0.3, 1);
+  position: relative;
+  border: 1px solid transparent;
+}
+
+.dark .jira-card {
+  background: hsl(var(--muted) / 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  border-color: hsl(var(--border) / 0.5);
+}
+
+.jira-card:hover {
+  background: hsl(var(--accent) / 0.05);
+  box-shadow: var(--jira-card-shadow-hover);
+  border-color: #0052CC4d;
+}
+
+.jira-column {
+  background: hsl(var(--muted) / 0.5);
+  border-radius: 8px;
+  padding: 8px;
+  min-width: 300px;
+  max-width: 340px;
+}
+
+.jira-lozenge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  line-height: 1.6;
+}
+
+.jira-glass {
+  background: hsl(var(--background) / 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid hsl(var(--border) / 0.3);
+}
