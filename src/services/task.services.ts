@@ -217,3 +217,28 @@ export async function apiUpdateApplicationStatus(applicationId: string, status: 
   }
   return res.json();
 }
+
+export async function apiSubmitWork(applicationId: string, data: { submissionUrl?: string; submissionText?: string }) {
+  const res = await fetch(getUrl(`tasks/applications/${applicationId}/submit`), {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to submit work: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function apiCheckAI(applicationId: string): Promise<{ aiPercentage: number; label: 'Low' | 'Medium' | 'High'; method: 'ml' | 'statistical'; checkedAt: string }> {
+  const res = await fetch(getUrl(`tasks/applications/${applicationId}/ai-check`), {
+    method: "POST",
+    headers: authHeaders(),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `AI check failed: ${res.status}`);
+  }
+  return res.json();
+}

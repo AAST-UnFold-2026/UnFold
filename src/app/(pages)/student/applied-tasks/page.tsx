@@ -6,20 +6,24 @@ import { useTheme } from 'next-themes';
 import {
   Search, ChevronDown, CheckCircle2, Clock, XCircle,
   ExternalLink, Calendar, Building2, Target, Filter,
-  ChevronRight, ArrowRight, ArrowUpRight
+  ChevronRight, ArrowRight, ArrowUpRight, Upload, X, Loader2,
+  Link as LinkIcon, Code
 } from '@/lib/icons';
-import { apiGetAppliedTasks } from '@/services/task.services';
+import { apiGetAppliedTasks, apiSubmitWork } from '@/services/task.services';
 import Link from 'next/link';
+import { toast } from 'sonner';
 
 type ApplicationStatus = 'Accepted' | 'Pending' | 'Rejected';
 
 interface AppliedTask {
   id: string;
+  applicationId: string;
   title: string;
   company: string;
   appliedAt: string;
   status: ApplicationStatus;
   stage: number;
+  submissionStatus: 'not_submitted' | 'submitted' | 'reviewed';
 }
 
 const STATUS_CFG: Record<ApplicationStatus, { color: string; icon: any; label: string }> = {
@@ -36,6 +40,11 @@ export default function AppliedTasksPage() {
   const [search, setSearch] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<ApplicationStatus | 'All Status'>('All Status');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [submitModal, setSubmitModal] = useState<{ applicationId: string; taskTitle: string } | null>(null);
+  const [submitUrl, setSubmitUrl] = useState('');
+  const [submitText, setSubmitText] = useState('');
+  const [submitMode, setSubmitMode] = useState<'url' | 'paste'>('url');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -48,17 +57,47 @@ export default function AppliedTasksPage() {
       // Map backend data to frontend interface
       const mapped = data.map((app: any) => ({
         id: app.taskId?._id || app._id,
+        applicationId: app._id,
         title: app.taskId?.title || 'Untitled Task',
         company: app.taskId?.companyId?.firstName || 'Company',
         appliedAt: new Date(app.appliedAt).toLocaleDateString('en-GB'),
         status: app.status,
-        stage: app.status === 'Accepted' ? 3 : app.status === 'Rejected' ? 3 : 2
+        stage: app.status === 'Accepted' ? 3 : app.status === 'Rejected' ? 3 : 2,
+        submissionStatus: app.submissionStatus || 'not_submitted',
       }));
       setTasks(mapped);
     } catch (err) {
       console.error("Failed to fetch applications", err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSubmitWork = async () => {
+    if (!submitModal) return;
+    if (submitMode === 'url' && !submitUrl.trim()) {
+      toast.error('Please enter a GitHub URL.');
+      return;
+    }
+    if (submitMode === 'paste' && !submitText.trim()) {
+      toast.error('Please paste your code.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await apiSubmitWork(submitModal.applicationId, {
+        submissionUrl: submitMode === 'url' ? submitUrl.trim() : undefined,
+        submissionText: submitMode === 'paste' ? submitText.trim() : undefined,
+      });
+      toast.success('Work submitted successfully!');
+      setSubmitModal(null);
+      setSubmitUrl('');
+      setSubmitText('');
+      fetchApplications();
+    } catch (err: any) {
+      toast.error(err.message || 'Submission failed.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -82,6 +121,83 @@ export default function AppliedTasksPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground transition-colors duration-500 font-body pb-20">
+
+      {/* ── Submit Work Modal ── */}
+      <AnimatePresence>
+        {submitModal && (
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+            onClick={() => setSubmitModal(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }}
+              transition={{ ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-overlay p-8 space-y-6"
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">Submit Work</span>
+                  <h2 className="text-xl font-black text-foreground mt-1 tracking-tight">{submitModal.taskTitle}</h2>
+                </div>
+                <button onClick={() => setSubmitModal(null)} className="p-1.5 rounded-lg hover:bg-secondary transition-colors text-muted-foreground">
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Mode toggle */}
+              <div className="flex gap-2 p-1 bg-secondary rounded-xl">
+                {(['url', 'paste'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    onClick={() => setSubmitMode(mode)}
+                    className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-[10px] font-black uppercase tracking-[0.3em] transition-all ${
+                      submitMode === mode ? 'bg-card text-foreground shadow-raised' : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {mode === 'url' ? <><LinkIcon size={13} /> GitHub URL</> : <><Code size={13} /> Paste Code</>}
+                  </button>
+                ))}
+              </div>
+
+              {submitMode === 'url' ? (
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em]">Repository or File URL</label>
+                  <input
+                    type="url"
+                    value={submitUrl}
+                    onChange={(e) => setSubmitUrl(e.target.value)}
+                    placeholder="https://github.com/you/repo or a raw file URL"
+                    className="w-full h-11 px-4 bg-secondary border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/50 outline-none transition-all placeholder:text-muted-foreground/30"
+                  />
+                  <p className="text-[10px] text-muted-foreground/50">GitHub repo, file, or Gist links are all supported.</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em]">Paste Your Code</label>
+                  <textarea
+                    value={submitText}
+                    onChange={(e) => setSubmitText(e.target.value)}
+                    placeholder="Paste your code or solution here..."
+                    rows={10}
+                    className="w-full px-4 py-3 bg-secondary border border-border rounded-xl text-sm font-mono focus:ring-2 focus:ring-primary/20 focus:border-primary/50 outline-none transition-all placeholder:text-muted-foreground/30 resize-none"
+                  />
+                </div>
+              )}
+
+              <button
+                onClick={handleSubmitWork}
+                disabled={submitting}
+                className="w-full h-12 bg-primary hover:bg-primary/90 text-white rounded-xl text-[11px] font-black uppercase tracking-[0.3em] flex items-center justify-center gap-3 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+              >
+                {submitting ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+                {submitting ? 'Submitting...' : 'Submit Work'}
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Background Architecture */}
       <div className="fixed inset-0 pointer-events-none z-0">
@@ -174,7 +290,13 @@ export default function AppliedTasksPage() {
           <AnimatePresence mode="popLayout">
             {filteredTasks.length > 0 ? (
               filteredTasks.map((task, i) => (
-                <FeedApplicationCard key={task.id} task={task} index={i} isDark={isDark} />
+                <FeedApplicationCard
+                  key={task.id}
+                  task={task}
+                  index={i}
+                  isDark={isDark}
+                  onSubmit={() => setSubmitModal({ applicationId: task.applicationId, taskTitle: task.title })}
+                />
               ))
             ) : (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
@@ -198,12 +320,14 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
   );
 }
 
-function FeedApplicationCard({ task, index, isDark }: { task: AppliedTask; index: number; isDark: boolean }) {
+function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedTask; index: number; isDark: boolean; onSubmit: () => void }) {
   const cfg = STATUS_CFG[task.status];
-  const Icon = cfg.icon;
 
   const playTick = () => import('@/utils/audio').then(m => m.playTick());
   const playClick = () => import('@/utils/audio').then(m => m.playClick());
+
+  const canSubmit = task.status === 'Accepted' && task.submissionStatus === 'not_submitted';
+  const alreadySubmitted = task.submissionStatus === 'submitted' || task.submissionStatus === 'reviewed';
 
   return (
     <motion.div
@@ -252,16 +376,23 @@ function FeedApplicationCard({ task, index, isDark }: { task: AppliedTask; index
               }`} />
           ))}
         </div>
+        {alreadySubmitted && (
+          <span className="inline-flex items-center gap-1.5 mt-1 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--success)' }}>
+            <CheckCircle2 size={11} /> Work Submitted
+          </span>
+        )}
       </div>
 
       {/* Right: Actions & CTA */}
-      <div className="flex items-center justify-between md:justify-end gap-12 md:w-1/3 relative">
-        <div className="flex flex-col items-start md:items-end gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/30">Phase</span>
-          <span className="text-lg font-bold text-foreground tracking-tight">
-            {task.stage === 1 ? 'Submission' : task.stage === 2 ? 'Review' : 'Outcome'}
-          </span>
-        </div>
+      <div className="flex items-center justify-between md:justify-end gap-6 md:w-1/3 relative">
+        {canSubmit && (
+          <button
+            onClick={(e) => { e.stopPropagation(); playClick(); onSubmit(); }}
+            className="h-10 px-4 rounded-lg bg-primary/10 border border-primary/30 text-primary text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 hover:bg-primary hover:text-white transition-all duration-300 active:scale-95 shrink-0"
+          >
+            <Upload size={13} /> Submit Work
+          </button>
+        )}
 
         {/* Slide-in Details Button */}
         <div className="relative w-24 h-10 flex items-center justify-end">
