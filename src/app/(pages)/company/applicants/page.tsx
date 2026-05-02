@@ -14,7 +14,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { apiGetCompanyApplications, apiUpdateApplicationStatus } from "@/services/task.services";
+import { apiGetCompanyApplications, apiUpdateApplicationStatus, apiCheckAI } from "@/services/task.services";
 import { resolveAvatarUrl } from "@/services/profile.services";
 import { toast } from "sonner";
 import { playClick, playTick } from "@/utils/audio";
@@ -28,6 +28,8 @@ export default function CompanyApplicantsPage() {
   const [selectedApp, setSelectedApp] = useState<any>(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'cv'>('overview');
+  const [aiChecking, setAiChecking] = useState(false);
+  const [aiResult, setAiResult] = useState<{ aiPercentage: number; label: string; method: string; checkedAt: string } | null>(null);
 
   useEffect(() => {
     if (session?.user?.id) {
@@ -58,6 +60,24 @@ export default function CompanyApplicantsPage() {
       toast.error(err.message || "Failed to update status.");
     } finally {
       setUpdatingStatus(false);
+    }
+  };
+
+  const handleCheckAI = async () => {
+    if (!selectedApp) return;
+    setAiChecking(true);
+    try {
+      const result = await apiCheckAI(selectedApp._id);
+      setAiResult(result);
+      // Sync the cached result back into the applicant list so it persists if panel stays open
+      setApplicants(prev => prev.map(a => a._id === selectedApp._id
+        ? { ...a, aiCheckResult: { percentage: result.aiPercentage, checkedAt: result.checkedAt }, submissionStatus: 'reviewed' }
+        : a
+      ));
+    } catch (err: any) {
+      toast.error(err.message || 'AI check failed.');
+    } finally {
+      setAiChecking(false);
     }
   };
 
@@ -197,7 +217,7 @@ export default function CompanyApplicantsPage() {
                          return (
                            <tr 
                              key={app._id}
-                             onClick={() => { setSelectedApp(app); playClick(); }}
+                             onClick={() => { setSelectedApp(app); setAiResult(null); playClick(); }}
                              className={cn(
                                "group cursor-pointer transition-colors",
                                isSelected ? "bg-slate-800/50" : "hover:bg-slate-900/40"
@@ -370,6 +390,67 @@ export default function CompanyApplicantsPage() {
                                 )}
                              </div>
                           </section>
+
+                          {/* AI Integrity Check */}
+                          {selectedApp.status === 'Accepted' && selectedApp.submissionStatus !== 'not_submitted' && (
+                            <section className="space-y-5 pt-6 border-t border-slate-800">
+                              <div className="flex items-center justify-between">
+                                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                  <ShieldCheck size={14} className="text-indigo-400" /> AI Integrity Check
+                                </h4>
+                                <span className="text-[10px] text-slate-600 font-medium">
+                                  {selectedApp.submissionUrl
+                                    ? <a href={selectedApp.submissionUrl} target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline flex items-center gap-1"><Globe size={11} /> View Submission</a>
+                                    : <span className="text-slate-500">Code pasted inline</span>
+                                  }
+                                </span>
+                              </div>
+
+                              {/* Result display */}
+                              {(aiResult || selectedApp.aiCheckResult?.percentage != null) && (() => {
+                                const pct = aiResult?.aiPercentage ?? selectedApp.aiCheckResult?.percentage ?? 0;
+                                const label = pct < 30 ? 'Low' : pct < 60 ? 'Medium' : 'High';
+                                const color = pct < 30 ? '#22c55e' : pct < 60 ? '#f59e0b' : '#ef4444';
+                                const checkedAt = aiResult?.checkedAt || selectedApp.aiCheckResult?.checkedAt;
+                                const method = aiResult?.method;
+                                return (
+                                  <div className="p-6 rounded-xl bg-slate-900/40 border border-slate-800 space-y-4">
+                                    <div className="flex items-center justify-between">
+                                      <div>
+                                        <p className="text-3xl font-bold text-white">{pct}% <span className="text-base font-semibold" style={{ color }}>AI ({label})</span></p>
+                                        {checkedAt && (
+                                          <p className="text-[10px] text-slate-600 mt-1">Checked {new Date(checkedAt).toLocaleString()}</p>
+                                        )}
+                                        {method === 'statistical' && (
+                                          <p className="text-[10px] text-amber-500/70 mt-1">Statistical estimate — add GROQ_API_KEY for ML accuracy</p>
+                                        )}
+                                      </div>
+                                      <div className="w-16 h-16 rounded-full border-4 flex items-center justify-center text-sm font-black text-white" style={{ borderColor: color, color }}>
+                                        {pct}%
+                                      </div>
+                                    </div>
+                                    <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                                      <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, backgroundColor: color }} />
+                                    </div>
+                                    <p className="text-[11px] text-slate-500">
+                                      {pct < 30 ? 'Submission appears predominantly human-written.' : pct < 60 ? 'Moderate AI signals detected — manual review recommended.' : 'High probability of AI-generated content.'}
+                                    </p>
+                                  </div>
+                                );
+                              })()}
+
+                              <button
+                                onClick={handleCheckAI}
+                                disabled={aiChecking}
+                                className="w-full h-11 rounded-xl border border-indigo-500/30 bg-indigo-500/5 text-indigo-400 hover:bg-indigo-500/10 hover:border-indigo-500/50 transition-all text-[11px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                {aiChecking
+                                  ? <><Loader2 size={14} className="animate-spin" /> Analyzing...</>
+                                  : <><ShieldCheck size={14} /> {(aiResult || selectedApp.aiCheckResult?.percentage != null) ? 'Re-run AI Check' : 'Check for AI'}</>
+                                }
+                              </button>
+                            </section>
+                          )}
 
                           {/* Professional History */}
                           <div className="grid grid-cols-2 gap-12 pt-6 border-t border-slate-800">
