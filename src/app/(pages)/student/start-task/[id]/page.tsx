@@ -8,7 +8,7 @@ import { useSession } from 'next-auth/react';
 import {
   ArrowLeft, Clock, AlertCircle, CheckCircle2,
   FileText, Building2, Target, Link as LinkIcon, Zap,
-  Code2, Users, BarChart3, Lightbulb, Copy, ExternalLink
+  Code2, Users, BarChart3, Lightbulb, Copy, ExternalLink, MessageSquare
 } from '@/lib/icons';
 import { apiGetTaskById, apiSubmitTask } from '@/services/task.services';
 import { toast } from 'sonner';
@@ -29,6 +29,8 @@ interface Task {
   };
   createdAt: string;
   deadline?: string;
+  submissionStatus?: string;
+  feedback?: string;
 }
 
 export default function StartTaskPage() {
@@ -36,7 +38,7 @@ export default function StartTaskPage() {
   const taskId = params.id as string;
   const { resolvedTheme } = useTheme();
   const { data: session } = useSession();
-  
+
   const [mounted, setMounted] = useState(false);
   const [task, setTask] = useState<Task | null>(null);
   const [loading, setLoading] = useState(true);
@@ -64,7 +66,7 @@ export default function StartTaskPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!submissionUrl.trim()) {
       toast.error('Please provide a submission URL or file link');
       return;
@@ -72,14 +74,14 @@ export default function StartTaskPage() {
 
     try {
       setSubmitting(true);
-      
+
       // Call API to submit task
       await apiSubmitTask(taskId, submissionUrl.trim(), submissionNotes.trim());
 
       toast.success('Task submitted successfully!');
       setSubmissionUrl('');
       setSubmissionNotes('');
-      
+
       // Redirect back to applied tasks
       setTimeout(() => {
         window.location.href = '/student/applied-tasks';
@@ -217,7 +219,7 @@ export default function StartTaskPage() {
                     <h3 className="text-h4 font-black text-foreground">Technical Scope</h3>
                   </div>
                   <div className="prose prose-invert text-sm text-muted-foreground/80 leading-relaxed max-w-none space-y-2">
-                    {task.scope.split('\n').map((line, idx) => 
+                    {task.scope.split('\n').map((line, idx) =>
                       line.trim() && <p key={idx}>{line}</p>
                     )}
                   </div>
@@ -249,10 +251,10 @@ export default function StartTaskPage() {
                     <span className="text-[10px] font-black text-amber-700/60 uppercase tracking-wider">Deadline</span>
                   </div>
                   <p className="text-sm font-bold text-amber-900">
-                    {new Date(task.deadline).toLocaleDateString('en-GB', { 
-                      year: 'numeric', 
-                      month: 'short', 
-                      day: 'numeric' 
+                    {new Date(task.deadline).toLocaleDateString('en-GB', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric'
                     })}
                   </p>
                 </div>
@@ -279,7 +281,7 @@ export default function StartTaskPage() {
                       <h3 className="text-h4 font-black text-foreground">Your Responsibilities</h3>
                     </div>
                     <div className="space-y-3">
-                      {task.responsibilities.split('\n').map((line, idx) => 
+                      {task.responsibilities.split('\n').map((line, idx) =>
                         line.trim() && (
                           <div key={idx} className="flex gap-3">
                             <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
@@ -308,7 +310,7 @@ export default function StartTaskPage() {
                       <h3 className="text-h4 font-black text-foreground">Deliverables</h3>
                     </div>
                     <div className="space-y-3">
-                      {task.deliverables.split('\n').map((line, idx) => 
+                      {task.deliverables.split('\n').map((line, idx) =>
                         line.trim() && (
                           <div key={idx} className="flex gap-3">
                             <CheckCircle2 size={16} className="text-accent mt-0.5 flex-shrink-0" strokeWidth={2} />
@@ -333,7 +335,7 @@ export default function StartTaskPage() {
         >
           <div className="absolute top-0 left-0 w-64 h-64 bg-primary/10 rounded-full -ml-32 -mt-32 blur-3xl" />
           <div className="absolute bottom-0 right-0 w-64 h-64 bg-accent/10 rounded-full -mr-32 -mb-32 blur-3xl" />
-          
+
           <div className="relative">
             <div className="flex items-center gap-3 mb-10">
               <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
@@ -345,7 +347,57 @@ export default function StartTaskPage() {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-7">
+            {task.submissionStatus && task.submissionStatus !== 'Not Started' ? (
+              <div className="p-8 rounded-2xl bg-white/5 border border-white/10 text-center space-y-6">
+                <div className={cn(
+                  "w-16 h-16 rounded-full flex items-center justify-center mx-auto",
+                  task.submissionStatus === 'Submitted' ? "bg-amber-500/10 text-amber-500" :
+                  task.submissionStatus === 'Approved' ? "bg-emerald-500/10 text-emerald-500" :
+                  "bg-rose-500/10 text-rose-500"
+                )}>
+                  {task.submissionStatus === 'Submitted' ? <Clock size={32} /> : 
+                   task.submissionStatus === 'Approved' ? <CheckCircle2 size={32} /> : 
+                   <AlertCircle size={32} />}
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-foreground">
+                    {task.submissionStatus === 'Submitted' ? 'Submission Pending' : 
+                     task.submissionStatus === 'Approved' ? 'Mission Success' : 
+                     'Revision Required'}
+                  </h3>
+                  <p className="text-sm text-muted-foreground mt-2 max-w-sm mx-auto leading-relaxed">
+                    {task.submissionStatus === 'Submitted' ? "Your work is currently under review by the mentor. You'll be notified once the evaluation is complete." :
+                     task.submissionStatus === 'Approved' ? "Congratulations! Your submission has been approved. You've earned your story points and completed the mission." :
+                     "The mentor has reviewed your work and requested some improvements. Please check the feedback below and resubmit your updated solution."}
+                  </p>
+                </div>
+
+                {task.feedback && (
+                  <div className="max-w-md mx-auto p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/10 text-left">
+                    <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+                      <MessageSquare size={12} /> Mentor Feedback
+                    </p>
+                    <p className="text-sm text-slate-300 italic">"{task.feedback}"</p>
+                  </div>
+                )}
+
+                {task.submissionStatus === 'Rejected' && (
+                  <button 
+                    onClick={() => {
+                      // Reset to allow resubmission
+                      setTask({...task, submissionStatus: 'Not Started'});
+                    }}
+                    className="h-10 px-6 rounded-lg bg-primary text-white font-bold uppercase text-[10px] tracking-widest hover:bg-primary/90 transition-all"
+                  >
+                    Resubmit Task
+                  </button>
+                )}
+                <Link href="/student/applied-tasks" className="block">
+                   <span className="text-xs text-primary hover:underline cursor-pointer font-bold uppercase tracking-widest">View All Applications</span>
+                </Link>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-7">
               {/* Submission URL */}
               <div>
                 <label htmlFor="submission-url" className="block text-sm font-black text-foreground mb-3 uppercase tracking-wider">
@@ -420,6 +472,7 @@ export default function StartTaskPage() {
                 </Link>
               </div>
             </form>
+            )}
           </div>
         </motion.div>
 

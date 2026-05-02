@@ -218,6 +218,19 @@ export async function apiUpdateApplicationStatus(applicationId: string, status: 
   return res.json();
 }
 
+export async function apiUpdateSubmissionStatus(applicationId: string, status: 'Approved' | 'Rejected', feedback?: string) {
+  const res = await fetch(getUrl(`tasks/applications/${applicationId}/submission-status`), {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify({ status, feedback }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to update submission status: ${res.status}`);
+  }
+  return res.json();
+}
+
 export async function apiSubmitTask(taskId: string, submissionUrl: string, submissionNotes?: string) {
   const res = await fetch(getUrl(`tasks/${taskId}/submit`), {
     method: "POST",

@@ -20,6 +20,7 @@ interface AppliedTask {
   company: string;
   appliedAt: string;
   status: ApplicationStatus;
+  submissionStatus: string;
   stage: number;
 }
 
@@ -53,7 +54,10 @@ export default function AppliedTasksPage() {
         company: app.taskId?.companyId?.firstName || 'Company',
         appliedAt: new Date(app.appliedAt).toLocaleDateString('en-GB'),
         status: app.status,
-        stage: app.status === 'Accepted' ? 3 : app.status === 'Rejected' ? 3 : 2
+        submissionStatus: app.submissionStatus || 'Not Started',
+        stage: app.submissionStatus === 'Approved' || app.submissionStatus === 'Rejected' ? 4 :
+               app.submissionStatus === 'Submitted' ? 3 :
+               app.status === 'Accepted' ? 2 : 1
       }));
       setTasks(mapped);
     } catch (err) {
@@ -251,13 +255,15 @@ function FeedApplicationCard({ task, index, isDark }: { task: AppliedTask; index
       {/* Center: Progress & Status */}
       <div className="hidden md:flex flex-col gap-2 md:w-1/3">
         <div className="flex justify-between items-center mb-1 px-1">
-          <span className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">{cfg.label}</span>
-          <span className="text-[10px] font-bold text-primary tracking-widest">STAGE {task.stage}/3</span>
+          <span className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">
+            {task.submissionStatus !== 'Not Started' ? `Task: ${task.submissionStatus}` : cfg.label}
+          </span>
+          <span className="text-[10px] font-bold text-primary tracking-widest">STAGE {task.stage}/4</span>
         </div>
         <div className="flex gap-1.5 h-1">
-          {[1, 2, 3].map(s => (
+          {[1, 2, 3, 4].map(s => (
             <div key={s} className={`flex-1 rounded-full transition-all duration-700 ${s <= task.stage
-                ? task.status === 'Rejected' && s === task.stage ? 'bg-error' : 'bg-primary'
+                ? (task.status === 'Rejected' || task.submissionStatus === 'Rejected') && s === task.stage ? 'bg-error' : 'bg-primary'
                 : 'bg-secondary'
               }`} />
           ))}
@@ -267,9 +273,12 @@ function FeedApplicationCard({ task, index, isDark }: { task: AppliedTask; index
       {/* Right: Actions & CTA */}
       <div className="flex items-center justify-between md:justify-end gap-12 md:w-1/3 relative">
         <div className="flex flex-col items-start md:items-end gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/30">Phase</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/30">Status</span>
           <span className="text-lg font-bold text-foreground tracking-tight">
-            {task.stage === 1 ? 'Submission' : task.stage === 2 ? 'Review' : 'Outcome'}
+            {task.submissionStatus === 'Submitted' ? 'Pending Review' : 
+             task.submissionStatus === 'Approved' ? 'Mission Success' :
+             task.submissionStatus === 'Rejected' ? 'Needs Revision' :
+             task.stage === 1 ? 'Applied' : 'Task Active'}
           </span>
         </div>
 
