@@ -41,24 +41,24 @@ export default function StudentPublicProfile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#020617] flex flex-col items-center justify-center gap-6">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-6">
         <Loader2 className="animate-spin text-primary" size={48} />
-        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.6em] animate-pulse">Decrypting Talent Signature...</p>
+        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.6em] animate-pulse">Loading Profile...</p>
       </div>
     );
   }
 
   if (error || !profile) {
     return (
-      <div className="min-h-screen bg-[#020617] flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
         <div className="w-24 h-24 rounded-3xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive mb-8">
           <Zap size={40} />
         </div>
-        <h1 className="text-3xl font-black text-white uppercase tracking-tight">Signal Lost</h1>
-        <p className="text-muted-foreground uppercase tracking-[0.4em] text-[10px] mt-4 max-w-md">The requested talent signature could not be located in the central database.</p>
+        <h1 className="text-3xl font-black text-foreground uppercase tracking-tight">Profile Not Found</h1>
+        <p className="text-muted-foreground uppercase tracking-[0.4em] text-[10px] mt-4 max-w-md">We couldn’t find the profile you’re looking for.</p>
         <Link href="/company/dashboard" className="mt-12">
-          <Button variant="outline" className="rounded-2xl border-white/10 hover:bg-white/5 h-14 px-10 text-[10px] font-black uppercase tracking-widest gap-3">
-            <ArrowLeft size={16} /> Return to Command Center
+          <Button variant="outline" className="rounded-2xl border-white/10 hover:bg-white/5 h-14 px-10 text-[10px] font-black uppercase tracking-[0.4em] gap-3">
+            <ArrowLeft size={16} /> Go Back
           </Button>
         </Link>
       </div>
@@ -67,7 +67,7 @@ export default function StudentPublicProfile() {
 
   return (
     <ProtectedRoute requiredRoles={['student', 'company', 'company_member']}>
-      <div className="min-h-screen bg-[#020617] text-slate-400 selection:bg-primary/30 selection:text-primary">
+      <div className="min-h-screen bg-background text-foreground selection:bg-primary/30 selection:text-primary">
       {/* Background Decor */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-primary/5 blur-[120px] rounded-full" />
@@ -77,13 +77,13 @@ export default function StudentPublicProfile() {
       {/* Header Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 px-8 py-6 backdrop-blur-md border-b border-white/5 flex items-center justify-between">
         <Link href="/company/dashboard">
-          <Button variant="ghost" className="rounded-xl text-[10px] font-black uppercase tracking-widest gap-2 hover:bg-white/5">
-            <ArrowLeft size={14} /> Back to Pipeline
+          <Button variant="ghost" className="rounded-xl text-[10px] font-black uppercase tracking-[0.4em] gap-2 hover:bg-white/5">
+            <ArrowLeft size={14} /> Back to Dashboard
           </Button>
         </Link>
         <div className="flex items-center gap-3">
           <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
-          <span className="text-[10px] font-black text-white uppercase tracking-widest">Active Signal</span>
+          <span className="text-[10px] font-black text-white uppercase tracking-[0.4em]">Online</span>
         </div>
       </nav>
 
@@ -124,7 +124,7 @@ export default function StudentPublicProfile() {
               className="space-y-8 p-10 rounded-[40px] bg-white/[0.02] border border-white/5"
             >
               <h3 className="text-[10px] font-black text-white uppercase tracking-[0.4em] flex items-center gap-3">
-                <Zap size={14} className="text-primary" /> Signal Metadata
+                <Zap size={14} className="text-primary" /> Contact Information
               </h3>
               
               <div className="space-y-6">
@@ -133,7 +133,7 @@ export default function StudentPublicProfile() {
                     <Mail size={16} />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Network ID</span>
+                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Email Address</span>
                     <span className="text-[11px] font-bold text-white tracking-wide">{profile.email}</span>
                   </div>
                 </div>
@@ -144,7 +144,7 @@ export default function StudentPublicProfile() {
                       <Phone size={16} />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Voice Protocol</span>
+                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Phone Number</span>
                       <span className="text-[11px] font-bold text-white tracking-wide">{profile.phone}</span>
                     </div>
                   </div>
@@ -156,7 +156,7 @@ export default function StudentPublicProfile() {
                       <MapPin size={16} />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Current Coordinates</span>
+                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Location</span>
                       <span className="text-[11px] font-bold text-white tracking-wide">{profile.location}</span>
                     </div>
                   </div>
@@ -191,12 +191,12 @@ export default function StudentPublicProfile() {
               className="space-y-8"
             >
               <h2 className="text-[10px] font-black text-primary uppercase tracking-[0.6em] flex items-center gap-4">
-                <div className="w-8 h-px bg-primary/30" /> Mission Briefing
+                <div className="w-8 h-px bg-primary/30" /> Biography
               </h2>
               <div className="p-12 rounded-[48px] bg-white/[0.02] border border-white/5 relative overflow-hidden group">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-3xl rounded-full" />
-                <p className="text-lg font-medium text-slate-300 leading-relaxed italic">
-                  "{profile.bio || "No mission statement defined in current protocol."}"
+                <p className="text-lg font-medium text-foreground/70 leading-relaxed">
+                  "{profile.bio || "No biography provided."}"
                 </p>
               </div>
             </motion.section>
@@ -208,16 +208,16 @@ export default function StudentPublicProfile() {
               className="space-y-8"
             >
               <h2 className="text-[10px] font-black text-primary uppercase tracking-[0.6em] flex items-center gap-4">
-                <div className="w-8 h-px bg-primary/30" /> Technical Arsenal
+                <div className="w-8 h-px bg-primary/30" /> Skills
               </h2>
               <div className="flex flex-wrap gap-3">
                 {profile.skills?.map((skill: string) => (
-                  <div key={skill} className="px-6 py-3 rounded-2xl bg-[#0f172a] border border-white/10 text-[10px] font-black text-slate-300 uppercase tracking-widest hover:border-primary/50 hover:text-primary transition-all cursor-default">
+                  <div key={skill} className="px-6 py-3 rounded-2xl bg-card border border-white/10 text-[10px] font-black text-slate-300 uppercase tracking-[0.4em] hover:border-primary/50 hover:text-primary transition-all cursor-default">
                     {skill}
                   </div>
                 ))}
                 {(!profile.skills || profile.skills.length === 0) && (
-                   <p className="text-xs text-muted-foreground italic uppercase tracking-widest">No specialized skills recorded.</p>
+                   <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.4em]">No specialized skills recorded.</p>
                 )}
               </div>
             </motion.section>
@@ -229,7 +229,7 @@ export default function StudentPublicProfile() {
               className="space-y-10"
             >
               <h2 className="text-[10px] font-black text-primary uppercase tracking-[0.6em] flex items-center gap-4">
-                <div className="w-8 h-px bg-primary/30" /> Sector Deployments
+                <div className="w-8 h-px bg-primary/30" /> Experience
               </h2>
               <div className="space-y-6">
                 {profile.experience?.map((exp: any, index: number) => (
@@ -250,7 +250,7 @@ export default function StudentPublicProfile() {
                           <p className="text-xs font-medium text-slate-400 leading-relaxed max-w-2xl">{exp.description}</p>
                           <div className="flex flex-wrap gap-2 pt-2">
                              {exp.skills?.map((s: string) => (
-                               <span key={s} className="px-3 py-1 bg-white/5 border border-white/5 rounded-lg text-[8px] font-black text-slate-500 uppercase tracking-widest">{s}</span>
+                               <span key={s} className="px-3 py-1 bg-white/5 border border-white/5 rounded-lg text-[8px] font-black text-slate-500 uppercase tracking-[0.4em]">{s}</span>
                              ))}
                           </div>
                         </div>
@@ -268,18 +268,18 @@ export default function StudentPublicProfile() {
               className="space-y-10"
             >
               <h2 className="text-[10px] font-black text-primary uppercase tracking-[0.6em] flex items-center gap-4">
-                <div className="w-8 h-px bg-primary/30" /> Academic Foundation
+                <div className="w-8 h-px bg-primary/30" /> Education
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {profile.education?.map((edu: any, index: number) => (
-                  <div key={index} className="p-8 rounded-[32px] bg-[#0f172a]/40 border border-white/5 flex items-start gap-6 group hover:border-indigo-500/30 transition-all">
+                  <div key={index} className="p-8 rounded-[32px] bg-card/40 border border-white/5 flex items-start gap-6 group hover:border-indigo-500/30 transition-all">
                     <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
                       <GraduationCap size={24} />
                     </div>
                     <div>
                       <h4 className="text-sm font-black text-white uppercase tracking-tight leading-tight">{edu.degree}</h4>
-                      <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mt-1">{edu.school}</p>
-                      <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-3">Class of {edu.endYear}</p>
+                      <p className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.4em] mt-1">{edu.school}</p>
+                      <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-[0.4em] mt-3">Class of {edu.endYear}</p>
                     </div>
                   </div>
                 ))}
@@ -293,13 +293,13 @@ export default function StudentPublicProfile() {
               className="space-y-8"
             >
               <h2 className="text-[10px] font-black text-primary uppercase tracking-[0.6em] flex items-center gap-4">
-                <div className="w-8 h-px bg-primary/30" /> Verified Credentials
+                <div className="w-8 h-px bg-primary/30" /> Certifications
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {profile.certifications?.map((cert: any, index: number) => (
                   <div key={index} className="px-6 py-5 rounded-2xl bg-white/[0.02] border border-white/5 flex items-center gap-4 hover:bg-white/[0.04] transition-all">
                     <Award size={18} className="text-success" />
-                    <span className="text-[10px] font-black text-white uppercase tracking-widest">{cert.name}</span>
+                    <span className="text-[10px] font-black text-white uppercase tracking-[0.4em]">{cert.name}</span>
                   </div>
                 ))}
               </div>

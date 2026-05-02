@@ -137,7 +137,7 @@ export default function AllProjectsPage() {
 
             <button
               onClick={() => playClick()}
-              className="group inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-xs font-black uppercase tracking-[0.2em] text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="group inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-xs font-black uppercase tracking-[0.3em] text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <Plus size={16} strokeWidth={2.5} />
               Add Project
@@ -224,7 +224,7 @@ export default function AllProjectsPage() {
                 </p>
                 <button
                   onClick={() => { setSearch(''); setStatusFilter('all'); playClick(); }}
-                  className="mt-6 text-xs font-black uppercase tracking-widest text-primary hover:underline"
+                  className="mt-6 text-xs font-black uppercase tracking-[0.4em] text-primary hover:underline"
                 >
                   Clear all filters
                 </button>

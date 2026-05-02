@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useCallback, useEffect, Suspense } from 'react';
-import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
+import React, { useState, useEffect, Suspense } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   MapPin, Users, Calendar,
   Briefcase, Star, Clock,
@@ -21,7 +21,6 @@ import { resolveAvatarUrl } from '@/services/profile.services';
 import { useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
-import { tokens } from '@/lib/design-tokens';
 import { ApplicationModal } from '../_components/application-modal';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -95,34 +94,6 @@ function mapRaw(t: RawTask): Task {
   };
 }
 
-// ─── Magnetic Button ──────────────────────────────────────────────────────────
-
-function MagBtn({
-  children, onClick, className, disabled
-}: { children: React.ReactNode; onClick?: () => void; className?: string, disabled?: boolean }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const x = useMotionValue(0); const y = useMotionValue(0);
-  const sx = useSpring(x, tokens.motion.easing.spring);
-  const sy = useSpring(y, tokens.motion.easing.spring);
-
-  const isTouchDevice = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
-
-  const onMove = useCallback((e: React.MouseEvent) => {
-    if (!ref.current || isTouchDevice) return;
-    const r = ref.current.getBoundingClientRect();
-    x.set((e.clientX - r.left - r.width / 2) * 0.28);
-    y.set((e.clientY - r.top - r.height / 2) * 0.28);
-  }, [x, y, isTouchDevice]);
-
-  return (
-    <motion.button ref={ref} type="button" onClick={onClick} disabled={disabled}
-      style={{ x: sx, y: sy }} className={cn("relative transition-transform duration-300 active:scale-95", className)}
-      onMouseMove={onMove} onMouseLeave={() => { x.set(0); y.set(0); }}>
-      {children}
-    </motion.button>
-  );
-}
-
 // ─── Page Component ───────────────────────────────────────────────────────────
 
 function TaskDetailsContent() {
@@ -159,7 +130,7 @@ function TaskDetailsContent() {
     return (
       <div className="min-h-[80vh] flex flex-col items-center justify-center gap-4 text-muted-foreground font-body">
         <Loader2 className="animate-spin text-primary" size={32} />
-        <p className="text-[10px] font-black uppercase tracking-[0.4em]">Initializing Core Experience...</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.4em]">Loading Task...</p>
       </div>
     );
   }
@@ -172,10 +143,10 @@ function TaskDetailsContent() {
         </div>
         <div className="text-center space-y-2">
           <h2 className="text-2xl font-display font-black uppercase tracking-tight">Task Not Found</h2>
-          <p className="text-muted-foreground font-medium">The requested mission parameters are unavailable.</p>
+          <p className="text-muted-foreground font-medium">The requested task details are unavailable.</p>
         </div>
         <Button variant="outline" className="h-12 rounded-xl px-8 font-bold border-border/40" onClick={() => window.history.back()}>
-          <ArrowLeft size={18} className="mr-2" /> Return to HQ
+          <ArrowLeft size={18} className="mr-2" /> Go Back
         </Button>
       </div>
     );
@@ -273,14 +244,14 @@ function TaskDetailsContent() {
                   <div className="w-5 h-5 rounded-full bg-success text-white flex items-center justify-center">
                     <Send size={12} strokeWidth={3} />
                   </div>
-                  Application Deployed Successfully
+                  Application Sent Successfully
                 </motion.div>
               ) : (
                 <Button
                   onClick={() => setIsModalOpen(true)}
                   className="w-full h-14 rounded-full bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.4em] shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 active:scale-[0.98] group"
                 >
-                  Launch Application Protocol
+                  Apply Now
                   <Send size={14} className="ml-2 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" strokeWidth={3} />
                 </Button>
               )}
@@ -301,7 +272,7 @@ function TaskDetailsContent() {
         <div className="space-y-10 relative z-10">
           <div className="space-y-4">
             <h3 className="text-lg font-display font-black text-foreground uppercase tracking-tight flex items-center gap-2">
-              <Briefcase size={18} className="text-primary" /> Task Mission Brief
+              <Briefcase size={18} className="text-primary" /> About this Task
             </h3>
             <p className="text-[15px] font-medium text-muted-foreground leading-relaxed">
               {task.description}
@@ -349,7 +320,7 @@ function TaskDetailsContent() {
               </div>
               <p className="text-sm font-medium text-muted-foreground/80 leading-relaxed">
                 Compensation: <span className="text-foreground font-bold">$400-$600</span> based on quality.
-                Processed upon task approval via UNFOLD secure rails.
+                Processed upon task approval via UnFold platform.
               </p>
             </div>
           </div>
@@ -372,7 +343,7 @@ function TaskDetailsContent() {
               <div className="absolute top-0 left-0 w-1 h-full bg-primary/40" />
               <div className="flex items-center justify-between mb-8 relative z-10">
                 <div className="flex flex-col">
-                  <h3 className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">Organization</h3>
+                  <h3 className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">Company</h3>
                   <span className="text-xl font-display font-black text-foreground">OPERATIONS</span>
                 </div>
                 <div className="flex gap-1">
@@ -395,7 +366,7 @@ function TaskDetailsContent() {
 
                 <div className="space-y-4 pt-4">
                   {[
-                    { label: 'Organization Size', value: '10,000+' },
+                    { label: 'Company Size', value: '10,000+' },
                     { label: 'Market Segment', value: 'Technology' },
                   ].map((meta, i) => (
                     <div key={i} className="flex flex-col gap-1 pb-4 border-b border-border/40 last:border-0">
@@ -410,7 +381,7 @@ function TaskDetailsContent() {
                 variant="outline"
                 className="w-full h-12 rounded-xl mt-8 font-black text-[10px] uppercase tracking-[0.4em] border-primary/20 text-primary hover:bg-primary/5 hover:border-primary/40 transition-all"
               >
-                View Operations Hub
+                View Company Profile
               </Button>
             </Card>
 
@@ -418,19 +389,19 @@ function TaskDetailsContent() {
           </motion.div>
         </div>
 
-        {/* Technical Telemetry */}
+        {/* Activity Status */}
         <div className="p-6 rounded-[32px] border border-border bg-muted/30 relative overflow-hidden group">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
               <Radio size={14} className="animate-pulse" />
             </div>
-            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em]">Telemetry Data</span>
+            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em]">Live Status</span>
           </div>
           <div className="space-y-4">
             {[
-              { l: 'Network', v: 'SYNCED', c: 'text-success' },
-              { l: 'Priority', v: 'LEVEL_01', c: 'text-primary' },
-              { l: 'Security', v: 'ENCRYPTED', c: 'text-foreground/40' },
+              { l: 'Network', v: 'CONNECTED', c: 'text-success' },
+              { l: 'Priority', v: 'HIGH', c: 'text-primary' },
+              { l: 'Security', v: 'SECURE', c: 'text-foreground/40' },
             ].map((t, i) => (
               <div key={i} className="flex items-center justify-between">
                 <span className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-[0.2em]">{t.l}</span>
@@ -451,7 +422,7 @@ export default function StudentTasksPage() {
         <Suspense fallback={
           <div className="min-h-[80vh] flex flex-col items-center justify-center gap-4 text-muted-foreground">
             <Loader2 className="animate-spin text-primary" size={32} />
-            <p className="text-[10px] font-black uppercase tracking-[0.4em]">Syncing Data Stream...</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.4em]">Syncing data...</p>
           </div>
         }>
           <TaskDetailsContent />

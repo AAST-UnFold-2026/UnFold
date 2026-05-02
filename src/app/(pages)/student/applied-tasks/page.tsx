@@ -210,17 +210,17 @@ export default function AppliedTasksPage() {
         {/* ── Precision Header ── */}
         <div className="pt-24 pb-16">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
-            <motion.div 
-              initial={{ opacity: 0, y: 15 }} 
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             >
               <span className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-secondary border border-border text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em] mb-8 shadow-sm">
-                <Target size={12} className="text-primary" /> Application Ledger
+                <Target size={12} className="text-primary" /> Applied Tasks
               </span>
-               <h1 className="font-display text-[clamp(2.5rem,6vw,4rem)] font-black tracking-tight leading-[1.05] mb-8 text-foreground">
+              <h1 className="font-display text-[clamp(2.5rem,6vw,4rem)] font-black tracking-tight leading-[1.05] mb-8 text-foreground">
                 Track your <br />
-                <span className="bg-gradient-to-r from-primary via-violet-500 to-accent bg-clip-text text-transparent uppercase tracking-tighter">progression.</span>
+                <span className="bg-gradient-to-r from-primary via-violet-500 to-accent bg-clip-text text-transparent tracking-tighter">Applications</span>
               </h1>
               <p className="text-muted-foreground text-body-lg max-w-md font-medium leading-relaxed">
                 A high-precision overview of your active applications and career milestones.
@@ -301,7 +301,7 @@ export default function AppliedTasksPage() {
             ) : (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                 className="py-24 text-center border border-dashed border-border/60 rounded-2xl">
-                <p className="text-sm font-semibold text-muted-foreground/30 uppercase tracking-widest italic">No matching entries found.</p>
+                <p className="text-[10px] font-black text-muted-foreground/30 uppercase tracking-[0.4em]">No matching entries found.</p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -365,14 +365,14 @@ function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedT
       {/* Center: Progress & Status */}
       <div className="hidden md:flex flex-col gap-2 md:w-1/3">
         <div className="flex justify-between items-center mb-1 px-1">
-          <span className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">{cfg.label}</span>
-          <span className="text-[10px] font-bold text-primary tracking-widest">STAGE {task.stage}/3</span>
+          <span className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.4em]">{cfg.label}</span>
+          <span className="text-[10px] font-black text-primary tracking-[0.4em]">STAGE {task.stage}/3</span>
         </div>
         <div className="flex gap-1.5 h-1">
           {[1, 2, 3].map(s => (
             <div key={s} className={`flex-1 rounded-full transition-all duration-700 ${s <= task.stage
-                ? task.status === 'Rejected' && s === task.stage ? 'bg-error' : 'bg-primary'
-                : 'bg-secondary'
+              ? task.status === 'Rejected' && s === task.stage ? 'bg-error' : 'bg-primary'
+              : 'bg-secondary'
               }`} />
           ))}
         </div>
@@ -399,7 +399,7 @@ function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedT
           <Link href={`/student/tasks-details?id=${task.id}`}>
             <button
               onClick={(e) => { e.stopPropagation(); playClick(); }}
-              className="absolute right-0 h-10 px-4 rounded-lg bg-primary text-white text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10"
+              className="absolute right-0 h-10 px-4 rounded-lg bg-primary text-primary-foreground text-[10px] font-black tracking-[0.4em] uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10"
             >
               Details <ArrowUpRight size={14} />
             </button>

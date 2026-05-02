@@ -58,7 +58,7 @@ export default function AppNavbar() {
     return () => {
       cancelled = true;
     };
-  }, [session?.user]);
+  }, [session?.user?.email]);
 
   useEffect(() => {
     const handler = (e: Event) => {

@@ -1,55 +1,28 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useSpring, useMotionValue, useTransform } from "framer-motion";
-import { 
-  ChevronRight, 
-  ChevronLeft, 
-  X, 
-  Plus, 
-  Check, 
-  AlertCircle,
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence, useSpring, useMotionValue } from "framer-motion";
+import {
+  ChevronLeft,
+  X,
+  Plus,
   Sparkles,
-  Gift,
-  Users,
   ShieldCheck,
   Zap,
-  Globe,
-  Cpu,
-  Terminal,
-  Layers,
   ArrowRight,
-  Box,
   Compass,
   DollarSign,
-  Clock,
-  Briefcase,
-  Monitor,
-  Target,
   Trophy,
-  ShieldAlert,
-  FileText,
-  MousePointer2,
   Settings2,
-  Database,
-  Smartphone,
-  Eye,
   Trash2,
-  GripVertical,
-  UploadCloud,
   User,
-  Activity,
   FileSearch,
-  CheckCircle2,
   Mail,
-  Phone,
   Link2,
   Github,
   Linkedin,
   Globe2,
   Upload,
-  FileCheck,
-  ArrowLeft,
   Building2,
   MapPin,
   Calendar,
@@ -59,12 +32,11 @@ import {
   History,
   PhoneCall,
   Layout,
-  Dna,
   BriefcaseIcon,
   PlusCircle,
   PencilLine
 } from '@/lib/icons';
-import { apiCreateTask, TaskData, TaskRubric } from "@/services/task.services";
+import { apiCreateTask } from "@/services/task.services";
 import { ProtectedRoute } from "@/components/layout/protected-route";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -93,7 +65,6 @@ const STORY_POINTS = [
   { value: 8, label: "Architect", time: "Multi-day" }
 ];
 
-// Magnetic Button Component
 const MagneticButton = ({ children, className, onClick, disabled, maxOffset = 12 }: any) => {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -112,10 +83,7 @@ const MagneticButton = ({ children, className, onClick, disabled, maxOffset = 12
     y.set(offsetY);
   };
 
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
+  const handleMouseLeave = () => { x.set(0); y.set(0); };
 
   return (
     <motion.button
@@ -147,11 +115,8 @@ function PostTaskContent() {
   const [success, setSuccess] = useState<string | null>(null);
   const { data: session, status } = useSession();
   const [showFullPreview, setShowFullPreview] = useState(false);
-
-  // Simulation State for Expanded LinkedIn-Style Modal
   const [simStep, setSimStep] = useState(1);
 
-  // RBAC Access Check
   const role = session?.user?.role;
   const companyRole = session?.user?.companyRole;
   const isRootAdmin = role === 'company';
@@ -159,7 +124,7 @@ function PostTaskContent() {
 
   useEffect(() => {
     if (status !== 'loading' && !canManageTasks) {
-       router.replace('/company/dashboard');
+      router.replace('/company/dashboard');
     }
   }, [status, canManageTasks, router]);
 
@@ -175,7 +140,7 @@ function PostTaskContent() {
     storyPoints: 8,
     tags: ["LLM", "AI", "API Design", "C#", "Python", "Azure", "Search"],
     rubric: [
-      { criterion: "System Scalability", weight: 30, description: "Architecture's ability to handle high-throughput search queries." }, 
+      { criterion: "System Scalability", weight: 30, description: "Architecture's ability to handle high-throughput search queries." },
       { criterion: "LLM Integration", weight: 30, description: "Efficient use of vector databases and retrieval-augmented generation (RAG)." },
       { criterion: "Code Quality", weight: 20, description: "Adherence to Microsoft's global engineering standards." },
       { criterion: "Security & Privacy", weight: 20, description: "Robustness against prompt injection and data leaks." }
@@ -222,7 +187,7 @@ function PostTaskContent() {
 
   const handleSubmit = async () => {
     if (totalRubricWeight !== 100) {
-      setError("Benchmark allocation must equal 100%");
+      setError("Grading criteria must add up to 100%");
       return;
     }
     setLoading(true);
@@ -260,36 +225,42 @@ function PostTaskContent() {
   return (
     <div className="relative z-10 flex flex-col p-6 sm:p-12 w-full max-w-full">
       <div className="relative z-20 w-full max-w-full">
-        {/* Global Header */}
+
         <header className="flex items-center justify-between mb-16 px-4">
           <div className="flex items-center gap-6">
             <div className="w-12 h-12 bg-primary text-primary-foreground rounded-xl flex items-center justify-center font-black text-xl shadow-primary/20">U</div>
             <div>
-              <h2 className="font-display font-black text-lg tracking-tight uppercase text-foreground">Protocol Alpha</h2>
-              <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em]">Enterprise Task Nexus</p>
+              <h2 className="font-display font-black text-lg tracking-tight uppercase text-foreground">New Task</h2>
+              <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.4em]">Company Dashboard</p>
             </div>
           </div>
           <div className="hidden md:flex items-center gap-12 text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">
             {[1, 2, 3, 4, 5].map(i => (
-              <span key={i} className={step === i ? "text-primary" : ""}>0{i} / {["Identity", "Scope", "Benefit", "Benchmarks", "Application"][i-1]}</span>
+              <span key={i} className={step === i ? "text-primary" : ""}>
+                0{i} / {["Identity", "Scope", "Benefit", "Benchmarks", "Application"][i - 1]}
+              </span>
             ))}
           </div>
         </header>
 
         <div className={cn("w-full mx-auto grid gap-20 items-start overflow-x-hidden", step === 5 ? "grid-cols-1" : "lg:grid-cols-[1fr_400px] max-w-[1400px]")}>
-          {/* Main Form Flow */}
           <main className="relative w-full max-w-full overflow-x-hidden">
             {success ? (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="bg-card border border-border backdrop-blur-3xl p-20 rounded-[64px] text-center"
               >
                 <Trophy className="text-primary w-24 h-24 mx-auto mb-10" />
-                <h1 className="text-5xl font-display font-black mb-6 tracking-tight uppercase text-foreground">Deployment Successful</h1>
-                <p className="text-muted-foreground text-lg mb-12 font-medium">The portal is active. Microsoft's recruitment link is now propagating through the network.</p>
+                <h1 className="text-5xl font-display font-black mb-6 tracking-tight uppercase text-foreground">Task published</h1>
+                <p className="text-muted-foreground text-lg mb-12 font-medium">Your task is live and visible to students.</p>
                 <div className="bg-muted p-6 rounded-xl font-mono text-primary mb-12">ID: {success}</div>
-                <button onClick={() => window.location.reload()} className="px-14 py-6 bg-primary text-primary-foreground font-black uppercase tracking-widest text-xs rounded-2xl transition-all hover:brightness-110">New Deployment</button>
+                <button
+                  onClick={() => window.location.reload()}
+                  className="px-14 py-6 bg-primary text-primary-foreground font-black uppercase tracking-[0.4em] text-xs rounded-2xl transition-all hover:brightness-110"
+                >
+                  Post another task
+                </button>
               </motion.div>
             ) : (
               <div className="relative">
@@ -302,11 +273,12 @@ function PostTaskContent() {
                     transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                     className="space-y-16"
                   >
+                    {/* Step 1 — Identity */}
                     {step === 1 && (
                       <div className="space-y-12">
                         <div className="space-y-4">
-                          <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Role Designation</label>
-                          <input 
+                          <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Title</label>
+                          <input
                             type="text"
                             value={formData.title}
                             onChange={(e) => updateField("title", e.target.value)}
@@ -316,8 +288,8 @@ function PostTaskContent() {
                         </div>
                         <div className="grid sm:grid-cols-2 gap-12">
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Field Domain</label>
-                            <select 
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Career field</label>
+                            <select
                               value={formData.careerField}
                               onChange={(e) => updateField("careerField", e.target.value)}
                               className="w-full bg-muted/20 border border-border rounded-xl p-6 font-black text-xs uppercase tracking-[0.1em] outline-none text-foreground"
@@ -326,8 +298,8 @@ function PostTaskContent() {
                             </select>
                           </div>
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Experience Tier</label>
-                            <select 
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Experience level</label>
+                            <select
                               value={formData.experienceLevel}
                               onChange={(e) => updateField("experienceLevel", e.target.value)}
                               className="w-full bg-muted/20 border border-border rounded-xl p-6 font-black text-xs uppercase tracking-[0.1em] outline-none text-foreground"
@@ -338,7 +310,7 @@ function PostTaskContent() {
                         </div>
 
                         <div className="mt-8">
-                          <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Task Difficulty (Story Points)</label>
+                          <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Complexity (story points)</label>
                           <select
                             value={formData.storyPoints}
                             onChange={e => updateField('storyPoints', parseInt(e.target.value))}
@@ -350,7 +322,9 @@ function PostTaskContent() {
                         </div>
 
                         <div className="mt-10 p-10 rounded-[48px] bg-muted/20 border border-border">
-                          <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary mb-8 flex items-center gap-3"><Sparkles size={14} /> Additional Intelligence <span className="text-muted-foreground/40 font-medium">(Optional)</span></h4>
+                          <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary mb-8 flex items-center gap-3">
+                            <Sparkles size={14} /> Additional information <span className="text-muted-foreground/40 font-medium">(Optional)</span>
+                          </h4>
                           <div className="grid sm:grid-cols-2 gap-8">
                             {[
                               { label: "Education", field: "education", placeholder: "e.g. B.Sc. in Computer Science" },
@@ -361,8 +335,8 @@ function PostTaskContent() {
                               { label: "Portfolio", field: "portfolio", placeholder: "Website URL" }
                             ].map(item => (
                               <div key={item.field} className="space-y-3">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">{item.label}</label>
-                                <input 
+                                <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">{item.label}</label>
+                                <input
                                   type="text"
                                   value={formData[item.field]}
                                   onChange={(e) => updateField(item.field, e.target.value)}
@@ -376,11 +350,12 @@ function PostTaskContent() {
                       </div>
                     )}
 
+                    {/* Step 2 — Scope */}
                     {step === 2 && (
                       <div className="space-y-12">
                         <div className="space-y-4">
-                          <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Technical Scope & Responsibilities</label>
-                          <textarea 
+                          <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Description</label>
+                          <textarea
                             rows={8}
                             value={formData.description}
                             onChange={(e) => updateField("description", e.target.value)}
@@ -389,8 +364,8 @@ function PostTaskContent() {
                         </div>
                         <div className="grid sm:grid-cols-2 gap-12">
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Project Duration</label>
-                            <input 
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Duration</label>
+                            <input
                               type="text"
                               value={formData.duration}
                               onChange={(e) => updateField("duration", e.target.value)}
@@ -399,8 +374,8 @@ function PostTaskContent() {
                             />
                           </div>
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Work Arrangement</label>
-                            <select 
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Work arrangement</label>
+                            <select
                               value={formData.workArrangement}
                               onChange={(e) => updateField("workArrangement", e.target.value)}
                               className="w-full bg-muted/20 border border-border rounded-xl p-6 font-black text-xs uppercase tracking-[0.1em] outline-none text-foreground"
@@ -412,14 +387,15 @@ function PostTaskContent() {
                       </div>
                     )}
 
+                    {/* Step 3 — Benefit */}
                     {step === 3 && (
                       <div className="space-y-12">
                         <div className="grid sm:grid-cols-2 gap-12">
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Compensation Package</label>
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Compensation</label>
                             <div className="relative">
                               <DollarSign size={16} className="absolute left-6 top-1/2 -translate-y-1/2 text-primary" />
-                              <input 
+                              <input
                                 type="text"
                                 value={formData.compensation}
                                 onChange={(e) => updateField("compensation", e.target.value)}
@@ -429,8 +405,8 @@ function PostTaskContent() {
                             </div>
                           </div>
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Mentorship Level</label>
-                            <select 
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Mentorship level</label>
+                            <select
                               value={formData.mentorship}
                               onChange={(e) => updateField("mentorship", e.target.value)}
                               className="w-full bg-muted/20 border border-border rounded-xl p-6 font-black text-xs uppercase tracking-[0.1em] outline-none text-foreground"
@@ -440,7 +416,7 @@ function PostTaskContent() {
                           </div>
                         </div>
                         <div className="space-y-8">
-                          <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Skills Matrix</label>
+                          <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Required skills</label>
                           <div className="flex flex-wrap gap-4 mb-2">
                             {formData.tags.map((tag: string) => (
                               <div key={tag} className="px-6 py-3 bg-muted/30 border border-border rounded-full text-[10px] font-black uppercase tracking-[0.4em] flex items-center gap-3 text-foreground">
@@ -449,13 +425,13 @@ function PostTaskContent() {
                             ))}
                           </div>
                           <div className="flex gap-2 items-center">
-                            <input 
+                            <input
                               type="text"
                               value={newSkill}
                               onChange={e => setNewSkill(e.target.value)}
                               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddSkill(); } }}
                               className="flex-1 bg-muted/20 border border-border rounded-full px-4 py-2 text-xs font-bold text-foreground outline-none"
-                              placeholder="Add another skill"
+                              placeholder="Add a skill"
                             />
                             <button type="button" onClick={handleAddSkill} className="px-4 py-2 bg-primary text-primary-foreground rounded-full text-xs font-black hover:brightness-110 transition">Add</button>
                           </div>
@@ -463,20 +439,21 @@ function PostTaskContent() {
                       </div>
                     )}
 
+                    {/* Step 4 — Benchmarks */}
                     {step === 4 && (
                       <div className="space-y-10">
-                        <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Evaluation Rubric</label>
+                        <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Grading criteria</label>
                         <div className="space-y-4">
                           {formData.rubric.map((item: any, idx: number) => (
                             <div key={idx} className="p-8 bg-card border border-border rounded-3xl group hover:border-primary transition-all">
                               <div className="flex items-center justify-between mb-4">
-                                <input 
+                                <input
                                   value={item.criterion}
                                   onChange={(e) => updateRubric(idx, "criterion", e.target.value)}
                                   className="bg-transparent border-none p-0 font-display font-black text-xl tracking-tight outline-none text-foreground uppercase"
                                 />
                                 <div className="flex items-center gap-2">
-                                  <input 
+                                  <input
                                     type="number"
                                     value={item.weight}
                                     onChange={(e) => updateRubric(idx, "weight", parseInt(e.target.value))}
@@ -485,7 +462,7 @@ function PostTaskContent() {
                                   <span className="text-muted-foreground text-xs font-black">%</span>
                                 </div>
                               </div>
-                              <input 
+                              <input
                                 value={item.description}
                                 onChange={(e) => updateRubric(idx, "description", e.target.value)}
                                 className="w-full bg-transparent border-none p-0 text-sm font-bold text-muted-foreground outline-none"
@@ -496,277 +473,325 @@ function PostTaskContent() {
                       </div>
                     )}
 
+                    {/* Step 5 — Application preview */}
                     {step === 5 && (
                       <div className="w-full space-y-12 pb-20">
-                        <div className="flex items-end justify-between border-b border-white/5 pb-10 px-8">
+                        <div className="flex items-end justify-between border-b border-border/30 pb-10 px-8">
                           <div className="space-y-4">
-                             <h3 className="text-6xl font-display font-black tracking-tighter uppercase text-foreground">Mission Portal</h3>
-                             <p className="text-muted-foreground text-lg font-medium max-w-2xl">High-Fidelity "Easy Apply" Simulation. This is the exact journey every student will navigate.</p>
+                            <h3 className="text-6xl font-display font-black tracking-tighter uppercase text-foreground">Application preview</h3>
+                            <p className="text-muted-foreground text-lg font-medium max-w-2xl">This is exactly what students will see when they apply.</p>
                           </div>
                           <div className="flex items-center gap-4">
-                             <div className="text-[10px] font-black text-primary uppercase tracking-[0.4em] bg-primary/10 px-6 py-3 rounded-full border border-primary/20 flex items-center gap-3">
-                               <div className="w-2 h-2 bg-primary rounded-full animate-pulse" /> Production Grade Simulation
-                             </div>
+                            <div className="text-[10px] font-black text-primary uppercase tracking-[0.4em] bg-primary/10 px-6 py-3 rounded-full border border-primary/20 flex items-center gap-3">
+                              <div className="w-2 h-2 bg-primary rounded-full animate-pulse" /> Student view
+                            </div>
                           </div>
                         </div>
 
-                        {/* FLEX CONTAINER FOR SIDE-BY-SIDE VIEW */}
-                        <div className="relative w-full min-h-[900px] bg-[#020617] rounded-[64px] border border-white/5 shadow-2xl overflow-hidden flex items-center justify-center py-20 px-10 gap-16">
-                          
-                          {/* THE MODAL SIMULATOR */}
-                          <motion.div 
-                            className="relative w-full max-w-[950px] bg-[#0f172a] border border-white/10 shadow-[0_40px_150px_rgba(0,0,0,0.8)] rounded-[32px] flex flex-col h-[800px] overflow-hidden flex-shrink-0"
-                          >
-                            {/* Header Section */}
-                            <div className="px-10 py-8 border-b border-white/5 bg-white/[0.02] flex items-center justify-between">
-                               <div className="flex items-center gap-6">
-                                 <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center font-black text-white text-2xl">U</div>
-                                 <div className="space-y-1">
-                                   <h3 className="text-2xl font-bold text-white tracking-tight leading-none uppercase">{formData.title || "Software Mission"}</h3>
-                                   <div className="flex items-center gap-3 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
-                                     <span className="flex items-center gap-1.5"><Building2 size={12} className="text-primary" /> Enterprise Portal</span>
-                                     <span>•</span>
-                                     <span className="flex items-center gap-1.5"><MapPin size={12} /> {formData.workArrangement}</span>
-                                     <span>•</span>
-                                     <span className="flex items-center gap-1.5"><Calendar size={12} /> {formData.duration}</span>
-                                   </div>
-                                 </div>
-                               </div>
-                               <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/20 hover:text-white transition-colors cursor-pointer"><X size={20} /></div>
+                        <div className="relative w-full min-h-[900px] bg-background rounded-[64px] border border-border/30 shadow-2xl overflow-hidden flex items-center justify-center py-20 px-10 gap-16">
+
+                          {/* Modal simulator */}
+                          <motion.div className="relative w-full max-w-[950px] bg-card border border-border shadow-[0_40px_150px_rgba(0,0,0,0.8)] rounded-[32px] flex flex-col h-[800px] overflow-hidden flex-shrink-0">
+
+                            {/* Sim header */}
+                            <div className="px-10 py-8 border-b border-border/30 bg-foreground/[0.02] flex items-center justify-between">
+                              <div className="flex items-center gap-6">
+                                <div className="w-16 h-16 bg-foreground/5 border border-border rounded-2xl flex items-center justify-center font-black text-foreground text-2xl">U</div>
+                                <div className="space-y-1">
+                                  <h3 className="text-2xl font-bold text-foreground tracking-tight leading-none uppercase">{formData.title || "Software Task"}</h3>
+                                  <div className="flex items-center gap-3 text-[11px] font-bold text-muted-foreground uppercase tracking-[0.4em]">
+                                    <span className="flex items-center gap-1.5"><Building2 size={12} className="text-primary" /> Company</span>
+                                    <span>•</span>
+                                    <span className="flex items-center gap-1.5"><MapPin size={12} /> {formData.workArrangement}</span>
+                                    <span>•</span>
+                                    <span className="flex items-center gap-1.5"><Calendar size={12} /> {formData.duration}</span>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="w-10 h-10 rounded-full bg-foreground/5 flex items-center justify-center text-muted-foreground/40 hover:text-foreground transition-colors cursor-pointer"><X size={20} /></div>
                             </div>
 
-                            {/* Main Body */}
+                            {/* Sim body */}
                             <div className="flex-1 flex overflow-hidden">
-                               {/* Sidebar Nav */}
-                               <div className="w-[300px] border-r border-white/5 bg-white/[0.01] p-10 flex flex-col justify-between">
-                                 <div className="space-y-6">
-                                   {[
-                                     { id: 1, label: "Personal Info", icon: User },
-                                     { id: 2, label: "Professional Profile", icon: GraduationCap },
-                                     { id: 3, label: "Digital Footprint", icon: Link2 },
-                                     { id: 4, label: "Technical CV", icon: FileSearch },
-                                     { id: 5, label: "Inquiry Nodes", icon: Zap }
-                                   ].map((s) => (
-                                     <div key={s.id} className="flex items-center gap-4 group cursor-pointer" onClick={() => setSimStep(s.id)}>
-                                       <div className={cn(
-                                         "w-10 h-10 rounded-xl flex items-center justify-center transition-all",
-                                         simStep === s.id ? "bg-primary text-white shadow-lg shadow-primary/20 scale-105" : "bg-white/5 text-slate-500 group-hover:bg-white/10"
-                                       )}>
-                                         <s.icon size={18} strokeWidth={simStep === s.id ? 3 : 2} />
-                                       </div>
-                                       <span className={cn(
-                                         "text-[10px] font-black uppercase tracking-[0.2em] transition-all",
-                                         simStep === s.id ? "text-white" : "text-slate-500 group-hover:text-slate-300"
-                                       )}>{s.label}</span>
-                                     </div>
-                                   ))}
-                                 </div>
-                                 <div className="p-8 rounded-[32px] bg-white/[0.02] border border-white/5 space-y-4">
-                                   <div className="flex justify-between items-center">
-                                      <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Progress</span>
-                                      <span className="text-[10px] font-black text-primary">{Math.round((simStep / 5) * 100)}%</span>
-                                   </div>
-                                   <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden"><div className="h-full bg-primary transition-all duration-700 ease-out" style={{ width: `${(simStep / 5) * 100}%` }} /></div>
-                                 </div>
-                               </div>
+                              {/* Sidebar */}
+                              <div className="w-[300px] border-r border-border/30 bg-foreground/[0.01] p-10 flex flex-col justify-between">
+                                <div className="space-y-6">
+                                  {[
+                                    { id: 1, label: "Personal info", icon: User },
+                                    { id: 2, label: "Profile", icon: GraduationCap },
+                                    { id: 3, label: "Links", icon: Link2 },
+                                    { id: 4, label: "Resume", icon: FileSearch },
+                                    { id: 5, label: "Questions", icon: Zap }
+                                  ].map((s) => (
+                                    <div key={s.id} className="flex items-center gap-4 group cursor-pointer" onClick={() => setSimStep(s.id)}>
+                                      <div className={cn(
+                                        "w-10 h-10 rounded-xl flex items-center justify-center transition-all",
+                                        simStep === s.id ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-105" : "bg-foreground/5 text-muted-foreground group-hover:bg-foreground/10"
+                                      )}>
+                                        <s.icon size={18} strokeWidth={simStep === s.id ? 3 : 2} />
+                                      </div>
+                                      <span className={cn(
+                                        "text-[10px] font-black uppercase tracking-[0.2em] transition-all",
+                                        simStep === s.id ? "text-foreground" : "text-muted-foreground group-hover:text-foreground/80"
+                                      )}>{s.label}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                                <div className="p-8 rounded-[32px] bg-foreground/[0.02] border border-border/30 space-y-4">
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Progress</span>
+                                    <span className="text-[10px] font-black text-primary">{Math.round((simStep / 5) * 100)}%</span>
+                                  </div>
+                                  <div className="h-2 w-full bg-foreground/5 rounded-full overflow-hidden">
+                                    <div className="h-full bg-primary transition-all duration-700 ease-out" style={{ width: `${(simStep / 5) * 100}%` }} />
+                                  </div>
+                                </div>
+                              </div>
 
-                               {/* Content Area */}
-                               <div className="flex-1 overflow-y-auto custom-scrollbar p-14 bg-white/[0.005]">
-                                 <AnimatePresence mode="wait">
-                                    {simStep === 1 && (
-                                      <motion.div key="s1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12">
-                                        <div className="space-y-4 border-l-2 border-primary pl-6"><h4 className="text-sm font-black text-white uppercase tracking-[0.4em]">Identification Protocol</h4><p className="text-xs text-slate-500 font-medium uppercase tracking-widest">Verify your core identification telemetry.</p></div>
-                                        <div className="grid grid-cols-2 gap-10">
-                                          <div className="space-y-3"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">First Name</label><div className="h-14 px-5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center text-[10px] text-slate-400 font-bold">John</div></div>
-                                          <div className="space-y-3"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Last Name</label><div className="h-14 px-5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center text-[10px] text-slate-400 font-bold">Doe</div></div>
+                              {/* Content area */}
+                              <div className="flex-1 overflow-y-auto custom-scrollbar p-14 bg-foreground/[0.005]">
+                                <AnimatePresence mode="wait">
+                                  {simStep === 1 && (
+                                    <motion.div key="s1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12">
+                                      <div className="space-y-4 border-l-2 border-primary pl-6">
+                                        <h4 className="text-sm font-black text-foreground uppercase tracking-[0.4em]">Personal info</h4>
+                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Check your personal information.</p>
+                                      </div>
+                                      <div className="grid grid-cols-2 gap-10">
+                                        <div className="space-y-3">
+                                          <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] ml-1">First name</label>
+                                          <div className="h-14 px-5 rounded-2xl bg-foreground/[0.03] border border-border flex items-center text-[10px] text-muted-foreground font-bold">John</div>
                                         </div>
-                                        <div className="grid grid-cols-2 gap-10">
-                                          <div className="space-y-3"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2"><Mail size={12} /> Official Email</label><div className="h-14 px-5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center text-[10px] text-slate-400 font-bold">j.doe@enterprise.com</div></div>
-                                          <div className="space-y-3"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2"><PhoneCall size={12} /> Contact Number</label><div className="h-14 px-5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center text-[10px] text-slate-400 font-bold">+1 (555) 000-0000</div></div>
+                                        <div className="space-y-3">
+                                          <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] ml-1">Last name</label>
+                                          <div className="h-14 px-5 rounded-2xl bg-foreground/[0.03] border border-border flex items-center text-[10px] text-muted-foreground font-bold">Doe</div>
                                         </div>
-                                      </motion.div>
-                                    )}
-
-                                    {simStep === 2 && (
-                                      <motion.div key="s2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12 pb-10">
-                                        <div className="space-y-4 border-l-2 border-primary pl-6 flex items-center justify-between">
-                                           <div>
-                                             <h4 className="text-sm font-black text-white uppercase tracking-[0.4em]">Professional Dossier</h4>
-                                             <p className="text-xs text-slate-500 font-medium uppercase tracking-widest">Academic and professional standing within the matrix.</p>
-                                           </div>
+                                      </div>
+                                      <div className="grid grid-cols-2 gap-10">
+                                        <div className="space-y-3">
+                                          <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] ml-1 flex items-center gap-2"><Mail size={12} /> Email</label>
+                                          <div className="h-14 px-5 rounded-2xl bg-foreground/[0.03] border border-border flex items-center text-[10px] text-muted-foreground font-bold">j.doe@enterprise.com</div>
                                         </div>
-                                        <div className="space-y-12">
-                                           <div className="space-y-3"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2"><GraduationCap size={14} /> Highest Education</label><div className="h-14 px-5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center text-[10px] text-slate-400 font-bold">M.Sc. in Computer Science & Artificial Intelligence</div></div>
-                                           
-                                           {/* PROFESSIONAL EXPERIENCE WITH EXPANDED DATA */}
-                                           <div className="space-y-6">
-                                              <div className="flex items-center justify-between px-1">
-                                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2"><History size={14} /> Professional Experience</label>
-                                                <button className="flex items-center gap-2 text-[9px] font-black text-primary uppercase tracking-[0.2em] bg-primary/5 px-4 py-2 rounded-lg border border-primary/10 hover:bg-primary/10 transition-all"><PlusCircle size={12} /> Add Experience</button>
-                                              </div>
-                                              <div className="space-y-4">
-                                                 <div className="p-8 rounded-[32px] bg-white/[0.02] border border-white/5 relative group overflow-hidden">
-                                                    <div className="absolute top-0 right-0 p-6 opacity-20 group-hover:opacity-100 transition-all cursor-pointer"><PencilLine size={16} className="text-slate-400" /></div>
-                                                    <div className="flex items-start gap-6">
-                                                       <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-lg shadow-primary/5 flex-shrink-0"><BriefcaseIcon size={24} /></div>
-                                                       <div className="space-y-4 flex-1">
-                                                          <div className="flex flex-col">
-                                                            <span className="text-sm font-black text-white uppercase tracking-tight">Senior Software Engineer</span>
-                                                            <span className="text-[10px] font-bold text-slate-400">Google • 2023 - Present (Full-time)</span>
-                                                          </div>
-                                                          <div className="space-y-3">
-                                                            <p className="text-[10px] font-medium text-slate-500 leading-relaxed uppercase tracking-widest">Architected and deployed distributed vector search engines powering real-time AI retrieval for 10M+ users. Led a cross-functional team of 12 engineers in optimizing LLM inference pipelines.</p>
-                                                            <div className="flex flex-wrap gap-2 pt-2">
-                                                               {["Distributed Systems", "C++", "Vector DBs", "LLMOps"].map(s => (
-                                                                 <span key={s} className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-[8px] font-black text-slate-400 uppercase tracking-widest">{s}</span>
-                                                               ))}
-                                                            </div>
-                                                          </div>
-                                                       </div>
-                                                    </div>
-                                                 </div>
-                                                 <div className="p-8 rounded-[32px] bg-white/[0.02] border border-white/5 relative group">
-                                                    <div className="flex items-start gap-6">
-                                                       <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center text-slate-500 flex-shrink-0"><BriefcaseIcon size={24} /></div>
-                                                       <div className="space-y-4 flex-1">
-                                                          <div className="flex flex-col">
-                                                            <span className="text-sm font-black text-white uppercase tracking-tight">Software Engineer II</span>
-                                                            <span className="text-[10px] font-bold text-slate-400">Amazon • 2021 - 2023 (Full-time)</span>
-                                                          </div>
-                                                          <p className="text-[10px] font-medium text-slate-500 leading-relaxed uppercase tracking-widest">Developed internal API platform nodes for AWS Lambda scaling. Integrated multi-region data replication protocols reducing latency by 40%.</p>
-                                                       </div>
-                                                    </div>
-                                                 </div>
-                                              </div>
-                                           </div>
-
-                                           {/* CERTIFICATIONS WITH ADD BUTTON */}
-                                           <div className="space-y-6">
-                                              <div className="flex items-center justify-between px-1">
-                                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2"><Award size={14} /> Technical Credentials</label>
-                                                <button className="flex items-center gap-2 text-[9px] font-black text-primary uppercase tracking-[0.2em] bg-primary/5 px-4 py-2 rounded-lg border border-primary/10 hover:bg-primary/10 transition-all"><PlusCircle size={12} /> Add Credential</button>
-                                              </div>
-                                              <div className="flex flex-wrap gap-4">
-                                                 <div className="px-6 py-4 rounded-2xl bg-primary/10 border border-primary/20 flex items-center gap-4 group cursor-pointer hover:scale-105 transition-all"><Award size={16} className="text-primary" /><div><p className="text-[9px] font-black text-white uppercase tracking-widest">AWS Solutions Architect</p><p className="text-[8px] text-primary font-bold">Verified Node</p></div></div>
-                                                 <div className="px-6 py-4 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-4 group cursor-pointer hover:bg-white/10 transition-all"><Award size={16} className="text-slate-400" /><div><p className="text-[9px] font-black text-white uppercase tracking-widest">Google Professional Cloud Dev</p><p className="text-[8px] text-slate-500 font-bold">Status: Active</p></div></div>
-                                              </div>
-                                           </div>
-
-                                           <div className="space-y-3 pt-4"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2"><Layout size={14} /> Application Rationale (Bio)</label><div className="h-40 p-6 rounded-[32px] bg-white/[0.03] border border-white/10 text-[10px] text-slate-500 leading-relaxed font-medium">Passionate software engineer focused on building scalable AI infrastructures and real-time data pipelines. Extensive experience in C++, Python, and cloud-native architectures. Seeking to leverage technical expertise at Microsoft AI...</div></div>
+                                        <div className="space-y-3">
+                                          <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] ml-1 flex items-center gap-2"><PhoneCall size={12} /> Phone</label>
+                                          <div className="h-14 px-5 rounded-2xl bg-foreground/[0.03] border border-border flex items-center text-[10px] text-muted-foreground font-bold">+1 (555) 000-0000</div>
                                         </div>
-                                      </motion.div>
-                                    )}
+                                      </div>
+                                    </motion.div>
+                                  )}
 
-                                    {simStep === 3 && (
-                                      <motion.div key="s3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12">
-                                        <div className="space-y-4 border-l-2 border-primary pl-6"><h4 className="text-sm font-black text-white uppercase tracking-[0.4em]">Digital Footprint</h4><p className="text-xs text-slate-500 font-medium uppercase tracking-widest">Connect your professional external nodes.</p></div>
+                                  {simStep === 2 && (
+                                    <motion.div key="s2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12 pb-10">
+                                      <div className="space-y-4 border-l-2 border-primary pl-6">
+                                        <h4 className="text-sm font-black text-foreground uppercase tracking-[0.4em]">Professional profile</h4>
+                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Your academic and professional background.</p>
+                                      </div>
+                                      <div className="space-y-12">
+                                        <div className="space-y-3">
+                                          <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] ml-1 flex items-center gap-2"><GraduationCap size={14} /> Highest education</label>
+                                          <div className="h-14 px-5 rounded-2xl bg-foreground/[0.03] border border-border flex items-center text-[10px] text-muted-foreground font-bold">M.Sc. in Computer Science & Artificial Intelligence</div>
+                                        </div>
+
                                         <div className="space-y-6">
-                                           {[
-                                             { label: "LinkedIn Profile", icon: Linkedin, color: "#0077b5", val: "linkedin.com/in/johndoe-dev" },
-                                             { label: "GitHub Repository", icon: Github, color: "#ffffff", val: "github.com/johndoe-core" },
-                                             { label: "Technical Portfolio", icon: Globe2, color: "#f59e0b", val: "johndoe.engineering" }
-                                           ].map((link, i) => (
-                                             <div key={i} className="flex items-center gap-8 p-8 rounded-3xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] transition-all">
-                                                <link.icon size={28} style={{ color: link.color }} />
-                                                <div className="flex-1 space-y-2">
-                                                   <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{link.label} URL</label>
-                                                   <div className="h-10 border-b border-white/10 flex items-center text-[10px] text-slate-400 font-mono font-bold tracking-tight">{link.val}</div>
-                                                </div>
-                                                <ExternalLink size={16} className="text-slate-700" />
-                                             </div>
-                                           ))}
-                                        </div>
-                                      </motion.div>
-                                    )}
-
-                                    {simStep === 4 && (
-                                      <motion.div key="s4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12">
-                                        <div className="space-y-4 border-l-2 border-primary pl-6"><h4 className="text-sm font-black text-white uppercase tracking-[0.4em]">Technical CV</h4><p className="text-xs text-slate-500 font-medium uppercase tracking-widest">Deployment of professional experience dossier.</p></div>
-                                        <div className="p-24 rounded-[64px] border-2 border-dashed border-white/10 bg-white/[0.02] flex flex-col items-center justify-center gap-8 group hover:bg-white/[0.04] hover:border-primary/20 transition-all cursor-pointer">
-                                          <div className="w-28 h-28 rounded-[40px] bg-primary text-white flex items-center justify-center shadow-[0_20px_50px_rgba(var(--primary-rgb),0.3)] group-hover:scale-110 transition-transform"><Upload size={56} /></div>
-                                          <div className="text-center space-y-3">
-                                            <div className="text-2xl font-bold text-white uppercase tracking-widest">Inject Telemetry File</div>
-                                            <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em]">SENIOR_ENGINEER_RESUME_2026.PDF (4.8MB)</p>
+                                          <div className="flex items-center justify-between px-1">
+                                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] flex items-center gap-2"><History size={14} /> Work experience</label>
+                                            <button className="flex items-center gap-2 text-[9px] font-black text-primary uppercase tracking-[0.2em] bg-primary/5 px-4 py-2 rounded-lg border border-primary/10 hover:bg-primary/10 transition-all"><PlusCircle size={12} /> Add experience</button>
                                           </div>
-                                        </div>
-                                      </motion.div>
-                                    )}
-
-                                    {simStep === 5 && (
-                                      <motion.div key="s5" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12">
-                                        <div className="space-y-4 border-l-2 border-primary pl-6"><h4 className="text-sm font-black text-white uppercase tracking-[0.4em]">Inquiry Engine Nodes</h4><p className="text-xs text-slate-500 font-medium uppercase tracking-widest">Responses to task-specific technical inquiries.</p></div>
-                                        <div className="space-y-8 pb-10">
-                                          {formData.customFields.map((field: any, idx: number) => (
-                                            <div key={idx} className="space-y-5 p-10 bg-white/[0.02] border border-white/5 rounded-[40px] shadow-inner relative overflow-hidden">
-                                              <div className="absolute top-0 left-0 w-1 h-full bg-primary/20" />
-                                              <div className="flex items-center justify-between">
-                                                <label className="text-[11px] font-black text-slate-300 uppercase tracking-[0.2em]">{field.label || "Untitled Inquiry Node"}</label>
-                                                {field.required && <span className="px-3 py-1 bg-primary/10 text-primary text-[9px] font-black uppercase rounded-lg border border-primary/20">Mandatory</span>}
-                                              </div>
-                                              <div className={cn("bg-white/[0.04] border border-white/10 rounded-3xl p-5 text-[10px] text-slate-500 font-medium", field.fieldType === 'textarea' ? 'h-40' : 'h-16 flex items-center')}>
-                                                Candidate response will be collected here...
+                                          <div className="space-y-4">
+                                            <div className="p-8 rounded-[32px] bg-foreground/[0.02] border border-border/30 relative group overflow-hidden">
+                                              <div className="absolute top-0 right-0 p-6 opacity-20 group-hover:opacity-100 transition-all cursor-pointer"><PencilLine size={16} className="text-muted-foreground" /></div>
+                                              <div className="flex items-start gap-6">
+                                                <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-lg shadow-primary/5 flex-shrink-0"><BriefcaseIcon size={24} /></div>
+                                                <div className="space-y-4 flex-1">
+                                                  <div className="flex flex-col">
+                                                    <span className="text-sm font-black text-foreground uppercase tracking-tight">Senior Software Engineer</span>
+                                                    <span className="text-[10px] font-bold text-muted-foreground">Google • 2023 - Present (Full-time)</span>
+                                                  </div>
+                                                  <div className="space-y-3">
+                                                    <p className="text-[10px] font-medium text-muted-foreground leading-relaxed">Architected and deployed distributed vector search engines powering real-time AI retrieval for 10M+ users. Led a cross-functional team of 12 engineers optimizing LLM inference pipelines.</p>
+                                                    <div className="flex flex-wrap gap-2 pt-2">
+                                                      {["Distributed Systems", "C++", "Vector DBs", "LLMOps"].map(s => (
+                                                        <span key={s} className="px-3 py-1 bg-foreground/5 border border-border/30 rounded-lg text-[8px] font-black text-muted-foreground uppercase tracking-[0.4em]">{s}</span>
+                                                      ))}
+                                                    </div>
+                                                  </div>
+                                                </div>
                                               </div>
                                             </div>
-                                          ))}
+                                            <div className="p-8 rounded-[32px] bg-foreground/[0.02] border border-border/30 relative group">
+                                              <div className="flex items-start gap-6">
+                                                <div className="w-14 h-14 rounded-2xl bg-foreground/5 flex items-center justify-center text-muted-foreground flex-shrink-0"><BriefcaseIcon size={24} /></div>
+                                                <div className="space-y-4 flex-1">
+                                                  <div className="flex flex-col">
+                                                    <span className="text-sm font-black text-foreground uppercase tracking-tight">Software Engineer II</span>
+                                                    <span className="text-[10px] font-bold text-muted-foreground">Amazon • 2021 - 2023 (Full-time)</span>
+                                                  </div>
+                                                  <p className="text-[10px] font-medium text-muted-foreground leading-relaxed">Developed internal API platform for AWS Lambda scaling. Integrated multi-region data replication protocols reducing latency by 40%.</p>
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
                                         </div>
-                                      </motion.div>
-                                    )}
-                                 </AnimatePresence>
-                               </div>
+
+                                        <div className="space-y-6">
+                                          <div className="flex items-center justify-between px-1">
+                                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] flex items-center gap-2"><Award size={14} /> Certifications</label>
+                                            <button className="flex items-center gap-2 text-[9px] font-black text-primary uppercase tracking-[0.2em] bg-primary/5 px-4 py-2 rounded-lg border border-primary/10 hover:bg-primary/10 transition-all"><PlusCircle size={12} /> Add credential</button>
+                                          </div>
+                                          <div className="flex flex-wrap gap-4">
+                                            <div className="px-6 py-4 rounded-2xl bg-primary/10 border border-primary/20 flex items-center gap-4 group cursor-pointer hover:scale-105 transition-all">
+                                              <Award size={16} className="text-primary" />
+                                              <div>
+                                                <p className="text-[9px] font-black text-foreground uppercase tracking-[0.4em]">AWS Solutions Architect</p>
+                                                <p className="text-[8px] text-primary font-bold">Verified</p>
+                                              </div>
+                                            </div>
+                                            <div className="px-6 py-4 rounded-2xl bg-foreground/5 border border-border flex items-center gap-4 group cursor-pointer hover:bg-foreground/10 transition-all">
+                                              <Award size={16} className="text-muted-foreground" />
+                                              <div>
+                                                <p className="text-[9px] font-black text-foreground uppercase tracking-[0.4em]">Google Professional Cloud Dev</p>
+                                                <p className="text-[8px] text-muted-foreground font-bold">Active</p>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+
+                                        <div className="space-y-3 pt-4">
+                                          <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] ml-1 flex items-center gap-2"><Layout size={14} /> About you</label>
+                                          <div className="h-40 p-6 rounded-[32px] bg-foreground/[0.03] border border-border text-[10px] text-muted-foreground leading-relaxed font-medium">Passionate software engineer focused on building scalable AI infrastructures and real-time data pipelines. Extensive experience in C++, Python, and cloud-native architectures.</div>
+                                        </div>
+                                      </div>
+                                    </motion.div>
+                                  )}
+
+                                  {simStep === 3 && (
+                                    <motion.div key="s3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12">
+                                      <div className="space-y-4 border-l-2 border-primary pl-6">
+                                        <h4 className="text-sm font-black text-foreground uppercase tracking-[0.4em]">Links</h4>
+                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Add links to your professional profiles.</p>
+                                      </div>
+                                      <div className="space-y-6">
+                                        {[
+                                          { label: "LinkedIn", icon: Linkedin, color: "#0077b5", val: "linkedin.com/in/johndoe-dev" },
+                                          { label: "GitHub", icon: Github, color: "#8b949e", val: "github.com/johndoe-core" },
+                                          { label: "Portfolio", icon: Globe2, color: "#f59e0b", val: "johndoe.engineering" }
+                                        ].map((link, i) => (
+                                          <div key={i} className="flex items-center gap-8 p-8 rounded-3xl bg-foreground/[0.02] border border-border/30 hover:bg-foreground/[0.04] transition-all">
+                                            <link.icon size={28} style={{ color: link.color }} />
+                                            <div className="flex-1 space-y-2">
+                                              <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">{link.label}</label>
+                                              <div className="h-10 border-b border-border flex items-center text-[10px] text-muted-foreground font-mono font-bold tracking-tight">{link.val}</div>
+                                            </div>
+                                            <ExternalLink size={16} className="text-muted-foreground/40" />
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </motion.div>
+                                  )}
+
+                                  {simStep === 4 && (
+                                    <motion.div key="s4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12">
+                                      <div className="space-y-4 border-l-2 border-primary pl-6">
+                                        <h4 className="text-sm font-black text-foreground uppercase tracking-[0.4em]">Resume</h4>
+                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Upload your resume.</p>
+                                      </div>
+                                      <div className="p-24 rounded-[64px] border-2 border-dashed border-border bg-foreground/[0.02] flex flex-col items-center justify-center gap-8 group hover:bg-foreground/[0.04] hover:border-primary/20 transition-all cursor-pointer">
+                                        <div className="w-28 h-28 rounded-[40px] bg-primary text-primary-foreground flex items-center justify-center shadow-[0_20px_50px_rgba(var(--primary-rgb),0.3)] group-hover:scale-110 transition-transform"><Upload size={56} /></div>
+                                        <div className="text-center space-y-3">
+                                          <div className="text-2xl font-bold text-foreground uppercase tracking-[0.4em]">Upload resume</div>
+                                          <p className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.3em]">ENGINEER_RESUME_2026.PDF (4.8MB)</p>
+                                        </div>
+                                      </div>
+                                    </motion.div>
+                                  )}
+
+                                  {simStep === 5 && (
+                                    <motion.div key="s5" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12">
+                                      <div className="space-y-4 border-l-2 border-primary pl-6">
+                                        <h4 className="text-sm font-black text-foreground uppercase tracking-[0.4em]">Questions</h4>
+                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Answer the questions below.</p>
+                                      </div>
+                                      <div className="space-y-8 pb-10">
+                                        {formData.customFields.map((field: any, idx: number) => (
+                                          <div key={idx} className="space-y-5 p-10 bg-foreground/[0.02] border border-border/30 rounded-[40px] shadow-inner relative overflow-hidden">
+                                            <div className="absolute top-0 left-0 w-1 h-full bg-primary/20" />
+                                            <div className="flex items-center justify-between">
+                                              <label className="text-[11px] font-black text-foreground/80 uppercase tracking-[0.2em]">{field.label || "Question"}</label>
+                                              {field.required && <span className="px-3 py-1 bg-primary/10 text-primary text-[9px] font-black uppercase rounded-lg border border-primary/20">Required</span>}
+                                            </div>
+                                            <div className={cn("bg-foreground/[0.04] border border-border rounded-3xl p-5 text-[10px] text-muted-foreground font-medium", field.fieldType === 'textarea' ? 'h-40' : 'h-16 flex items-center')}>
+                                              Student response will appear here.
+                                            </div>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </motion.div>
+                                  )}
+                                </AnimatePresence>
+                              </div>
                             </div>
 
-                            {/* Footer */}
-                            <div className="px-12 py-10 border-t border-white/5 bg-white/[0.02] flex items-center justify-between">
-                               <button 
-                                 onClick={() => setSimStep(Math.max(1, simStep - 1))} 
-                                 className="text-xs font-black text-slate-500 hover:text-white transition-colors uppercase tracking-[0.4em]"
-                               >
-                                 {simStep === 1 ? "Exit Protocol" : "Back"}
-                               </button>
-                               <button 
-                                 onClick={() => setSimStep(Math.min(5, simStep + 1))}
-                                 className="px-14 py-6 bg-primary text-white rounded-2xl font-black text-xs uppercase tracking-[0.5em] shadow-2xl shadow-primary/30 hover:scale-105 active:scale-95 transition-all flex items-center gap-4"
-                               >
-                                 {simStep === 5 ? "Deploy Application" : "Continue"} <ArrowRight size={18} />
-                               </button>
+                            {/* Sim footer */}
+                            <div className="px-12 py-10 border-t border-border/30 bg-foreground/[0.02] flex items-center justify-between">
+                              <button
+                                onClick={() => setSimStep(Math.max(1, simStep - 1))}
+                                className="text-xs font-black text-muted-foreground hover:text-foreground transition-colors uppercase tracking-[0.4em]"
+                              >
+                                {simStep === 1 ? "Exit" : "Back"}
+                              </button>
+                              <button
+                                onClick={() => setSimStep(Math.min(5, simStep + 1))}
+                                className="px-14 py-6 bg-primary text-primary-foreground rounded-2xl font-black text-xs uppercase tracking-[0.5em] shadow-2xl shadow-primary/30 hover:scale-105 active:scale-95 transition-all flex items-center gap-4"
+                              >
+                                {simStep === 5 ? "Submit application" : "Continue"} <ArrowRight size={18} />
+                              </button>
                             </div>
                           </motion.div>
 
-                          {/* INQUIRY ENGINE BUILDER */}
+                          {/* Custom questions builder */}
                           <div className="flex flex-col gap-10 w-[420px] flex-shrink-0 self-start">
-                             <div className="p-12 rounded-[64px] bg-[#0f172a]/98 border border-white/10 backdrop-blur-3xl shadow-[0_50px_100px_rgba(0,0,0,0.5)]">
-                               <div className="flex items-center justify-between mb-12">
-                                 <div><h4 className="text-xs font-black uppercase tracking-[0.4em] text-white">Inquiry Engine</h4><p className="text-[10px] font-medium text-slate-500 mt-2 uppercase tracking-widest">Inject Technical Nodes</p></div>
-                                 <button onClick={addCustomField} className="w-16 h-16 bg-primary text-white rounded-[24px] flex items-center justify-center shadow-2xl shadow-primary/40 hover:rotate-90 transition-all duration-500"><Plus size={32} /></button>
-                               </div>
-                               <div className="space-y-6 max-h-[450px] overflow-y-auto pr-4 scrollbar-hide">
-                                 {formData.customFields.map((field: any, idx: number) => (
-                                   <div key={idx} className="p-8 bg-white/[0.03] border border-white/5 rounded-[48px] relative group hover:border-primary/30 transition-all shadow-inner">
-                                     <button onClick={() => removeCustomField(idx)} className="absolute top-6 right-8 text-white/10 hover:text-destructive transition-colors"><Trash2 size={18} /></button>
-                                     <div className="space-y-6">
-                                       <input 
-                                         value={field.label}
-                                         onChange={(e) => updateCustomField(idx, "label", e.target.value)}
-                                         placeholder="Technical Question..."
-                                         className="w-full bg-transparent border-b border-white/10 py-3 text-sm font-bold text-white outline-none focus:border-primary transition-all"
-                                       />
-                                       <select 
-                                         value={field.fieldType}
-                                         onChange={(e) => updateCustomField(idx, "fieldType", e.target.value)}
-                                         className="w-full bg-slate-900 border border-white/5 rounded-2xl p-5 text-[10px] font-black uppercase tracking-[0.2em] text-white outline-none appearance-none cursor-pointer"
-                                       >
-                                         <option value="text">Short Response</option>
-                                         <option value="textarea">Deep Analysis</option>
-                                         <option value="link">Hyperlink Node</option>
-                                         <option value="file">Data Payload</option>
-                                       </select>
-                                     </div>
-                                   </div>
-                                 ))}
-                                 {formData.customFields.length === 0 && <div className="py-20 text-center opacity-10 uppercase font-black text-[10px] tracking-[0.6em]"><Settings2 size={64} className="mx-auto mb-6" /> Node Bank Empty</div>}
-                               </div>
-                             </div>
-                             <div className="p-8 rounded-[48px] bg-primary/5 border border-primary/10 flex items-center gap-6 text-[11px] font-black text-primary uppercase tracking-[0.3em]"><ShieldCheck size={28} /> Enterprise Data Security Active</div>
+                            <div className="p-12 rounded-[64px] bg-card border border-border backdrop-blur-3xl shadow-[0_50px_100px_rgba(0,0,0,0.5)]">
+                              <div className="flex items-center justify-between mb-12">
+                                <div>
+                                  <h4 className="text-xs font-black uppercase tracking-[0.4em] text-foreground">Custom questions</h4>
+                                  <p className="text-[10px] font-medium text-muted-foreground mt-2 uppercase tracking-[0.4em]">Questions for students</p>
+                                </div>
+                                <button onClick={addCustomField} className="w-16 h-16 bg-primary text-primary-foreground rounded-[24px] flex items-center justify-center shadow-2xl shadow-primary/40 hover:rotate-90 transition-all duration-500"><Plus size={32} /></button>
+                              </div>
+                              <div className="space-y-6 max-h-[450px] overflow-y-auto pr-4 scrollbar-hide">
+                                {formData.customFields.map((field: any, idx: number) => (
+                                  <div key={idx} className="p-8 bg-foreground/[0.03] border border-border/30 rounded-[48px] relative group hover:border-primary/30 transition-all shadow-inner">
+                                    <button onClick={() => removeCustomField(idx)} className="absolute top-6 right-8 text-muted-foreground/20 hover:text-error transition-colors"><Trash2 size={18} /></button>
+                                    <div className="space-y-6">
+                                      <input
+                                        value={field.label}
+                                        onChange={(e) => updateCustomField(idx, "label", e.target.value)}
+                                        placeholder="Enter your question"
+                                        className="w-full bg-transparent border-b border-border py-3 text-sm font-bold text-foreground outline-none focus:border-primary transition-all"
+                                      />
+                                      <select
+                                        value={field.fieldType}
+                                        onChange={(e) => updateCustomField(idx, "fieldType", e.target.value)}
+                                        className="w-full bg-card border border-border/30 rounded-2xl p-5 text-[10px] font-black uppercase tracking-[0.2em] text-foreground outline-none appearance-none cursor-pointer"
+                                      >
+                                        <option value="text">Short answer</option>
+                                        <option value="textarea">Long answer</option>
+                                        <option value="link">Link</option>
+                                        <option value="file">File upload</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                ))}
+                                {formData.customFields.length === 0 && (
+                                  <div className="py-20 text-center opacity-10 uppercase font-black text-[10px] tracking-[0.6em]">
+                                    <Settings2 size={64} className="mx-auto mb-6" /> No questions yet
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <div className="p-8 rounded-[48px] bg-primary/5 border border-primary/10 flex items-center gap-6 text-[11px] font-black text-primary uppercase tracking-[0.3em]">
+                              <ShieldCheck size={28} /> Your data is secure.
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -783,13 +808,14 @@ function PostTaskContent() {
                     )}
                   </div>
                   <div className="flex items-center gap-12">
-                    <span className="text-[11px] font-black text-muted-foreground/60 uppercase tracking-[0.6em]">Protocol {step} of 5</span>
+                    <span className="text-[11px] font-black text-muted-foreground/60 uppercase tracking-[0.6em]">Step {step} of 5</span>
                     <MagneticButton
                       onClick={step === 5 ? handleSubmit : nextStep}
-                      className="px-16 py-7 min-w-[220px] bg-primary text-primary-foreground font-black uppercase tracking-[6px] text-[12px] rounded-2xl shadow-2xl shadow-primary/30 transition-all hover:brightness-110"
+                      disabled={loading}
+                      className="px-16 py-7 min-w-[220px] bg-primary text-primary-foreground font-black uppercase tracking-[6px] text-[12px] rounded-2xl shadow-2xl shadow-primary/30 transition-all hover:brightness-110 disabled:opacity-50"
                       maxOffset={8}
                     >
-                      {step === 5 ? "Deploy Protocol" : "Next Segment"}
+                      {step === 5 ? (loading ? "Publishing..." : "Publish task") : "Next"}
                     </MagneticButton>
                   </div>
                 </div>
@@ -797,11 +823,11 @@ function PostTaskContent() {
             )}
           </main>
 
-          {/* Live Preview Card - ONLY FOR STEPS 1-4 */}
+          {/* Live preview — steps 1-4 only */}
           {step < 5 && (
             <aside className="hidden lg:block sticky top-12">
               <div className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 mb-6 flex items-center gap-3">
-                <Compass size={14} /> Live Matrix Preview
+                <Compass size={14} /> Live preview
               </div>
               <motion.div
                 layout
@@ -821,7 +847,7 @@ function PostTaskContent() {
                       <span>{formData.workArrangement}</span>
                     </div>
                   </div>
-                  
+
                   <div className={`bg-muted/30 rounded-2xl p-4 text-xs text-foreground font-bold space-y-4 ${showFullPreview ? '' : 'max-h-60 overflow-hidden'}`}>
                     <div>
                       <span className="block text-[10px] font-black uppercase tracking-[4px] text-primary mb-1">Description</span>
@@ -839,15 +865,15 @@ function PostTaskContent() {
                       </motion.div>
                     )}
                   </div>
-                  
+
                   <div className="flex justify-end">
-                    <button onClick={() => setShowFullPreview(!showFullPreview)} className="text-primary text-[9px] font-black uppercase tracking-widest hover:underline">
-                      {showFullPreview ? "Show Less" : "Show All Intelligence"}
+                    <button onClick={() => setShowFullPreview(!showFullPreview)} className="text-primary text-[9px] font-black uppercase tracking-[0.4em] hover:underline">
+                      {showFullPreview ? "Show less" : "Show more"}
                     </button>
                   </div>
 
                   <div className="pt-4 border-t border-border/50">
-                    <div className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mb-3">Skills Matrix</div>
+                    <div className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mb-3">Required skills</div>
                     <div className="flex flex-wrap gap-2">
                       {formData.tags.map((t: string) => (
                         <span key={t} className="px-3 py-1.5 bg-muted rounded-lg text-[8px] font-black uppercase tracking-[0.4em] text-muted-foreground">{t}</span>
@@ -856,7 +882,7 @@ function PostTaskContent() {
                   </div>
 
                   <div className="pt-4 border-t border-border/50">
-                    <div className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mb-2">Evaluation Rubric</div>
+                    <div className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mb-2">Grading criteria</div>
                     <ul className="space-y-1">
                       {formData.rubric.map((item: any, idx: number) => (
                         <li key={idx} className="flex items-center gap-2 text-xs text-foreground/80">
@@ -873,7 +899,7 @@ function PostTaskContent() {
                       <span className="text-xs font-black text-foreground">{formData.compensation}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Custom Nodes</span>
+                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Questions</span>
                       <span className="text-xs font-black text-primary">{formData.customFields.length}</span>
                     </div>
                   </div>
@@ -883,13 +909,6 @@ function PostTaskContent() {
           )}
         </div>
       </div>
-
-      <style jsx global>{`
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
-      `}</style>
     </div>
   );
 }

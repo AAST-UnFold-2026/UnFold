@@ -693,7 +693,7 @@ function MinimalTemplate({ data }: { data: ProfileData }) {
       {/* Summary */}
       {data.bio && (
         <div className="mb-5">
-          <p className="text-[11px] leading-[1.7] text-gray-600 italic">{data.bio}</p>
+          <p className="text-[11px] leading-[1.7] text-gray-600">{data.bio}</p>
         </div>
       )}
 
