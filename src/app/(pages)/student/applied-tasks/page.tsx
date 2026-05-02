@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from 'next-themes';
+import { useRouter } from 'next/navigation';
 import {
   Search, ChevronDown, CheckCircle2, Clock, XCircle,
   ExternalLink, Calendar, Building2, Target, Filter,
@@ -201,9 +202,18 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
 function FeedApplicationCard({ task, index, isDark }: { task: AppliedTask; index: number; isDark: boolean }) {
   const cfg = STATUS_CFG[task.status];
   const Icon = cfg.icon;
+  const [isStarting, setIsStarting] = React.useState(false);
+  const router = useRouter();
 
   const playTick = () => import('@/utils/audio').then(m => m.playTick());
   const playClick = () => import('@/utils/audio').then(m => m.playClick());
+
+  const handleStartTask = async () => {
+    playClick();
+    setIsStarting(true);
+    // Navigate to start task page
+    router.push(`/student/start-task/${task.id}`);
+  };
 
   return (
     <motion.div
@@ -263,16 +273,26 @@ function FeedApplicationCard({ task, index, isDark }: { task: AppliedTask; index
           </span>
         </div>
 
-        {/* Slide-in Details Button */}
-        <div className="relative w-24 h-10 flex items-center justify-end">
-          <Link href={`/student/tasks-details?id=${task.id}`}>
+        {/* Action Buttons */}
+        <div className="relative w-32 h-10 flex items-center justify-end">
+          {task.status === 'Accepted' ? (
             <button
-              onClick={(e) => { e.stopPropagation(); playClick(); }}
-              className="absolute right-0 h-10 px-4 rounded-lg bg-primary text-white text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10"
+              onClick={(e) => { e.stopPropagation(); handleStartTask(); }}
+              disabled={isStarting}
+              className="absolute right-0 h-10 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10 disabled:opacity-50"
             >
-              Details <ArrowUpRight size={14} />
+              {isStarting ? '...' : 'Start Task'} 
             </button>
-          </Link>
+          ) : (
+            <Link href={`/student/tasks-details?id=${task.id}`}>
+              <button
+                onClick={(e) => { e.stopPropagation(); playClick(); }}
+                className="absolute right-0 h-10 px-4 rounded-lg bg-primary text-white text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10"
+              >
+                Details <ArrowUpRight size={14} />
+              </button>
+            </Link>
+          )}
 
           {/* Fallback chevron */}
           <div className="absolute right-0 opacity-100 group-hover:opacity-0 group-hover:-translate-x-4 transition-all duration-300 text-muted-foreground/20">

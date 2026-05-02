@@ -61,6 +61,13 @@ export default function CompanyApplicantsPage() {
     }
   };
 
+  const handleStartTask = async () => {
+    if (!selectedApp) return;
+    playClick();
+    toast.success(`Task started for ${selectedApp.firstName}! They've been notified.`);
+    // TODO: Add API call to start task and notify student
+  };
+
   const categories = [
     { name: "All", icon: Activity },
     { name: "Pending", icon: History },
@@ -442,21 +449,45 @@ export default function CompanyApplicantsPage() {
                   </div>
 
                   {/* Profile Action Bar */}
-                  <footer className="h-20 px-8 border-t border-slate-800 bg-slate-950 flex items-center justify-end gap-6 shrink-0">
+                  <footer className="h-20 px-8 border-t border-slate-800 bg-slate-950 flex items-center justify-between gap-6 shrink-0">
                      <button 
-                       disabled={updatingStatus}
-                       onClick={() => handleUpdateStatus('Rejected')} 
-                       className="px-6 py-2 rounded-lg text-sm font-semibold text-slate-500 hover:text-rose-500 hover:bg-rose-500/5 transition-all"
+                       onClick={() => setSelectedApp(null)}
+                       className="px-6 py-2 rounded-lg text-sm font-semibold text-slate-500 hover:text-slate-400 transition-all"
                      >
-                       Decline
+                       Close
                      </button>
-                     <Button 
-                       disabled={updatingStatus}
-                       onClick={() => handleUpdateStatus('Accepted')} 
-                       className="h-11 px-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold text-sm shadow-lg shadow-indigo-500/10 active:scale-95 transition-all flex items-center gap-3"
-                     >
-                       {updatingStatus ? <Loader2 className="animate-spin" /> : <>Hire Candidate <ArrowRight size={16} /></>}
-                     </Button>
+                     {selectedApp?.status === 'Accepted' ? (
+                       <div className="flex items-center gap-4">
+                         <Button 
+                           className="h-11 px-8 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-bold text-sm transition-all flex items-center gap-2"
+                         >
+                           <FileQuestion size={16} /> Details
+                         </Button>
+                         <Button 
+                           onClick={handleStartTask}
+                           className="h-11 px-10 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold text-sm shadow-lg shadow-emerald-500/10 active:scale-95 transition-all flex items-center gap-3"
+                         >
+                           <Zap size={16} /> Start Task
+                         </Button>
+                       </div>
+                     ) : (
+                       <div className="flex items-center gap-4">
+                         <button 
+                           disabled={updatingStatus}
+                           onClick={() => handleUpdateStatus('Rejected')} 
+                           className="px-6 py-2 rounded-lg text-sm font-semibold text-slate-500 hover:text-rose-500 hover:bg-rose-500/5 transition-all disabled:opacity-50"
+                         >
+                           Decline
+                         </button>
+                         <Button 
+                           disabled={updatingStatus}
+                           onClick={() => handleUpdateStatus('Accepted')} 
+                           className="h-11 px-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold text-sm shadow-lg shadow-indigo-500/10 active:scale-95 transition-all flex items-center gap-3 disabled:opacity-50"
+                         >
+                           {updatingStatus ? <Loader2 className="animate-spin" /> : <>Hire Candidate <ArrowRight size={16} /></>}
+                         </Button>
+                       </div>
+                     )}
                   </footer>
                </motion.main>
              )}

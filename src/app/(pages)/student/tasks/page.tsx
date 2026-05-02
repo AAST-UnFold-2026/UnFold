@@ -498,8 +498,8 @@ function StatPill({ icon, value, label }: { icon: React.ReactNode; value: string
 export default function AllTasksPage() {
   const { theme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const [tasks, setTasks] = useState<Task[]>(DEMO);
-  const [loading, setLoading] = useState(false);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [view, setView] = useState<'list' | 'grid'>('list');
   const [sidebar, setSidebar] = useState(true);
@@ -527,7 +527,10 @@ export default function AllTasksPage() {
       try {
         const data: RawTask[] = await apiGetTasks();
         if (data?.length) setTasks(data.map(mapRaw));
-      } catch { }
+      } catch (err) {
+        console.error('Failed to load tasks:', err);
+        toast.error('Failed to load tasks');
+      }
       finally { setLoading(false); }
     })();
   }, []);

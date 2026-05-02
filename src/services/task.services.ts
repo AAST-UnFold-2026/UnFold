@@ -217,3 +217,19 @@ export async function apiUpdateApplicationStatus(applicationId: string, status: 
   }
   return res.json();
 }
+
+export async function apiSubmitTask(taskId: string, submissionUrl: string, submissionNotes?: string) {
+  const res = await fetch(getUrl(`tasks/${taskId}/submit`), {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ 
+      submissionUrl, 
+      submissionNotes: submissionNotes || '' 
+    }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to submit task: ${res.status}`);
+  }
+  return res.json();
+}
