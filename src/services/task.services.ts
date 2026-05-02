@@ -247,7 +247,7 @@ export async function apiSubmitTask(taskId: string, submissionUrl: string, submi
   return res.json();
 }
 
-export async function apiSubmitWork(applicationId: string, data: { submissionUrl?: string; submissionText?: string }) {
+export async function apiSubmitWork(applicationId: string, data: { submissionUrl?: string; submissionNotes?: string }) {
   const res = await fetch(getUrl(`tasks/applications/${applicationId}/submit`), {
     method: "PATCH",
     headers: authHeaders(),

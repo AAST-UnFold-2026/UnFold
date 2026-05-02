@@ -31,6 +31,8 @@ interface Task {
   createdAt: string;
   deadline?: string;
   submissionStatus?: string;
+  submissionUrl?: string;
+  submissionNotes?: string;
   feedback?: string;
 }
 
@@ -57,6 +59,8 @@ export default function StartTaskPage() {
       setLoading(true);
       const data = await apiGetTaskById(taskId);
       setTask(data);
+      if (data.submissionUrl) setSubmissionUrl(data.submissionUrl);
+      if (data.submissionNotes) setSubmissionNotes(data.submissionNotes);
     } catch (err: any) {
       toast.error(err.message || 'Failed to load task details');
       console.error(err);
@@ -347,132 +351,131 @@ export default function StartTaskPage() {
                 <p className="text-sm text-muted-foreground mt-1">Share your solution and get feedback from mentors</p>
               </div>
             </div>
-
             {task.submissionStatus && task.submissionStatus !== 'Not Started' ? (
               <div className="p-8 rounded-2xl bg-white/5 border border-white/10 text-center space-y-6">
                 <div className={cn(
                   "w-16 h-16 rounded-full flex items-center justify-center mx-auto",
                   task.submissionStatus === 'Submitted' ? "bg-amber-500/10 text-amber-500" :
-                  task.submissionStatus === 'Approved' ? "bg-emerald-500/10 text-emerald-500" :
-                  "bg-rose-500/10 text-rose-500"
+                    task.submissionStatus === 'Approved' ? "bg-emerald-500/10 text-emerald-500" :
+                      "bg-rose-500/10 text-rose-500"
                 )}>
-                  {task.submissionStatus === 'Submitted' ? <Clock size={32} /> : 
-                   task.submissionStatus === 'Approved' ? <CheckCircle2 size={32} /> : 
-                   <AlertCircle size={32} />}
+                  {task.submissionStatus === 'Submitted' ? <Clock size={32} /> :
+                    task.submissionStatus === 'Approved' ? <CheckCircle2 size={32} /> :
+                      <AlertCircle size={32} />}
                 </div>
                 <div>
                   <h3 className="text-xl font-bold text-foreground">
-                    {task.submissionStatus === 'Submitted' ? 'Submission Pending' : 
-                     task.submissionStatus === 'Approved' ? 'Mission Success' : 
-                     'Revision Required'}
+                    {task.submissionStatus === 'Submitted' ? 'Submission Pending' :
+                      task.submissionStatus === 'Approved' ? 'Mission Success' :
+                        'Mission Failed'}
                   </h3>
                   <p className="text-sm text-muted-foreground mt-2 max-w-sm mx-auto leading-relaxed">
                     {task.submissionStatus === 'Submitted' ? "Your work is currently under review by the mentor. You'll be notified once the evaluation is complete." :
-                     task.submissionStatus === 'Approved' ? "Congratulations! Your submission has been approved. You've earned your story points and completed the mission." :
-                     "The mentor has reviewed your work and requested some improvements. Please check the feedback below and resubmit your updated solution."}
+                      task.submissionStatus === 'Approved' ? "Congratulations! Your submission has been approved. You've earned your story points and completed the mission." :
+                        "Unfortunately, your submission did not meet the required criteria. This task is now closed for revisions."}
                   </p>
                 </div>
 
                 {task.feedback && (
-                  <div className="max-w-md mx-auto p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/10 text-left">
-                    <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+                  <div className="max-w-md mx-auto p-5 rounded-2xl bg-white/5 border border-white/10 text-left">
+                    <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-2 flex items-center gap-2">
                       <MessageSquare size={12} /> Mentor Feedback
                     </p>
                     <p className="text-sm text-slate-300 italic">"{task.feedback}"</p>
                   </div>
                 )}
 
-                {task.submissionStatus === 'Rejected' && (
-                  <button 
-                    onClick={() => {
-                      // Reset to allow resubmission
-                      setTask({...task, submissionStatus: 'Not Started'});
-                    }}
-                    className="h-10 px-6 rounded-lg bg-primary text-white font-bold uppercase text-[10px] tracking-widest hover:bg-primary/90 transition-all"
-                  >
-                    Resubmit Task
-                  </button>
+                {task.submissionUrl && (
+                  <div className="max-w-md mx-auto p-4 rounded-xl bg-white/5 border border-white/10 text-left mt-6">
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-2">
+                      <ExternalLink size={12} /> Your Final Submission
+                    </p>
+                    <a href={task.submissionUrl} target="_blank" className="text-xs text-indigo-400 font-mono truncate block hover:underline">
+                      {task.submissionUrl}
+                    </a>
+                  </div>
                 )}
-                <Link href="/student/applied-tasks" className="block">
-                   <span className="text-xs text-primary hover:underline cursor-pointer font-bold uppercase tracking-widest">View All Applications</span>
+
+                <Link href="/student/applied-tasks" className="block mt-6">
+                  <span className="text-xs text-primary hover:underline cursor-pointer font-bold uppercase tracking-widest">View All Applications</span>
                 </Link>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-7">
-              {/* Submission URL */}
-              <div>
-                <label htmlFor="submission-url" className="block text-sm font-black text-foreground mb-3 uppercase tracking-wider">
-                  📎 Submission Link *
-                </label>
-                <div className="relative group">
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur" />
-                  <div className="relative flex items-center gap-3 px-4 py-3.5 bg-card border border-border/50 rounded-xl group-hover:border-primary/30 transition-all duration-300 focus-within:ring-2 focus-within:ring-primary/20">
-                    <LinkIcon size={18} className="text-muted-foreground/50 flex-shrink-0" strokeWidth={1.5} />
-                    <input
-                      id="submission-url"
-                      type="url"
-                      placeholder="https://github.com/yourusername/project"
-                      value={submissionUrl}
-                      onChange={(e) => setSubmissionUrl(e.target.value)}
-                      required
-                      className="flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-muted-foreground/40"
+              <form onSubmit={handleSubmit} className="space-y-8">
+                {/* Submission URL */}
+                <div>
+                  <label htmlFor="submission-url" className="block text-sm font-black text-foreground mb-3 uppercase tracking-wider">
+                    📎 Submission Link *
+                  </label>
+                  <div className="relative group">
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur" />
+                    <div className="relative flex items-center gap-3 px-4 py-3.5 bg-card border border-border/50 rounded-xl group-hover:border-primary/30 transition-all duration-300 focus-within:ring-2 focus-within:ring-primary/20">
+                      <LinkIcon size={18} className="text-muted-foreground/50 flex-shrink-0" strokeWidth={1.5} />
+                      <input
+                        id="submission-url"
+                        type="url"
+                        placeholder="https://github.com/yourusername/project"
+                        value={submissionUrl}
+                        onChange={(e) => setSubmissionUrl(e.target.value)}
+                        required
+                        className="flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-muted-foreground/40"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground/60 mt-2.5 uppercase tracking-wider font-medium">
+                    💡 GitHub repo, Google Drive, Figma file, or any public project link
+                  </p>
+                </div>
+
+                {/* Submission Notes */}
+                <div>
+                  <label htmlFor="submission-notes" className="block text-sm font-black text-foreground mb-3 uppercase tracking-wider">
+                    📝 Additional Notes (Optional)
+                  </label>
+                  <div className="relative group">
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur" />
+                    <textarea
+                      id="submission-notes"
+                      placeholder="Explain your approach, highlight key features, mention any challenges you overcame..."
+                      value={submissionNotes}
+                      onChange={(e) => setSubmissionNotes(e.target.value)}
+                      rows={5}
+                      className="relative w-full px-4 py-3 bg-card border border-border/50 rounded-xl text-sm font-medium outline-none transition-all duration-300 placeholder:text-muted-foreground/40 group-hover:border-primary/30 focus:ring-2 focus:ring-primary/20 resize-none"
                     />
                   </div>
                 </div>
-                <p className="text-[11px] text-muted-foreground/60 mt-2.5 uppercase tracking-wider font-medium">
-                  💡 GitHub repo, Google Drive, Figma file, or any public project link
-                </p>
-              </div>
 
-              {/* Submission Notes */}
-              <div>
-                <label htmlFor="submission-notes" className="block text-sm font-black text-foreground mb-3 uppercase tracking-wider">
-                  📝 Additional Notes (Optional)
-                </label>
-                <div className="relative group">
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur" />
-                  <textarea
-                    id="submission-notes"
-                    placeholder="Explain your approach, highlight key features, mention any challenges you overcame..."
-                    value={submissionNotes}
-                    onChange={(e) => setSubmissionNotes(e.target.value)}
-                    rows={5}
-                    className="relative w-full px-4 py-3 bg-card border border-border/50 rounded-xl text-sm font-medium outline-none transition-all duration-300 placeholder:text-muted-foreground/40 group-hover:border-primary/30 focus:ring-2 focus:ring-primary/20 resize-none"
-                  />
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="submit"
-                  disabled={submitting || !submissionUrl.trim()}
-                  className="flex-1 relative overflow-hidden h-13 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 disabled:from-emerald-600/50 disabled:to-emerald-500/50 disabled:cursor-not-allowed text-white font-black uppercase text-[10px] tracking-wider flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/20 active:scale-95 disabled:scale-100 disabled:hover:shadow-none group"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="relative flex items-center gap-2">
-                    {submitting ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-                        Submitting...
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 size={16} strokeWidth={2} /> Submit Task
-                      </>
-                    )}
-                  </div>
-                </button>
-                <Link href="/student/applied-tasks">
+                {/* Action Buttons */}
+                <div className="flex gap-3 pt-4">
                   <button
-                    type="button"
-                    className="h-13 px-8 rounded-xl bg-card border border-border/50 text-foreground font-black uppercase text-[10px] tracking-wider hover:bg-secondary/50 hover:border-border transition-all duration-300 hover:scale-105 active:scale-95"
+                    type="submit"
+                    disabled={submitting || !submissionUrl.trim()}
+                    className="flex-1 relative overflow-hidden h-13 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 disabled:from-emerald-600/50 disabled:to-emerald-500/50 disabled:cursor-not-allowed text-white font-black uppercase text-[10px] tracking-wider flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/20 active:scale-95 disabled:scale-100 disabled:hover:shadow-none group"
                   >
-                    Cancel
+                    <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <div className="relative flex items-center gap-2">
+                      {submitting ? (
+                        <>
+                          <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                          Submitting...
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 size={16} strokeWidth={2} /> Submit Task
+                        </>
+                      )}
+                    </div>
                   </button>
-                </Link>
-              </div>
-            </form>
+                  <Link href="/student/applied-tasks">
+                    <button
+                      type="button"
+                      className="h-13 px-8 rounded-xl bg-card border border-border/50 text-foreground font-black uppercase text-[10px] tracking-wider hover:bg-secondary/50 hover:border-border transition-all duration-300 hover:scale-105 active:scale-95"
+                    >
+                      Cancel
+                    </button>
+                  </Link>
+                </div>
+                </form>
             )}
           </div>
         </motion.div>
