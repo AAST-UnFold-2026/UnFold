@@ -11,6 +11,7 @@ import {
   Link as LinkIcon, Code
 } from '@/lib/icons';
 import { apiGetAppliedTasks, apiSubmitWork } from '@/services/task.services';
+import { resolveAvatarUrl } from '@/services/profile.services';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -22,6 +23,8 @@ interface AppliedTask {
   applicationId: string;
   title: string;
   company: string;
+  companyInitials: string;
+  companyLogoUrl?: string;
   appliedAt: string;
   status: ApplicationStatus;
   stage: number;
@@ -57,18 +60,26 @@ export default function AppliedTasksPage() {
     try {
       const data = await apiGetAppliedTasks();
       // Map backend data to frontend interface
-      const mapped = data.map((app: any) => ({
-        id: app.taskId?._id || app._id,
-        applicationId: app._id,
-        title: app.taskId?.title || 'Untitled Task',
-        company: app.taskId?.companyId?.firstName || 'Company',
-        appliedAt: new Date(app.appliedAt).toLocaleDateString('en-GB'),
-        status: app.status,
-        submissionStatus: app.submissionStatus || 'Not Started',
-        stage: app.submissionStatus === 'Approved' || app.submissionStatus === 'Rejected' ? 4 :
-               app.submissionStatus === 'Submitted' ? 3 :
-               app.status === 'Accepted' ? 2 : 1
-      }));
+      const mapped = data.map((app: any) => {
+        const companyName = app.taskId?.companyId?.firstName || 'Company';
+        const rawAvatarUrl = app.taskId?.companyId?.avatarUrl;
+        const companyLogoUrl = resolveAvatarUrl(rawAvatarUrl) || undefined;
+        const companyInitials = companyName.split(' ').slice(0, 2).map((w: string) => w[0]).join('').toUpperCase();
+        return {
+          id: app.taskId?._id || app._id,
+          applicationId: app._id,
+          title: app.taskId?.title || 'Untitled Task',
+          company: companyName,
+          companyInitials,
+          companyLogoUrl,
+          appliedAt: new Date(app.appliedAt).toLocaleDateString('en-GB'),
+          status: app.status,
+          submissionStatus: app.submissionStatus || 'Not Started',
+          stage: app.submissionStatus === 'Approved' || app.submissionStatus === 'Rejected' ? 4 :
+                 app.submissionStatus === 'Submitted' ? 3 :
+                 app.status === 'Accepted' ? 2 : 1
+        };
+      });
       setTasks(mapped);
     } catch (err) {
       console.error("Failed to fetch applications", err);
@@ -337,7 +348,7 @@ function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedT
     playClick();
     setIsStarting(true);
     // Navigate to start task page
-    router.push(`/student/start-task/${task.id}`);
+    router.push(`/student/submit-task/${task.id}`);
   };
   const canSubmit = task.status === 'Accepted' && task.submissionStatus === 'not_submitted';
   const alreadySubmitted = task.submissionStatus === 'submitted' || task.submissionStatus === 'reviewed';
@@ -360,10 +371,16 @@ function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedT
       {/* Left: Company & Title */}
       <div className="flex items-center gap-6 md:w-1/3">
         <div
-          className="w-12 h-12 rounded-xl flex items-center justify-center p-2 relative shrink-0 border border-border/40 bg-secondary"
+          className="w-12 h-12 rounded-xl flex items-center justify-center relative shrink-0 border border-border/40 bg-secondary overflow-hidden"
           style={{ color: cfg.color }}
         >
-          <Building2 size={24} strokeWidth={1.5} />
+          {task.companyLogoUrl ? (
+            <img src={task.companyLogoUrl} alt={task.company} className="w-full h-full object-cover" />
+          ) : task.companyInitials ? (
+            <span className="text-sm font-black" style={{ color: cfg.color }}>{task.companyInitials}</span>
+          ) : (
+            <Building2 size={24} strokeWidth={1.5} />
+          )}
         </div>
         <div>
           <h3 className="text-h4 font-bold text-foreground tracking-tight mb-1.5 group-hover:text-primary transition-colors">{task.title}</h3>
@@ -403,10 +420,10 @@ function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedT
         <div className="flex flex-col items-start md:items-end gap-1">
           <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/30">Status</span>
           <span className="text-lg font-bold text-foreground tracking-tight">
-            {task.submissionStatus === 'Submitted' ? 'Pending Review' : 
-             task.submissionStatus === 'Approved' ? 'Mission Success' :
-             task.submissionStatus === 'Rejected' ? 'Mission Failed' :
-             task.status === 'Accepted' ? 'Task Active' : 
+            {task.submissionStatus === 'Submitted' ? 'Pending Review' :
+             task.submissionStatus === 'Approved' ? 'Task Approved' :
+             task.submissionStatus === 'Rejected' ? 'Not Approved' :
+             task.status === 'Accepted' ? 'Task Active' :
              task.status === 'Rejected' ? 'Application Rejected' : 'Application Pending'}
           </span>
         </div>
@@ -419,9 +436,9 @@ function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedT
               disabled={isStarting}
               className={cn(
                 "absolute right-0 h-10 px-4 rounded-lg text-white text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10 disabled:opacity-50",
-                task.submissionStatus === 'Rejected' ? "bg-rose-600 hover:bg-rose-500" : 
-                task.submissionStatus === 'Submitted' ? "bg-amber-600 hover:bg-amber-500" :
-                "bg-emerald-600 hover:bg-emerald-500"
+                task.submissionStatus === 'Rejected' ? "bg-destructive hover:bg-destructive/90" :
+                task.submissionStatus === 'Submitted' ? "bg-warning hover:bg-warning/90" :
+                "bg-success hover:bg-success/90"
               )}
             >
               {isStarting ? '...' : (['Submitted', 'Approved', 'Rejected'].includes(task.submissionStatus) ? 'Review Feedback' : 'Start Task')} 

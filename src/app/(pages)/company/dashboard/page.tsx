@@ -480,11 +480,11 @@ export default function CompanyDashboard() {
                     <Link href="/company/tasks">
                       <SubNavButton isActive={false} icon={<Briefcase size={16} />} label="Tasks" count={tasks.length} />
                     </Link>
-                    <Link href="/company/view-tasks">
+                    <Link href="/company/submissions">
                       <SubNavButton 
-                        isActive={activeTab === "view-tasks"} 
+                        isActive={activeTab === "submissions"}
                         icon={<ClipboardList size={16} />} 
-                        label="View Tasks" 
+                        label="Submissions"
                         count={applicants.filter(a => a.submissionStatus === 'Submitted').length} 
                       />
                     </Link>

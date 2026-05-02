@@ -188,7 +188,7 @@ export default function EditTaskModal({ task, isOpen, onClose, onSuccess }: Prop
                   </div>
 
                   <div className="space-y-3">
-                    <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground ml-1">Compensation</label>
+                    <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground ml-1">Pay</label>
                     <div className="relative">
                        <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
                        <input

@@ -279,9 +279,6 @@ function TaskCard({ task, index, view, onApply }: { task: Task; index: number; v
         </div>
       </div>
 
-      <div className="absolute bottom-4 right-8 opacity-[0.03] font-black text-[40px] tracking-tighter select-none pointer-events-none">
-        #UF-{task.id.slice(-4).toUpperCase()}
-      </div>
       {/* Interactive Background Glow */}
       <motion.div
         className="pointer-events-none absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-700"
@@ -430,7 +427,7 @@ function TaskCard({ task, index, view, onApply }: { task: Task; index: number; v
 
           <Link href={`/student/tasks-details?id=${task.id}`} className="w-full">
             <button className="w-full h-12 rounded-2xl text-foreground/10 hover:text-foreground/60 font-black text-[10px] uppercase tracking-[0.4em] transition-all flex items-center justify-center gap-3 group/details">
-              View Full Scope <ArrowUpRight size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+              View All Details <ArrowUpRight size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
             </button>
           </Link>
         </div>

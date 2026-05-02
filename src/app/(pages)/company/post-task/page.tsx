@@ -237,7 +237,7 @@ function PostTaskContent() {
           <div className="hidden md:flex items-center gap-12 text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">
             {[1, 2, 3, 4, 5].map(i => (
               <span key={i} className={step === i ? "text-primary" : ""}>
-                0{i} / {["Identity", "Scope", "Benefit", "Benchmarks", "Application"][i - 1]}
+                0{i} / {["Details", "Description", "Pay", "Grading", "Preview"][i - 1]}
               </span>
             ))}
           </div>
@@ -253,7 +253,7 @@ function PostTaskContent() {
               >
                 <Trophy className="text-primary w-24 h-24 mx-auto mb-10" />
                 <h1 className="text-5xl font-display font-black mb-6 tracking-tight uppercase text-foreground">Task published</h1>
-                <p className="text-muted-foreground text-lg mb-12 font-medium">Your task is live and visible to students.</p>
+                <p className="text-muted-foreground text-lg mb-12 font-medium">Your task is live. Students can now find and apply.</p>
                 <div className="bg-muted p-6 rounded-xl font-mono text-primary mb-12">ID: {success}</div>
                 <button
                   onClick={() => window.location.reload()}
@@ -392,7 +392,7 @@ function PostTaskContent() {
                       <div className="space-y-12">
                         <div className="grid sm:grid-cols-2 gap-12">
                           <div className="space-y-4">
-                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Compensation</label>
+                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Pay</label>
                             <div className="relative">
                               <DollarSign size={16} className="absolute left-6 top-1/2 -translate-y-1/2 text-primary" />
                               <input
@@ -450,7 +450,7 @@ function PostTaskContent() {
                                 <input
                                   value={item.criterion}
                                   onChange={(e) => updateRubric(idx, "criterion", e.target.value)}
-                                  className="bg-transparent border-none p-0 font-display font-black text-xl tracking-tight outline-none text-foreground uppercase"
+                                  className="bg-transparent border-none p-0 font-sans font-black text-lg tracking-tight outline-none text-foreground uppercase"
                                 />
                                 <div className="flex items-center gap-2">
                                   <input
@@ -479,7 +479,7 @@ function PostTaskContent() {
                         <div className="flex items-end justify-between border-b border-border/30 pb-10 px-8">
                           <div className="space-y-4">
                             <h3 className="text-6xl font-display font-black tracking-tighter uppercase text-foreground">Application preview</h3>
-                            <p className="text-muted-foreground text-lg font-medium max-w-2xl">This is exactly what students will see when they apply.</p>
+                            <p className="text-muted-foreground text-lg font-medium max-w-2xl">This is what students see when they apply for this task.</p>
                           </div>
                           <div className="flex items-center gap-4">
                             <div className="text-[10px] font-black text-primary uppercase tracking-[0.4em] bg-primary/10 px-6 py-3 rounded-full border border-primary/20 flex items-center gap-3">
@@ -555,7 +555,7 @@ function PostTaskContent() {
                                     <motion.div key="s1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12">
                                       <div className="space-y-4 border-l-2 border-primary pl-6">
                                         <h4 className="text-sm font-black text-foreground uppercase tracking-[0.4em]">Personal info</h4>
-                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Check your personal information.</p>
+                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Your details are pre-filled — review before continuing.</p>
                                       </div>
                                       <div className="grid grid-cols-2 gap-10">
                                         <div className="space-y-3">
@@ -584,7 +584,7 @@ function PostTaskContent() {
                                     <motion.div key="s2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12 pb-10">
                                       <div className="space-y-4 border-l-2 border-primary pl-6">
                                         <h4 className="text-sm font-black text-foreground uppercase tracking-[0.4em]">Professional profile</h4>
-                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Your academic and professional background.</p>
+                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Share your experience and education.</p>
                                       </div>
                                       <div className="space-y-12">
                                         <div className="space-y-3">
@@ -668,7 +668,7 @@ function PostTaskContent() {
                                     <motion.div key="s3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12">
                                       <div className="space-y-4 border-l-2 border-primary pl-6">
                                         <h4 className="text-sm font-black text-foreground uppercase tracking-[0.4em]">Links</h4>
-                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Add links to your professional profiles.</p>
+                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Add your professional links.</p>
                                       </div>
                                       <div className="space-y-6">
                                         {[
@@ -693,13 +693,13 @@ function PostTaskContent() {
                                     <motion.div key="s4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-12">
                                       <div className="space-y-4 border-l-2 border-primary pl-6">
                                         <h4 className="text-sm font-black text-foreground uppercase tracking-[0.4em]">Resume</h4>
-                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Upload your resume.</p>
+                                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-[0.4em]">Upload or drag in your resume.</p>
                                       </div>
                                       <div className="p-24 rounded-[64px] border-2 border-dashed border-border bg-foreground/[0.02] flex flex-col items-center justify-center gap-8 group hover:bg-foreground/[0.04] hover:border-primary/20 transition-all cursor-pointer">
                                         <div className="w-28 h-28 rounded-[40px] bg-primary text-primary-foreground flex items-center justify-center shadow-[0_20px_50px_rgba(var(--primary-rgb),0.3)] group-hover:scale-110 transition-transform"><Upload size={56} /></div>
                                         <div className="text-center space-y-3">
                                           <div className="text-2xl font-bold text-foreground uppercase tracking-[0.4em]">Upload resume</div>
-                                          <p className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.3em]">ENGINEER_RESUME_2026.PDF (4.8MB)</p>
+                                          <p className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.3em]">resume.pdf · 2.4 MB</p>
                                         </div>
                                       </div>
                                     </motion.div>
@@ -720,7 +720,7 @@ function PostTaskContent() {
                                               {field.required && <span className="px-3 py-1 bg-primary/10 text-primary text-[9px] font-black uppercase rounded-lg border border-primary/20">Required</span>}
                                             </div>
                                             <div className={cn("bg-foreground/[0.04] border border-border rounded-3xl p-5 text-[10px] text-muted-foreground font-medium", field.fieldType === 'textarea' ? 'h-40' : 'h-16 flex items-center')}>
-                                              Student response will appear here.
+                                              Your answer
                                             </div>
                                           </div>
                                         ))}
@@ -754,7 +754,7 @@ function PostTaskContent() {
                               <div className="flex items-center justify-between mb-12">
                                 <div>
                                   <h4 className="text-xs font-black uppercase tracking-[0.4em] text-foreground">Custom questions</h4>
-                                  <p className="text-[10px] font-medium text-muted-foreground mt-2 uppercase tracking-[0.4em]">Questions for students</p>
+                                  <p className="text-[10px] font-medium text-muted-foreground mt-2 uppercase tracking-[0.4em]">Students answer these when applying</p>
                                 </div>
                                 <button onClick={addCustomField} className="w-16 h-16 bg-primary text-primary-foreground rounded-[24px] flex items-center justify-center shadow-2xl shadow-primary/40 hover:rotate-90 transition-all duration-500"><Plus size={32} /></button>
                               </div>
@@ -790,7 +790,7 @@ function PostTaskContent() {
                               </div>
                             </div>
                             <div className="p-8 rounded-[48px] bg-primary/5 border border-primary/10 flex items-center gap-6 text-[11px] font-black text-primary uppercase tracking-[0.3em]">
-                              <ShieldCheck size={28} /> Your data is secure.
+                              <ShieldCheck size={28} /> Student data is kept private.
                             </div>
                           </div>
                         </div>
@@ -895,7 +895,7 @@ function PostTaskContent() {
 
                   <div className="space-y-4 pt-4 border-t border-border/50">
                     <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Compensation</span>
+                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Pay</span>
                       <span className="text-xs font-black text-foreground">{formData.compensation}</span>
                     </div>
                     <div className="flex items-center justify-between">

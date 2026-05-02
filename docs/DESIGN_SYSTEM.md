@@ -1113,12 +1113,14 @@ To maintain a consistent and professional tone, UnFold uses a strict vocabulary 
 | **Value Unit** | **Task** | Mission, Project, Challenge, Assignment | Simplifies the primary platform action. |
 | **Engagement** | **Application** | Submission, Proposal, Protocol | Standardizes the entry process. |
 | **User Space** | **Dashboard** | Portal, HQ, Command Center, Nexus | Uses familiar, low-friction terminology. |
+| **Task Payment** | **Pay** | Compensation, Remuneration, Stipend, Salary | Plain English. "Compensation" is HR jargon. "What does it pay?" is how humans ask this. |
 
 #### Usage Rules
 1. **Company is Company:** Never refer to a hiring entity as a "Partner" unless specifically discussing a strategic business partnership.
 2. **Find Talent Exception:** The "Find Talent" page and navigation labels are exempt from the "Student is Student" rule, as they refer to the sourcing of talented students.
 3. **Student is Student:** In all other contexts, use "Student" instead of "Talent" (e.g., "Student Dashboard" ✓ / "Talent Dashboard" ✗).
 4. **Tasks are Tasks:** Do not use "Mission" or "Project" for short-term work units. "Project" is reserved for long-term, multi-task student work.
+5. **Pay is Pay:** Always use "Pay" for what a student earns from a task — never "Compensation", "Stipend", or "Remuneration". The API field `compensation` is internal and exempt from this rule.
 
 ### 2E — Icon System Rules
 

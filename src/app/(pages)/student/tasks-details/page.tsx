@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { apiGetTaskById, apiApplyToTask } from '@/services/task.services';
+import { apiGetTaskById, apiApplyToTask, apiGetAppliedTasks } from '@/services/task.services';
 import { resolveAvatarUrl } from '@/services/profile.services';
 import { useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -113,9 +113,13 @@ function TaskDetailsContent() {
     (async () => {
       setLoading(true);
       try {
-        const data = await apiGetTaskById(taskId);
-        if (data) {
-          setTask(mapRaw(data));
+        const [data, appliedTasks] = await Promise.all([
+          apiGetTaskById(taskId),
+          apiGetAppliedTasks().catch(() => []),
+        ]);
+        if (data) setTask(mapRaw(data));
+        if (Array.isArray(appliedTasks) && appliedTasks.some((a: any) => (a.taskId?._id || a.id) === taskId)) {
+          setApplied(true);
         }
       } catch (err) {
         console.error("Failed to fetch task details", err);
@@ -319,7 +323,7 @@ function TaskDetailsContent() {
                 <h4 className="text-[10px] font-black text-success uppercase tracking-[0.4em]">Payment</h4>
               </div>
               <p className="text-sm font-medium text-muted-foreground/80 leading-relaxed">
-                Compensation: <span className="text-foreground font-bold">$400-$600</span> based on quality.
+                Pay: <span className="text-foreground font-bold">$400-$600</span> based on quality.
                 Processed upon task approval via UnFold platform.
               </p>
             </div>

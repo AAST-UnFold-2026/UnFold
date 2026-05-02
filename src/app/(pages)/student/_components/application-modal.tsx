@@ -284,7 +284,12 @@ export function ApplicationModal({ taskId, taskTitle, isOpen, onClose, onSuccess
             <div className="px-10 py-8 border-b border-border/40 bg-muted/20 flex items-center justify-between flex-shrink-0">
                <div className="flex items-center gap-6">
                  <div className="w-14 h-14 bg-muted border border-border/40 rounded-2xl flex items-center justify-center font-black text-foreground text-2xl overflow-hidden">
-                    {logoUrl ? <img src={logoUrl} alt={companyName} className="w-full h-full object-cover" /> : 'U'}
+                    {logoUrl
+                      ? <img src={logoUrl} alt={companyName} className="w-full h-full object-cover" />
+                      : <span className="text-lg font-black text-primary">
+                          {companyName?.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase() || <Building2 size={24} className="text-primary" />}
+                        </span>
+                    }
                  </div>
                  <div className="space-y-1">
                    <h3 className="text-xl font-bold text-foreground tracking-tight leading-none uppercase">{taskTitle}</h3>
