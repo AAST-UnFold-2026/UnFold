@@ -11,6 +11,7 @@ import {
   Code2, Users, BarChart3, Lightbulb, Copy, ExternalLink, MessageSquare
 } from '@/lib/icons';
 import { apiGetTaskById, apiSubmitTask } from '@/services/task.services';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import Link from 'next/link';
 

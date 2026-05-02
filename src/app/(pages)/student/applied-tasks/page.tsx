@@ -23,9 +23,8 @@ interface AppliedTask {
   company: string;
   appliedAt: string;
   status: ApplicationStatus;
-  submissionStatus: string;
   stage: number;
-  submissionStatus: 'not_submitted' | 'submitted' | 'reviewed';
+  submissionStatus: string;
 }
 
 const STATUS_CFG: Record<ApplicationStatus, { color: string; icon: any; label: string }> = {

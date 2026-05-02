@@ -517,8 +517,8 @@ export default function CompanyVerificationPage() {
                 </h3>
               </div>
               <div className="p-5 pt-3">
-                {selectedCompany.history?.length > 0 ? (
-                  selectedCompany.history.map((item) => (
+                {(selectedCompany.history?.length ?? 0) > 0 ? (
+                  selectedCompany.history!.map((item) => (
                     <VerificationHistoryItemRow key={`${item.id}-${item.date}`} item={{ ...item, companyName: selectedCompany.companyName }} />
                   ))
                 ) : (

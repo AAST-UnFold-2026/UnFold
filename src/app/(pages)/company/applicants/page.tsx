@@ -68,6 +68,8 @@ export default function CompanyApplicantsPage() {
     playClick();
     toast.success(`Task started for ${selectedApp.firstName}! They've been notified.`);
     // TODO: Add API call to start task and notify student
+  };
+
   const handleCheckAI = async () => {
     if (!selectedApp) return;
     setAiChecking(true);

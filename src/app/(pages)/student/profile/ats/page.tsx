@@ -945,7 +945,7 @@ export default function ATSResumePage() {
           skills: sk,
           languages: lg,
           projects: dbProjects,
-          military: mi,
+          military: (Array.isArray(mi) ? mi : []) as MilitaryEntry[],
           education: ed,
           experience: ex,
           certifications: ce,
