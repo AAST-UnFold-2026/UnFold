@@ -233,13 +233,13 @@ function OutputCardSVG({ isInView, shouldReduceMotion }: { isInView: boolean; sh
           </g>
           <g transform="translate(0, 96)">
             <TypedLine text="Software Engineer" x={0} y={10} fontSize={11} fontWeight={600} fill={TEXT_PRIMARY_INK} delay={TIMING.EXP_E2_START} isInView={isInView} />
-            <TypedLine text="Company Y" x={0} y={23} fontSize={10} fill={TEXT_MUTED_INK} delay={TIMING.EXP_E2_COMPLETE} isInView={isInView} />
+            <TypedLine text="Company ABC" x={0} y={23} fontSize={10} fill={TEXT_MUTED_INK} delay={TIMING.EXP_E2_COMPLETE} isInView={isInView} />
             <text x="392" y="10" textAnchor="end" fill={TEXT_SUBTLE_INK} fontSize="9">2020 – 2022</text>
             <motion.g transform="translate(0, 32)" initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}} transition={{ delay: TIMING.EXP_E2_COMPLETE + 0.3 }}>{renderTags(['TypeScript', 'System Design', 'APIs'])}</motion.g>
           </g>
           <g transform="translate(0, 174)">
             <TypedLine text="Intern" x={0} y={10} fontSize={11} fontWeight={600} fill={TEXT_PRIMARY_INK} delay={TIMING.EXP_E3_START} isInView={isInView} />
-            <TypedLine text="Company Z" x={0} y={23} fontSize={10} fill={TEXT_MUTED_INK} delay={TIMING.EXP_E3_COMPLETE} isInView={isInView} />
+            <TypedLine text="Company ABC  " x={0} y={23} fontSize={10} fill={TEXT_MUTED_INK} delay={TIMING.EXP_E3_COMPLETE} isInView={isInView} />
             <text x="392" y="10" textAnchor="end" fill={TEXT_SUBTLE_INK} fontSize="9">2020 – 2020</text>
             <motion.g transform="translate(0, 32)" initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}} transition={{ delay: TIMING.EXP_E3_COMPLETE + 0.3 }}>{renderTags(['React', 'Node.js', 'A/B Testing'])}</motion.g>
           </g>
