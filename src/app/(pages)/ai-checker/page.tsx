@@ -1,23 +1,187 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import { useSession } from "next-auth/react";
+import React, { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ShieldCheck, Github, Figma, AlignLeft, Loader2, Lock,
-  LogIn, RotateCcw, Info, ChevronDown, ChevronUp,
+  LogIn, RotateCcw, Info, ChevronDown, ChevronUp, ArrowLeft,
   CheckCircle2, AlertTriangle, XCircle, ArrowRight,
   FileText, Layers, Code2, Sparkles, Zap,
+  User, LogOut, Settings,
 } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { apiCheckAIStandalone, AICheckResult, AISignal } from "@/services/ai.services";
+import { ThemeToggle } from "@/components/common/theme-toggle";
+import { UnfoldLogo } from "@/components/unfold-logo";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { logoutUser } from "@/services/auth.services";
+import { getDashboardRoute, getProfileRoute, getSettingsRoute } from "@/lib/routes";
+import { getProfile, resolveAvatarUrl } from "@/services/profile.services";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
 type ScanMode = "text" | "github" | "figma";
+
+// ─── Topbar ────────────────────────────────────────────────────────────────────
+
+function AICheckerTopbar() {
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!session?.user) return;
+    let cancelled = false;
+    getProfile()
+      .then((p) => {
+        if (cancelled) return;
+        const resolved = resolveAvatarUrl(p?.avatarUrl);
+        if (resolved) setAvatarUrl(resolved);
+      })
+      .catch(() => { });
+    return () => { cancelled = true; };
+  }, [session?.user?.email]);
+
+  const role = session?.user?.role as string | undefined;
+  const userName = session?.user?.name ?? "User";
+  const initials = userName.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
+  const profileRoute = getProfileRoute(role);
+  const settingsRoute = getSettingsRoute(role);
+  const dashboardRoute = getDashboardRoute(role);
+
+  const handleSignOut = async () => {
+    await logoutUser();
+    await signOut({ callbackUrl: "/" });
+  };
+
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 h-14 flex items-center border-b border-border/50 bg-background/80 backdrop-blur-xl px-4 md:px-6">
+      {/* Logo */}
+      <Link href="/" className="shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl">
+        <UnfoldLogo size={14} className="text-foreground" />
+      </Link>
+
+      {/* Page label */}
+      <div className="hidden sm:flex items-center gap-2 ml-4">
+        <span className="text-border/60">·</span>
+      </div>
+
+      {/* Right controls */}
+      <div className="flex items-center gap-2 ml-auto">
+        <ThemeToggle />
+
+        {status === "authenticated" ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="relative h-9 w-9 rounded-full overflow-hidden border border-border bg-muted/20 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/50 hover:border-foreground/30 transition-colors"
+                aria-label="Open profile menu"
+              >
+                {avatarUrl ? (
+                  <Image src={avatarUrl} alt="Profile" width={36} height={36} unoptimized className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-primary/10 text-primary font-bold text-xs">{initials}</div>
+                )}
+              </motion.button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="w-[240px] rounded-2xl border p-2 shadow-overlay backdrop-blur-3xl overflow-hidden"
+              style={{
+                borderColor: "color-mix(in srgb, var(--border) 80%, transparent)",
+                background: "color-mix(in srgb, var(--surface-floating) 90%, var(--background))",
+              }}
+            >
+              {/* User info */}
+              <div className="flex items-center gap-3 px-3 py-2.5 mb-1">
+                <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-border">
+                  {avatarUrl ? (
+                    <Image src={avatarUrl} alt="Profile" width={36} height={36} unoptimized className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-primary/10 text-primary font-bold text-xs">{initials}</div>
+                  )}
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <p className="text-sm font-bold text-foreground truncate">{userName}</p>
+                  <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mt-0.5">{role ?? "user"}</p>
+                </div>
+              </div>
+
+              <DropdownMenuSeparator className="mb-1.5 bg-border/50" />
+
+              <div className="space-y-0.5 px-1">
+                <DropdownMenuItem asChild className="rounded-xl focus:bg-muted/60 cursor-pointer p-0">
+                  <Link href={dashboardRoute} className="flex items-center w-full px-2.5 py-2 gap-3 group">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-background border border-border text-muted-foreground group-hover:text-foreground transition-colors">
+                      <ShieldCheck size={13} />
+                    </div>
+                    <span className="text-sm font-semibold text-foreground">Dashboard</span>
+                    <ArrowRight size={13} className="ml-auto opacity-0 group-hover:opacity-100 transition-all text-muted-foreground" />
+                  </Link>
+                </DropdownMenuItem>
+
+                <DropdownMenuItem asChild className="rounded-xl focus:bg-muted/60 cursor-pointer p-0">
+                  <Link href={profileRoute} className="flex items-center w-full px-2.5 py-2 gap-3 group">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-background border border-border text-muted-foreground group-hover:text-foreground transition-colors">
+                      <User size={13} />
+                    </div>
+                    <span className="text-sm font-semibold text-foreground">My Profile</span>
+                    <ArrowRight size={13} className="ml-auto opacity-0 group-hover:opacity-100 transition-all text-muted-foreground" />
+                  </Link>
+                </DropdownMenuItem>
+
+                <DropdownMenuItem asChild className="rounded-xl focus:bg-muted/60 cursor-pointer p-0">
+                  <Link href={settingsRoute} className="flex items-center w-full px-2.5 py-2 gap-3 group">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-background border border-border text-muted-foreground group-hover:text-foreground transition-colors">
+                      <Settings size={13} />
+                    </div>
+                    <span className="text-sm font-semibold text-foreground">Settings</span>
+                    <ArrowRight size={13} className="ml-auto opacity-0 group-hover:opacity-100 transition-all text-muted-foreground" />
+                  </Link>
+                </DropdownMenuItem>
+              </div>
+
+              <DropdownMenuSeparator className="my-1.5 bg-border/50" />
+
+              <DropdownMenuItem
+                onClick={handleSignOut}
+                className="rounded-xl focus:bg-destructive/10 text-destructive focus:text-destructive cursor-pointer p-0"
+              >
+                <div className="flex items-center w-full px-2.5 py-2 gap-3 group">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-destructive/10 border border-destructive/20 text-destructive group-hover:bg-destructive group-hover:text-destructive-foreground transition-colors">
+                    <LogOut size={13} />
+                  </div>
+                  <span className="text-sm font-bold">Sign Out</span>
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : status === "unauthenticated" ? (
+          <Link href="/login?callbackUrl=/ai-checker">
+            <Button size="sm" variant="outline" className="h-8 px-4 gap-1.5 text-xs font-bold rounded-xl">
+              <LogIn size={13} aria-hidden="true" />
+              Sign in
+            </Button>
+          </Link>
+        ) : null}
+      </div>
+    </header>
+  );
+}
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 
@@ -99,19 +263,19 @@ function SignalRow({ signal, index }: { signal: AISignal; index: number }) {
 
   const Icon = signal.verdict === "suspicious" ? XCircle
     : signal.verdict === "human" ? CheckCircle2
-    : AlertTriangle;
+      : AlertTriangle;
 
   const iconColor = signal.verdict === "suspicious" ? "text-error"
     : signal.verdict === "human" ? "text-success"
-    : "text-warning";
+      : "text-warning";
 
   const bgColor = signal.verdict === "suspicious" ? "bg-error/5 border-error/20"
     : signal.verdict === "human" ? "bg-success/5 border-success/20"
-    : "bg-warning/5 border-warning/20";
+      : "bg-warning/5 border-warning/20";
 
   const barColor = signal.verdict === "suspicious" ? "#f87171"
     : signal.verdict === "human" ? "#10b981"
-    : "#f59e0b";
+      : "#f59e0b";
 
   const pct = Math.round(signal.contribution * 100);
 
@@ -270,6 +434,8 @@ function ResultPanel({ result, onReset }: { result: AICheckResult; onReset: () =
 // ─── Unauthenticated Gate ──────────────────────────────────────────────────────
 
 function LoginGate() {
+  const CALLBACK = "/ai-checker";
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -286,12 +452,19 @@ function LoginGate() {
           AI Checker is free for all UnFold users. Sign in to your account to start scanning content.
         </p>
       </div>
-      <Link href="/login">
-        <Button className="h-12 px-8 gap-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-[0.2em] text-xs rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]">
-          <LogIn size={16} aria-hidden="true" />
-          Sign in to continue
-        </Button>
-      </Link>
+      <div className="flex flex-col sm:flex-row items-center gap-3">
+        <Link href={`/login?callbackUrl=${CALLBACK}`}>
+          <Button className="h-12 px-8 gap-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-[0.2em] text-xs rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]">
+            <LogIn size={16} aria-hidden="true" />
+            Sign in
+          </Button>
+        </Link>
+        <Link href={`/register?callbackUrl=${CALLBACK}`}>
+          <Button variant="outline" className="h-12 px-8 gap-2.5 font-black uppercase tracking-[0.2em] text-xs rounded-xl transition-all active:scale-[0.98]">
+            Create an account
+          </Button>
+        </Link>
+      </div>
     </motion.div>
   );
 }
@@ -300,6 +473,7 @@ function LoginGate() {
 
 export default function AICheckerPage() {
   const { data: session, status } = useSession();
+  const router = useRouter();
   const [mode, setMode] = useState<ScanMode>("text");
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -321,8 +495,8 @@ export default function AICheckerPage() {
     try {
       const payload =
         mode === "text" ? { text: trimmed }
-        : mode === "github" ? { url: trimmed }
-        : { figmaUrl: trimmed };
+          : mode === "github" ? { url: trimmed }
+            : { figmaUrl: trimmed };
 
       const data = await apiCheckAIStandalone(payload);
       setResult(data);
@@ -341,6 +515,21 @@ export default function AICheckerPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <AICheckerTopbar />
+
+      {/* Back button — below topbar */}
+      <div className="relative z-10 px-4 md:px-8 pt-20">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="group inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-border/50 bg-card/50 text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/50 hover:border-border transition-all duration-200 active:scale-[0.97]"
+          aria-label="Go back"
+        >
+          <ArrowLeft size={15} className="transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
+          Back
+        </button>
+      </div>
+
       {/* Subtle ambient background */}
       <div className="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/5 blur-[120px] rounded-full" />
@@ -474,7 +663,7 @@ export default function AICheckerPage() {
                     <div className="px-5 pb-4 flex items-start gap-2">
                       <Info size={12} className="text-muted-foreground mt-0.5 shrink-0" aria-hidden="true" />
                       <p className="text-xs text-muted-foreground leading-relaxed">
-                        The file must be shared with "Anyone with the link can view". A Figma Access Token must be configured on the server.
+                        The file must be shared with "Anyone with the link can view". A Figma Access Token must be configured.
                       </p>
                     </div>
                   )}
@@ -524,8 +713,8 @@ export default function AICheckerPage() {
                         </div>
                         <p className="text-xs text-muted-foreground font-semibold">
                           {mode === "github" ? "Fetching repository files and running analysis..."
-                          : mode === "figma" ? "Connecting to Figma API and extracting design content..."
-                          : "Running statistical and ML analysis on your text..."}
+                            : mode === "figma" ? "Connecting to Figma API and extracting design content..."
+                              : "Running statistical and ML analysis on your text..."}
                         </p>
                       </div>
                     </motion.div>

@@ -15,6 +15,7 @@ export async function proxy(req: NextRequest) {
     path.startsWith("/forget-pass") ||
     path.startsWith("/about") || 
     path.startsWith("/contact") ||
+    path.startsWith("/ai-checker") || // Auth gated inline — LoginGate handles locked state
     path.startsWith("/api") || 
     path.startsWith("/_next") ||
     path.match(/\.\w+$/); // Match files with extensions

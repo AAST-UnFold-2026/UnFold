@@ -144,8 +144,9 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
   const handleFinalSubmit = async (data: RegisterFormData) => {
     const response = await signUpUser(data);
     if (response.message === "success") {
+      const callbackUrl = searchParams?.get('callbackUrl');
       toast.success(`Welcome to UnFold as a ${data.role}!`);
-      router.push("/login");
+      router.push(callbackUrl ? `/login?callbackUrl=${callbackUrl}` : "/login");
     } else {
       const msg = response.message?.toLowerCase() || "";
       if (msg.includes("email")) {
@@ -616,7 +617,10 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                   <div className="mt-8 pt-8 border-t border-white/5 text-center">
                     <p className="text-sm text-zinc-500">
                       Already have an account?{" "}
-                      <Link href="/login" className="text-white font-bold hover:underline decoration-violet-500 underline-offset-4">
+                      <Link
+                        href={searchParams?.get('callbackUrl') ? `/login?callbackUrl=${searchParams.get('callbackUrl')}` : "/login"}
+                        className="text-white font-bold hover:underline decoration-violet-500 underline-offset-4"
+                      >
                         Sign in
                       </Link>
                     </p>
