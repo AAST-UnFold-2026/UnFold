@@ -172,10 +172,14 @@ export {
   Zap,
 
   // Brand / marketing
+  AlignLeft,
   Bot,
+  Figma,
   Github,
+  LogIn,
   MousePointer2,
   Rocket,
+  RotateCcw,
   Sparkles,
 
   // Social
