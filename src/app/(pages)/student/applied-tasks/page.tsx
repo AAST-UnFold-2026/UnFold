@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from 'next-themes';
+import { useRouter } from 'next/navigation';
 import {
   Search, ChevronDown, CheckCircle2, Clock, XCircle,
   ExternalLink, Calendar, Building2, Target, Filter,
@@ -22,6 +23,7 @@ interface AppliedTask {
   company: string;
   appliedAt: string;
   status: ApplicationStatus;
+  submissionStatus: string;
   stage: number;
   submissionStatus: 'not_submitted' | 'submitted' | 'reviewed';
 }
@@ -62,8 +64,10 @@ export default function AppliedTasksPage() {
         company: app.taskId?.companyId?.firstName || 'Company',
         appliedAt: new Date(app.appliedAt).toLocaleDateString('en-GB'),
         status: app.status,
-        stage: app.status === 'Accepted' ? 3 : app.status === 'Rejected' ? 3 : 2,
-        submissionStatus: app.submissionStatus || 'not_submitted',
+        submissionStatus: app.submissionStatus || 'Not Started',
+        stage: app.submissionStatus === 'Approved' || app.submissionStatus === 'Rejected' ? 4 :
+               app.submissionStatus === 'Submitted' ? 3 :
+               app.status === 'Accepted' ? 2 : 1
       }));
       setTasks(mapped);
     } catch (err) {
@@ -322,10 +326,19 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
 
 function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedTask; index: number; isDark: boolean; onSubmit: () => void }) {
   const cfg = STATUS_CFG[task.status];
+  const Icon = cfg.icon;
+  const [isStarting, setIsStarting] = React.useState(false);
+  const router = useRouter();
 
   const playTick = () => import('@/utils/audio').then(m => m.playTick());
   const playClick = () => import('@/utils/audio').then(m => m.playClick());
 
+  const handleStartTask = async () => {
+    playClick();
+    setIsStarting(true);
+    // Navigate to start task page
+    router.push(`/student/start-task/${task.id}`);
+  };
   const canSubmit = task.status === 'Accepted' && task.submissionStatus === 'not_submitted';
   const alreadySubmitted = task.submissionStatus === 'submitted' || task.submissionStatus === 'reviewed';
 
@@ -365,14 +378,16 @@ function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedT
       {/* Center: Progress & Status */}
       <div className="hidden md:flex flex-col gap-2 md:w-1/3">
         <div className="flex justify-between items-center mb-1 px-1">
-          <span className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.4em]">{cfg.label}</span>
-          <span className="text-[10px] font-black text-primary tracking-[0.4em]">STAGE {task.stage}/3</span>
+          <span className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">
+            {task.submissionStatus !== 'Not Started' ? `Task: ${task.submissionStatus}` : cfg.label}
+          </span>
+          <span className="text-[10px] font-bold text-primary tracking-widest">STAGE {task.stage}/4</span>
         </div>
         <div className="flex gap-1.5 h-1">
-          {[1, 2, 3].map(s => (
+          {[1, 2, 3, 4].map(s => (
             <div key={s} className={`flex-1 rounded-full transition-all duration-700 ${s <= task.stage
-              ? task.status === 'Rejected' && s === task.stage ? 'bg-error' : 'bg-primary'
-              : 'bg-secondary'
+                ? (task.status === 'Rejected' || task.submissionStatus === 'Rejected') && s === task.stage ? 'bg-error' : 'bg-primary'
+                : 'bg-secondary'
               }`} />
           ))}
         </div>
@@ -384,26 +399,37 @@ function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedT
       </div>
 
       {/* Right: Actions & CTA */}
-      <div className="flex items-center justify-between md:justify-end gap-6 md:w-1/3 relative">
-        {canSubmit && (
-          <button
-            onClick={(e) => { e.stopPropagation(); playClick(); onSubmit(); }}
-            className="h-10 px-4 rounded-lg bg-primary/10 border border-primary/30 text-primary text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 hover:bg-primary hover:text-white transition-all duration-300 active:scale-95 shrink-0"
-          >
-            <Upload size={13} /> Submit Work
-          </button>
-        )}
+      <div className="flex items-center justify-between md:justify-end gap-12 md:w-1/3 relative">
+        <div className="flex flex-col items-start md:items-end gap-1">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/30">Status</span>
+          <span className="text-lg font-bold text-foreground tracking-tight">
+            {task.submissionStatus === 'Submitted' ? 'Pending Review' : 
+             task.submissionStatus === 'Approved' ? 'Mission Success' :
+             task.submissionStatus === 'Rejected' ? 'Needs Revision' :
+             task.stage === 1 ? 'Applied' : 'Task Active'}
+          </span>
+        </div>
 
-        {/* Slide-in Details Button */}
-        <div className="relative w-24 h-10 flex items-center justify-end">
-          <Link href={`/student/tasks-details?id=${task.id}`}>
+        {/* Action Buttons */}
+        <div className="relative w-32 h-10 flex items-center justify-end">
+          {task.status === 'Accepted' ? (
             <button
-              onClick={(e) => { e.stopPropagation(); playClick(); }}
-              className="absolute right-0 h-10 px-4 rounded-lg bg-primary text-primary-foreground text-[10px] font-black tracking-[0.4em] uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10"
+              onClick={(e) => { e.stopPropagation(); handleStartTask(); }}
+              disabled={isStarting}
+              className="absolute right-0 h-10 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10 disabled:opacity-50"
             >
-              Details <ArrowUpRight size={14} />
+              {isStarting ? '...' : 'Start Task'} 
             </button>
-          </Link>
+          ) : (
+            <Link href={`/student/tasks-details?id=${task.id}`}>
+              <button
+                onClick={(e) => { e.stopPropagation(); playClick(); }}
+                className="absolute right-0 h-10 px-4 rounded-lg bg-primary text-white text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10"
+              >
+                Details <ArrowUpRight size={14} />
+              </button>
+            </Link>
+          )}
 
           {/* Fallback chevron */}
           <div className="absolute right-0 opacity-100 group-hover:opacity-0 group-hover:-translate-x-4 transition-all duration-300 text-muted-foreground/20">
