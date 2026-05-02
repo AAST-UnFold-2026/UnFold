@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter, Geist } from "next/font/google";
+import { Inter, Geist } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "sonner";
@@ -12,13 +12,6 @@ const inter = Inter({
   display: "swap",
 });
 
-const cormorantGaramond = Cormorant_Garamond({
-  variable: "--font-serif-accent",
-  subsets: ["latin"],
-  weight: ["300"],
-  style: ["italic"],
-  display: "swap",
-});
 
 const satoshi = localFont({
   src: [
@@ -73,7 +66,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
         />
       </head>
       <body
-        className={`${inter.variable} ${cormorantGaramond.variable} ${satoshi.variable} ${geist.variable} antialiased`}
+        className={`${inter.variable} ${satoshi.variable} ${geist.variable} antialiased`}
         suppressHydrationWarning
       >
         <div className="grain-overlay" />
