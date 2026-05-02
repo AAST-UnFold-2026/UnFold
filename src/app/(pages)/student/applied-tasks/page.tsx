@@ -11,6 +11,7 @@ import {
   Link as LinkIcon, Code
 } from '@/lib/icons';
 import { apiGetAppliedTasks, apiSubmitWork } from '@/services/task.services';
+import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
@@ -90,7 +91,7 @@ export default function AppliedTasksPage() {
     try {
       await apiSubmitWork(submitModal.applicationId, {
         submissionUrl: submitMode === 'url' ? submitUrl.trim() : undefined,
-        submissionText: submitMode === 'paste' ? submitText.trim() : undefined,
+        submissionNotes: submitMode === 'paste' ? submitText.trim() : undefined,
       });
       toast.success('Work submitted successfully!');
       setSubmitModal(null);
@@ -324,7 +325,7 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
 }
 
 function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedTask; index: number; isDark: boolean; onSubmit: () => void }) {
-  const cfg = STATUS_CFG[task.status];
+  const cfg = task.submissionStatus === 'Rejected' ? STATUS_CFG['Rejected'] : STATUS_CFG[task.status];
   const Icon = cfg.icon;
   const [isStarting, setIsStarting] = React.useState(false);
   const router = useRouter();
@@ -404,8 +405,9 @@ function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedT
           <span className="text-lg font-bold text-foreground tracking-tight">
             {task.submissionStatus === 'Submitted' ? 'Pending Review' : 
              task.submissionStatus === 'Approved' ? 'Mission Success' :
-             task.submissionStatus === 'Rejected' ? 'Needs Revision' :
-             task.stage === 1 ? 'Applied' : 'Task Active'}
+             task.submissionStatus === 'Rejected' ? 'Mission Failed' :
+             task.status === 'Accepted' ? 'Task Active' : 
+             task.status === 'Rejected' ? 'Application Rejected' : 'Application Pending'}
           </span>
         </div>
 
@@ -415,9 +417,14 @@ function FeedApplicationCard({ task, index, isDark, onSubmit }: { task: AppliedT
             <button
               onClick={(e) => { e.stopPropagation(); handleStartTask(); }}
               disabled={isStarting}
-              className="absolute right-0 h-10 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10 disabled:opacity-50"
+              className={cn(
+                "absolute right-0 h-10 px-4 rounded-lg text-white text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 opacity-0 translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 hover:scale-105 active:scale-95 z-10 disabled:opacity-50",
+                task.submissionStatus === 'Rejected' ? "bg-rose-600 hover:bg-rose-500" : 
+                task.submissionStatus === 'Submitted' ? "bg-amber-600 hover:bg-amber-500" :
+                "bg-emerald-600 hover:bg-emerald-500"
+              )}
             >
-              {isStarting ? '...' : 'Start Task'} 
+              {isStarting ? '...' : (['Submitted', 'Approved', 'Rejected'].includes(task.submissionStatus) ? 'Review Feedback' : 'Start Task')} 
             </button>
           ) : (
             <Link href={`/student/tasks-details?id=${task.id}`}>
