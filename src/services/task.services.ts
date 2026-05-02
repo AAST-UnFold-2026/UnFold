@@ -243,6 +243,14 @@ export async function apiSubmitTask(taskId: string, submissionUrl: string, submi
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.message || `Failed to submit task: ${res.status}`);
+export async function apiCheckAI(applicationId: string): Promise<{ aiPercentage: number; label: 'Low' | 'Medium' | 'High'; method: 'ml' | 'statistical'; checkedAt: string }> {
+  const res = await fetch(getUrl(`tasks/applications/${applicationId}/ai-check`), {
+    method: "POST",
+    headers: authHeaders(),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `AI check failed: ${res.status}`);
   }
   return res.json();
 }

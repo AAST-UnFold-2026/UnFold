@@ -1047,7 +1047,47 @@ focus-visible:ring-ring/50
 focus-visible:ring-[3px]
 ```
 
-### 2C — Copy & Voice Rules
+### 2C — UX Writing & Human-First Copy
+
+UnFold prioritizes clear, conversational, and deeply human UI copy. We reject the "AI/Robotic" terminal aesthetic in favor of a premium, approachable experience.
+
+#### The UX Writing Standard
+
+**Role & Tone:** 
+You are an expert UX Writer. Your goal is to write clear, conversational, and deeply human UI copy. The tone should be friendly, approachable, and straightforward. 
+
+**Strict Anti-Jargon Rules:**
+1. **Zero "AI/Robotic" Language:** Never use terms like "Nodes," "Protocols," "Engines," "Modules," "Initiate," or "Task-specific." 
+2. **Speak Plain English:** Write exactly how a human would speak to a user. Use everyday language. 
+3. **Be Direct and Simple:** If a user needs to cancel, the button should say "Cancel," not "Terminate Protocol." If there are custom questions, call them "Custom Questions," not "Inquiry Engine Nodes."
+4. **Clarity Over Cleverness:** Prioritize making the interface instantly understandable. Do not try to make it sound "techy" or futuristic.
+5. **Audit Every Text Layer:** Do not stop at headings, buttons, or navigation links. You must deeply audit and rewrite ALL user-facing text, including:
+   - Paragraphs and body text
+   - Descriptions and subtext under headings
+   - Form placeholders (e.g., inside `<input>` or `<textarea>`)
+   - Helper text and tooltips
+   - Empty states (e.g., "No tasks found" instead of "Task array null")
+   - Toast notifications and success/error messages
+
+**Context for this project:**
+Keep headings simple (e.g., "Questions", "Details") and helper text highly practical (e.g., "Answer the questions below" instead of "Responses to task-specific technical inquiries").
+
+#### Before & After Examples
+
+| Bad / Robotic (Do Not Use) | Natural / Human (Use This) |
+| :--- | :--- |
+| Inquiry Engine Nodes | Custom Questions / Form Fields |
+| Responses to task-specific technical inquiries. | Please answer the questions below. |
+| Initiate Cancellation Protocol | Cancel |
+| Mandatory | Required |
+| Establish Connection | Connect |
+| User Input Modification Module | Edit Profile |
+| Please input parameters to initialize the user verification sequence. | Enter your details to verify your account. |
+| Deploy the execution matrix for the selected task objective. | Assign this task to your team. |
+| Mission fleet synchronized successfully. | Your tasks have been updated. |
+| Utilize this module to specify talent parameters and filter the student registry. | Use these filters to find the right students for your role. |
+
+#### Structural Copy Rules
 
 | Context | Rule | Example |
 |---------|------|---------|
@@ -1060,7 +1100,27 @@ focus-visible:ring-[3px]
 | Tooltips | One sentence maximum, no period at the end | |
 | Confirmation dialogs | State the consequence; destructive action is red; cancel is ghost | |
 
-### 2D — Icon System Rules
+### 2D — Vocabulary & Glossary
+
+To maintain a consistent and professional tone, UnFold uses a strict vocabulary for all user-facing copy. Inconsistencies (e.g., calling a company a "partner" in one place and a "brand" in another) are prohibited.
+
+#### Standard Terms
+
+| Context | Preferred Term | Avoid (Do Not Use) | Rationale |
+| :--- | :--- | :--- | :--- |
+| **Hiring Entity** | **Company** | Partner, Client, Enterprise, Brand, Business | Unifies the B2B side under one professional term. |
+| **Primary User** | **Student** | Talent, Candidate, Applicant, User | Maintains focus on the core audience. |
+| **Value Unit** | **Task** | Mission, Project, Challenge, Assignment | Simplifies the primary platform action. |
+| **Engagement** | **Application** | Submission, Proposal, Protocol | Standardizes the entry process. |
+| **User Space** | **Dashboard** | Portal, HQ, Command Center, Nexus | Uses familiar, low-friction terminology. |
+
+#### Usage Rules
+1. **Company is Company:** Never refer to a hiring entity as a "Partner" unless specifically discussing a strategic business partnership.
+2. **Find Talent Exception:** The "Find Talent" page and navigation labels are exempt from the "Student is Student" rule, as they refer to the sourcing of talented students.
+3. **Student is Student:** In all other contexts, use "Student" instead of "Talent" (e.g., "Student Dashboard" ✓ / "Talent Dashboard" ✗).
+4. **Tasks are Tasks:** Do not use "Mission" or "Project" for short-term work units. "Project" is reserved for long-term, multi-task student work.
+
+### 2E — Icon System Rules
 
 - **One source only**: `src/lib/icons.ts` — import from here, never directly from `lucide-react`
 - **One library only**: Lucide React (`lucide-react` ^0.575.0)
@@ -1069,7 +1129,7 @@ focus-visible:ring-[3px]
 - Icons used as button icons: `aria-hidden="true"` on the icon; `aria-label` on the button
 - Icons inline in text: explicit `width` and `height` matching surrounding `font-size`
 
-### 2E — Animation Behavior Rules
+### 2F — Animation Behavior Rules
 
 | Component class | Spec |
 |----------------|------|

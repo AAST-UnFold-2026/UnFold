@@ -37,7 +37,7 @@ const STEPS = [
         title: 'Start Earning',
         description: 'Transform verified task history into a professional profile.',
         color: tokens.colors.accent.DEFAULT,
-        statLabel: 'Hired Partners',
+        statLabel: 'Hired Companies',
         statValue: '150+',
         badge: 'Verified'
     },

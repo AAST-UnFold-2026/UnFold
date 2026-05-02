@@ -144,7 +144,7 @@ export default function RoadmapVisualizer() {
             >
               <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 rounded-2xl transition-colors duration-500" />
               <span className="text-xs font-black group-hover:text-primary transition-colors relative z-10">{i + 1}</span>
-              <div className="absolute right-16 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-x-4 group-hover:translate-x-0 pointer-events-none whitespace-nowrap bg-surface-floating border border-white/10 px-4 py-2 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-2xl shadow-black/40">
+              <div className="absolute right-16 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-x-4 group-hover:translate-x-0 pointer-events-none whitespace-nowrap bg-surface-floating border border-white/10 px-4 py-2 rounded-2xl text-[10px] font-black uppercase tracking-[0.4em] shadow-2xl shadow-black/40">
                  {m.title}
               </div>
             </button>
@@ -162,12 +162,12 @@ export default function RoadmapVisualizer() {
           <div className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-primary/10 border border-primary/20 mb-8 backdrop-blur-xl">
             <Sparkles size={14} className="text-primary" />
             <span className="text-[10px] font-black uppercase tracking-[0.5em] text-primary">
-              The Architecture of Success
+              Your Journey
             </span>
           </div>
           <h1 className="font-display text-6xl md:text-8xl font-black tracking-tighter leading-none text-foreground">
             Frontend <br /> 
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-primary via-violet-500 to-accent italic">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-primary via-violet-500 to-accent">
               Architect.
             </span>
           </h1>
@@ -185,7 +185,7 @@ export default function RoadmapVisualizer() {
            >
               <div className="absolute inset-0 bg-linear-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
               <div className="flex flex-col items-start text-left relative z-10">
-                 <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Legacy Blueprint</span>
+                 <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mb-1">Legacy Blueprint</span>
                  <span className="text-lg font-black flex items-center gap-3">
                     {isExporting ? 'Forging PDF...' : 'Download PDF'} <Download size={20} className={isExporting ? 'animate-bounce' : 'group-hover:translate-y-1 transition-transform'} />
                  </span>
@@ -197,7 +197,7 @@ export default function RoadmapVisualizer() {
            <div className="flex gap-4">
               <div className="p-6 rounded-3xl bg-surface-sunken border border-white/5 text-center min-w-[120px] shadow-inner">
                  <span className="block text-3xl font-black text-primary">20%</span>
-                 <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-1">Complete</span>
+                 <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mt-1">Complete</span>
               </div>
            </div>
         </motion.div>
@@ -238,9 +238,9 @@ export default function RoadmapVisualizer() {
         <div className="w-48 h-48 rounded-[3rem] bg-surface-raised border border-white/10 flex items-center justify-center mb-16 shadow-[0_0_100px_rgba(124,34,255,0.3)] rotate-12 hover:rotate-0 transition-all duration-1000 group">
           <Trophy size={96} className="text-primary group-hover:scale-125 transition-transform duration-700" />
         </div>
-        <h2 className="text-6xl md:text-8xl font-black tracking-tighter mb-8 uppercase text-white">The Final <span className="text-primary italic">Gateway</span></h2>
+        <h2 className="text-6xl md:text-8xl font-black tracking-tighter mb-8 uppercase text-foreground">The Final <span className="text-primary">Gateway</span></h2>
         <p className="text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed font-medium">
-          Master every node to transcend into the <span className="text-white font-black underline decoration-primary underline-offset-8 uppercase">Elite UnFold Network</span>.
+          Master every milestone to join the <span className="text-white font-black underline decoration-primary underline-offset-8 uppercase">Elite UnFold Network</span>.
         </p>
         <button className="mt-20 h-20 px-16 rounded-full bg-primary text-white font-black text-lg tracking-[0.3em] uppercase hover:scale-110 active:scale-95 transition-all shadow-[0_0_50px_rgba(124,34,255,0.5)] flex items-center gap-4">
            Unlock My Legacy <ArrowRight size={24} />
@@ -401,10 +401,10 @@ function MilestoneCard({ milestone, isLeft, index }: { milestone: Milestone, isL
               </div>
 
               <div className="flex items-center gap-6 mb-12">
-                <div className="flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-surface-sunken border border-white/10 text-xs font-black uppercase tracking-widest text-muted-foreground shadow-inner">
+                <div className="flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-surface-sunken border border-white/10 text-xs font-black uppercase tracking-[0.4em] text-muted-foreground shadow-inner">
                   <Clock size={16} className="text-primary" /> {milestone.duration}
                 </div>
-                <div className={`text-xs font-black uppercase tracking-widest px-5 py-2.5 rounded-2xl border backdrop-blur-md shadow-lg ${
+                <div className={`text-xs font-black uppercase tracking-[0.4em] px-5 py-2.5 rounded-2xl border backdrop-blur-md shadow-lg ${
                   milestone.difficulty === 'Beginner' ? 'border-success/30 text-success bg-success/10' :
                   milestone.difficulty === 'Intermediate' ? 'border-warning/30 text-warning bg-warning/10' :
                   'border-error/30 text-error bg-error/10'
@@ -444,7 +444,7 @@ function MilestoneCard({ milestone, isLeft, index }: { milestone: Milestone, isL
                       <div className="space-y-8" style={{ transform: 'translateZ(20px)' }}>
                          <div className="flex items-center gap-4">
                            <BookOpen size={18} className="text-primary" />
-                           <h4 className="text-sm font-black uppercase tracking-[0.3em] text-white">The Archives</h4>
+                           <h4 className="text-sm font-black uppercase tracking-[0.3em] text-white">Learning Resources</h4>
                         </div>
                         <div className="flex flex-col gap-5">
                           {milestone.resources.map((res, i) => (
@@ -463,7 +463,7 @@ function MilestoneCard({ milestone, isLeft, index }: { milestone: Milestone, isL
                     </div>
                     <button className="mt-16 w-full h-20 rounded-[2rem] bg-primary text-white font-black text-lg tracking-[0.3em] uppercase hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_0_40px_rgba(124,34,255,0.4)] flex items-center justify-center gap-6 group/btn overflow-hidden relative">
                       <div className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
-                      <span className="relative z-10">Engage Phase</span>
+                      <span className="relative z-10">Start Phase</span>
                       <ArrowRight size={24} className="relative z-10 group-hover:translate-x-3 transition-transform duration-500" />
                     </button>
                   </motion.div>

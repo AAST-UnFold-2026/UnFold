@@ -315,7 +315,7 @@ export default function CompanySettingsPage() {
               >
                 <form onSubmit={handleSaveProfile} className="space-y-6 rounded-3xl border border-border bg-card p-8 shadow-xl">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Mission & Overview</h2>
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Overview</h2>
                     <Layers className="text-primary" size={20} />
                   </div>
 
@@ -379,7 +379,7 @@ export default function CompanySettingsPage() {
                       className="flex items-center gap-2 px-10 py-4 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 shadow-xl shadow-primary/20 uppercase tracking-[0.4em]"
                     >
                       {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
-                      Update Mission
+                      Update Overview
                     </button>
                   </div>
                 </form>
@@ -509,7 +509,7 @@ export default function CompanySettingsPage() {
             </div>
             <h4 className="font-display font-black text-[10px] uppercase tracking-[0.4em]">Global Reach</h4>
             <p className="mt-4 text-[13px] leading-relaxed text-muted-foreground font-medium">
-              Your company profile is visible to top-tier talent worldwide. Complete your mission statement to increase engagement by up to 40%.
+              Your company profile is visible to top-tier students worldwide. Complete your mission statement to increase engagement by up to 40%.
             </p>
           </div>
         </div>

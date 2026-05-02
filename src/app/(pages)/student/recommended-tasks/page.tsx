@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, BrainCircuit, Rocket, ArrowRight, Bot } from '@/lib/icons';
+import { Sparkles, BrainCircuit, Rocket, ArrowRight, Bot, TrendingUp } from '@/lib/icons';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
 
@@ -40,7 +40,7 @@ export default function RecommendedTasksPage() {
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="mb-14 inline-block"
         >
           <div className="relative group">
@@ -59,7 +59,7 @@ export default function RecommendedTasksPage() {
                   rotate: [0, 5, -5, 0]
                 }}
                 transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -top-1 -right-1 bg-primary text-white p-4 rounded-[22px] shadow-xl z-20"
+                className="absolute -top-1 -right-1 bg-primary text-primary-foreground p-4 rounded-[22px] shadow-xl z-20"
               >
                 <BrainCircuit className="w-7 h-7" />
               </motion.div>
@@ -74,7 +74,7 @@ export default function RecommendedTasksPage() {
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ delay: 0.2, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         >
           <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-secondary border border-border text-primary text-[10px] font-black uppercase tracking-[0.4em] mb-10 shadow-sm">
             <Sparkles size={13} />
@@ -95,7 +95,7 @@ export default function RecommendedTasksPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
             <Link 
               href="/student/tasks"
-              className="h-14 px-10 rounded-full bg-primary text-white flex items-center gap-3 group shadow-lg shadow-primary/25 hover:brightness-105 hover:scale-[1.02] active:scale-[0.98] transition-all"
+              className="h-14 px-10 rounded-full bg-primary text-primary-foreground flex items-center gap-3 group shadow-lg shadow-primary/25 hover:brightness-105 hover:scale-[1.02] active:scale-[0.98] transition-all"
             >
               <span className="font-black uppercase tracking-[0.4em] text-[12px]">Browse All Tasks</span>
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
@@ -115,7 +115,7 @@ export default function RecommendedTasksPage() {
         <motion.div 
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ delay: 0.5, duration: 1, ease: [0.16, 1, 0.3, 1] }}
           className="mt-28 grid grid-cols-1 md:grid-cols-3 gap-6"
         >
           {[
@@ -139,21 +139,3 @@ export default function RecommendedTasksPage() {
   );
 }
 
-function TrendingUp({ size, className }: { size?: number, className?: string }) {
-  return (
-    <svg 
-      width={size || 24} 
-      height={size || 24} 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
-      className={className}
-    >
-      <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-      <polyline points="17 6 23 6 23 12" />
-    </svg>
-  );
-}

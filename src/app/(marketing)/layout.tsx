@@ -6,11 +6,11 @@ import CustomCursor from "./_components/custom-cursor";
 export const metadata: Metadata = {
   title: "UnFold — Your career, unfolded.",
   description:
-    "The talent marketplace built for students who want real work and companies who want real talent. No noise. No middlemen.",
+    "The student marketplace built for students who want real work and companies who want real students. No noise. No middlemen.",
   openGraph: {
     title: "UnFold — Your career, unfolded.",
     description:
-      "The talent marketplace built for students who want real work and companies who want real talent.",
+      "The student marketplace built for students who want real work and companies who want real students.",
     images: [
       {
         url: "/og-image.png",

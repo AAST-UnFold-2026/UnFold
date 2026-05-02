@@ -23,7 +23,7 @@ export default function StudentPageWrapper({ children }: StudentPageWrapperProps
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
         {/* Subtle Glows */}
         <div className="absolute -top-[10%] -left-[10%] h-[40%] w-[40%] rounded-full bg-primary/5 blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[10%] -right-[5%] h-[30%] w-[30%] rounded-full bg-violet-500/5 blur-[120px] animate-pulse [animation-delay:1.5s]" />
+        <div className="absolute bottom-[10%] -right-[5%] h-[30%] w-[30%] rounded-full bg-primary/5 blur-[120px] animate-pulse [animation-delay:1.5s]" />
         
         {/* Technical Grid Overlay */}
         <div className="absolute inset-0 opacity-[0.015] dark:opacity-[0.03]" 
