@@ -6,7 +6,7 @@ import {
   Building2, Users, Briefcase, Search, Activity, Loader2, X, Zap,
   GraduationCap, Award, History, Mail, Globe, ArrowLeft, ArrowRight,
   ShieldCheck, FileText, Linkedin, Github, ChevronRight, LayoutDashboard, Plus,
-  Radio, UserCheck, User, ArrowUpRight, PlusCircle, LayoutGrid, FileQuestion, ChevronLeft, Target
+  Radio, UserCheck, ArrowUpRight, PlusCircle, LayoutGrid, FileQuestion, ChevronLeft, Target
 } from '@/lib/icons';
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -125,17 +125,6 @@ export default function CompanyApplicantsPage() {
            </div>
 
            <div className="flex items-center gap-6">
-              <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-success/5 border border-success/20">
-                 <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-                 <span className="text-[9px] font-black text-success uppercase tracking-[0.4em]">Connected</span>
-              </div>
-              <div className="w-10 h-10 rounded-2xl border border-border bg-foreground/5 p-[2px] overflow-hidden group shadow-2xl">
-                 {session?.user?.image ? (
-                    <img src={session.user.image} className="w-full h-full object-cover rounded-[14px] group-hover:scale-110 transition-transform duration-500" />
-                 ) : (
-                    <div className="w-full h-full flex items-center justify-center text-foreground/20"><User size={20} /></div>
-                 )}
-              </div>
            </div>
         </nav>
 
@@ -525,40 +514,40 @@ export default function CompanyApplicantsPage() {
                   </div>
 
                   {/* Profile Action Bar */}
-                  <footer className="h-20 px-8 border-t border-slate-800 bg-slate-950 flex items-center justify-between gap-6 shrink-0">
-                     <button 
+                  <footer className="h-20 px-8 border-t border-border bg-background flex items-center justify-between gap-6 shrink-0">
+                     <button
                        onClick={() => setSelectedApp(null)}
-                       className="px-6 py-2 rounded-lg text-sm font-semibold text-slate-500 hover:text-slate-400 transition-all"
+                       className="px-6 py-2 rounded-lg text-sm font-semibold text-muted-foreground hover:text-foreground transition-all"
                      >
                        Close
                      </button>
                      {selectedApp?.status === 'Accepted' ? (
                        <div className="flex items-center gap-4">
-                         <Button 
-                           className="h-11 px-8 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-bold text-sm transition-all flex items-center gap-2"
+                         <Button
+                           className="h-11 px-8 bg-muted hover:bg-muted/80 text-foreground rounded-lg font-bold text-sm transition-all flex items-center gap-2"
                          >
                            <FileQuestion size={16} /> Details
                          </Button>
-                         <Button 
+                         <Button
                            onClick={handleStartTask}
-                           className="h-11 px-10 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold text-sm shadow-lg shadow-emerald-500/10 active:scale-95 transition-all flex items-center gap-3"
+                           className="h-11 px-10 bg-success hover:bg-success/90 text-white rounded-lg font-bold text-sm shadow-lg shadow-success/10 active:scale-95 transition-all flex items-center gap-3"
                          >
                            <Zap size={16} /> Start Task
                          </Button>
                        </div>
                      ) : (
                        <div className="flex items-center gap-4">
-                         <button 
+                         <button
                            disabled={updatingStatus}
-                           onClick={() => handleUpdateStatus('Rejected')} 
-                           className="px-6 py-2 rounded-lg text-sm font-semibold text-slate-500 hover:text-rose-500 hover:bg-rose-500/5 transition-all disabled:opacity-50"
+                           onClick={() => handleUpdateStatus('Rejected')}
+                           className="px-6 py-2 rounded-lg text-sm font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-all disabled:opacity-50"
                          >
                            Decline
                          </button>
-                         <Button 
+                         <Button
                            disabled={updatingStatus}
-                           onClick={() => handleUpdateStatus('Accepted')} 
-                           className="h-11 px-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold text-sm shadow-lg shadow-indigo-500/10 active:scale-95 transition-all flex items-center gap-3 disabled:opacity-50"
+                           onClick={() => handleUpdateStatus('Accepted')}
+                           className="h-11 px-10 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-bold text-sm shadow-lg shadow-primary/10 active:scale-95 transition-all flex items-center gap-3 disabled:opacity-50"
                          >
                            {updatingStatus ? <Loader2 className="animate-spin" /> : <>Hire Candidate <ArrowRight size={16} /></>}
                          </Button>
