@@ -15,19 +15,23 @@ import { useSession } from "next-auth/react";
 import { getProfile, uploadAvatar as apiUploadAvatar, resolveAvatarUrl, updateProfile } from "@/services/profile.services";
 import { apiGetTasks, apiCreateTask } from "@/services/task.services";
 import { apiCreatePost, apiGetPosts, apiCreateEvent, apiGetEvents, apiCreateNewsletter, apiGetNewsletters } from "@/services/content.services";
+import { apiGetGallery, apiUploadGalleryImage, apiDeleteGalleryImage, GalleryImage } from "@/services/gallery.services";
+import { resolveAvatarUrl as resolveUploadUrl } from "@/services/profile.services";
 
-// --- DUMMY DATA ---
 const MOCK_DATA = {
-  industry: "Software Development",
-  location: "Redmond, Washington",
-  followers: "28,089,289 followers",
-  employeeCount: "10K+ employees",
-  connectionsText: "Ahmed & 1 other connection work here",
-  overview: "Every company has a mission. What's ours? To empower every person and every organization to achieve more. We believe technology can and should be a force for good and that meaningful innovation contributes to a brighter world in the future and today. Our culture doesn’t just encourage curiosity; it embraces it. Each day we make progress together by showing up as our authentic selves.\n\nMicrosoft operates in 190 countries and is made up of approximately 228,000 passionate employees worldwide.",
-  website: "https://news.microsoft.com/",
-  companySize: "10,001+ employees",
-  headquarters: "Redmond, Washington",
-  specialties: "Business Software, Developer Tools, AI, Cloud Computing, Gaming",
+  industry: "",
+  location: "",
+  followers: "0 followers",
+  employeeCount: "0 employees",
+  connectionsText: "No connections yet",
+  overview: "",
+  website: "https://www.orange.eg/en/",
+  companySize: "",
+  headquarters: "",
+  specialties: "",
+  locations: [] as { title: string; address: string; mapQuery: string }[],
+  commitments: [] as { title: string; description: string; iconName: string }[],
+  testimonials: [] as { quote: string; authorName: string; authorTitle: string; authorAvatar?: string }[],
 };
 
 const TABS = ['Home', 'About', 'Posts', 'Jobs', 'Life', 'People', 'Events', 'Newsletter'];
@@ -62,7 +66,7 @@ export default function CompanyProfile() {
   const [jobsLoading, setJobsLoading] = useState(false);
 
   /* ── Job Form State ── */
-  const [jobForm, setJobForm] = useState({ title: '', workplaceType: 'Remote', jobType: 'Full-time', description: '', careerField: 'Technology' });
+  const [jobForm, setJobForm] = useState({ title: '', workplaceType: 'Remote', jobType: 'Full-time', description: '', careerField: 'Frontend Development' });
   const [isPostingJob, setIsPostingJob] = useState(false);
 
   /* ── Modal States ── */
@@ -77,6 +81,7 @@ export default function CompanyProfile() {
   const [posts, setPosts] = useState<any[]>([]);
   const [postsLoading, setPostsLoading] = useState(false);
   const [postText, setPostText] = useState('');
+  const [postFiles, setPostFiles] = useState<File[]>([]);
   const [isSubmittingPost, setIsSubmittingPost] = useState(false);
 
   /* ── Events State ── */
@@ -90,12 +95,22 @@ export default function CompanyProfile() {
   const [newslettersLoading, setNewslettersLoading] = useState(false);
   const [newsletterForm, setNewsletterForm] = useState({ title: '', description: '', frequency: 'Monthly' });
   const [isSubmittingNewsletter, setIsSubmittingNewsletter] = useState(false);
+  
+  /* ── Gallery State ── */
+  const [gallery, setGallery] = useState<GalleryImage[]>([]);
+  const [galleryLoading, setGalleryLoading] = useState(false);
+  const [galleryModalOpen, setGalleryModalOpen] = useState(false);
+  const [galleryForm, setGalleryForm] = useState({ title: '', description: '', category: 'Office Life', isFeatured: false });
+  const [galleryFile, setGalleryFile] = useState<File | null>(null);
+  const [isSubmittingGallery, setIsSubmittingGallery] = useState(false);
 
   /* ── Location Search State ── */
   const [locationSearch, setLocationSearch] = useState('');
   const [locationSuggestions, setLocationSuggestions] = useState<any[]>([]);
   const [locationLoading, setLocationLoading] = useState(false);
   const locationSearchRef = useRef<HTMLInputElement>(null);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [isSubscribed, setIsSubscribed] = useState(false);
   const suggestionsDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /* ── Cropper State ── */
@@ -120,6 +135,9 @@ export default function CompanyProfile() {
             companySize: p.companySize || prev.companySize,
             headquarters: p.headquarters || prev.headquarters,
             specialties: p.specialties || prev.specialties,
+            locations: p.locations || [],
+            commitments: p.commitments || [],
+            testimonials: p.testimonials || [],
           }));
         }
       })
@@ -129,17 +147,24 @@ export default function CompanyProfile() {
 
   /* Fetch company jobs whenever Jobs tab is opened */
   useEffect(() => {
+    if (session?.user) {
+      const id = (session.user as any).companyId || session.user.id;
+      setCompanyId(id);
+    }
+  }, [session]);
+
+  useEffect(() => {
     if (activeTab !== 'Jobs' || !companyId) return;
     setJobsLoading(true);
     apiGetTasks({ companyId })
-      .then((data) => setJobs(Array.isArray(data) ? data : []))
+      .then((data) => setJobs(Array.isArray(data.tasks) ? data.tasks : []))
       .catch(() => setJobs([]))
       .finally(() => setJobsLoading(false));
   }, [activeTab, companyId]);
 
-  /* Fetch posts on Posts tab */
+  /* Fetch posts on Home or Posts tab */
   useEffect(() => {
-    if (activeTab !== 'Posts' || !companyId) return;
+    if ((activeTab !== 'Posts' && activeTab !== 'Home') || !companyId) return;
     setPostsLoading(true);
     apiGetPosts({ companyId })
       .then((data) => setPosts(Array.isArray(data) ? data : []))
@@ -167,6 +192,16 @@ export default function CompanyProfile() {
       .finally(() => setNewslettersLoading(false));
   }, [activeTab, companyId]);
 
+  /* Fetch gallery on Life tab */
+  useEffect(() => {
+    if (activeTab !== 'Life' || !companyId) return;
+    setGalleryLoading(true);
+    apiGetGallery(companyId)
+      .then((data) => setGallery(data))
+      .catch(() => setGallery([]))
+      .finally(() => setGalleryLoading(false));
+  }, [activeTab, companyId]);
+
   async function handlePostJob() {
     if (!jobForm.title.trim()) { alert('Job title is required'); return; }
     if (!jobForm.description.trim()) { alert('Description is required'); return; }
@@ -182,9 +217,9 @@ export default function CompanyProfile() {
         deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       });
       setJobModalOpen(false);
-      setJobForm({ title: '', workplaceType: 'Remote', jobType: 'Full-time', description: '', careerField: 'Technology' });
+      setJobForm({ title: '', workplaceType: 'Remote', jobType: 'Full-time', description: '', careerField: 'Frontend Development' });
       if (companyId) {
-        apiGetTasks({ companyId }).then((data) => setJobs(Array.isArray(data) ? data : [])).catch(() => { });
+        apiGetTasks({ companyId }).then((data) => setJobs(Array.isArray(data.tasks) ? data.tasks : [])).catch(() => { });
       }
     } catch (err: any) {
       alert(err.message || 'Failed to post job');
@@ -194,12 +229,19 @@ export default function CompanyProfile() {
   }
 
   async function handleSubmitPost() {
-    if (!postText.trim()) { alert('Post text is required'); return; }
+    if (!postText.trim() && postFiles.length === 0) { alert('Post text or media is required'); return; }
     setIsSubmittingPost(true);
     try {
-      const created = await apiCreatePost({ text: postText });
+      const formData = new FormData();
+      formData.append('text', postText);
+      postFiles.forEach(file => {
+        formData.append('files', file);
+      });
+
+      const created = await apiCreatePost(formData);
       setPosts(prev => [created, ...prev]);
       setPostText('');
+      setPostFiles([]);
       setPostModalOpen(false);
     } catch (err: any) {
       alert(err.message || 'Failed to create post');
@@ -236,6 +278,39 @@ export default function CompanyProfile() {
       alert(err.message || 'Failed to create newsletter');
     } finally {
       setIsSubmittingNewsletter(false);
+    }
+  }
+
+  async function handleSubmitGallery() {
+    if (!galleryFile) { alert('Please select an image'); return; }
+    setIsSubmittingGallery(true);
+    try {
+      const formData = new FormData();
+      formData.append('image', galleryFile);
+      formData.append('title', galleryForm.title);
+      formData.append('description', galleryForm.description);
+      formData.append('category', galleryForm.category);
+      formData.append('isFeatured', String(galleryForm.isFeatured));
+
+      const created = await apiUploadGalleryImage(formData);
+      setGallery(prev => [created, ...prev]);
+      setGalleryModalOpen(false);
+      setGalleryFile(null);
+      setGalleryForm({ title: '', description: '', category: 'Office Life', isFeatured: false });
+    } catch (err: any) {
+      alert(err.message || 'Failed to upload image');
+    } finally {
+      setIsSubmittingGallery(false);
+    }
+  }
+
+  async function handleDeleteGallery(id: string) {
+    if (!confirm('Are you sure you want to delete this photo?')) return;
+    try {
+      await apiDeleteGalleryImage(id);
+      setGallery(prev => prev.filter(img => img._id !== id));
+    } catch (err: any) {
+      alert(err.message || 'Failed to delete image');
     }
   }
 
@@ -281,11 +356,12 @@ export default function CompanyProfile() {
 
   function handleSelectLocation(suggestion: any) {
     const address = suggestion.description;
-    setProfileData(prev => ({ ...prev, headquarters: address }));
+    const updatedLocations = [...profileData.locations, { title: 'Office', address, mapQuery: address }];
+    setProfileData(prev => ({ ...prev, locations: updatedLocations }));
     setLocationSearch(address);
     setLocationSuggestions([]);
-    // Also save immediately to backend
-    updateProfile({ headquarters: address }).catch(() => { });
+    // Save to backend
+    updateProfile({ locations: updatedLocations }).catch(() => { });
     setLocationModalOpen(false);
   }
 
@@ -338,6 +414,9 @@ export default function CompanyProfile() {
         companySize: profileData.companySize,
         headquarters: profileData.headquarters,
         specialties: profileData.specialties,
+        locations: profileData.locations,
+        commitments: profileData.commitments,
+        testimonials: profileData.testimonials,
       });
       setIsEditing(false);
     } catch (err) {
@@ -381,7 +460,7 @@ export default function CompanyProfile() {
 
         {/* Create Post Modal */}
         {postModalOpen && (
-          <ModalWrapper onClose={() => { setPostModalOpen(false); setPostText(''); }} title="Create a Post" icon={<Edit2 />}>
+          <ModalWrapper onClose={() => { setPostModalOpen(false); setPostText(''); setPostFiles([]); }} title="Create a Post" icon={<Edit2 />}>
             <div className="p-6 bg-card space-y-4">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-foreground overflow-hidden flex-shrink-0">
@@ -399,14 +478,71 @@ export default function CompanyProfile() {
                 className="w-full h-32 bg-transparent text-[15px] text-foreground placeholder-muted-foreground outline-none resize-none leading-relaxed"
                 autoFocus
               />
+              
+              {/* Selected Files Preview */}
+              {postFiles.length > 0 && (
+                <div className="flex flex-wrap gap-2 py-2">
+                  {postFiles.map((file, idx) => (
+                    <div key={idx} className="bg-muted/30 border border-border rounded-lg px-3 py-2 flex items-center gap-2 relative group">
+                      <div className="text-primary">
+                        {file.type.startsWith('image/') ? <ImageIcon size={14} /> : file.type.startsWith('video/') ? <Video size={14} /> : <FileText size={14} />}
+                      </div>
+                      <span className="text-[12px] font-bold text-foreground/80 truncate max-w-[120px]">{file.name}</span>
+                      <button 
+                        onClick={() => setPostFiles(prev => prev.filter((_, i) => i !== idx))}
+                        className="p-1 hover:bg-red-500/20 text-red-500 rounded-full transition-colors"
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <div className="flex items-center gap-4 text-foreground/50 pt-4 border-t border-border">
-                <button className="hover:text-primary transition-colors flex items-center gap-2 text-[14px] font-semibold"><ImageIcon size={18} /> Photo</button>
-                <button className="hover:text-primary transition-colors flex items-center gap-2 text-[14px] font-semibold"><Video size={18} /> Video</button>
-                <button className="hover:text-primary transition-colors flex items-center gap-2 text-[14px] font-semibold"><FileText size={18} /> Document</button>
+                <label className="hover:text-primary transition-colors flex items-center gap-2 text-[14px] font-semibold cursor-pointer">
+                  <input 
+                    type="file" 
+                    className="hidden" 
+                    accept="image/*" 
+                    multiple 
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || []);
+                      setPostFiles(prev => [...prev, ...files]);
+                    }} 
+                  />
+                  <ImageIcon size={18} /> Photo
+                </label>
+                <label className="hover:text-primary transition-colors flex items-center gap-2 text-[14px] font-semibold cursor-pointer">
+                  <input 
+                    type="file" 
+                    className="hidden" 
+                    accept="video/*" 
+                    multiple 
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || []);
+                      setPostFiles(prev => [...prev, ...files]);
+                    }} 
+                  />
+                  <Video size={18} /> Video
+                </label>
+                <label className="hover:text-primary transition-colors flex items-center gap-2 text-[14px] font-semibold cursor-pointer">
+                  <input 
+                    type="file" 
+                    className="hidden" 
+                    accept=".pdf,.doc,.docx" 
+                    multiple 
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || []);
+                      setPostFiles(prev => [...prev, ...files]);
+                    }} 
+                  />
+                  <FileText size={18} /> Document
+                </label>
               </div>
               <div className="flex gap-3 pt-4 border-t border-border mt-4">
-                <button onClick={() => { setPostModalOpen(false); setPostText(''); }} disabled={isSubmittingPost} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground/70 bg-secondary hover:bg-secondary/80 transition-colors text-sm disabled:opacity-50">Cancel</button>
-                <button onClick={handleSubmitPost} disabled={isSubmittingPost || !postText.trim()} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground bg-primary hover:bg-primary/90 transition-colors text-sm disabled:opacity-50 flex items-center justify-center gap-2">
+                <button onClick={() => { setPostModalOpen(false); setPostText(''); setPostFiles([]); }} disabled={isSubmittingPost} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground/70 bg-secondary hover:bg-secondary/80 transition-colors text-sm disabled:opacity-50">Cancel</button>
+                <button onClick={handleSubmitPost} disabled={isSubmittingPost || (!postText.trim() && postFiles.length === 0)} className="flex-1 py-3 px-4 rounded-xl font-bold text-foreground bg-primary hover:bg-primary/90 transition-colors text-sm disabled:opacity-50 flex items-center justify-center gap-2">
                   {isSubmittingPost ? <><span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />Posting...</> : <><Send size={14} />Post</>}
                 </button>
               </div>
@@ -549,7 +685,21 @@ export default function CompanyProfile() {
                 </div>
                 <div>
                   <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Career Field</label>
-                  <input type="text" value={jobForm.careerField} onChange={e => setJobForm({ ...jobForm, careerField: e.target.value })} placeholder="e.g. Technology, Design, Marketing" className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary" />
+                  <select
+                    value={jobForm.careerField}
+                    onChange={e => setJobForm({ ...jobForm, careerField: e.target.value })}
+                    className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary appearance-none"
+                  >
+                    <option>Frontend Development</option>
+                    <option>Backend Development</option>
+                    <option>Full Stack Development</option>
+                    <option>AI & Machine Learning</option>
+                    <option>Data Analysis</option>
+                    <option>Cloud Engineering</option>
+                    <option>Mobile Development</option>
+                    <option>UI/UX Design</option>
+                    <option>Marketing</option>
+                  </select>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
@@ -629,7 +779,7 @@ export default function CompanyProfile() {
             {/* HERO CARD (With 3D Tilt) */}
             <TiltCard>
               <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-2xl flex flex-col relative transition-colors duration-500 hover:border-border">
-                <div className="h-[220px] w-full bg-linear-to-tr from-primary via-primary/80 to-primary/60 relative">
+                <div className="h-[220px] w-full bg-cover bg-center relative" style={{ backgroundImage: "url('/assets/banner.png')" }}>
                   <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-25 mix-blend-overlay"></div>
 
                   {/* Change Cover / Change Logo button in banner */}
@@ -699,8 +849,19 @@ export default function CompanyProfile() {
 
                   {!isEditing && (
                     <div className="flex gap-3 mt-6">
-                      <Button className="bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-[0.2em] rounded-xl px-7 h-11 shadow-lg shadow-primary/20 transition-all active:scale-95"><Plus size={18} className="mr-1.5" /> Follow</Button>
-                      <Button variant="outline" className="bg-card hover:bg-muted/40 text-foreground border border-border font-black uppercase tracking-[0.2em] rounded-xl px-7 h-11 transition-all active:scale-95">Learn more <ExternalLink size={15} className="ml-2 opacity-50" /></Button>
+                      <Button
+                        onClick={() => setIsFollowing(!isFollowing)}
+                        className={`${isFollowing ? 'bg-secondary' : 'bg-primary'} hover:opacity-90 text-foreground font-black uppercase tracking-[0.2em] rounded-xl px-7 h-11 shadow-lg transition-all active:scale-95`}
+                      >
+                        {isFollowing ? <><CheckCircle size={18} className="mr-1.5" /> Following</> : <><Plus size={18} className="mr-1.5" /> Follow</>}
+                      </Button>
+                      <Button
+                        onClick={() => window.open("https://www.orange.eg/en/", '_blank')}
+                        variant="outline"
+                        className="bg-card hover:bg-muted/40 text-foreground border border-border font-black uppercase tracking-[0.2em] rounded-xl px-7 h-11 transition-all active:scale-95"
+                      >
+                        Learn more <ExternalLink size={15} className="ml-2 opacity-50" />
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -749,29 +910,69 @@ export default function CompanyProfile() {
                           <h3 className="font-display font-black text-foreground text-[16px] uppercase tracking-tight">The Monthly Tech-In</h3>
                           <p className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60 mt-1">Published monthly • <AnimatedCounter from={0} to={10658} /> subscribers</p>
                           <p className="text-[14px] text-muted-foreground mt-3 mb-5 leading-relaxed font-medium">Your monthly source of "byte-sized" updates on innovations and global tech advancements.</p>
-                          <Button className="bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 font-black uppercase tracking-[0.2em] rounded-xl px-6 h-9 text-[11px] transition-colors">Subscribe</Button>
+                          <Button
+                            onClick={() => setIsSubscribed(!isSubscribed)}
+                            className={`${isSubscribed ? 'bg-success/20 text-success border-success/30' : 'bg-primary/10 hover:bg-primary/20 text-primary border-primary/20'} border font-black uppercase tracking-[0.2em] rounded-xl px-6 h-9 text-[11px] transition-colors`}
+                          >
+                            {isSubscribed ? 'Subscribed' : 'Subscribe'}
+                          </Button>
                         </div>
                       </div>
                     </TiltCard>
                   </motion.div>
-                  <motion.div variants={staggerItem} className="bg-card border border-border rounded-3xl p-8 shadow-xl">
-                    <div className="flex items-center gap-4 mb-5">
-                      <div className="w-12 h-12 rounded-xl bg-muted/20 flex items-center justify-center font-bold text-foreground border border-border overflow-hidden">
-                        {avatarUrl ? <img src={avatarUrl} alt="Logo" className="w-full h-full object-cover" /> : companyName.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="font-display font-black text-foreground text-[15px] uppercase tracking-tight">{companyName}</p>
-                        <p className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.4em] mt-1">1 day ago</p>
-                      </div>
+                  {postsLoading ? (
+                    <div className="bg-card border border-border rounded-3xl p-8 shadow-xl flex items-center justify-center py-16">
+                      <Loader2 className="animate-spin text-primary" size={32} />
                     </div>
-                    <p className="text-[14.5px] text-foreground/80 leading-relaxed mb-5">
-                      What does AI really mean for the way we live and work? In this edition of The Monthly Tech-In, we explore the questions shaping AI’s future through a new video series and stories from around the globe.
-                    </p>
-                    <div className="h-64 rounded-xl bg-gradient-to-tr from-primary/80/40 to-slate-900/40 border border-border flex items-center justify-center text-foreground/20 overflow-hidden relative group">
-                      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
-                      <ImageIcon size={32} className="group-hover:scale-110 transition-transform duration-500" />
-                    </div>
-                  </motion.div>
+                  ) : posts.length > 0 ? (
+                    <motion.div variants={staggerItem} className="bg-card border border-border rounded-3xl p-8 shadow-xl">
+                      <div className="flex items-center gap-4 mb-5">
+                        <div className="w-12 h-12 rounded-xl bg-muted/20 flex items-center justify-center font-bold text-foreground border border-border overflow-hidden">
+                          {avatarUrl ? <img src={avatarUrl} alt="Logo" className="w-full h-full object-cover" /> : companyName.charAt(0)}
+                        </div>
+                        <div>
+                          <p className="font-display font-black text-foreground text-[15px] uppercase tracking-tight">{companyName}</p>
+                          <p className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.4em] mt-1">{formatJobDate(posts[0].createdAt)}</p>
+                        </div>
+                      </div>
+                      <p className="text-[14.5px] text-foreground/80 leading-relaxed mb-5 whitespace-pre-wrap">
+                        {posts[0].text}
+                      </p>
+                      
+                      {/* Render Attachments for recent post */}
+                      {posts[0].attachments && posts[0].attachments.length > 0 && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {posts[0].attachments.map((att: any, idx: number) => (
+                            <div key={idx} className="rounded-xl overflow-hidden border border-border bg-black/20 group/att relative">
+                              {att.type === 'image' ? (
+                                <img src={resolveUploadUrl(att.url) || ''} alt={att.name} className="w-full h-64 object-cover hover:scale-105 transition-transform duration-500" />
+                              ) : att.type === 'video' ? (
+                                <video src={resolveUploadUrl(att.url) || ''} controls className="w-full h-64 object-cover" />
+                              ) : (
+                                <a href={resolveUploadUrl(att.url) || ''} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-4 hover:bg-primary/10 transition-colors">
+                                  <FileText className="text-primary" size={24} />
+                                  <div className="flex-1 truncate">
+                                    <p className="text-[13px] font-bold text-foreground truncate">{att.name || 'Document'}</p>
+                                    <p className="text-[11px] text-foreground/40 uppercase tracking-widest font-black">View Document</p>
+                                  </div>
+                                </a>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </motion.div>
+                  ) : (
+                    <motion.div variants={staggerItem} className="bg-card border border-border rounded-3xl p-8 shadow-xl">
+                      <div className="flex flex-col items-center justify-center py-12 text-center">
+                        <div className="w-16 h-16 rounded-full bg-muted/20 border border-border flex items-center justify-center mb-4 text-foreground/20">
+                          <Edit2 size={28} />
+                        </div>
+                        <p className="text-foreground/50 font-medium text-[15px]">No recent posts</p>
+                        <p className="text-foreground/30 text-[13px] mt-1">Start a post to share updates with your audience.</p>
+                      </div>
+                    </motion.div>
+                  )}
                 </motion.div>
               )}
 
@@ -797,7 +998,7 @@ export default function CompanyProfile() {
                           <div className="space-y-3">
                             <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em]">Specialties</p>
                             <div className="flex flex-wrap gap-2">
-                              {profileData.specialties.split(',').map(s => s.trim()).map(spec => (
+                              {profileData.specialties.split(',').filter(s => s.trim()).map(s => s.trim()).map(spec => (
                                 <span key={spec} className="px-3 py-1.5 rounded-full border border-primary/20 bg-violet-500/10 text-primary/70 text-[13px] font-bold shadow-[0_0_15px_rgba(139,92,246,0.15)] hover:bg-primary/10 transition-colors cursor-default">
                                   {spec}
                                 </span>
@@ -812,10 +1013,14 @@ export default function CompanyProfile() {
                   <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
                     <h2 className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-[0.4em] mb-6">Commitments</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <CommitmentCard icon={<Leaf className="text-success" />} title="Environmental sustainability" desc="Microsoft has public, time-bound commitments to become carbon negative, water positive, and zero waste." />
-                      <CommitmentCard icon={<Heart className="text-error" />} title="Social impact" desc="We have an enormous opportunity and responsibility to ensure that technology benefits everyone." />
-                      <CommitmentCard icon={<Users className="text-primary" />} title="Diversity, equity, and inclusion" desc="We strive to create an environment where people with different backgrounds and experiences thrive." />
-                      <CommitmentCard icon={<Briefcase className="text-warning" />} title="Career growth and learning" desc="A career is more than a job. It’s an ongoing experience guided by a growth mindset." />
+                      {profileData.commitments.length > 0 ? (
+                        profileData.commitments.map((c, i) => {
+                          const IconComp = { Leaf, Heart, Users, Briefcase, Smile, Globe }[c.iconName] || Briefcase;
+                          return <CommitmentCard key={i} icon={<IconComp className="text-primary" />} title={c.title} desc={c.description} />;
+                        })
+                      ) : (
+                        <p className="text-foreground/30 text-[14px] font-medium py-4">No commitments added yet.</p>
+                      )}
                     </div>
                   </motion.div>
 
@@ -826,8 +1031,13 @@ export default function CompanyProfile() {
                     </div>
                     <p className="text-[14.5px] text-foreground/50 mb-6 font-medium">Primary locations and regional offices</p>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                      <LocationCard title="Primary Headquarters" address="One Microsoft Way, Redmond, WA 98052, US" mapQuery="One Microsoft Way, Redmond, WA" />
-                      <LocationCard title="EMEA Headquarters" address="South County Business Park, Dublin, Ireland" mapQuery="South County Business Park, Dublin, Ireland" />
+                      {profileData.locations.length > 0 ? (
+                        profileData.locations.map((loc, i) => (
+                          <LocationCard key={i} title={loc.title} address={loc.address} mapQuery={loc.mapQuery} />
+                        ))
+                      ) : (
+                        <LocationCard title="Primary Headquarters" address={profileData.headquarters || "Not set"} mapQuery={profileData.headquarters || ""} />
+                      )}
                     </div>
                   </motion.div>
                 </motion.div>
@@ -872,40 +1082,76 @@ export default function CompanyProfile() {
               {activeTab === 'Life' && (
                 <motion.div key="life" variants={staggerContainer} initial="hidden" animate="show" exit="exit" className="space-y-5">
                   <motion.div variants={staggerItem} className="bg-card border border-border rounded-[20px] p-8 shadow-xl">
-                    <h2 className="text-[20px] font-extrabold text-foreground mb-6 flex items-center gap-2"><Smile className="text-primary" size={22} /> Life at {companyName}</h2>
-
-                    {/* Masonry Gallery Mock */}
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
-                      <div className="col-span-2 row-span-2 bg-gradient-to-br from-primary/80/30 to-blue-900/30 rounded-xl h-[300px] flex items-center justify-center text-foreground/20 border border-border relative overflow-hidden group cursor-pointer">
-                        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
-                        <ImageIcon size={48} className="group-hover:scale-110 transition-transform duration-500" />
-                        <div className="absolute bottom-4 left-4 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-[12px] font-bold text-foreground border border-border">Global Hackathon 2026</div>
-                      </div>
-                      <div className="bg-primary/5 rounded-2xl h-[144px] flex items-center justify-center text-muted-foreground/20 border border-border overflow-hidden group">
-                        <ImageIcon size={24} className="group-hover:scale-110 transition-transform duration-500" />
-                      </div>
-                      <div className="bg-primary/5 rounded-2xl h-[144px] flex items-center justify-center text-muted-foreground/20 border border-border overflow-hidden group">
-                        <ImageIcon size={24} className="group-hover:scale-110 transition-transform duration-500" />
-                      </div>
+                    <div className="flex items-center justify-between mb-6">
+                      <h2 className="text-[20px] font-extrabold text-foreground flex items-center gap-2"><Smile className="text-primary" size={22} /> Life at {companyName}</h2>
+                      <Button onClick={() => setGalleryModalOpen(true)} className="bg-primary hover:bg-primary/90 text-foreground font-bold rounded-full h-9 px-4 text-[13px] transition-all shadow-lg shadow-primary/20"><Plus size={16} className="mr-1.5" /> Upload Photo</Button>
                     </div>
 
-                    {/* Testimonials */}
-                    <TiltCard>
-                      <div className="bg-muted/30 border border-border rounded-2xl p-6 relative overflow-hidden group cursor-default">
-                        <div className="absolute -inset-2 bg-primary/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                        <Quote className="absolute top-4 right-4 text-foreground/5 group-hover:text-primary/50 transition-colors duration-500" size={64} />
-                        <p className="text-[15px] text-foreground/80 leading-relaxed font-medium mb-5 relative z-10">
-                          "The culture of continuous learning here is unmatched. I'm encouraged every single day to push boundaries, learn new technologies, and contribute to products that affect billions of lives."
-                        </p>
-                        <div className="flex items-center gap-3 relative z-10">
-                          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-foreground font-bold shadow-[0_0_15px_rgba(var(--primary-rgb),0.5)]">SA</div>
-                          <div>
-                            <p className="font-bold text-foreground text-[14px]">Sarah Ahmed</p>
-                            <p className="text-[12px] text-foreground/50">Lead AI Researcher</p>
-                          </div>
-                        </div>
+                    {galleryLoading ? (
+                      <div className="flex items-center justify-center py-16">
+                        <Loader2 className="animate-spin text-primary" size={32} />
                       </div>
-                    </TiltCard>
+                    ) : gallery.length === 0 ? (
+                      <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-border rounded-3xl mb-8 bg-muted/5">
+                        <div className="w-16 h-16 rounded-full bg-muted/20 border border-border flex items-center justify-center mb-4">
+                          <ImageIcon className="text-foreground/20" size={28} />
+                        </div>
+                        <p className="text-foreground/50 font-medium text-[15px]">No photos in the gallery yet.</p>
+                        <p className="text-foreground/30 text-[13px] mt-1">Share the culture and life at your company.</p>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
+                        {gallery.map((img, idx) => (
+                          <div 
+                            key={img._id} 
+                            className={`${idx === 0 ? 'col-span-2 row-span-2 h-[300px]' : 'h-[144px]'} bg-muted/20 rounded-xl flex items-center justify-center border border-border relative overflow-hidden group cursor-pointer`}
+                          >
+                            <img 
+                              src={resolveUploadUrl(img.imageUrl) || ''} 
+                              className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-110 group-hover:opacity-100 transition-all duration-700" 
+                              alt={img.title} 
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                            <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0 relative z-10">
+                              <div>
+                                <div className="bg-black/60 backdrop-blur-md px-2 py-1 rounded text-[10px] font-bold text-foreground border border-border/50 mb-1 w-fit">{img.category}</div>
+                                <div className="text-[12px] font-bold text-foreground">{img.title}</div>
+                              </div>
+                              <button 
+                                onClick={(e) => { e.stopPropagation(); handleDeleteGallery(img._id); }}
+                                className="w-8 h-8 rounded-full bg-red-500/20 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all border border-red-500/30"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Testimonials */}
+                    {profileData.testimonials.length > 0 ? (
+                      profileData.testimonials.map((t, i) => (
+                        <TiltCard key={i}>
+                          <div className="bg-muted/30 border border-border rounded-2xl p-6 relative overflow-hidden group cursor-default mb-4">
+                            <div className="absolute -inset-2 bg-primary/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                            <Quote className="absolute top-4 right-4 text-foreground/5 group-hover:text-primary/50 transition-colors duration-500" size={64} />
+                            <p className="text-[15px] text-foreground/80 leading-relaxed font-medium mb-5 relative z-10">"{t.quote}"</p>
+                            <div className="flex items-center gap-3 relative z-10">
+                              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-foreground font-bold shadow-[0_0_15px_rgba(var(--primary-rgb),0.5)] overflow-hidden">
+                                {t.authorAvatar ? <img src={t.authorAvatar} alt={t.authorName} className="w-full h-full object-cover" /> : t.authorName.charAt(0)}
+                              </div>
+                              <div>
+                                <p className="font-bold text-foreground text-[14px]">{t.authorName}</p>
+                                <p className="text-[12px] text-foreground/50">{t.authorTitle}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </TiltCard>
+                      ))
+                    ) : (
+                      <p className="text-foreground/30 text-[14px] font-medium py-4">No testimonials added yet.</p>
+                    )}
                   </motion.div>
                 </motion.div>
               )}
@@ -995,9 +1241,14 @@ export default function CompanyProfile() {
                           <h3 className="font-extrabold text-foreground text-[22px] tracking-tight group-hover:text-primary/70 transition-colors">The Monthly Tech-In</h3>
                           <p className="text-[14px] text-foreground/50 mt-1.5 font-medium">Published monthly • <AnimatedCounter from={0} to={10658127} /> subscribers</p>
                           <p className="text-[15px] text-foreground/80 mt-4 mb-6 leading-relaxed max-w-3xl">
-                            Your monthly source of "byte-sized" updates on Microsoft innovations and global tech advancements. Explore the questions shaping AI’s future through a new video series and stories from around the globe.
+                            Your monthly source of "byte-sized" updates on Orange innovations and global tech advancements. Explore the questions shaping AI’s future through a new video series and stories from around the globe.
                           </p>
-                          <Button className="bg-secondary hover:bg-primary text-foreground font-bold rounded-full px-8 h-10 transition-colors">Subscribe</Button>
+                          <Button
+                            onClick={() => setIsSubscribed(!isSubscribed)}
+                            className={`${isSubscribed ? 'bg-success/20 text-success' : 'bg-secondary hover:bg-primary'} text-foreground font-bold rounded-full px-8 h-10 transition-colors`}
+                          >
+                            {isSubscribed ? 'Subscribed' : 'Subscribe'}
+                          </Button>
                         </div>
                       </div>
                     </TiltCard>
@@ -1039,6 +1290,29 @@ export default function CompanyProfile() {
                               </div>
                             </div>
                             <p className="text-[14.5px] text-foreground/80 leading-relaxed whitespace-pre-wrap">{post.text}</p>
+                            
+                            {/* Render Attachments */}
+                            {post.attachments && post.attachments.length > 0 && (
+                              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {post.attachments.map((att: any, idx: number) => (
+                                  <div key={idx} className="rounded-xl overflow-hidden border border-border bg-black/20 group/att relative">
+                                    {att.type === 'image' ? (
+                                      <img src={resolveUploadUrl(att.url) || ''} alt={att.name} className="w-full h-48 object-cover hover:scale-105 transition-transform duration-500" />
+                                    ) : att.type === 'video' ? (
+                                      <video src={resolveUploadUrl(att.url) || ''} controls className="w-full h-48 object-cover" />
+                                    ) : (
+                                      <a href={resolveUploadUrl(att.url) || ''} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-4 hover:bg-primary/10 transition-colors">
+                                        <FileText className="text-primary" size={24} />
+                                        <div className="flex-1 truncate">
+                                          <p className="text-[13px] font-bold text-foreground truncate">{att.name || 'Document'}</p>
+                                          <p className="text-[11px] text-foreground/40 uppercase tracking-widest font-black">View Document</p>
+                                        </div>
+                                      </a>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -1046,6 +1320,56 @@ export default function CompanyProfile() {
                   </motion.div>
                 </motion.div>
               )}
+
+        {/* Gallery Upload Modal */}
+        <AnimatePresence>
+          {galleryModalOpen && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+              <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="bg-card border border-border w-full max-w-md rounded-3xl p-8 shadow-2xl relative">
+                <button onClick={() => setGalleryModalOpen(false)} className="absolute top-6 right-6 text-foreground/40 hover:text-foreground transition-colors"><X size={20} /></button>
+                <h2 className="text-[20px] font-black text-foreground mb-6 uppercase tracking-tight">Add Gallery Photo</h2>
+                <div className="space-y-5">
+                  <div className="border-2 border-dashed border-border rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:border-primary/50 transition-colors cursor-pointer relative overflow-hidden group">
+                    <input 
+                      type="file" 
+                      accept="image/*" 
+                      className="absolute inset-0 opacity-0 cursor-pointer" 
+                      onChange={(e) => setGalleryFile(e.target.files?.[0] || null)}
+                    />
+                    {galleryFile ? (
+                      <div className="flex flex-col items-center">
+                        <ImageIcon size={32} className="text-primary mb-2" />
+                        <span className="text-[12px] font-bold text-foreground truncate max-w-[200px]">{galleryFile.name}</span>
+                      </div>
+                    ) : (
+                      <>
+                        <ImageIcon size={32} className="text-foreground/20 group-hover:text-primary transition-colors" />
+                        <span className="text-[12px] font-bold text-foreground/40 uppercase tracking-widest">Select Image</span>
+                      </>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Title</label>
+                    <input value={galleryForm.title} onChange={e => setGalleryForm({ ...galleryForm, title: e.target.value })} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary" placeholder="Event title..." />
+                  </div>
+                  <div>
+                    <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Category</label>
+                    <select value={galleryForm.category} onChange={e => setGalleryForm({ ...galleryForm, category: e.target.value })} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary appearance-none">
+                      <option>Hackathon</option>
+                      <option>Team Event</option>
+                      <option>Office Life</option>
+                      <option>Culture</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                  <Button onClick={handleSubmitGallery} disabled={isSubmittingGallery} className="w-full bg-primary hover:bg-primary/90 text-foreground font-black uppercase tracking-[0.2em] h-12 rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95">
+                    {isSubmittingGallery ? <Loader2 className="animate-spin" /> : 'Upload Photo'}
+                  </Button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
 
             </AnimatePresence>
 
@@ -1066,10 +1390,10 @@ export default function CompanyProfile() {
                   </p>
                 </div>
               </div>
-              <a href="#" className="text-[10px] font-black text-foreground hover:text-primary transition-all flex items-center justify-between group bg-muted/20 border border-border rounded-xl p-4 uppercase tracking-[0.2em]">
+              <button onClick={() => setActiveTab('Jobs')} className="w-full text-[10px] font-black text-foreground hover:text-primary transition-all flex items-center justify-between group bg-muted/20 border border-border rounded-xl p-4 uppercase tracking-[0.2em]">
                 Interested in working here?
                 <ArrowUpRight size={18} className="text-muted-foreground/40 group-hover:text-primary transition-colors" />
-              </a>
+              </button>
             </div>
 
             <div className="bg-card border border-border rounded-3xl p-6 shadow-xl">
@@ -1217,7 +1541,7 @@ function CommitmentCard({ icon, title, desc }: { icon: React.ReactNode; title: s
 
 function EventCard({ date, title, attendees, live }: { date: string, title: string, attendees: string, live?: boolean }) {
   return (
-    <div className="bg-muted/30 border border-border rounded-3xl p-6 flex gap-6 hover:bg-muted/20 hover:border-primary/20 transition-all cursor-pointer group shadow-sm">
+    <div className="bg-muted/30 border border-border rounded-3xl p-6 flex flex-col sm:flex-row gap-6 hover:bg-muted/20 hover:border-primary/20 transition-all cursor-pointer group shadow-sm">
       <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-muted/50 to-muted/30 border border-border flex items-center justify-center flex-shrink-0 shadow-inner relative overflow-hidden group-hover:scale-105 transition-transform duration-500">
         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
         <Calendar className="text-muted-foreground/30" size={32} />
@@ -1256,7 +1580,7 @@ function LocationCard({ title, address, mapQuery }: { title: string, address: st
 
 function JobCard({ title, location, type, date }: { title: string, location: string, type: string, date: string }) {
   return (
-    <div className="bg-muted/30 border border-border rounded-3xl p-6 hover:bg-muted/20 hover:border-primary/20 transition-all flex items-center justify-between group shadow-sm cursor-pointer relative overflow-hidden">
+    <div className="bg-muted/30 border border-border rounded-3xl p-6 hover:bg-muted/20 hover:border-primary/20 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group shadow-sm cursor-pointer relative overflow-hidden">
       <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
       <div className="flex items-center gap-5 relative z-10">
         <div className="w-14 h-14 rounded-2xl bg-muted/20 border border-border flex items-center justify-center text-primary shadow-inner group-hover:scale-105 group-hover:shadow-[0_0_15px_var(--primary)] transition-all duration-300">
@@ -1269,7 +1593,12 @@ function JobCard({ title, location, type, date }: { title: string, location: str
       </div>
       <div className="flex flex-col items-end gap-2 relative z-10">
         <span className="text-[12px] text-foreground/40 font-bold">{date}</span>
-        <Button className="bg-transparent hover:bg-primary hover:border-violet-600 border border-border text-foreground font-bold rounded-full px-5 h-8 text-[12px] transition-all opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0">Apply</Button>
+        <Button
+          onClick={(e) => { e.stopPropagation(); alert('Applications management coming soon!'); }}
+          className="bg-transparent hover:bg-primary hover:border-violet-600 border border-border text-foreground font-bold rounded-full px-5 h-8 text-[12px] transition-all opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0"
+        >
+          View
+        </Button>
       </div>
     </div>
   );

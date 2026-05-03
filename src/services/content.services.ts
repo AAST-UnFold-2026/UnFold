@@ -6,10 +6,10 @@ function getUrl(path: string) {
     return `${API_URL.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
 }
 
-function authHeaders(): Record<string, string> {
+function authHeaders(isFormData: boolean = false): Record<string, string> {
     const token = getTokenCookie();
     return {
-        "Content-Type": "application/json",
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
     };
 }
@@ -19,13 +19,15 @@ function authHeaders(): Record<string, string> {
 export interface PostData {
     text: string;
     mediaLabel?: string;
+    files?: File[];
 }
 
-export async function apiCreatePost(data: PostData) {
+export async function apiCreatePost(data: PostData | FormData) {
+    const isFormData = data instanceof FormData;
     const res = await fetch(getUrl("posts"), {
         method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify(data),
+        headers: authHeaders(isFormData),
+        body: isFormData ? data : JSON.stringify(data),
     });
     if (!res.ok) {
         const err = await res.json().catch(() => ({}));

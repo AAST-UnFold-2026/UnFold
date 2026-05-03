@@ -238,7 +238,7 @@ export default function UserManagementPage({ initialTab = "students" }: UserMana
 
   return (
     <>
-      
+
 
       <div className="font-body p-6 space-y-6 max-w-[1400px] mx-auto">
 

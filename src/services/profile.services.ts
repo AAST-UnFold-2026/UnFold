@@ -55,6 +55,9 @@ export async function updateProfile(data: {
   companySize?: string;
   headquarters?: string;
   specialties?: string;
+  locations?: { title: string; address: string; mapQuery: string }[];
+  commitments?: { title: string; description: string; iconName: string }[];
+  testimonials?: { quote: string; authorName: string; authorTitle: string; authorAvatar?: string | null }[];
 }) {
   const res = await fetch(getUrl("profile"), {
     method: "PUT",
