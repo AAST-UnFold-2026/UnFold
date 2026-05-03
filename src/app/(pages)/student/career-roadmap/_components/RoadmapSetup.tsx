@@ -31,6 +31,7 @@ const COMMITMENTS = [
 export default function RoadmapSetup({ onComplete }: RoadmapSetupProps) {
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState({ role: '', level: '', skills: [] as string[], commitment: '' });
+  const [customSkill, setCustomSkill] = useState('');
   const roleInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -40,7 +41,11 @@ export default function RoadmapSetup({ onComplete }: RoadmapSetupProps) {
   const canContinue = () => {
     if (step === 0) return formData.role.trim().length > 0;
     if (step === 1) return formData.level.length > 0;
-    if (step === 2) return formData.skills.length >= 3;
+    if (step === 2) {
+      // Allow skip if beginner or has at least 3 skills
+      if (formData.level === 'beginner') return true;
+      return formData.skills.length >= 3;
+    }
     if (step === 3) return formData.commitment.length > 0;
     return false;
   };
@@ -123,9 +128,11 @@ export default function RoadmapSetup({ onComplete }: RoadmapSetupProps) {
     },
     {
       title: 'What are you already working with?',
-      subtitle: 'Select at least 3. This helps skip what you already know.',
+      subtitle: formData.level === 'beginner' 
+        ? 'Select any familiar tools, or skip if you are starting from zero.' 
+        : 'Select at least 3. This helps skip what you already know.',
       content: (
-        <div className="mt-8">
+        <div className="mt-8 space-y-8">
           <div className="flex flex-wrap gap-2">
             {SKILL_OPTIONS.map(skill => {
               const selected = formData.skills.includes(skill);
@@ -152,11 +159,95 @@ export default function RoadmapSetup({ onComplete }: RoadmapSetupProps) {
               );
             })}
           </div>
-          {formData.skills.length > 0 && formData.skills.length < 3 && (
-            <p className="mt-4 text-sm text-muted-foreground/60">
-              {3 - formData.skills.length} more to go
-            </p>
-          )}
+
+          <AnimatePresence mode="popLayout">
+            {formData.skills.length > 0 && (
+              <div className="space-y-3">
+                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/50">Your Stack</p>
+                <div className="flex flex-wrap gap-2 py-4 px-5 rounded-3xl bg-primary/[0.03] border border-primary/10">
+                  {formData.skills.map(skill => (
+                    <motion.button
+                      layout
+                      initial={{ opacity: 0, scale: 0.8, filter: 'blur(4px)' }}
+                      animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                      exit={{ opacity: 0, scale: 0.8, filter: 'blur(4px)' }}
+                      key={`selected-${skill}`}
+                      onClick={() => {
+                        playClick();
+                        setFormData({
+                          ...formData,
+                          skills: formData.skills.filter(s => s !== skill),
+                        });
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20 text-[11px] font-bold text-primary flex items-center gap-2 hover:bg-primary/20 transition-all group"
+                    >
+                      {skill}
+                      <span className="opacity-40 group-hover:opacity-100 transition-opacity">✕</span>
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </AnimatePresence>
+
+          <div className="pt-4 border-t border-border/50">
+            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/50 mb-3">Something else?</p>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={customSkill}
+                onChange={e => setCustomSkill(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && customSkill.trim()) {
+                    e.preventDefault();
+                    const skill = customSkill.trim();
+                    if (!formData.skills.includes(skill)) {
+                      setFormData({ ...formData, skills: [...formData.skills, skill] });
+                    }
+                    setCustomSkill('');
+                  }
+                }}
+                placeholder="Type a skill (e.g. Go, Kubernetes...)"
+                className="flex-1 bg-muted/20 border border-border/60 rounded-xl px-4 py-3 text-sm outline-none focus:border-primary/40 focus:bg-primary/5 transition-all"
+              />
+              <button
+                onClick={() => {
+                  if (customSkill.trim()) {
+                    const skill = customSkill.trim();
+                    if (!formData.skills.includes(skill)) {
+                      setFormData({ ...formData, skills: [...formData.skills, skill] });
+                    }
+                    setCustomSkill('');
+                  }
+                }}
+                disabled={!customSkill.trim()}
+                className="px-6 rounded-xl bg-muted border border-border/60 text-[10px] font-black uppercase tracking-widest hover:bg-primary hover:text-primary-foreground hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            {formData.skills.length > 0 && formData.skills.length < 3 && formData.level !== 'beginner' ? (
+              <p className="text-sm text-muted-foreground/60 italic font-medium">
+                {3 - formData.skills.length} more recommended to tailor your path
+              </p>
+            ) : formData.level === 'beginner' && formData.skills.length === 0 ? (
+              <p className="text-sm text-primary/60 font-black uppercase tracking-widest flex items-center gap-2">
+                <Sparkles size={14} className="animate-pulse" /> Starting from scratch
+              </p>
+            ) : <div />}
+
+            {formData.level === 'beginner' && (
+              <button 
+                onClick={() => setFormData({ ...formData, skills: [] })}
+                className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/40 hover:text-foreground transition-colors"
+              >
+                Clear all & Skip
+              </button>
+            )}
+          </div>
         </div>
       ),
     },

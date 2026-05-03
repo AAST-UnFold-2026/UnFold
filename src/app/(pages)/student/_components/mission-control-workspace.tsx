@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { FolderKanban, Bug, MessageCircle, Lock, Loader2, ArrowRight } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { getTokenCookie } from '@/lib/cookie-token';
 
 export default function MissionControlWorkspace() {
   const [agileProjects, setAgileProjects] = useState<any[]>([]);
@@ -12,7 +13,7 @@ export default function MissionControlWorkspace() {
     // Check if the student has any assigned agile projects
     fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5001/api'}/agile/projects`, {
       headers: {
-        'Authorization': `Bearer ${document.cookie.replace(/(?:(?:^|.*;\s*)token\s*\=\s*([^;]*).*$)|^.*$/, "$1")}`
+        'Authorization': `Bearer ${getTokenCookie()}`
       }
     })
       .then(res => res.json())

@@ -6,7 +6,7 @@ import {
   Activity, Loader2, X, Zap,
   History, ArrowLeft, ArrowRight,
   ChevronRight, CheckCircle2, MessageSquare,
-  ExternalLink, Link as LinkIcon, Search
+  ExternalLink, Link as LinkIcon, Search, ShieldCheck
 } from '@/lib/icons';
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
@@ -15,7 +15,8 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import {
   apiGetCompanyApplications,
-  apiUpdateSubmissionStatus
+  apiUpdateSubmissionStatus,
+  apiCheckAI
 } from "@/services/task.services";
 import { resolveAvatarUrl } from "@/services/profile.services";
 import { toast } from "sonner";
@@ -29,6 +30,8 @@ export default function ViewTasksPage() {
   const [activeFilter, setActiveFilter] = useState("All");
   const [selectedSub, setSelectedSub] = useState<any>(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [checkingAI, setCheckingAI] = useState(false);
+  const [aiResult, setAiResult] = useState<any>(null);
   const [feedback, setFeedback] = useState("");
 
   useEffect(() => {
@@ -63,6 +66,22 @@ export default function ViewTasksPage() {
       toast.error(err.message || "Failed to update submission status.");
     } finally {
       setUpdatingStatus(false);
+    }
+  };
+
+  const handleAICheck = async () => {
+    if (!selectedSub) return;
+    setCheckingAI(true);
+    try {
+      const result = await apiCheckAI(selectedSub._id);
+      setAiResult(result);
+      fetchSubmissions(); // Refresh to show result if stored
+      setSelectedSub({ ...selectedSub, aiCheckResult: result });
+      toast.success("AI Integrity analysis complete.");
+    } catch (err: any) {
+      toast.error(err.message || "AI check failed.");
+    } finally {
+      setCheckingAI(false);
     }
   };
 
@@ -289,7 +308,7 @@ export default function ViewTasksPage() {
                           <p className="text-xs text-primary font-black uppercase tracking-[0.4em]">{selectedSub.taskId?.title}</p>
                         </div>
                       </div>
-                      <div className="pt-1">
+                      <div className="flex flex-col items-end gap-2">
                         <span className={cn("px-4 py-1 rounded-full text-[10px] font-black border uppercase tracking-wider",
                           selectedSub.submissionStatus === 'Approved' ? "border-success/20 text-success bg-success/5" :
                           selectedSub.submissionStatus === 'Rejected' ? "border-destructive/20 text-destructive bg-destructive/5" :
@@ -297,6 +316,12 @@ export default function ViewTasksPage() {
                         )}>
                           {selectedSub.submissionStatus}
                         </span>
+                        {selectedSub.aiCheckResult && (
+                          <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-warning/5 border border-warning/20">
+                            <Zap size={10} className="text-warning" />
+                            <span className="text-[10px] font-black text-warning uppercase">AI Content: {selectedSub.aiCheckResult.percentage}%</span>
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -330,6 +355,48 @@ export default function ViewTasksPage() {
                       </div>
                     </section>
 
+                    {/* AI Integrity Check */}
+                    <section className="space-y-5 pt-6 border-t border-border">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em] flex items-center gap-2">
+                          <ShieldCheck size={14} className="text-primary" /> AI Integrity Check
+                        </h4>
+                      </div>
+
+                      {/* Result display */}
+                      {(aiResult || selectedSub.aiCheckResult?.percentage != null) && (() => {
+                        const pct = aiResult?.aiPercentage ?? selectedSub.aiCheckResult?.percentage ?? 0;
+                        const label = pct < 30 ? 'Low' : pct < 60 ? 'Medium' : 'High';
+                        const color = pct < 30 ? '#22c55e' : pct < 60 ? '#f59e0b' : '#ef4444';
+                        const checkedAt = aiResult?.checkedAt || selectedSub.aiCheckResult?.checkedAt;
+                        const method = aiResult?.method;
+                        return (
+                          <div className="p-6 rounded-xl bg-muted/20 border border-border space-y-4">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="text-3xl font-bold text-foreground">{pct}% <span className="text-base font-semibold" style={{ color }}>AI ({label})</span></p>
+                                {checkedAt && (
+                                  <p className="text-[10px] text-muted-foreground mt-1">Checked {new Date(checkedAt).toLocaleString()}</p>
+                                )}
+                                {method === 'statistical' && (
+                                  <p className="text-[10px] text-amber-500/70 mt-1">Statistical estimate — add GROQ_API_KEY for ML accuracy</p>
+                                )}
+                              </div>
+                              <div className="w-16 h-16 rounded-full border-4 flex items-center justify-center text-sm font-black text-foreground" style={{ borderColor: color, color }}>
+                                {pct}%
+                              </div>
+                            </div>
+                            <div className="h-2 bg-muted rounded-full overflow-hidden">
+                              <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, backgroundColor: color }} />
+                            </div>
+                            <p className="text-[11px] text-muted-foreground">
+                              {pct < 30 ? 'Submission appears predominantly human-written.' : pct < 60 ? 'Moderate AI signals detected — manual review recommended.' : 'High probability of AI-generated content.'}
+                            </p>
+                          </div>
+                        );
+                      })()}
+                    </section>
+
                     {/* Feedback */}
                     <section className="space-y-6 pt-10 border-t border-border">
                       <h4 className="text-xs font-black text-foreground uppercase tracking-[0.4em] flex items-center gap-2">
@@ -359,6 +426,14 @@ export default function ViewTasksPage() {
                   </button>
 
                   <div className="flex items-center gap-4">
+                    <button
+                      disabled={checkingAI || updatingStatus}
+                      onClick={handleAICheck}
+                      className="px-6 py-3 rounded-xl text-[10px] font-black text-primary hover:bg-primary/5 transition-all disabled:opacity-50 uppercase tracking-[0.4em] border border-primary/20 flex items-center gap-2"
+                    >
+                      {checkingAI ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
+                      AI Check
+                    </button>
                     <button
                       disabled={updatingStatus}
                       onClick={() => handleUpdateStatus('Rejected')}

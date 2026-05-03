@@ -17,7 +17,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { apiGetCompanyApplications, apiUpdateApplicationStatus } from "@/services/task.services";
+import { apiGetCompanyApplications, apiUpdateApplicationStatus, apiCheckAI } from "@/services/task.services";
 import { apiGetBigProjects, apiReviewApplication } from "@/services/bigproject.services";
 import { resolveAvatarUrl } from "@/services/profile.services";
 import { toast } from "sonner";

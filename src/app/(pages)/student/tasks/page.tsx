@@ -10,8 +10,9 @@ import {
   Share2, MoreVertical, Heart, AlertCircle, Loader2,
   Trophy, Target, Gauge, Cpu, Radio
 } from '@/lib/icons';
-import { apiGetTasks, apiApplyToTask } from '@/services/task.services';
+import { apiGetTasks, apiApplyToTask, apiGetPlatformStats } from '@/services/task.services';
 import { resolveAvatarUrl } from '@/services/profile.services';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { ApplicationModal } from '../_components/application-modal';
 import { MagnetButton } from '../_components/magnet-button';
 import { cn } from "@/lib/utils";
@@ -79,7 +80,9 @@ function mapRaw(t: RawTask, i: number): Task {
   const idx = i % ACCENTS.length;
   const a = ACCENTS[idx];
   const lvl = deriveLevel(t.storyPoints);
-  const company = t.companyName ?? 'Company';
+  const company = t.companyId
+    ? `${t.companyId.firstName} ${t.companyId.lastName}`.trim()
+    : (t.companyName ?? 'Company');
   const initials = company.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const rawAvatarUrl = typeof t.companyId === 'object' ? t.companyId?.avatarUrl : undefined;
   const logoUrl = resolveAvatarUrl(rawAvatarUrl) || undefined;
@@ -415,10 +418,40 @@ function StatPill({ icon, value, label }: { icon: React.ReactNode; value: string
 
 export default function AllTasksPage() {
   const { theme, resolvedTheme } = useTheme();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const [mounted, setMounted] = useState(false);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  
+  // URL State
+  const page = parseInt(searchParams.get('page') || '1');
+  const limit = parseInt(searchParams.get('limit') || '10');
+  const search = searchParams.get('search') || '';
+  const sort = searchParams.get('sort') || 'newest';
+
+  const updateUrl = useCallback((updates: Record<string, string | number | null>) => {
+    const params = new URLSearchParams(searchParams.toString());
+    Object.entries(updates).forEach(([key, value]) => {
+      if (value === null || value === '') params.delete(key);
+      else params.set(key, value.toString());
+    });
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [searchParams, router, pathname]);
+
+  const [pagination, setPagination] = useState({
+    total: 0,
+    pages: 1
+  });
+
+  const [platformStats, setPlatformStats] = useState({
+    students: 0,
+    companies: 0,
+    tasks: 0
+  });
+
   const [view, setView] = useState<'list' | 'grid'>('list');
   const [sidebar, setSidebar] = useState(true);
   const [showMoreC, setShowMoreC] = useState(false);
@@ -431,6 +464,20 @@ export default function AllTasksPage() {
   });
 
   const [activeFilters, setActiveFilters] = useState<Record<string, boolean>>({});
+  const [localSearch, setLocalSearch] = useState(search);
+
+  useEffect(() => {
+    setLocalSearch(search);
+  }, [search]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (localSearch !== search) {
+        updateUrl({ search: localSearch || null, page: 1 });
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [localSearch, search, updateUrl]);
 
   useEffect(() => setMounted(true), []);
 
@@ -440,27 +487,46 @@ export default function AllTasksPage() {
   const LEVELS: Task['level'][] = ['Easy', 'Medium', 'Hard'];
 
   useEffect(() => {
-    (async () => {
+    const fetchInitialData = async () => {
+      try {
+        const stats = await apiGetPlatformStats();
+        setPlatformStats(stats);
+      } catch (err) {
+        console.error('Failed to load stats:', err);
+      }
+    };
+    if (mounted) fetchInitialData();
+  }, [mounted]);
+
+  useEffect(() => {
+    const fetchTasks = async () => {
       setLoading(true);
       try {
-        const data: RawTask[] = await apiGetTasks();
-        if (data?.length) setTasks(data.map(mapRaw));
+        const response = await apiGetTasks({
+          search,
+          sort,
+          page,
+          limit
+        });
+        
+        if (response.tasks) {
+          setTasks(response.tasks.map(mapRaw));
+          setPagination(response.pagination);
+        }
       } catch (err) {
         console.error('Failed to load tasks:', err);
         toast.error('Failed to load tasks');
+      } finally {
+        setLoading(false);
       }
-      finally { setLoading(false); }
-    })();
-  }, []);
+    };
+
+    if (mounted) {
+      fetchTasks();
+    }
+  }, [mounted, page, limit, search, sort]);
 
   const toggle = (k: keyof ExpandedSections) => setExp(p => ({ ...p, [k]: !p[k] }));
-
-  const filtered = tasks.filter(t => {
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return t.title.toLowerCase().includes(q) || t.company.toLowerCase().includes(q) ||
-      t.category.toLowerCase().includes(q) || t.skills.some(s => s.toLowerCase().includes(q));
-  });
 
   if (!mounted) return <div className="min-h-screen bg-background" />;
 
@@ -506,7 +572,7 @@ export default function AllTasksPage() {
           >
             <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
             <span className="text-foreground/60 text-[10px] font-black tracking-[0.5em] uppercase">
-              {filtered.length} Live Opportunities Available
+              {pagination.total} Live Opportunities Available
             </span>
           </motion.div>
 
@@ -537,9 +603,9 @@ export default function AllTasksPage() {
                 <Search size={20} className="absolute left-6 top-1/2 -translate-y-1/2 text-foreground/20 group-focus-within:text-primary transition-colors" />
                 <input
                   type="text"
-                  placeholder="Search the frontier..."
+                  placeholder="Search tasks..."
                   value={search}
-                  onChange={e => setSearch(e.target.value)}
+                  onChange={e => updateUrl({ search: e.target.value, page: 1 })}
                   className="w-full pl-16 pr-8 h-20 rounded-[32px] border border-border bg-card text-xl text-foreground placeholder:text-muted-foreground/30 focus:border-primary/50 focus:bg-muted/40 outline-none transition-all shadow-xl"
                 />
               </div>
@@ -552,9 +618,9 @@ export default function AllTasksPage() {
             transition={{ duration: 1, delay: 0.4 }}
             className="grid grid-cols-2 lg:grid-cols-4 gap-6 mt-20"
           >
-            <StatPill value={filtered.length} label="Open Tasks" icon={<Zap size={20} />} />
-            <StatPill value="12+" label="Leading Companies" icon={<Star size={20} />} />
-            <StatPill value="3.4k" label="Active Students" icon={<Users size={20} />} />
+            <StatPill value={pagination.total} label="Open Tasks" icon={<Zap size={20} />} />
+            <StatPill value={platformStats.companies || '12+'} label="Leading Companies" icon={<Star size={20} />} />
+            <StatPill value={platformStats.students > 1000 ? `${(platformStats.students / 1000).toFixed(1)}k` : platformStats.students || '3.4k'} label="Active Students" icon={<Users size={20} />} />
             <StatPill value="TOP 1%" label="Curation Rate" icon={<TrendingUp size={20} />} />
           </motion.div>
         </div>
@@ -595,10 +661,26 @@ export default function AllTasksPage() {
                     </motion.button>
                   </div>
                   <FS label="Workspace" expanded={exp.workspace} onToggle={() => toggle('workspace')}>
-                    {WORKSPACE_OPTS.map(o => <CB key={o.name} label={o.name} count={o.count} on={!!activeFilters[`workspace-${o.name}`]} setOn={(v) => setActiveFilters(p => ({ ...p, [`workspace-${o.name}`]: v }))} />)}
+                    {WORKSPACE_OPTS.map(o => (
+                      <CB 
+                        key={o.name} 
+                        label={o.name} 
+                        count={o.count} 
+                        on={searchParams.get('workspace') === o.name} 
+                        setOn={(v) => updateUrl({ workspace: v ? o.name : null, page: 1 })} 
+                      />
+                    ))}
                   </FS>
                   <FS label="Country" expanded={exp.country} onToggle={() => toggle('country')}>
-                    {COUNTRIES.slice(0, showMoreC ? COUNTRIES.length : 5).map(o => <CB key={o.name} label={o.name} count={o.count} on={!!activeFilters[`country-${o.name}`]} setOn={(v) => setActiveFilters(p => ({ ...p, [`country-${o.name}`]: v }))} />)}
+                    {COUNTRIES.slice(0, showMoreC ? COUNTRIES.length : 5).map(o => (
+                      <CB 
+                        key={o.name} 
+                        label={o.name} 
+                        count={o.count} 
+                        on={searchParams.get('country') === o.name} 
+                        setOn={(v) => updateUrl({ country: v ? o.name : null, page: 1 })} 
+                      />
+                    ))}
                     {COUNTRIES.length > 5 && (
                       <button type="button" onClick={() => setShowMoreC(p => !p)}
                         className="text-[12px] font-semibold text-primary p-2 hover:underline w-full text-left">
@@ -607,7 +689,15 @@ export default function AllTasksPage() {
                     )}
                   </FS>
                   <FS label="City" expanded={exp.city} onToggle={() => toggle('city')}>
-                    {CITIES.slice(0, showMoreCi ? CITIES.length : 4).map(o => <CB key={o.name} label={o.name} count={o.count} on={!!activeFilters[`city-${o.name}`]} setOn={(v) => setActiveFilters(p => ({ ...p, [`city-${o.name}`]: v }))} />)}
+                    {CITIES.slice(0, showMoreCi ? CITIES.length : 4).map(o => (
+                      <CB 
+                        key={o.name} 
+                        label={o.name} 
+                        count={o.count} 
+                        on={searchParams.get('city') === o.name} 
+                        setOn={(v) => updateUrl({ city: v ? o.name : null, page: 1 })} 
+                      />
+                    ))}
                     {CITIES.length > 4 && (
                       <button type="button" onClick={() => setShowMoreCi(p => !p)}
                         className="text-[12px] font-semibold text-primary p-2 hover:underline w-full text-left">
@@ -616,7 +706,14 @@ export default function AllTasksPage() {
                     )}
                   </FS>
                   <FS label="Task Level" expanded={exp.taskLevel} onToggle={() => toggle('taskLevel')}>
-                    {LEVELS.map(l => <CB key={l} label={l} on={!!activeFilters[`level-${l}`]} setOn={(v) => setActiveFilters(p => ({ ...p, [`level-${l}`]: v }))} />)}
+                    {LEVELS.map(l => (
+                      <CB 
+                        key={l} 
+                        label={l} 
+                        on={searchParams.get('level') === l} 
+                        setOn={(v) => updateUrl({ level: v ? l : null, page: 1 })} 
+                      />
+                    ))}
                   </FS>
                   <FS label="Category" expanded={exp.taskCategory} onToggle={() => toggle('taskCategory')} />
                   <FS label="Date Posted" expanded={exp.datePosted} onToggle={() => toggle('datePosted')} />
@@ -660,15 +757,29 @@ export default function AllTasksPage() {
               </div>
               <div className="h-4 w-px bg-border hidden md:block" />
               <span className="text-[12px] text-muted-foreground font-medium hidden md:block">
-                Showing <span className="font-bold text-foreground">{filtered.length}</span> results
+                Showing <span className="font-bold text-foreground">{tasks.length}</span> of <span className="font-bold text-foreground">{pagination.total}</span> results
               </span>
             </div>
 
             <div className="flex items-center gap-4">
-              <select className="text-[11px] font-black uppercase tracking-[0.2em] rounded-2xl px-6 py-3 outline-none cursor-pointer bg-muted border border-border text-foreground hover:border-primary/40 transition-all appearance-none">
-                <option>Chronological</option>
-                <option>High Priority</option>
-                <option>Popularity</option>
+              <select 
+                value={sort}
+                onChange={(e) => updateUrl({ sort: e.target.value, page: 1 })}
+                className="text-[11px] font-black uppercase tracking-[0.2em] rounded-2xl px-6 py-3 outline-none cursor-pointer bg-muted border border-border text-foreground hover:border-primary/40 transition-all appearance-none"
+              >
+                <option value="newest">Chronological</option>
+                <option value="impact">High Impact</option>
+                <option value="difficulty_high">Expert Choice</option>
+                <option value="difficulty_low">Beginner Friendly</option>
+              </select>
+              <select 
+                value={limit}
+                onChange={(e) => updateUrl({ limit: e.target.value, page: 1 })}
+                className="text-[11px] font-black uppercase tracking-[0.2em] rounded-2xl px-6 py-3 outline-none cursor-pointer bg-muted border border-border text-foreground hover:border-primary/40 transition-all appearance-none"
+              >
+                {[10, 20, 50, 100].map(l => (
+                  <option key={l} value={l}>{l} Per Page</option>
+                ))}
               </select>
               <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
                 <SlidersHorizontal size={16} />
@@ -684,7 +795,7 @@ export default function AllTasksPage() {
                 </motion.div>
               ))}
             </div>
-          ) : filtered.length === 0 ? (
+          ) : tasks.length === 0 ? (
             <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
               className="flex flex-col items-center justify-center py-32 bg-card/40 border border-border rounded-[40px] border-dashed">
               <div className="w-20 h-20 rounded-3xl bg-muted border border-border flex items-center justify-center mb-6 text-muted-foreground">
@@ -697,7 +808,7 @@ export default function AllTasksPage() {
             <div className={cn(
               view === 'grid' ? "grid grid-cols-1 md:grid-cols-2 gap-8" : "flex flex-col gap-6"
             )}>
-              {filtered.map((t, i) => (
+              {tasks.map((t, i) => (
                 <TaskCard
                   key={t.id}
                   task={t}
@@ -712,22 +823,61 @@ export default function AllTasksPage() {
             </div>
           )}
 
-          {!loading && filtered.length > 0 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
-              className="flex items-center justify-center gap-3 mt-20">
-              {['‹', '1', '2', '3', '…', '›'].map((p, i) => (
-                <motion.button key={i} type="button"
-                  className={cn(
-                    "w-12 h-12 rounded-[18px] text-[13px] font-black flex items-center justify-center transition-all duration-300",
-                    p === '1'
-                      ? 'bg-primary text-primary-foreground shadow-xl shadow-primary/20 scale-110'
-                      : 'bg-card border border-border text-muted-foreground hover:bg-muted hover:text-foreground hover:border-primary/30'
-                  )}
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.95 }}>
-                  {p}
-                </motion.button>
-              ))}
+          {pagination.pages > 1 && (
+            <motion.div 
+              initial={{ opacity: 0 }} 
+              animate={{ opacity: 1 }} 
+              className={cn(
+                "flex items-center justify-center gap-3 mt-20 transition-opacity duration-300",
+                loading ? "opacity-50 pointer-events-none" : "opacity-100"
+              )}
+            >
+              <button
+                disabled={page === 1 || loading}
+                onClick={() => updateUrl({ page: page - 1 })}
+                className="w-12 h-12 rounded-[18px] text-[13px] font-black flex items-center justify-center bg-card border border-border text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                ‹
+              </button>
+              
+              {[...Array(pagination.pages)].map((_, i) => {
+                const p = i + 1;
+                // Simple logic: show first, last, and current +/- 1
+                if (
+                  p === 1 || 
+                  p === pagination.pages || 
+                  (p >= page - 1 && p <= page + 1)
+                ) {
+                  return (
+                    <motion.button 
+                      key={p} 
+                      type="button"
+                      onClick={() => updateUrl({ page: p })}
+                      className={cn(
+                        "w-12 h-12 rounded-[18px] text-[13px] font-black flex items-center justify-center transition-all duration-300",
+                        p === page
+                          ? 'bg-primary text-primary-foreground shadow-xl shadow-primary/20 scale-110'
+                          : 'bg-card border border-border text-muted-foreground hover:bg-muted hover:text-foreground hover:border-primary/30'
+                      )}
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.95 }}>
+                      {p}
+                    </motion.button>
+                  );
+                }
+                if (p === page - 2 || p === page + 2) {
+                  return <span key={p} className="text-muted-foreground/30">…</span>;
+                }
+                return null;
+              })}
+
+              <button
+                disabled={page === pagination.pages}
+                onClick={() => updateUrl({ page: page + 1 })}
+                className="w-12 h-12 rounded-[18px] text-[13px] font-black flex items-center justify-center bg-card border border-border text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                ›
+              </button>
             </motion.div>
           )}
         </main>

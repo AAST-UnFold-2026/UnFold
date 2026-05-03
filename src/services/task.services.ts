@@ -62,6 +62,8 @@ export async function apiGetTasks(filters?: {
   companyId?: string;
   search?: string;
   sort?: string;
+  page?: number;
+  limit?: number;
 }) {
   const params = new URLSearchParams();
   if (filters?.careerField) params.append("careerField", filters.careerField);
@@ -69,6 +71,8 @@ export async function apiGetTasks(filters?: {
   if (filters?.companyId) params.append("companyId", filters.companyId);
   if (filters?.search) params.append("search", filters.search);
   if (filters?.sort) params.append("sort", filters.sort);
+  if (filters?.page) params.append("page", filters.page.toString());
+  if (filters?.limit) params.append("limit", filters.limit.toString());
 
   const res = await fetch(`${getUrl("tasks")}?${params.toString()}`, {
     headers: authHeaders(),
@@ -268,6 +272,17 @@ export async function apiCheckAI(applicationId: string): Promise<{ aiPercentage:
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.message || `AI check failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function apiGetPlatformStats(): Promise<{ tasks: number; students: number; companies: number }> {
+  const res = await fetch(getUrl("tasks/stats"), {
+    headers: authHeaders(),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to fetch stats: ${res.status}`);
   }
   return res.json();
 }
