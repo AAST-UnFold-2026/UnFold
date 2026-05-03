@@ -84,7 +84,31 @@ Managed via `next-themes` and CSS variables in `globals.css`.
 
 ---
 
-## 6. Development Credentials (Local Only)
+## 6. AI Integrations
+
+### Pattern: Next.js Route Handler → Groq
+
+Used by the Career Roadmap. All LLM calls run server-side in a Route Handler, keeping `GROQ_API_KEY` off the client.
+
+**Flow:**
+1. Client POSTs to `/api/career-roadmap/generate` with `{ role, level, skills, commitment }`
+2. Route Handler calls `https://api.groq.com/openai/v1/chat/completions` (model: `llama-3.3-70b-versatile`)
+3. `response_format: { type: 'json_object' }` enforces structured JSON output
+4. Groq returns `{ normalizedRole: string, milestones: Milestone[] }`
+5. `normalizedRole` is the AI-cleaned title extracted from the user's raw goal (e.g., *"I want to be the best UI UX designer in the world"* → `"UI/UX Designer"`)
+6. Client stores both values; Visualizer uses `normalizedRole` as the display title
+
+**Required env var:** `GROQ_API_KEY` (server-only, no `NEXT_PUBLIC_` prefix). The same key is used by the Express backend for the `/api/ai/check` endpoint — both `.env` files need it.
+
+**Error contract:** Any failure returns `{ error: 'generation_failed' }` with HTTP 500. `RoadmapSynthesis` catches this and transitions to a non-technical error state with a retry action.
+
+### Existing AI Integration: AI Checker
+
+The `/ai-checker` page calls `POST /api/ai/check` on the Express backend (`localhost:5001`). That endpoint uses `GROQ_API_KEY` with model `llama-3.1-8b-instant` → `llama-3.3-70b-versatile` → `gemma2-9b-it` in a fallback chain. When the key is absent it falls back to statistical analysis. Auth is enforced on the backend endpoint; the frontend page is publicly accessible with an inline `LoginGate`.
+
+---
+
+## 7. Development Credentials (Local Only)
 
 For testing purposes in a local environment:
 

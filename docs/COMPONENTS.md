@@ -538,6 +538,32 @@ These live inside route groups and are colocated with their pages per CLAUDE.md.
 - [magnet-button.tsx](../src/app/(pages)/student/_components/magnet-button.tsx) — Shared magnetic cursor-tracking button (Framer Motion springs, `tokens.motion.easing.spring`, touch-gated). Single canonical implementation replacing three divergent local versions.
 - [application-modal.tsx](../src/app/(pages)/student/_components/application-modal.tsx) — Multi-step task application modal. Header shows company avatar (photo → initials → `Building2`) resolved from `logoUrl` prop. Accepts `companyName` and `logoUrl` from the calling page.
 
+### Student Career Roadmap
+
+All components live in `src/app/(pages)/student/career-roadmap/_components/`.
+
+| Component | Purpose |
+|-----------|---------|
+| `RoadmapSetup` | 4-step wizard: free-text role input (with suggestion chips), experience level, skills multi-select, time commitment. Explicit **Continue → / ← Back** nav — no auto-advance on selection. Progress dots are clickable for back-navigation. |
+| `RoadmapSynthesis` | Animated CPU + log terminal during Groq generation. Accepts `hasError` + `onRetry` props; transitions to a calm error card ("We're having a problem with our AI") when the API fails. `hasErrorRef` prevents `onComplete` from firing during an error state. |
+| `RoadmapVisualizer` | Compact accordion list — all milestones visible as single-line rows, click to expand in place. Expanded view: description, *"What you'll learn"* tasks, *"Where to learn it"* resource links + raw URLs in monospace for transparency. Animated progress bar. PDF export via `html2canvas` + `jsPDF`. Accepts `milestones: Milestone[]` and `role: string` (AI-normalized). |
+| `RoadmapExport` | Off-screen element (`left: -9999px`) used as PDF capture template. |
+
+**Key types exported from `RoadmapVisualizer`:**
+```ts
+export interface Milestone {
+  id: string; title: string; description: string; duration: string;
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  tasks: string[]; resources: { name: string; url: string }[];
+  isCompleted: boolean;
+}
+```
+
+**Phase state machine (in `page.tsx`):**
+`setup` → on form complete: fire Groq call + enter `synthesis` → on animation end + data ready: enter `roadmap`. Retry resets error, increments `retryCount` (re-mounts synthesis with a fresh key), and re-fires the API call.
+
+---
+
 ### Student Leaderboard
 - [leaderboard-podium.tsx](../src/app/(pages)/student/leaderboard/_components/leaderboard-podium.tsx) — High-fidelity top-3 editorial showcase with Crown and Medal motifs
 - [leaderboard-table.tsx](../src/app/(pages)/student/leaderboard/_components/leaderboard-table.tsx) — Dense ranking table with "You" row highlighting and delta tracking

@@ -1,478 +1,328 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
-import { motion, useScroll, useSpring, useTransform, AnimatePresence, useInView } from 'framer-motion';
-import { CheckCircle2, Circle, Clock, BookOpen, Star, Sparkles, ChevronRight, Play, Trophy, Download, Map as MapIcon, MousePointer2, ArrowRight } from '@/lib/icons';
-import { playClick } from "@/utils/audio";
+import { useState, useRef } from 'react';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { Clock, Sparkles, ChevronRight, Trophy, Download, ArrowRight, ExternalLink } from '@/lib/icons';
+import { playClick } from '@/utils/audio';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import RoadmapExport from './RoadmapExport';
 
-interface Milestone {
+export interface Milestone {
   id: string;
   title: string;
   description: string;
   duration: string;
   difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
   tasks: string[];
-  resources: { name: string, url: string }[];
+  resources: { name: string; url: string }[];
   isCompleted: boolean;
 }
 
-const mockMilestones: Milestone[] = [
-  {
-    id: '1',
-    title: 'Foundations of Modern Frontend',
-    description: 'Master the core pillars of modern web development, focusing on semantic HTML, advanced CSS, and ES6+ JavaScript.',
-    duration: '2 Weeks',
-    difficulty: 'Beginner',
-    tasks: ['Semantic HTML & Accessibility', 'CSS Grid & Flexbox Masterclass', 'Modern JS: Proxies, Modules, and Closures'],
-    resources: [{ name: 'MDN Web Docs', url: '#' }, { name: 'JavaScript.info', url: '#' }],
-    isCompleted: true
-  },
-  {
-    id: '2',
-    title: 'React Architecture & State',
-    description: 'Deep dive into React 19, Server Components, and complex state management patterns.',
-    duration: '3 Weeks',
-    difficulty: 'Intermediate',
-    tasks: ['React Server Components (RSC)', 'Custom Hooks for Business Logic', 'Zustand vs Context API'],
-    resources: [{ name: 'React.dev', url: '#' }, { name: 'Beta Docs Patterns', url: '#' }],
-    isCompleted: false
-  },
-  {
-    id: '3',
-    title: 'Design Systems & Animation',
-    description: 'Learn to build professional-grade interfaces with Tailwind CSS and Framer Motion.',
-    duration: '2 Weeks',
-    difficulty: 'Intermediate',
-    tasks: ['Building a custom UI library', 'Framer Motion: LayoutId & Transitions', 'Responsive Industrial Layouts'],
-    resources: [{ name: 'Tailwind CSS Docs', url: '#' }, { name: 'Framer Motion Guide', url: '#' }],
-    isCompleted: false
-  },
-  {
-    id: '4',
-    title: 'Production Readiness & CI/CD',
-    description: 'Prepare your application for the real world with testing, optimization, and automated deployments.',
-    duration: '2 Weeks',
-    difficulty: 'Advanced',
-    tasks: ['Unit Testing with Vitest', 'E2E Testing with Playwright', 'Vercel Deployment Pipelines'],
-    resources: [{ name: 'Testing Library', url: '#' }, { name: 'Playwright Docs', url: '#' }],
-    isCompleted: false
-  },
-  {
-    id: '5',
-    title: 'The Capstone: UnFold Project',
-    description: 'Apply everything you learned to build a high-fidelity feature for the UnFold platform.',
-    duration: '4 Weeks',
-    difficulty: 'Advanced',
-    tasks: ['End-to-end Feature Implementation', 'Technical Documentation', 'Peer Code Review'],
-    resources: [{ name: 'UnFold Contributor Guide', url: '#' }],
-    isCompleted: false
-  }
-];
+interface RoadmapVisualizerProps {
+  milestones: Milestone[];
+  role: string;
+}
 
-const EASE_INDUSTRIAL = [0.16, 1, 0.3, 1] as const;
+const EASE = [0.16, 1, 0.3, 1] as const;
 
-export default function RoadmapVisualizer() {
-  const containerRef = useRef<HTMLDivElement>(null);
+const DIFFICULTY_STYLES: Record<Milestone['difficulty'], string> = {
+  Beginner: 'text-success bg-success/10 border-success/20',
+  Intermediate: 'text-warning bg-warning/10 border-warning/20',
+  Advanced: 'text-error bg-error/10 border-error/20',
+};
+
+function DifficultyBadge({ difficulty }: { difficulty: Milestone['difficulty'] }) {
+  return (
+    <span className={`text-[10px] font-black uppercase tracking-[0.25em] px-2.5 py-1 rounded-lg border ${DIFFICULTY_STYLES[difficulty]}`}>
+      {difficulty}
+    </span>
+  );
+}
+
+function MilestoneRow({
+  milestone,
+  index,
+  isExpanded,
+  onToggle,
+}: {
+  milestone: Milestone;
+  index: number;
+  isExpanded: boolean;
+  onToggle: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: '-40px' });
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 16 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5, delay: index * 0.06, ease: EASE }}
+    >
+      <div
+        className={`rounded-2xl border transition-all duration-300 cursor-pointer overflow-hidden ${
+          isExpanded
+            ? 'bg-card border-primary/30 shadow-[0_0_24px_rgba(124,34,255,0.07)]'
+            : 'bg-card border-border hover:border-primary/20'
+        }`}
+      >
+        {/* Row header — always visible */}
+        <div
+          className="flex items-center gap-4 px-5 py-4 select-none"
+          onClick={() => { playClick(); onToggle(); }}
+        >
+          {/* Status indicator */}
+          <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 transition-colors ${
+            milestone.isCompleted ? 'bg-success' : 'bg-primary/30 ring-2 ring-primary/15'
+          }`} />
+
+          {/* Number */}
+          <span className="text-xs font-black text-muted-foreground/40 w-5 flex-shrink-0 tabular-nums">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+
+          {/* Title */}
+          <span className={`flex-1 font-bold text-base leading-tight transition-colors ${
+            isExpanded ? 'text-foreground' : 'text-foreground/80'
+          }`}>
+            {milestone.title}
+          </span>
+
+          {/* Meta badges — hidden on very small screens */}
+          <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
+            <span className="text-xs text-muted-foreground/60 flex items-center gap-1.5">
+              <Clock size={11} /> {milestone.duration}
+            </span>
+            <DifficultyBadge difficulty={milestone.difficulty} />
+          </div>
+
+          {/* Chevron */}
+          <motion.div
+            animate={{ rotate: isExpanded ? 90 : 0 }}
+            transition={{ duration: 0.25 }}
+            className="flex-shrink-0"
+          >
+            <ChevronRight size={16} className="text-muted-foreground/50" />
+          </motion.div>
+        </div>
+
+        {/* Expanded content */}
+        <AnimatePresence initial={false}>
+          {isExpanded && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.35, ease: EASE }}
+              className="overflow-hidden"
+            >
+              <div className="px-5 pb-6 pt-1 border-t border-border/40">
+                {/* Mobile meta */}
+                <div className="flex sm:hidden items-center gap-2 mb-4 pt-3">
+                  <span className="text-xs text-muted-foreground/60 flex items-center gap-1.5">
+                    <Clock size={11} /> {milestone.duration}
+                  </span>
+                  <DifficultyBadge difficulty={milestone.difficulty} />
+                </div>
+
+                {/* Description */}
+                <p className="text-sm text-muted-foreground leading-relaxed mt-4 mb-6">
+                  {milestone.description}
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Tasks */}
+                  <div>
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary/60 mb-3">
+                      What you&apos;ll learn
+                    </h4>
+                    <ul className="space-y-2.5">
+                      {milestone.tasks.map((task, i) => (
+                        <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                          <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary/40 flex-shrink-0" />
+                          {task}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Resources / Sources */}
+                  <div>
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary/60 mb-3">
+                      Where to learn it
+                    </h4>
+                    <div className="space-y-2">
+                      {milestone.resources.map((res, i) => (
+                        <a
+                          key={i}
+                          href={res.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={e => e.stopPropagation()}
+                          className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-surface-sunken border border-white/5 text-sm font-medium hover:border-primary/40 hover:text-primary transition-all duration-300 group"
+                        >
+                          <span className="truncate pr-2">{res.name}</span>
+                          <ExternalLink size={11} className="text-muted-foreground/40 group-hover:text-primary flex-shrink-0 transition-colors" />
+                        </a>
+                      ))}
+                    </div>
+                    {/* Raw URLs for debugging */}
+                    <div className="mt-2.5 space-y-1">
+                      {milestone.resources.map((res, i) => (
+                        <p key={i} className="text-[10px] font-mono text-muted-foreground/25 truncate">
+                          ↳ {res.url}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={e => { e.stopPropagation(); playClick(); }}
+                  className="mt-5 w-full h-11 rounded-xl bg-primary/10 border border-primary/20 text-primary font-bold text-sm tracking-[0.15em] uppercase hover:bg-primary hover:text-primary-foreground transition-all duration-300 flex items-center justify-center gap-2"
+                >
+                  Begin this step <ArrowRight size={14} />
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
+}
+
+export default function RoadmapVisualizer({ milestones, role }: RoadmapVisualizerProps) {
   const [isExporting, setIsExporting] = useState(false);
-  
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start center", "end center"]
-  });
+  const [expandedId, setExpandedId] = useState<string | null>(milestones[0]?.id ?? null);
 
-  const scaleY = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
-  });
+  const completedCount = milestones.filter(m => m.isCompleted).length;
+  const completionPct = milestones.length > 0 ? Math.round((completedCount / milestones.length) * 100) : 0;
+  const totalWeeks = milestones.reduce((sum, m) => {
+    const match = m.duration.match(/(\d+)/);
+    return sum + (match ? parseInt(match[1], 10) : 0);
+  }, 0);
+
+  const handleToggle = (id: string) => {
+    setExpandedId(prev => (prev === id ? null : id));
+  };
 
   const handleDownloadPDF = async () => {
     playClick();
     setIsExporting(true);
-    // Give react a moment to render the export component
     setTimeout(async () => {
       const element = document.getElementById('roadmap-pdf-template');
-      if (!element) return;
-      
+      if (!element) { setIsExporting(false); return; }
+
       const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff'
+        scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff',
       });
-      
+
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       const imgProps = pdf.getImageProperties(imgData);
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-      
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`UnFold-Roadmap-${new Date().getTime()}.pdf`);
+      pdf.save(`UnFold-Roadmap-${Date.now()}.pdf`);
       setIsExporting(false);
     }, 100);
   };
 
-  return (
-    <div className="max-w-6xl mx-auto py-20 px-6 lg:pr-40" ref={containerRef} style={{ perspective: '2000px' }}>
-      {/* Hidden PDF Template */}
-      <RoadmapExport role="Frontend Architect" milestones={mockMilestones} />
+  const roleParts = role.split(' ');
+  const roleFirst = roleParts.slice(0, -1).join(' ');
+  const roleLast = roleParts.slice(-1)[0];
 
-      {/* Floating Mini-map (Stick to screen) */}
-      <motion.div 
-        initial={{ opacity: 0, x: 50 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 1, duration: 1, ease: EASE_INDUSTRIAL }}
-        className="fixed right-8 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-4 z-50 p-6 rounded-3xl bg-card/40 backdrop-blur-3xl border border-border shadow-modal"
+  return (
+    <div className="max-w-3xl mx-auto py-16 px-6">
+      {/* Hidden PDF template */}
+      <RoadmapExport role={role} milestones={milestones} />
+
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1, ease: EASE }}
+        className="mb-10"
       >
-        <div className="flex flex-col items-center gap-1 mb-2">
-          <MapIcon size={16} className="text-primary animate-pulse" />
-          <div className="w-1 h-12 rounded-full bg-linear-to-b from-primary/50 to-transparent" />
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
+          <Sparkles size={12} className="text-primary" />
+          <span className="text-[10px] font-black uppercase tracking-[0.5em] text-primary">Your Personalized Path</span>
         </div>
-        
-        {mockMilestones.map((m, i) => (
-          <MagneticButton key={m.id}>
-            <button
-              onClick={() => {
-                playClick();
-                document.getElementById(`milestone-${m.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }}
-              className="group relative w-12 h-12 rounded-2xl bg-surface-sunken border border-white/10 flex items-center justify-center hover:border-primary/50 transition-all duration-500 hover:scale-110 active:scale-95"
-            >
-              <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 rounded-2xl transition-colors duration-500" />
-              <span className="text-xs font-black group-hover:text-primary transition-colors relative z-10">{i + 1}</span>
-              <div className="absolute right-16 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-x-4 group-hover:translate-x-0 pointer-events-none whitespace-nowrap bg-surface-floating border border-white/10 px-4 py-2 rounded-2xl text-[10px] font-black uppercase tracking-[0.4em] shadow-2xl shadow-black/40">
-                 {m.title}
-              </div>
-            </button>
-          </MagneticButton>
-        ))}
+
+        <h1 className="font-display text-5xl md:text-7xl font-black tracking-tighter leading-none mb-8">
+          {roleFirst && <>{roleFirst}<br /></>}
+          <span className="text-transparent bg-clip-text bg-linear-to-r from-primary via-violet-500 to-accent">
+            {roleLast}.
+          </span>
+        </h1>
+
+        {/* Progress */}
+        <div className="flex items-center gap-3 mb-5">
+          <div className="flex-1 h-1.5 bg-border rounded-full overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${completionPct}%` }}
+              transition={{ duration: 1.4, delay: 0.4, ease: EASE }}
+              className="h-full bg-linear-to-r from-primary to-violet-500 rounded-full"
+            />
+          </div>
+          <span className="text-sm font-black text-muted-foreground whitespace-nowrap tabular-nums">
+            {completedCount} / {milestones.length}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <span className="text-sm text-muted-foreground">
+            {milestones.length} milestones · ~{totalWeeks} weeks total
+          </span>
+          <button
+            onClick={handleDownloadPDF}
+            className="flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground transition-colors duration-300 group"
+          >
+            <Download size={14} className="group-hover:translate-y-0.5 transition-transform" />
+            {isExporting ? 'Generating…' : 'Download PDF'}
+          </button>
+        </div>
       </motion.div>
 
-      <div className="flex flex-col md:flex-row items-end justify-between mb-32 gap-12">
-        <motion.div
-          initial={{ opacity: 0, x: -50, rotateX: 20 }}
-          animate={{ opacity: 1, x: 0, rotateX: 0 }}
-          transition={{ duration: 1.2, ease: EASE_INDUSTRIAL }}
-          style={{ transformStyle: 'preserve-3d' }}
-        >
-          <div className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-primary/10 border border-primary/20 mb-8 backdrop-blur-xl">
-            <Sparkles size={14} className="text-primary" />
-            <span className="text-[10px] font-black uppercase tracking-[0.5em] text-primary">
-              Your Journey
-            </span>
-          </div>
-          <h1 className="font-display text-6xl md:text-8xl font-black tracking-tighter leading-none text-foreground">
-            Frontend <br /> 
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-primary via-violet-500 to-accent">
-              Architect.
-            </span>
-          </h1>
-        </motion.div>
-        
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.8, y: 30 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.3, ease: EASE_INDUSTRIAL }}
-          className="flex items-center gap-6"
-        >
-           <button 
-             onClick={handleDownloadPDF}
-             className="group h-20 px-10 rounded-3xl bg-surface-raised border border-white/10 hover:border-primary/50 transition-all duration-700 flex items-center gap-6 relative overflow-hidden shadow-2xl"
-           >
-              <div className="absolute inset-0 bg-linear-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="flex flex-col items-start text-left relative z-10">
-                 <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mb-1">Legacy Blueprint</span>
-                 <span className="text-lg font-black flex items-center gap-3">
-                    {isExporting ? 'Forging PDF...' : 'Download PDF'} <Download size={20} className={isExporting ? 'animate-bounce' : 'group-hover:translate-y-1 transition-transform'} />
-                 </span>
-              </div>
-           </button>
-
-           <div className="h-20 w-px bg-white/5" />
-
-           <div className="flex gap-4">
-              <div className="p-6 rounded-3xl bg-surface-sunken border border-white/5 text-center min-w-[120px] shadow-inner">
-                 <span className="block text-3xl font-black text-primary">20%</span>
-                 <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mt-1">Complete</span>
-              </div>
-           </div>
-        </motion.div>
+      {/* Milestone list */}
+      <div className="space-y-2 mb-20">
+        {milestones.map((milestone, idx) => (
+          <MilestoneRow
+            key={milestone.id}
+            milestone={milestone}
+            index={idx}
+            isExpanded={expandedId === milestone.id}
+            onToggle={() => handleToggle(milestone.id)}
+          />
+        ))}
       </div>
 
-      <div className="relative" style={{ transformStyle: 'preserve-3d' }}>
-        {/* Central Vertical Line with 3D Depth */}
-        <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-1.5 bg-border -translate-x-1/2 rounded-full overflow-hidden">
-           <motion.div 
-             className="absolute top-0 left-0 right-0 bg-linear-to-b from-primary via-violet-500 to-accent origin-top shadow-[0_0_40px_var(--primary)]"
-             style={{ scaleY }}
-           />
-        </div>
-
-        {/* Milestones with staggered 3D entrances */}
-        <div className="space-y-60">
-          {mockMilestones.map((milestone, idx) => (
-            <MilestoneCard 
-              key={milestone.id} 
-              milestone={milestone} 
-              isLeft={idx % 2 === 0} 
-              index={idx}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Epic Completion Section */}
-      <motion.div 
-        initial={{ opacity: 0, y: 150, rotateX: 30 }}
-        whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 1.5, ease: EASE_INDUSTRIAL }}
-        className="mt-64 flex flex-col items-center text-center relative py-20"
-        style={{ transformStyle: 'preserve-3d' }}
+      {/* Footer CTA */}
+      <motion.div
+        initial={{ opacity: 0, y: 32 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-60px' }}
+        transition={{ duration: 1, ease: EASE }}
+        className="text-center py-16 border-t border-border"
       >
-        <div className="absolute inset-0 bg-primary/20 blur-[150px] rounded-full -z-10 h-[500px] w-[500px] mx-auto opacity-30 animate-pulse" />
-        <div className="w-48 h-48 rounded-[3rem] bg-surface-raised border border-white/10 flex items-center justify-center mb-16 shadow-[0_0_100px_rgba(124,34,255,0.3)] rotate-12 hover:rotate-0 transition-all duration-1000 group">
-          <Trophy size={96} className="text-primary group-hover:scale-125 transition-transform duration-700" />
+        <div className="w-16 h-16 rounded-3xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-6">
+          <Trophy size={28} className="text-primary" />
         </div>
-        <h2 className="text-6xl md:text-8xl font-black tracking-tighter mb-8 uppercase text-foreground">The Final <span className="text-primary">Gateway</span></h2>
-        <p className="text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed font-medium">
-          Master every milestone to join the <span className="text-white font-black underline decoration-primary underline-offset-8 uppercase">Elite UnFold Network</span>.
+        <h2 className="text-3xl font-black tracking-tight mb-3">Complete your path.</h2>
+        <p className="text-muted-foreground mb-8 max-w-md mx-auto leading-relaxed">
+          Finish every milestone to earn your UnFold Verified profile and unlock the network.
         </p>
-        <button className="mt-20 h-20 px-16 rounded-full bg-primary text-white font-black text-lg tracking-[0.3em] uppercase hover:scale-110 active:scale-95 transition-all shadow-[0_0_50px_rgba(124,34,255,0.5)] flex items-center gap-4">
-           Unlock My Legacy <ArrowRight size={24} />
+        <button
+          onClick={() => playClick()}
+          className="h-12 px-8 rounded-full bg-primary text-primary-foreground font-black text-sm tracking-[0.3em] uppercase hover:scale-[1.04] active:scale-[0.97] transition-all shadow-primary flex items-center gap-2 mx-auto"
+        >
+          Unlock my profile <ArrowRight size={14} />
         </button>
       </motion.div>
     </div>
-  );
-}
-
-function MagneticButton({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!ref.current) return;
-    const { clientX, clientY } = e;
-    const { left, top, width, height } = ref.current.getBoundingClientRect();
-    const centerX = left + width / 2;
-    const centerY = top + height / 2;
-    const x = (clientX - centerX) * 0.5;
-    const y = (clientY - centerY) * 0.5;
-    setPosition({ x, y });
-  };
-
-  const handleMouseLeave = () => {
-    setPosition({ x: 0, y: 0 });
-  };
-
-  return (
-    <motion.div
-      ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      animate={{ x: position.x, y: position.y }}
-      transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.1 }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function MilestoneCard({ milestone, isLeft, index }: { milestone: Milestone, isLeft: boolean, index: number }) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(cardRef, { once: true, margin: "-100px" });
-
-  // 3D Physical Tilt Logic
-  const [rotateX, setRotateX] = useState(0);
-  const [rotateY, setRotateY] = useState(0);
-  const [shadowX, setShadowX] = useState(0);
-  const [shadowY, setShadowY] = useState(0);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    
-    // Physical Tilt
-    const rX = ((mouseY / height) - 0.5) * -20;
-    const rY = ((mouseX / width) - 0.5) * 20;
-    setRotateX(rX);
-    setRotateY(rY);
-
-    // Dynamic Shadow Position (Counter-tilt for depth)
-    setShadowX((mouseX / width - 0.5) * -30);
-    setShadowY((mouseY / height - 0.5) * -30);
-  };
-
-  const handleMouseLeave = () => {
-    setRotateX(0);
-    setRotateY(0);
-    setShadowX(0);
-    setShadowY(0);
-  };
-
-  return (
-    <motion.div 
-      id={`milestone-${milestone.id}`}
-      ref={cardRef}
-      initial={{ opacity: 0, x: isLeft ? -100 : 100, rotateY: isLeft ? 30 : -30 }}
-      animate={inView ? { opacity: 1, x: 0, rotateY: 0 } : {}}
-      transition={{ duration: 1.4, delay: 0.1, ease: EASE_INDUSTRIAL }}
-      className={`relative flex items-center ${isLeft ? 'md:flex-row' : 'md:flex-row-reverse'} gap-20 group/milestone`}
-      style={{ transformStyle: 'preserve-3d' }}
-    >
-      {/* Node Dot with Multi-layered 3D effects */}
-      <div className="absolute left-8 md:left-1/2 top-16 -translate-x-1/2 z-30">
-        <div className="relative">
-           <motion.div 
-             animate={{ scale: [1, 2, 1], opacity: [0.3, 0, 0.3] }}
-             transition={{ duration: 3, repeat: Infinity }}
-             className={`absolute inset-0 rounded-full blur-xl ${milestone.isCompleted ? 'bg-success' : 'bg-primary'}`}
-           />
-           <div className={`w-12 h-12 rounded-full border-4 bg-background z-20 flex items-center justify-center transition-all duration-700 shadow-[0_0_30px_rgba(124,34,255,0.4)] ${
-             milestone.isCompleted ? 'border-success' : 'border-primary'
-           }`}>
-             {milestone.isCompleted ? <CheckCircle2 size={24} className="text-success" /> : <div className="w-3 h-3 rounded-full bg-primary animate-pulse" />}
-           </div>
-        </div>
-      </div>
-
-      <div className="hidden md:block md:w-1/2" />
-
-      {/* High-Fidelity 3D Card */}
-      <div className="w-full md:w-1/2 pl-24 md:pl-0" style={{ perspective: '1500px' }}>
-        <motion.div
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          animate={{
-            rotateX,
-            rotateY,
-          }}
-          transition={{ type: "spring", stiffness: 200, damping: 25, mass: 0.5 }}
-          className="relative"
-          style={{ transformStyle: 'preserve-3d' }}
-        >
-          {/* Layered Depth Shadow */}
-          <motion.div 
-            animate={{ x: shadowX, y: shadowY }}
-            className="absolute inset-0 bg-black/40 blur-[40px] rounded-[3rem] -z-10 translate-z-[-50px] opacity-50"
-          />
-
-          {/* Card Body */}
-          <div 
-            onClick={() => { playClick(); setIsExpanded(!isExpanded); }}
-            className={`relative overflow-hidden rounded-3xl border transition-all duration-normal cursor-pointer p-10 md:p-14 ${
-              isExpanded 
-                ? 'bg-card border-primary/40 shadow-overlay' 
-                : 'bg-card border-border shadow-elevated hover:shadow-floating hover:border-primary/20'
-            }`}
-            style={{ transformStyle: 'preserve-3d' }}
-          >
-            {/* Perspective Glass Layers */}
-            <div className="absolute inset-0 bg-linear-to-br from-white/[0.02] to-transparent pointer-events-none" />
-            <div className={`absolute -right-40 -top-40 w-96 h-96 rounded-full blur-[120px] transition-all duration-1000 ${
-              isExpanded ? 'opacity-30 bg-primary translate-z-10' : 'opacity-0 bg-primary'
-            }`} />
-
-            <div className="relative z-10" style={{ transform: 'translateZ(40px)' }}>
-              <div className="flex justify-between items-start mb-12">
-                <div className="flex items-center gap-7">
-                  <div className={`w-20 h-20 rounded-3xl flex items-center justify-center transition-all duration-700 shadow-2xl group-hover/milestone:scale-110 group-hover/milestone:rotate-12 ${
-                    milestone.isCompleted ? 'bg-success/20 text-success border border-success/30' : 'bg-primary/20 text-primary border border-primary/30'
-                  }`}>
-                    <BookOpen size={40} strokeWidth={1} />
-                  </div>
-                  <div>
-                    <span className="text-xs font-black uppercase tracking-[0.4em] text-primary/70 mb-2 block">Phase 0{index + 1}</span>
-                    <h3 className="text-3xl md:text-5xl font-black tracking-tight text-white leading-none">{milestone.title}</h3>
-                  </div>
-                </div>
-                <div className={`w-14 h-14 rounded-full border border-white/10 flex items-center justify-center transition-all duration-700 ${isExpanded ? 'bg-primary text-white border-primary rotate-90 shadow-primary' : 'group-hover/milestone:border-primary/50'}`}>
-                   <ChevronRight size={28} />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-6 mb-12">
-                <div className="flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-surface-sunken border border-white/10 text-xs font-black uppercase tracking-[0.4em] text-muted-foreground shadow-inner">
-                  <Clock size={16} className="text-primary" /> {milestone.duration}
-                </div>
-                <div className={`text-xs font-black uppercase tracking-[0.4em] px-5 py-2.5 rounded-2xl border backdrop-blur-md shadow-lg ${
-                  milestone.difficulty === 'Beginner' ? 'border-success/30 text-success bg-success/10' :
-                  milestone.difficulty === 'Intermediate' ? 'border-warning/30 text-warning bg-warning/10' :
-                  'border-error/30 text-error bg-error/10'
-                }`}>
-                  {milestone.difficulty}
-                </div>
-              </div>
-
-              <p className="text-xl text-muted-foreground leading-relaxed mb-6 font-medium">
-                {milestone.description}
-              </p>
-
-              <AnimatePresence>
-                {isExpanded && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0, y: 20 }}
-                    animate={{ height: "auto", opacity: 1, y: 0 }}
-                    exit={{ height: 0, opacity: 0, y: 20 }}
-                    transition={{ duration: 0.8, ease: EASE_INDUSTRIAL }}
-                    className="overflow-hidden"
-                  >
-                    <div className="pt-14 mt-10 border-t border-white/5 grid grid-cols-1 md:grid-cols-2 gap-16">
-                      <div className="space-y-8" style={{ transform: 'translateZ(20px)' }}>
-                        <div className="flex items-center gap-4">
-                           <Play size={18} className="text-primary fill-primary" />
-                           <h4 className="text-sm font-black uppercase tracking-[0.3em] text-white">Target Competencies</h4>
-                        </div>
-                        <ul className="space-y-6">
-                          {milestone.tasks.map((task, i) => (
-                            <li key={i} className="flex items-start gap-6 text-base group/task">
-                              <div className="mt-1.5 w-3 h-3 rounded-full border-2 border-primary/50 group-hover/task:bg-primary group-hover/task:shadow-primary transition-all duration-500" />
-                              <span className="text-muted-foreground group-hover/task:text-white transition-colors duration-500">{task}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="space-y-8" style={{ transform: 'translateZ(20px)' }}>
-                         <div className="flex items-center gap-4">
-                           <BookOpen size={18} className="text-primary" />
-                           <h4 className="text-sm font-black uppercase tracking-[0.3em] text-white">Learning Resources</h4>
-                        </div>
-                        <div className="flex flex-col gap-5">
-                          {milestone.resources.map((res, i) => (
-                            <a 
-                              key={i} 
-                              href={res.url}
-                              onClick={(e) => e.stopPropagation()}
-                              className="p-6 rounded-3xl bg-surface-sunken/40 border border-white/5 flex items-center justify-between hover:bg-surface-sunken hover:border-primary/60 transition-all duration-500 group/res shadow-inner"
-                            >
-                              <span className="text-sm font-black tracking-tight">{res.name}</span>
-                              <MousePointer2 size={18} className="text-muted-foreground group-hover/res:text-primary transition-all duration-500 group-hover/res:translate-x-1" />
-                            </a>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                    <button className="mt-16 w-full h-20 rounded-[2rem] bg-primary text-white font-black text-lg tracking-[0.3em] uppercase hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_0_40px_rgba(124,34,255,0.4)] flex items-center justify-center gap-6 group/btn overflow-hidden relative">
-                      <div className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
-                      <span className="relative z-10">Start Phase</span>
-                      <ArrowRight size={24} className="relative z-10 group-hover:translate-x-3 transition-transform duration-500" />
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-    </motion.div>
   );
 }

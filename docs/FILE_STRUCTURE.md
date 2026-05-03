@@ -18,7 +18,7 @@ Annotated map of the current UnFold project structure. All files and folders fol
   - `(auth)/` - Login, register, and password recovery.
   - `(marketing)/` - Public landing page and sections.
   - `(pages)/` - Protected dashboards (Student, Company).
-  - `api/` - NextAuth and utility API routes (e.g., GitHub scraper).
+  - `api/` - Route Handlers: NextAuth, GitHub scraper, and Groq-powered career roadmap generation.
 - `components/` - UI Primitives and shared layouts.
   - `ui/` - Low-level primitive components (Shadcn UI).
   - `common/` - Truly shared components (ThemeToggle, Odometer).
@@ -38,3 +38,10 @@ Annotated map of the current UnFold project structure. All files and folders fol
 - `(pages)/ai-checker/` - Standalone AI detection page (cross-role, inline auth gate, custom topbar).
 - `(pages)/student/leaderboard/` - Student leaderboard page and podium/table components.
 - `(pages)/student/projects/` - All-projects portfolio management page.
+- `(pages)/student/career-roadmap/` - AI-powered career roadmap wizard (Setup → Synthesis → Visualizer).
+  - `page.tsx` - Phase orchestrator; manages state machine and Groq API call.
+  - `_components/RoadmapSetup.tsx` - 4-step form with free-text role input, back/continue navigation.
+  - `_components/RoadmapSynthesis.tsx` - Animated loading screen with error fallback state.
+  - `_components/RoadmapVisualizer.tsx` - Compact accordion milestone list; exports `Milestone` interface.
+  - `_components/RoadmapExport.tsx` - Off-screen PDF template for `html2canvas` capture.
+- `api/career-roadmap/generate/route.ts` - Server-side Route Handler: calls Groq `llama-3.3-70b-versatile`, returns `{ normalizedRole, milestones }`. Keeps `GROQ_API_KEY` server-only.
