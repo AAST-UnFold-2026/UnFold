@@ -10,6 +10,7 @@ import {
   Wrench, X, CheckCircle2, Sparkles, ChevronDown, Mail, Phone,
   Linkedin, ArrowLeft, UserPlus, Trash2, Globe, ChevronUp, Zap, Radio, Target,
   Search, Activity, History, ArrowRight, ShieldCheck, GraduationCap, Award,
+  PencilLine, ExternalLink, FolderKanban
   PencilLine, ExternalLink, ClipboardList
 } from '@/lib/icons';
 import { Button } from "@/components/ui/button";
@@ -489,6 +490,11 @@ export default function CompanyDashboard() {
                       />
                     </Link>
                   </>
+                )}
+                {(isRootAdmin || ['product_manager', 'engineering_manager'].includes(companyRole || '')) && (
+                  <Link href="/company/management">
+                    <SubNavButton isActive={false} icon={<FolderKanban size={16} />} label="Agile Board" />
+                  </Link>
                 )}
                 {isRootAdmin && <SubNavButton isActive={activeTab === "reports"} onClick={() => setActiveTab("reports")} icon={<FileText size={16} />} label="Reports" />}
               </div>

@@ -37,6 +37,34 @@ const config: Config = {
           light:   '#7C22FF',
         },
 
+        // Jira color tokens
+        jira: {
+          blue: {
+            DEFAULT: "#0052CC",
+            hover: "#0065FF",
+            light: "#DEEBFF",
+            dark: "#003884",
+          },
+          purple: {
+            DEFAULT: "#6554C0",
+            light: "#EAE6FF",
+          },
+          green: {
+            DEFAULT: "#36B37E",
+            light: "#E3FCEF",
+          },
+          red: {
+            DEFAULT: "#FF5630",
+            light: "#FFEBE6",
+          },
+          yellow: {
+            DEFAULT: "#FFAB00",
+            light: "#FFFAE6",
+          },
+          teal: "#00B8D9",
+          orange: "#FF8B00",
+        },
+
         // Keep slate (used across codebase)
         slate: {
           50:  '#f8fafc',

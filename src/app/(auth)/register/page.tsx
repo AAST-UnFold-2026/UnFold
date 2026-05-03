@@ -75,7 +75,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
   const [showPassword, setShowPassword] = useState(false);
   const [skillInput, setSkillInput] = useState("");
 
-  const { control, trigger, handleSubmit, getValues, setValue, setError, clearErrors, formState: { errors, isSubmitting } } =
+  const { control, trigger, handleSubmit, setValue, getValues, setError, clearErrors, formState: { errors, isSubmitting } } =
     useForm<RegisterFormData>({
       resolver: zodResolver(registerSchema),
       mode: "all",
@@ -512,7 +512,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                                   {...field} 
                                   onBlur={() => {
                                     field.onBlur();
-                                    handleGithubBlur(field.value ?? '');
+                                    handleGithubBlur(field.value || "");
                                   }}
                                   placeholder="https://github.com/username" 
                                   className="h-14 bg-white/5 border-white/10 text-white rounded-2xl focus-visible:ring-violet-500/50" 

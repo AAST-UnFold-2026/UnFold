@@ -6,15 +6,19 @@ import {
   Building2, Users, Briefcase, Search, Activity, Loader2, X, Zap,
   GraduationCap, Award, History, Mail, Globe, ArrowLeft, ArrowRight,
   ShieldCheck, FileText, Linkedin, Github, ChevronRight, LayoutDashboard, Plus,
-  Radio, UserCheck, ArrowUpRight, PlusCircle, LayoutGrid, FileQuestion, ChevronLeft, Target
+  Radio, UserCheck, User, ArrowUpRight, PlusCircle, LayoutGrid, FileQuestion, ChevronLeft, Target,
+  MessageCircle
 } from '@/lib/icons';
+import { useRouter } from "next/navigation";
+import { apiCreateConversation } from "@/services/messaging.services";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { apiGetCompanyApplications, apiUpdateApplicationStatus, apiCheckAI } from "@/services/task.services";
+import { apiGetCompanyApplications, apiUpdateApplicationStatus } from "@/services/task.services";
+import { apiGetBigProjects, apiReviewApplication } from "@/services/bigproject.services";
 import { resolveAvatarUrl } from "@/services/profile.services";
 import { toast } from "sonner";
 import { playClick, playTick } from "@/utils/audio";
@@ -25,9 +29,11 @@ export default function CompanyApplicantsPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
+  const [projectTypeFilter, setProjectTypeFilter] = useState<'all' | 'task' | 'big_project'>('all');
   const [selectedApp, setSelectedApp] = useState<any>(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'cv'>('overview');
+  const router = useRouter();
   const [aiChecking, setAiChecking] = useState(false);
   const [aiResult, setAiResult] = useState<{ aiPercentage: number; label: string; method: string; checkedAt: string } | null>(null);
 
@@ -40,8 +46,29 @@ export default function CompanyApplicantsPage() {
   const fetchApplicants = async () => {
     setLoading(true);
     try {
-      const data = await apiGetCompanyApplications();
-      setApplicants(data);
+      const [tasksData, bigProjectsData] = await Promise.all([
+        apiGetCompanyApplications().catch(() => []),
+        apiGetBigProjects().catch(() => [])
+      ]);
+
+      const normalizedTasks = tasksData.map((app: any) => ({
+        ...app,
+        type: 'task',
+        displayTitle: app.taskId?.title || 'Unknown Task'
+      }));
+
+      const normalizedBigProjects = bigProjectsData.flatMap((bp: any) => 
+        bp.applications.map((app: any) => ({
+          ...app,
+          type: 'big_project',
+          projectId: bp._id,
+          displayTitle: bp.title,
+          studentId: app.studentId,
+          createdAt: app.appliedAt || new Date().toISOString()
+        }))
+      );
+
+      setApplicants([...normalizedTasks, ...normalizedBigProjects].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
     } catch (err: any) {
       toast.error(err.message || "Failed to load applications.");
     } finally {
@@ -53,6 +80,14 @@ export default function CompanyApplicantsPage() {
     if (!selectedApp) return;
     setUpdatingStatus(true);
     try {
+      if (selectedApp.type === 'big_project') {
+        const bpStatus = status === 'Accepted' ? 'accepted' : 'rejected';
+        await apiReviewApplication(selectedApp.projectId, selectedApp._id, { status: bpStatus });
+      } else {
+        await apiUpdateApplicationStatus(selectedApp._id, status);
+      }
+      toast.success(`Candidate ${status === 'Accepted' ? 'approved' : 'rejected'}`);
+      setSelectedApp(null); // Close the drawer on decision
       await apiUpdateApplicationStatus(selectedApp._id, status);
       toast.success(`Application ${status === 'Accepted' ? 'accepted' : 'rejected'}`);
       fetchApplicants();
@@ -63,6 +98,17 @@ export default function CompanyApplicantsPage() {
     }
   };
 
+  const handleMessageCandidate = async () => {
+    if (!selectedApp) return;
+    const studentId = selectedApp.studentId?._id || selectedApp.studentId;
+    try {
+      await apiCreateConversation({
+        type: 'direct',
+        participantIds: [studentId]
+      });
+      router.push('/company/messages');
+    } catch (err: any) {
+      toast.error("Failed to initiate secure link.");
   const handleStartTask = async () => {
     if (!selectedApp) return;
     playClick();
@@ -98,10 +144,16 @@ export default function CompanyApplicantsPage() {
   const filteredApps = applicants.filter(app => {
     const student = app.studentId && typeof app.studentId === 'object' ? app.studentId : app;
     const name = `${student.firstName || ''} ${student.lastName || ''}`.toLowerCase();
-    const taskTitle = app.taskId?.title?.toLowerCase() || "";
+    const taskTitle = app.displayTitle?.toLowerCase() || "";
     const matchesSearch = name.includes(searchQuery.toLowerCase()) || taskTitle.includes(searchQuery.toLowerCase());
-    const matchesFilter = activeFilter === "All" || app.status === activeFilter;
-    return matchesSearch && matchesFilter;
+    
+    // For big projects, status might be lowercase 'pending'/'accepted', for tasks it's capitalized 'Pending'
+    const normalizedStatus = app.status ? app.status.toLowerCase() : '';
+    const matchesStatusFilter = activeFilter === "All" || normalizedStatus === activeFilter.toLowerCase();
+    
+    const matchesType = projectTypeFilter === 'all' || app.type === projectTypeFilter;
+    
+    return matchesSearch && matchesStatusFilter && matchesType;
   });
 
   return (
@@ -132,6 +184,27 @@ export default function CompanyApplicantsPage() {
           {/* Filter sidebar */}
           <aside className="w-64 border-r border-border bg-background flex flex-col shrink-0">
              <div className="p-8 space-y-8">
+                
+                {/* Pipeline Type Segmented Control */}
+                <div className="p-1 bg-slate-900 rounded-xl border border-slate-800 flex flex-col gap-1">
+                  {[
+                    { id: 'all', label: 'All Pipelines', icon: Globe },
+                    { id: 'big_project', label: 'Enterprise Projects', icon: Target },
+                    { id: 'task', label: 'Micro-Tasks', icon: Briefcase }
+                  ].map(type => (
+                    <button
+                      key={type.id}
+                      onClick={() => { setProjectTypeFilter(type.id as any); playTick(); }}
+                      className={cn(
+                        "flex items-center gap-2 px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest transition-all",
+                        projectTypeFilter === type.id ? "bg-slate-800 text-indigo-400 shadow-sm border border-slate-700" : "text-slate-500 hover:text-slate-300"
+                      )}
+                    >
+                      <type.icon size={14} /> {type.label}
+                    </button>
+                  ))}
+                </div>
+
                 <div className="space-y-4">
                    <p className="px-2 text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">Filter</p>
                    <nav className="space-y-1">
@@ -337,6 +410,31 @@ export default function CompanyApplicantsPage() {
                              </div>
                           </div>
 
+                          {/* Key Application Metadata */}
+                          <div className="grid grid-cols-3 gap-8 p-8 rounded-2xl bg-slate-900/40 border border-slate-800">
+                             {selectedApp.type === 'big_project' ? (
+                               <>
+                                 <div className="space-y-1">
+                                    <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">Enterprise Role</p>
+                                    <p className="text-xl font-semibold text-emerald-400 capitalize">{selectedApp.desiredRole}</p>
+                                 </div>
+                                 <div className="space-y-1">
+                                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Project</p>
+                                    <p className="text-xl font-semibold text-white truncate max-w-[150px]">{selectedApp.displayTitle}</p>
+                                 </div>
+                               </>
+                             ) : (
+                               <>
+                                 <div className="space-y-1">
+                                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Experience</p>
+                                    <p className="text-xl font-semibold text-white">{selectedApp.yearsOfExperience ?? 0} Years</p>
+                                 </div>
+                                 <div className="space-y-1">
+                                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Availability</p>
+                                    <p className="text-xl font-semibold text-white">{selectedApp.availability ?? "Immediate"}</p>
+                                 </div>
+                               </>
+                             )}
                           {/* Key details */}
                           <div className="grid grid-cols-3 gap-8 p-8 rounded-2xl bg-muted/20 border border-border">
                              <div className="space-y-1">
@@ -353,6 +451,13 @@ export default function CompanyApplicantsPage() {
                              </div>
                           </div>
 
+                          {/* Candidate Brief / Cover Letter */}
+                          <section className="space-y-4">
+                             <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                               {selectedApp.type === 'big_project' ? 'Enterprise Cover Letter' : 'About Candidate'}
+                             </h4>
+                             <p className="text-lg text-slate-300 leading-relaxed font-serif italic">
+                               "{selectedApp.type === 'big_project' ? (selectedApp.coverLetter || "No cover letter provided.") : (selectedApp.bio || selectedApp.studentId?.bio || "No candidate statement provided.")}"
                           {/* About */}
                           <section className="space-y-4">
                              <h4 className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">About</h4>
@@ -514,6 +619,28 @@ export default function CompanyApplicantsPage() {
                   </div>
 
                   {/* Profile Action Bar */}
+                  <footer className="h-20 px-8 border-t border-slate-800 bg-slate-950 flex items-center justify-end gap-6 shrink-0">
+                      <button 
+                        disabled={updatingStatus}
+                        onClick={() => handleUpdateStatus('Rejected')} 
+                        className="px-6 py-2 rounded-lg text-sm font-semibold text-slate-500 hover:text-rose-500 hover:bg-rose-500/5 transition-all"
+                      >
+                        Decline
+                      </button>
+                      <Button 
+                        variant="outline"
+                        onClick={handleMessageCandidate}
+                        className="h-11 px-6 border-white/10 bg-white/5 text-white hover:bg-white/10 rounded-lg font-bold text-sm flex items-center gap-2"
+                      >
+                        <MessageCircle size={16} /> Message
+                      </Button>
+                     <Button 
+                       disabled={updatingStatus}
+                       onClick={() => handleUpdateStatus('Accepted')} 
+                       className="h-11 px-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold text-sm shadow-lg shadow-indigo-500/10 active:scale-95 transition-all flex items-center gap-3"
+                     >
+                       {updatingStatus ? <Loader2 className="animate-spin" /> : <>Hire Candidate <ArrowRight size={16} /></>}
+                     </Button>
                   <footer className="h-20 px-8 border-t border-border bg-background flex items-center justify-between gap-6 shrink-0">
                      <button
                        onClick={() => setSelectedApp(null)}

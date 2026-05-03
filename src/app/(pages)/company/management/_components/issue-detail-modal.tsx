@@ -1,0 +1,296 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { 
+  X, 
+  MoreHorizontal, 
+  Paperclip, 
+  Plus, 
+  MessageSquare, 
+  History, 
+  Link as LinkIcon,
+  Flag,
+  Share2,
+  Trash2,
+  ChevronDown,
+  ArrowRight,
+  Clock,
+  Zap,
+  Bookmark,
+  CheckCircle2,
+  Bug,
+  ChevronsUp,
+  ArrowUp,
+  GripHorizontal,
+  ArrowDown,
+  ChevronsDown,
+  Loader2
+} from "@/lib/icons";
+import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
+import AgileAvatar from "./agile-avatar";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { useSession } from "next-auth/react";
+import { useAgileStore } from "@/store/agile-store";
+
+interface IssueDetailModalProps {
+  issueId: string | null;
+  onClose: () => void;
+}
+
+const ISSUE_TYPE_ICONS: Record<string, any> = {
+  story: { icon: Bookmark, color: "text-emerald-500", bgColor: "bg-emerald-500", label: "Story" },
+  task: { icon: CheckCircle2, color: "text-blue-500", bgColor: "bg-blue-500", label: "Task" },
+  bug: { icon: Bug, color: "text-rose-500", bgColor: "bg-rose-500", label: "Bug" },
+  epic: { icon: Zap, color: "text-purple-600", bgColor: "bg-purple-600", label: "Epic" },
+};
+
+const PRIORITY_META: Record<string, any> = {
+  critical: { icon: ChevronsUp, color: "text-rose-600", label: "Highest" },
+  high: { icon: ArrowUp, color: "text-rose-500", label: "High" },
+  highest: { icon: ChevronsUp, color: "text-rose-600", label: "Highest" },
+  medium: { icon: GripHorizontal, color: "text-orange-500", label: "Medium" },
+  low: { icon: ArrowDown, color: "text-blue-500", label: "Low" },
+  lowest: { icon: ChevronsDown, color: "text-blue-400", label: "Lowest" },
+};
+
+const STATUS_META: Record<string, any> = {
+  todo: { label: "To Do", bgColor: "bg-slate-100 dark:bg-slate-800", textColor: "text-slate-600 dark:text-slate-400" },
+  in_progress: { label: "In Progress", bgColor: "bg-blue-100 dark:bg-blue-900/30", textColor: "text-blue-600 dark:text-blue-400" },
+  review: { label: "Review", bgColor: "bg-purple-100 dark:bg-purple-900/30", textColor: "text-purple-600 dark:text-purple-400" },
+  in_review: { label: "Review", bgColor: "bg-purple-100 dark:bg-purple-900/30", textColor: "text-purple-600 dark:text-purple-400" },
+  done: { label: "Done", bgColor: "bg-emerald-100 dark:bg-emerald-900/30", textColor: "text-emerald-600 dark:text-emerald-400" },
+};
+
+export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalProps) {
+  const { data: session } = useSession();
+  const { getIssue, updateIssueStatus, deleteIssue, updateIssue } = useAgileStore();
+  const [commentText, setCommentText] = useState("");
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+  
+  const issue = issueId ? getIssue(issueId) : null;
+
+  if (!issueId || !issue) return null;
+
+  const typeInfo = ISSUE_TYPE_ICONS[issue.type] || ISSUE_TYPE_ICONS.task;
+  const prioInfo = PRIORITY_META[issue.priority] || PRIORITY_META.medium;
+  const statusInfo = STATUS_META[issue.status] || STATUS_META.todo;
+
+  const handleAddComment = async () => {
+    if (!commentText.trim()) return;
+    setIsSubmittingComment(true);
+    try {
+      // For now, we simulate comment addition in the store if it had a comments field
+      // The store definition I used doesn't have a specific comments action yet, but I can update the issue
+      const currentComments = (issue as any).comments || [];
+      const newComment = {
+        id: `c${Date.now()}`,
+        userId: { id: session?.user?.id || 'u1', fullName: session?.user?.name || 'User' },
+        text: commentText,
+        createdAt: new Date().toISOString()
+      };
+      updateIssue(issue.id, { comments: [...currentComments, newComment] } as any);
+      setCommentText("");
+      toast.success("Comment added");
+    } catch (error) {
+      toast.error("Failed to add comment");
+    } finally {
+      setIsSubmittingComment(false);
+    }
+  };
+
+  const handleUpdateStatus = (newStatus: any) => {
+    updateIssueStatus(issue.id, newStatus);
+    toast.success("Status updated");
+  };
+
+  const handleDelete = () => {
+    if (!confirm("Are you sure you want to delete this issue?")) return;
+    deleteIssue(issue.id);
+    onClose();
+    toast.success("Issue deleted");
+  };
+
+  return (
+    <div className="fixed inset-0 z-[1000] flex items-start justify-center pt-20 px-4">
+      <motion.div 
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        className="absolute inset-0 bg-background/80 backdrop-blur-md" 
+        onClick={onClose} 
+      />
+      
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="relative z-10 w-full max-w-5xl bg-card border border-border shadow-modal rounded-3xl overflow-hidden flex flex-col max-h-[85vh]"
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b border-border bg-muted/20">
+          <div className="flex items-center gap-3">
+            <div className={cn("p-1.5 rounded-md text-white shadow-sm", typeInfo.bgColor)}>
+              <typeInfo.icon size={12} strokeWidth={3} />
+            </div>
+            <span className="text-[12px] text-muted-foreground font-black uppercase tracking-widest">
+              {issue.key || `UN-${issue.id.slice(-4).toUpperCase()}`}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="icon" className="rounded-xl"><History size={18} /></Button>
+            <Button variant="ghost" size="icon" className="rounded-xl"><Share2 size={18} /></Button>
+            <Button variant="ghost" size="icon" className="rounded-xl text-error hover:text-error hover:bg-error/10" onClick={handleDelete}><Trash2 size={18} /></Button>
+            <Button variant="ghost" size="icon" className="rounded-xl"><MoreHorizontal size={18} /></Button>
+            <div className="h-6 w-px bg-border mx-2" />
+            <Button onClick={onClose} variant="ghost" size="icon" className="rounded-xl">
+              <X size={20} />
+            </Button>
+          </div>
+        </div>
+
+        {/* Content Body */}
+        <div className="flex-1 overflow-hidden flex">
+          {/* Main Area */}
+          <div className="flex-[1.5] overflow-y-auto p-8 border-r border-border custom-scrollbar">
+            <h2 className="text-3xl font-black text-foreground mb-8 leading-tight tracking-tight">
+              {issue.title}
+            </h2>
+
+            <div className="flex items-center gap-3 mb-10">
+              <Button variant="outline" className="rounded-2xl h-10 border-border/50 bg-muted/20 hover:bg-muted/40 font-bold text-xs uppercase tracking-wider">
+                <Paperclip size={14} className="mr-2" /> Attach
+              </Button>
+              <Button variant="outline" className="rounded-2xl h-10 border-border/50 bg-muted/20 hover:bg-muted/40 font-bold text-xs uppercase tracking-wider">
+                <Plus size={14} className="mr-2" /> Add Child
+              </Button>
+            </div>
+
+            <div className="space-y-12">
+              <section>
+                <h3 className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-4">Description</h3>
+                <div className="p-6 bg-muted/10 rounded-2xl border border-border/50 text-[15px] leading-relaxed text-foreground/80 min-h-[120px] hover:bg-muted/20 transition-colors">
+                  {issue.description || <span className="italic text-muted-foreground opacity-50 font-medium">Add a detailed description...</span>}
+                </div>
+              </section>
+
+              <section>
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.2em]">Activity</h3>
+                </div>
+
+                <div className="flex gap-4 mb-8">
+                  <AgileAvatar user={{ id: session?.user?.id || 'u1', name: session?.user?.name || 'User' }} size="sm" />
+                  <div className="flex-1 space-y-3">
+                    <textarea 
+                      value={commentText}
+                      onChange={(e) => setCommentText(e.target.value)}
+                      placeholder="Add a comment..."
+                      className="w-full p-4 bg-muted/10 border border-border/50 rounded-2xl text-[14px] outline-none focus:border-primary focus:bg-background transition-all resize-none min-h-[100px]"
+                    />
+                    <div className="flex gap-2">
+                      <Button 
+                        onClick={handleAddComment} 
+                        disabled={!commentText.trim() || isSubmittingComment}
+                        className="rounded-xl h-9 px-6 bg-primary font-black text-[11px] uppercase tracking-wider"
+                      >
+                        {isSubmittingComment ? <Loader2 size={14} className="animate-spin" /> : "Save"}
+                      </Button>
+                      <Button variant="ghost" onClick={() => setCommentText("")} className="rounded-xl h-9 font-bold text-xs">Cancel</Button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-8 pb-10">
+                  {(issue as any).comments?.slice().reverse().map((comment: any, i: number) => (
+                    <div key={i} className="flex gap-4 animate-in fade-in slide-in-from-left-2 duration-500">
+                      <AgileAvatar user={comment.userId} size="sm" />
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-[13px] font-black text-foreground">{comment.userId?.fullName || comment.userId?.name || 'User'}</span>
+                          <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-tight">
+                            {new Date(comment.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <div className="p-4 bg-muted/5 border border-border/30 rounded-2xl text-[14px] text-foreground/90 leading-relaxed shadow-sm">
+                          {comment.text}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <div className="flex-1 bg-muted/5 p-8 overflow-y-auto custom-scrollbar">
+            <div className="mb-8">
+              <div className="relative group">
+                <div className={cn(
+                  "flex items-center h-9 px-4 rounded-xl cursor-pointer hover:brightness-95 transition-all w-full justify-between shadow-sm border border-black/5",
+                  statusInfo.bgColor, statusInfo.textColor
+                )}>
+                  <span className="font-black text-[10px] uppercase tracking-[0.1em]">{statusInfo.label}</span>
+                  <ChevronDown size={14} />
+                </div>
+                <div className="absolute top-full left-0 right-0 mt-2 bg-card border border-border shadow-overlay rounded-2xl p-2 hidden group-hover:block z-50">
+                   {['todo', 'in_progress', 'in_review', 'done'].map(s => (
+                     <button 
+                       key={s} 
+                       onClick={() => handleUpdateStatus(s)}
+                       className="w-full text-left px-3 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider hover:bg-muted transition-colors"
+                     >
+                       {STATUS_META[s].label}
+                     </button>
+                   ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-8">
+              <section>
+                <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] mb-4">Details</h4>
+                <div className="space-y-5">
+                  <DetailRow label="Assignee">
+                    <div className="flex items-center gap-3">
+                      <AgileAvatar user={issue.assignee} size="sm" />
+                      <span className="text-[13px] font-bold text-foreground">
+                        {issue.assignee?.name || issue.assignee?.fullName || "Unassigned"}
+                      </span>
+                    </div>
+                  </DetailRow>
+
+                  <DetailRow label="Priority">
+                    <div className="flex items-center gap-3">
+                      <div className={cn(prioInfo.color)}>
+                        <prioInfo.icon size={16} strokeWidth={2.5} />
+                      </div>
+                      <span className="text-[13px] font-bold text-foreground">{prioInfo.label}</span>
+                    </div>
+                  </DetailRow>
+
+                  <DetailRow label="Points">
+                    <div className="w-10 h-10 flex items-center justify-center bg-muted/50 border border-border/50 rounded-2xl text-[13px] font-black text-foreground">
+                      {issue.storyPoints || "-"}
+                    </div>
+                  </DetailRow>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+function DetailRow({ label, children }: { label: string, children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[100px_1fr] items-center gap-3">
+      <span className="text-[11px] font-black text-muted-foreground/60 uppercase tracking-wider">{label}</span>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
