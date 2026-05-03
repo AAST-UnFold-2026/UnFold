@@ -1,6 +1,6 @@
 # Component Reference
 
-> **Last updated:** 2026-04-25 — Component Standardization Pass
+> **Last updated:** 2026-05-03 — Company Identity Standardization + Submit Task redesign
 
 ---
 
@@ -535,6 +535,8 @@ These live inside route groups and are colocated with their pages per CLAUDE.md.
 - [project-card.tsx](../src/app/(pages)/student/_components/project-card.tsx) — Reusable project card with pin/delete actions and progress
 - [task-overview-donut.tsx](../src/app/(pages)/student/_components/task-overview-donut.tsx) — Recharts donut chart
 - [task-performance-chart.tsx](../src/app/(pages)/student/_components/task-performance-chart.tsx) — Recharts bar chart with daily/monthly/yearly toggles
+- [magnet-button.tsx](../src/app/(pages)/student/_components/magnet-button.tsx) — Shared magnetic cursor-tracking button (Framer Motion springs, `tokens.motion.easing.spring`, touch-gated). Single canonical implementation replacing three divergent local versions.
+- [application-modal.tsx](../src/app/(pages)/student/_components/application-modal.tsx) — Multi-step task application modal. Header shows company avatar (photo → initials → `Building2`) resolved from `logoUrl` prop. Accepts `companyName` and `logoUrl` from the calling page.
 
 ### Student Leaderboard
 - [leaderboard-podium.tsx](../src/app/(pages)/student/leaderboard/_components/leaderboard-podium.tsx) — High-fidelity top-3 editorial showcase with Crown and Medal motifs
@@ -544,6 +546,40 @@ These live inside route groups and are colocated with their pages per CLAUDE.md.
 ### Company App Shell
 - [company-navbar.tsx](../src/app/(pages)/company/_components/company-navbar.tsx) — Top nav for company users with premium full-width transition
 - [company-footer.tsx](../src/app/(pages)/company/_components/company-footer.tsx) — Company app footer
+
+---
+
+---
+
+## Patterns
+
+Recurring UI patterns that are not components but must be implemented identically wherever they appear.
+
+---
+
+### Company Avatar (Three-Tier Fallback)
+
+**Used in:** `tasks/page.tsx`, `tasks-details/page.tsx`, `applied-tasks/page.tsx`, `submit-task/[id]/page.tsx`, `application-modal.tsx`
+
+**Rule:** Every company avatar slot must resolve in this exact priority order:
+
+1. **Photo** — `resolveAvatarUrl(companyId.avatarUrl)` rendered as `<img className="w-full h-full object-cover" />`
+2. **Initials** — `companyName.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()` rendered as a styled `<span>`
+3. **Icon** — `<Building2>` from `@/lib/icons` as final fallback
+
+**Container requirements:**
+- Always `overflow-hidden` on the avatar wrapper
+- Never apply a gradient background when a photo is present — use `bg-secondary` as the neutral base
+- Border: `border border-border/60` at all sizes
+
+**Data preparation (in `fetchTaskDetails` / `fetchApplications`):**
+```ts
+const companyName = data.companyId?.firstName || '';
+const companyInitials = companyName.split(' ').slice(0, 2).map((w: string) => w[0]).join('').toUpperCase();
+const companyLogoUrl = resolveAvatarUrl(data.companyId?.avatarUrl) || undefined;
+```
+
+**Do not** invent a one-off fallback (e.g. hardcoded `'U'`, random gradient initials box). All five pages must be updated together if this pattern changes.
 
 ---
 

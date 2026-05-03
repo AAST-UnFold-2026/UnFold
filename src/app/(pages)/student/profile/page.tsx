@@ -58,61 +58,9 @@ import Cropper from 'react-easy-crop';
 import getCroppedImg from '@/lib/crop-image';
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { MagnetButton } from '../_components/magnet-button';
 
 const graduatePerson = "/assets/graduatePerson.jpg";
-
-/* ─── Magnet button with electric effect ─── */
-function MagnetButton({ children, className = "", onClick }: { children: React.ReactNode; className?: string; onClick?: () => void }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [hovering, setHovering] = useState(false);
-
-  const handleMove = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = (e.clientX - rect.left - rect.width / 2) * 0.4;
-    const y = (e.clientY - rect.top - rect.height / 2) * 0.4;
-    setOffset({ x, y });
-  }, []);
-
-  const handleEnter = useCallback(() => setHovering(true), []);
-  const handleLeave = useCallback(() => {
-    setOffset({ x: 0, y: 0 });
-    setHovering(false);
-  }, []);
-
-  return (
-    <button
-      ref={ref}
-      type="button"
-      onClick={onClick}
-      onMouseMove={handleMove}
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
-      className={`${className} ${hovering ? "ats-electric-hover" : ""}`}
-      style={{
-        transform: `translate(${offset.x}px, ${offset.y}px)`,
-        transition: offset.x === 0 && offset.y === 0 ? "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)" : "transform 0.12s ease-out",
-      }}
-    >
-      {children}
-      <style jsx>{`
-        @keyframes electricPulse {
-          0%, 100% { box-shadow: 0 0 12px var(--primary), 0 0 30px var(--primary), inset 0 0 12px var(--primary); opacity: 0.8; }
-          50% { box-shadow: 0 0 20px var(--primary), 0 0 50px var(--primary), 0 0 80px var(--primary), inset 0 0 20px var(--primary); opacity: 1; }
-        }
-        @keyframes electricSweep {
-          0% { transform: translateX(-100%) skewX(-15deg); }
-          100% { transform: translateX(200%) skewX(-15deg); }
-        }
-        .ats-electric-hover {
-          animation: electricPulse 1.5s ease-in-out infinite;
-        }
-      `}</style>
-    </button>
-  );
-}
 
 /* ─── Reusable modal ─── */
 function ProfileModal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
@@ -1030,15 +978,10 @@ export default function ProfilePage() {
 
                       {/* ── Magnet ATS button ── */}
                       <MagnetButton
-                        className="group relative inline-flex h-12 shrink-0 items-center gap-2.5 overflow-hidden rounded-xl border border-primary/30 bg-primary px-8 text-sm font-bold text-white shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 active:scale-95"
+                        className="group relative inline-flex h-12 shrink-0 items-center gap-2.5 overflow-hidden rounded-xl border border-primary/30 bg-primary px-8 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30"
                         onClick={() => router.push("/student/profile/ats")}
                       >
-                        {/* Electric sweep */}
-                        <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
-                          <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.2),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                          <span className="absolute -left-full top-0 h-full w-1/2 bg-linear-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 group-hover:animate-[electricSweep_0.8s_ease-out_forwards]" />
-                        </span>
-                        <Zap className="relative h-4 w-4 text-white" />
+                        <Zap className="relative h-4 w-4" />
                         <span className="relative text-[10px] font-black uppercase tracking-[0.2em]">Generate ATS Resume</span>
                       </MagnetButton>
                     </div>
@@ -1065,12 +1008,12 @@ export default function ProfilePage() {
                     </div>
 
                     <MagnetButton
-                      className="group relative inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-xl bg-primary px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary/25 transition-all duration-normal hover:-translate-y-0.5 hover:shadow-floating active:scale-95"
+                      className="group relative inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-xl bg-primary px-7 py-3.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-all duration-normal hover:-translate-y-0.5 hover:shadow-floating"
                       onClick={() => router.push("/student/profile/ats")}
                     >
-                      <Zap className="relative h-5 w-5 text-yellow-300 drop-shadow-[0_0_6px_rgba(250,204,21,0.8)] transition duration-normal group-hover:scale-125" />
+                      <Zap className="relative h-5 w-5 transition duration-normal group-hover:scale-125" />
                       <span className="relative font-black uppercase tracking-[0.2em]">Generate ATS Resume</span>
-                      <FileText className="relative h-4 w-4 text-white/60 transition-all duration-normal group-hover:text-white" />
+                      <FileText className="relative h-4 w-4 opacity-60 transition-all duration-normal group-hover:opacity-100" />
                     </MagnetButton>
                   </div>
                 )}
@@ -1206,16 +1149,16 @@ export default function ProfilePage() {
                   {/* Email */}
                   {contactDetails.email && (
                     <div
-                      className="group relative  overflow-hidden rounded-xl border border-border bg-card p-4 transition-all duration-normal hover:shadow-floating hover:-translate-y-1 hover:border-warning/40 cursor-default"
+                      className="group relative  overflow-hidden rounded-xl border border-border bg-card p-4 transition-all duration-normal hover:shadow-floating hover:-translate-y-1 hover:border-primary/40 cursor-default"
                       style={{ animationDelay: "0.2s" }}
                     >
-                      <div className="absolute inset-0 bg-linear-to-br from-warning/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-normal" />
+                      <div className="absolute inset-0 bg-linear-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-normal" />
                       <div className="relative flex flex-col gap-2.5">
-                        <div className="relative flex items-center justify-center h-9 w-9 rounded-lg bg-warning/10 group-hover:bg-warning/20 transition-all duration-normal">
-                          <Mail className="h-4.5 w-4.5 text-warning" />
+                        <div className="relative flex items-center justify-center h-9 w-9 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-all duration-normal">
+                          <Mail className="h-4.5 w-4.5 text-primary" />
                         </div>
                         <div>
-                          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-warning/60">Email</p>
+                          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60">Email</p>
                           <p className="mt-1 text-sm font-bold text-foreground truncate text-ellipsis">{contactDetails.email}</p>
                         </div>
                       </div>
@@ -2281,7 +2224,7 @@ export default function ProfilePage() {
                   {status === 'Postponed' && <ChevronRight className="h-6 w-6" />}
                 </div>
                 <span className={cn(
-                  "text-sm font-black uppercase tracking-widest",
+                  "text-sm font-black uppercase tracking-[0.4em]",
                   draftMilitary?.status === status ? "text-primary" : "text-muted-foreground"
                 )}>{status}</span>
                 

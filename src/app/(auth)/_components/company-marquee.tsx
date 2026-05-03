@@ -54,7 +54,7 @@ export default function CompanyMarquee({ logos, className = "", speed = 50 }: Co
               <div className="relative w-28 h-8 md:w-36 md:h-10 opacity-30 group-hover:opacity-100 transition-opacity duration-700">
                 <Image
                   src={logo}
-                  alt="Partner logo"
+                  alt="Company logo"
                   fill
                   className="object-contain"
                   sizes="(max-width: 768px) 112px, 144px"

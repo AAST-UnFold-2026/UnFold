@@ -32,8 +32,9 @@ Annotated map of the current UnFold project structure. All files and folders fol
 ## Key Directories in `app/`
 
 - `(marketing)/_components/sections/` - Self-contained landing page sections (Hero, Gamification, etc.).
-- `(pages)/student/_components/` - Student-specific navigation and footer.
+- `(pages)/student/_components/` - Student-specific navigation, footer, and dashboard sidebar (includes AI Checker link).
 - `(pages)/company/_components/` - Company-specific navigation and footer.
 - `(pages)/_components/` - Global app wrappers (SmoothPageWrapper).
+- `(pages)/ai-checker/` - Standalone AI detection page (cross-role, inline auth gate, custom topbar).
 - `(pages)/student/leaderboard/` - Student leaderboard page and podium/table components.
 - `(pages)/student/projects/` - All-projects portfolio management page.

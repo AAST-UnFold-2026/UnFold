@@ -13,6 +13,7 @@ import {
 import { apiGetTasks, apiApplyToTask } from '@/services/task.services';
 import { resolveAvatarUrl } from '@/services/profile.services';
 import { ApplicationModal } from '../_components/application-modal';
+import { MagnetButton } from '../_components/magnet-button';
 import { cn } from "@/lib/utils";
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -61,9 +62,9 @@ const ACCENTS = [
 ];
 
 const LEVEL_CFG = {
-  Easy: { color: 'var(--success)', label: 'Easy' },
-  Medium: { color: 'var(--warning)', label: 'Medium' },
-  Hard: { color: 'var(--error)', label: 'Hard' },
+  Easy: { color: 'text-success', bg: 'bg-success/10', border: 'border-success/20', label: 'Easy' },
+  Medium: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/20', label: 'Medium' },
+  Hard: { color: 'text-error', bg: 'bg-error/10', border: 'border-error/20', label: 'Hard' },
 };
 
 // ─── Demo data ────────────────────────────────────────────────────────────────
@@ -146,31 +147,6 @@ function mapRaw(t: RawTask, i: number): Task {
     logoUrl,
     customFields: t.customFields || []
   };
-}
-
-// ─── Magnetic Button ──────────────────────────────────────────────────────────
-
-function MagBtn({
-  children, onClick, style, className,
-}: { children: React.ReactNode; onClick?: () => void; style?: React.CSSProperties; className?: string }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const x = useMotionValue(0); const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 500, damping: 35 });
-  const sy = useSpring(y, { stiffness: 500, damping: 35 });
-  const onMove = useCallback((e: React.MouseEvent) => {
-    if (!ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    x.set((e.clientX - r.left - r.width / 2) * 0.28);
-    y.set((e.clientY - r.top - r.height / 2) * 0.28);
-  }, [x, y]);
-  return (
-    <motion.button ref={ref} type="button" onClick={onClick}
-      style={{ x: sx, y: sy, ...style }} className={cn("btn-primary bg-primary text-primary-foreground", className)}
-      onMouseMove={onMove} onMouseLeave={() => { x.set(0); y.set(0); }}
-      whileTap={{ scale: 0.95 }}>
-      {children}
-    </motion.button>
-  );
 }
 
 // ─── Compatibility Score ──────────────────────────────────────────────────────
@@ -303,9 +279,6 @@ function TaskCard({ task, index, view, onApply }: { task: Task; index: number; v
         </div>
       </div>
 
-      <div className="absolute bottom-4 right-8 opacity-[0.03] font-black text-[40px] tracking-tighter select-none pointer-events-none">
-        #UF-{task.id.slice(-4).toUpperCase()}
-      </div>
       {/* Interactive Background Glow */}
       <motion.div
         className="pointer-events-none absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-700"
@@ -349,7 +322,7 @@ function TaskCard({ task, index, view, onApply }: { task: Task; index: number; v
           <div className="hidden lg:flex flex-col items-center gap-4 mt-2">
             <div className="px-3 py-1 rounded-full bg-success/10 border border-success/20 flex items-center gap-2">
               <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse shadow-[0_0_8px_var(--success)]" />
-              <span className="text-[9px] font-black uppercase tracking-[0.2em] text-success-foreground/60">Verified</span>
+              <span className="text-[9px] font-black uppercase tracking-[0.2em] text-success/70">Verified</span>
             </div>
             <CompatibilityScore score={85 + (index * 3) % 15} />
           </div>
@@ -361,15 +334,10 @@ function TaskCard({ task, index, view, onApply }: { task: Task; index: number; v
             <span className="px-4 py-1.5 rounded-2xl bg-muted border border-border/60 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground group-hover:text-foreground transition-colors">
               {task.category}
             </span>
-            <div className="h-px w-6 bg-white/10" />
+            <div className="h-px w-6 bg-border/30" />
             <div className="flex items-center gap-2 px-4 py-1.5 rounded-2xl bg-muted/20 border border-border/50">
-              <Zap size={12} className={cn(
-                task.level === 'Hard' ? 'text-rose-400' : task.level === 'Medium' ? 'text-amber-400' : 'text-emerald-400'
-              )} />
-              <span className={cn(
-                "text-[10px] font-black uppercase tracking-[0.2em]",
-                task.level === 'Hard' ? 'text-rose-400' : task.level === 'Medium' ? 'text-amber-400' : 'text-emerald-400'
-              )}>
+              <Zap size={12} className={cn(LEVEL_CFG[task.level].color)} />
+              <span className={cn("text-[10px] font-black uppercase tracking-[0.2em]", LEVEL_CFG[task.level].color)}>
                 {task.level}
               </span>
             </div>
@@ -381,12 +349,12 @@ function TaskCard({ task, index, view, onApply }: { task: Task; index: number; v
             </h3>
             <div className="hidden lg:flex flex-wrap items-center gap-4 text-foreground/30 font-bold text-[13px] tracking-tight">
               <span className="text-foreground/70 font-black">{task.company}</span>
-              <div className="w-1.5 h-1.5 rounded-full bg-white/10" />
+              <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/20" />
               <div className="flex items-center gap-2">
                 <MapPin size={16} className="text-primary/60" />
                 <span>{task.location}</span>
               </div>
-              <div className="w-1.5 h-1.5 rounded-full bg-white/10" />
+              <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/20" />
               <div className="flex items-center gap-2">
                 <Clock size={16} className="text-primary" />
                 <span className="text-muted-foreground/80">Posted {task.postedTime}</span>
@@ -449,8 +417,8 @@ function TaskCard({ task, index, view, onApply }: { task: Task; index: number; v
               className={cn(
                 "w-16 h-16 rounded-[24px] border transition-all flex items-center justify-center group/save",
                 saved
-                  ? "bg-amber-500/10 border-amber-500/40 text-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.1)]"
-                  : "bg-white/5 border-border/80 text-foreground/30 hover:border-white/20 hover:text-foreground"
+                  ? "bg-warning/10 border-warning/40 text-warning shadow-[0_0_20px_var(--warning)]"
+                  : "bg-muted border-border/80 text-foreground/30 hover:border-border hover:text-foreground"
               )}
             >
               {saved ? <BookmarkCheck size={24} /> : <Bookmark size={24} className="group-hover/save:scale-110 transition-transform" />}
@@ -459,7 +427,7 @@ function TaskCard({ task, index, view, onApply }: { task: Task; index: number; v
 
           <Link href={`/student/tasks-details?id=${task.id}`} className="w-full">
             <button className="w-full h-12 rounded-2xl text-foreground/10 hover:text-foreground/60 font-black text-[10px] uppercase tracking-[0.4em] transition-all flex items-center justify-center gap-3 group/details">
-              View Full Scope <ArrowUpRight size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+              View All Details <ArrowUpRight size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
             </button>
           </Link>
         </div>
@@ -498,8 +466,8 @@ function StatPill({ icon, value, label }: { icon: React.ReactNode; value: string
 export default function AllTasksPage() {
   const { theme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const [tasks, setTasks] = useState<Task[]>(DEMO);
-  const [loading, setLoading] = useState(false);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [view, setView] = useState<'list' | 'grid'>('list');
   const [sidebar, setSidebar] = useState(true);
@@ -527,7 +495,10 @@ export default function AllTasksPage() {
       try {
         const data: RawTask[] = await apiGetTasks();
         if (data?.length) setTasks(data.map(mapRaw));
-      } catch { }
+      } catch (err) {
+        console.error('Failed to load tasks:', err);
+        toast.error('Failed to load tasks');
+      }
       finally { setLoading(false); }
     })();
   }, []);
@@ -596,9 +567,9 @@ export default function AllTasksPage() {
               transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
               className="max-w-4xl"
             >
-              <h1 className="text-[clamp(3.5rem,8vw,6.5rem)] font-black tracking-[-0.05em] leading-[0.85] mb-8 italic">
-                <span className="text-foreground inline-block hover:translate-x-2 transition-transform duration-700">FUEL YOUR</span><br />
-                <span className="bg-gradient-to-r from-primary via-violet-500 to-foreground bg-clip-text text-transparent inline-block hover:-translate-x-2 transition-transform duration-700 uppercase">AMBITION.</span>
+              <h1 className="text-[clamp(3.5rem,8vw,6.5rem)] font-black tracking-[-0.05em] leading-[0.85] mb-8">
+                <span className="text-foreground inline-block hover:translate-x-2 transition-transform duration-700">Browse all</span>
+                <span className="bg-gradient-to-r from-primary via-violet-500 to-foreground bg-clip-text text-transparent inline-block hover:-translate-x-2 transition-transform duration-700">Tasks</span>
               </h1>
               <p className="text-lg md:text-xl text-foreground/40 leading-relaxed max-w-2xl font-medium tracking-tight">
                 Access curated professional challenges from the world's most innovative companies. Build your legacy, one task at a time.
@@ -631,9 +602,9 @@ export default function AllTasksPage() {
             transition={{ duration: 1, delay: 0.4 }}
             className="grid grid-cols-2 lg:grid-cols-4 gap-6 mt-20"
           >
-            <StatPill value={filtered.length} label="Open Quests" icon={<Zap size={20} />} />
-            <StatPill value="12+" label="Partner Titans" icon={<Star size={20} />} />
-            <StatPill value="3.4k" label="Active Talents" icon={<Users size={20} />} />
+            <StatPill value={filtered.length} label="Open Tasks" icon={<Zap size={20} />} />
+            <StatPill value="12+" label="Leading Companies" icon={<Star size={20} />} />
+            <StatPill value="3.4k" label="Active Students" icon={<Users size={20} />} />
             <StatPill value="TOP 1%" label="Curation Rate" icon={<TrendingUp size={20} />} />
           </motion.div>
         </div>
@@ -704,10 +675,10 @@ export default function AllTasksPage() {
             </motion.aside>
           ) : (
             <motion.div key="closed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="sticky top-7 flex-shrink-0 z-20">
-              <MagBtn onClick={() => setSidebar(true)}
+              <MagnetButton onClick={() => setSidebar(true)}
                 className="w-11 h-11 rounded-xl flex items-center justify-center bg-card backdrop-blur-xl border border-border text-muted-foreground hover:text-primary transition-colors shadow-lg">
                 <PanelLeftOpen size={17} />
-              </MagBtn>
+              </MagnetButton>
             </motion.div>
           )}
         </AnimatePresence>
@@ -769,7 +740,7 @@ export default function AllTasksPage() {
               <div className="w-20 h-20 rounded-3xl bg-muted border border-border flex items-center justify-center mb-6 text-muted-foreground">
                 <Search size={32} />
               </div>
-              <p className="text-2xl font-black text-foreground italic tracking-tight uppercase">No Quests Found</p>
+              <p className="text-2xl font-black text-foreground tracking-tight uppercase">No Quests Found</p>
               <p className="text-sm mt-2 text-muted-foreground font-bold tracking-[0.1em] uppercase">Try refining your search coordinates</p>
             </motion.div>
           ) : (

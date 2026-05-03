@@ -26,7 +26,7 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-const PARTNER_LOGOS = [
+const COMPANY_LOGOS = [
   "/assets/Accenture_logo.svg",
   "/assets/Amazon_logo.svg",
   "/assets/Apple_logo_grey.svg",
@@ -241,7 +241,7 @@ export default function LoginPage() {
         className="hidden lg:flex w-1/2 bg-white/2 border-l border-white/5 flex-col items-center justify-center p-24 relative overflow-hidden z-raised"
       >
         <div className="absolute inset-x-0 bottom-0 h-1/2 opacity-[0.05] grayscale pointer-events-none z-0">
-          <CompanyMarquee logos={PARTNER_LOGOS} speed={80} className="scale-150 py-12" />
+          <CompanyMarquee logos={COMPANY_LOGOS} speed={80} className="scale-150 py-12" />
         </div>
 
         <div className="relative z-10 w-full max-w-lg space-y-12">

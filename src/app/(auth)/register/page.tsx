@@ -29,7 +29,7 @@ import {
 import CompanyMarquee from "@/app/(auth)/_components/company-marquee";
 import { updateProfile, updateSkills, updateEducation } from "@/services/profile.services";
 
-const PARTNER_LOGOS = [
+const COMPANY_LOGOS = [
   "/assets/Accenture_logo.svg",
   "/assets/Amazon_logo.svg",
   "/assets/Apple_logo_grey.svg",
@@ -144,8 +144,9 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
   const handleFinalSubmit = async (data: RegisterFormData) => {
     const response = await signUpUser(data);
     if (response.message === "success") {
+      const callbackUrl = searchParams?.get('callbackUrl');
       toast.success(`Welcome to UnFold as a ${data.role}!`);
-      router.push("/login");
+      router.push(callbackUrl ? `/login?callbackUrl=${callbackUrl}` : "/login");
     } else {
       const msg = response.message?.toLowerCase() || "";
       if (msg.includes("email")) {
@@ -256,7 +257,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                 />
                 <RoleCard
                   title="Companies"
-                  description="Scale your productivity by deploying high-impact micro-tasks to a vetted network of elite talent."
+                  description="Scale your productivity by deploying high-impact micro-tasks to a vetted network of elite students."
                   icon={<Building2 size={32} />}
                   onClick={() => { setRole('company'); setValue('role', 'company'); }}
                 />
@@ -616,7 +617,10 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                   <div className="mt-8 pt-8 border-t border-white/5 text-center">
                     <p className="text-sm text-zinc-500">
                       Already have an account?{" "}
-                      <Link href="/login" className="text-white font-bold hover:underline decoration-violet-500 underline-offset-4">
+                      <Link
+                        href={searchParams?.get('callbackUrl') ? `/login?callbackUrl=${searchParams.get('callbackUrl')}` : "/login"}
+                        className="text-white font-bold hover:underline decoration-violet-500 underline-offset-4"
+                      >
                         Sign in
                       </Link>
                     </p>
@@ -640,7 +644,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                       WebkitMaskImage: 'linear-gradient(to top, black, transparent)'
                     }}
                   >
-                    <CompanyMarquee logos={PARTNER_LOGOS} speed={80} className="scale-150 py-12" />
+                    <CompanyMarquee logos={COMPANY_LOGOS} speed={80} className="scale-150 py-12" />
                   </div>
                 </div>
 
@@ -657,7 +661,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                     <h3 className="text-5xl font-black text-white tracking-tighter leading-none">
                       {role === 'company'
                         ? <>Deploy your engineering <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-violet-600">force.</span></>
-                        : <>Join the next generation of <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-violet-600">top talent.</span></>
+                        : <>Join the next generation of <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-violet-600">top students.</span></>
                       }
                     </h3>
                     <p className="text-xl text-zinc-400 leading-relaxed max-w-md">
@@ -693,7 +697,7 @@ function RegisterPageContent({ searchParams }: { searchParams: ReturnType<typeof
                         WebkitMaskImage: 'linear-gradient(to right, transparent, black 15%, black 85%, transparent)'
                       }}
                     >
-                      <CompanyMarquee logos={PARTNER_LOGOS} speed={120} />
+                      <CompanyMarquee logos={COMPANY_LOGOS} speed={120} />
                     </div>
                   </div>
                 </div>

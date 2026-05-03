@@ -226,28 +226,22 @@ function OutputCardSVG({ isInView, shouldReduceMotion }: { isInView: boolean; sh
           <text y="0" fill={TEXT_SUBTLE_INK} fontSize="8" fontWeight="600" letterSpacing="0.10em">EXPERIENCE</text>
           <VerificationPing x={392} y={-4} delay={TIMING.EXP_VERIFY} isInView={isInView} />
           <g transform="translate(0, 18)">
-            <rect width="24" height="24" rx="6" fill={`rgba(${ACCENT_RGB}, 0.08)`} stroke={`rgba(${ACCENT_RGB}, 0.20)`} />
-            <text x="12" y="16" textAnchor="middle" fill={ACCENT} fontSize="11" fontWeight="800">S</text>
-            <TypedLine text="Senior Software Engineer" x={32} y={10} fontSize={11} fontWeight={600} fill={TEXT_PRIMARY_INK} delay={TIMING.EXP_START} isInView={isInView} />
-            <TypedLine text="Company X" x={32} y={23} fontSize={10} fill={TEXT_MUTED_INK} delay={TIMING.EXP_E1_L2} isInView={isInView} />
+            <TypedLine text="Senior Software Engineer" x={0} y={10} fontSize={11} fontWeight={600} fill={TEXT_PRIMARY_INK} delay={TIMING.EXP_START} isInView={isInView} />
+            <TypedLine text="Company ABC" x={0} y={23} fontSize={10} fill={TEXT_MUTED_INK} delay={TIMING.EXP_E1_L2} isInView={isInView} />
             <text x="392" y="10" textAnchor="end" fill={TEXT_SUBTLE_INK} fontSize="9">2022 – Present</text>
-            <motion.g transform="translate(32, 32)" initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}} transition={{ delay: TIMING.EXP_E1_TAGS }}>{renderTags(['Go', 'Kubernetes', 'Distributed Systems'])}</motion.g>
+            <motion.g transform="translate(0, 32)" initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}} transition={{ delay: TIMING.EXP_E1_TAGS }}>{renderTags(['Go', 'Kubernetes', 'Distributed Systems'])}</motion.g>
           </g>
           <g transform="translate(0, 96)">
-            <rect width="24" height="24" rx="6" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.20)" />
-            <text x="12" y="16" textAnchor="middle" fill="#059669" fontSize="11" fontWeight="800">F</text>
-            <TypedLine text="Software Engineer" x={32} y={10} fontSize={11} fontWeight={600} fill={TEXT_PRIMARY_INK} delay={TIMING.EXP_E2_START} isInView={isInView} />
-            <TypedLine text="Company Y" x={32} y={23} fontSize={10} fill={TEXT_MUTED_INK} delay={TIMING.EXP_E2_COMPLETE} isInView={isInView} />
+            <TypedLine text="Software Engineer" x={0} y={10} fontSize={11} fontWeight={600} fill={TEXT_PRIMARY_INK} delay={TIMING.EXP_E2_START} isInView={isInView} />
+            <TypedLine text="Company ABC" x={0} y={23} fontSize={10} fill={TEXT_MUTED_INK} delay={TIMING.EXP_E2_COMPLETE} isInView={isInView} />
             <text x="392" y="10" textAnchor="end" fill={TEXT_SUBTLE_INK} fontSize="9">2020 – 2022</text>
-            <motion.g transform="translate(32, 32)" initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}} transition={{ delay: TIMING.EXP_E2_COMPLETE + 0.3 }}>{renderTags(['TypeScript', 'System Design', 'APIs'])}</motion.g>
+            <motion.g transform="translate(0, 32)" initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}} transition={{ delay: TIMING.EXP_E2_COMPLETE + 0.3 }}>{renderTags(['TypeScript', 'System Design', 'APIs'])}</motion.g>
           </g>
           <g transform="translate(0, 174)">
-            <rect width="24" height="24" rx="6" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.20)" />
-            <text x="12" y="16" textAnchor="middle" fill="#D97706" fontSize="11" fontWeight="800">C</text>
-            <TypedLine text="Intern" x={32} y={10} fontSize={11} fontWeight={600} fill={TEXT_PRIMARY_INK} delay={TIMING.EXP_E3_START} isInView={isInView} />
-            <TypedLine text="Company Z" x={32} y={23} fontSize={10} fill={TEXT_MUTED_INK} delay={TIMING.EXP_E3_COMPLETE} isInView={isInView} />
+            <TypedLine text="Intern" x={0} y={10} fontSize={11} fontWeight={600} fill={TEXT_PRIMARY_INK} delay={TIMING.EXP_E3_START} isInView={isInView} />
+            <TypedLine text="Company ABC  " x={0} y={23} fontSize={10} fill={TEXT_MUTED_INK} delay={TIMING.EXP_E3_COMPLETE} isInView={isInView} />
             <text x="392" y="10" textAnchor="end" fill={TEXT_SUBTLE_INK} fontSize="9">2020 – 2020</text>
-            <motion.g transform="translate(32, 32)" initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}} transition={{ delay: TIMING.EXP_E3_COMPLETE + 0.3 }}>{renderTags(['React', 'Node.js', 'A/B Testing'])}</motion.g>
+            <motion.g transform="translate(0, 32)" initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}} transition={{ delay: TIMING.EXP_E3_COMPLETE + 0.3 }}>{renderTags(['React', 'Node.js', 'A/B Testing'])}</motion.g>
           </g>
         </g>
         <line x1="24" y1="440" x2="416" y2="440" stroke={HAIRLINE} />

@@ -18,7 +18,7 @@ const initialTasks: Task[] = [
 
 const TAG_STYLES: Record<string, string> = {
   Algo: 'bg-primary/10 text-primary',
-  System: 'bg-blue-500/10 text-blue-500 dark:text-blue-400',
+  System: 'bg-secondary/10 text-secondary-foreground',
   Security: 'bg-error/10 text-error',
   ML: 'bg-warning/10 text-warning',
   DevOps: 'bg-success/10 text-success',

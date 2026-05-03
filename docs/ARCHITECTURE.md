@@ -34,6 +34,11 @@ We use **Route Groups** to enforce layout boundaries without affecting URLs.
 - **Chrome**: Role-specific Navbar + Footer (Student/Company).
 - **Protection**: Wrapped in `<ProtectedRoute>` for role enforcement.
 
+### `(pages)/ai-checker/` — Cross-Role Standalone Page
+- **Aesthetic**: Theme-aware, same as `(pages)/`.
+- **Chrome**: Custom `AICheckerTopbar` (logo + ThemeToggle + conditional profile dropdown or Sign-in button). No role-specific navbar.
+- **Protection**: Listed in `isPublicPath` in `proxy.ts`. Auth is enforced **inline** by `LoginGate` — the page is accessible to guests but shows a locked state with callbackUrl-aware login/register links. The backend endpoint (`POST /api/ai/check`) enforces real authentication.
+
 ---
 
 ## 3. Data Flow Patterns

@@ -34,7 +34,7 @@ const geist = Geist({
 export const metadata: Metadata = {
   title: "UnFold — Your career, unfolded.",
   description:
-    "The talent marketplace built for students who want real work and companies who want real talent. No noise. No middlemen.",
+    "The student marketplace built for students who want real work and companies who want real students. No noise. No middlemen.",
   icons: {
     icon: "/favicon.svg",
   },

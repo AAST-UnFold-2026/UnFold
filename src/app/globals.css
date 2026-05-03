@@ -490,6 +490,25 @@
     color-scheme: dark;
   }
 
+  /* Scrollbar utility classes for app-shell panels */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--foreground) 10%, transparent);
+    border-radius: 10px;
+  }
+
   /*
    * Marketing shell: inner route group adds `dark` for token overrides, but `next-themes`
    * may keep `html` in light mode. Sync viewport chrome (body fill, color-scheme, scrollbars)

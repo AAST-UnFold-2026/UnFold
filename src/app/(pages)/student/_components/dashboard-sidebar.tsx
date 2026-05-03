@@ -11,8 +11,10 @@ import {
   Lock,
   ChevronRight,
   ChevronLeft,
+  ShieldCheck,
 } from '@/lib/icons';
 import { playTick, playClick } from '@/utils/audio';
+import { cn } from '@/lib/utils';
 
 const workspaceLinks = [
   { icon: Zap, label: 'Agile Sprints', detail: 'Coming Soon' },
@@ -23,6 +25,8 @@ const workspaceLinks = [
 export default function DashboardSidebar() {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
+
+  const isAiCheckerActive = pathname === '/ai-checker';
 
   return (
     <aside
@@ -45,7 +49,7 @@ export default function DashboardSidebar() {
           onClick={() => { setIsCollapsed((prev) => !prev); playClick(); }}
           onMouseEnter={() => playTick()}
           className={`group flex h-8 w-8 items-center justify-center rounded-xl border border-border/40 bg-secondary/10 text-muted-foreground/60 transition-all duration-300 hover:border-primary/30 hover:bg-primary/5 hover:text-primary ${isCollapsed ? 'h-10 w-10' : ''}`}
-          aria-label={isCollapsed ? 'Expand' : 'Collapse'}
+          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {isCollapsed ? (
             <ChevronRight size={20} className="transition-transform group-hover:translate-x-0.5" />
@@ -56,6 +60,55 @@ export default function DashboardSidebar() {
       </div>
 
       <nav className="flex flex-col gap-3 px-4">
+        {/* ── AI Checker ── */}
+        <Link
+          href="/ai-checker"
+          onClick={() => playClick()}
+          onMouseEnter={() => playTick()}
+          aria-label="AI Checker"
+          className={cn(
+            'group relative flex items-center overflow-hidden rounded-2xl border p-3 transition-all duration-300',
+            isCollapsed ? 'justify-center px-3 py-4' : 'gap-4',
+            isAiCheckerActive
+              ? 'border-primary/30 bg-primary/5 text-primary'
+              : 'border-border/40 bg-card/30 hover:border-primary/30 hover:bg-primary/5',
+          )}
+        >
+          <motion.div
+            whileHover={{ x: isCollapsed ? 0 : 4 }}
+            className="flex items-center gap-4 w-full"
+          >
+            <div className={cn(
+              'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 transition-colors',
+              isAiCheckerActive
+                ? 'bg-primary/10 text-primary ring-primary/30'
+                : 'bg-secondary/40 text-muted-foreground/60 ring-border/50 group-hover:bg-primary/5 group-hover:text-primary group-hover:ring-primary/20',
+            )}>
+              <ShieldCheck size={20} strokeWidth={1.5} aria-hidden="true" />
+            </div>
+
+            {!isCollapsed && (
+              <div className="flex flex-1 flex-col">
+                <div className="flex items-center justify-between">
+                  <span className={cn(
+                    'text-[13px] font-bold tracking-tight',
+                    isAiCheckerActive ? 'text-primary' : 'text-foreground',
+                  )}>
+                    AI Checker
+                  </span>
+                  <ChevronRight size={12} className={cn(
+                    isAiCheckerActive ? 'text-primary/50' : 'text-muted-foreground/20',
+                  )} />
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-[0-3em] text-muted-foreground/50">
+                  Detect AI content
+                </span>
+              </div>
+            )}
+          </motion.div>
+        </Link>
+
+        {/* ── Coming-soon workspace links ── */}
         {workspaceLinks.map((link) => (
           <motion.div
             key={link.label}
@@ -66,11 +119,11 @@ export default function DashboardSidebar() {
           >
             {/* Locked Overlay */}
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/5 opacity-0 backdrop-blur-[1px] transition-opacity group-hover:opacity-100">
-              <Lock size={14} className="text-muted-foreground/40 transition-transform group-hover:scale-110" />
+              <Lock size={14} className="text-muted-foreground/40 transition-transform group-hover:scale-110" aria-hidden="true" />
             </div>
 
             <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary/40 text-muted-foreground/40 ring-1 ring-border/50 group-hover:bg-primary/5 group-hover:text-primary/40 group-hover:ring-primary/20 transition-colors`}>
-              <link.icon size={20} strokeWidth={1.5} />
+              <link.icon size={20} strokeWidth={1.5} aria-hidden="true" />
             </div>
 
             {!isCollapsed && (

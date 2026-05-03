@@ -17,7 +17,9 @@ import {
   GraduationCap,
   Cpu,
   Layers,
-  ArrowRight
+  ArrowRight,
+  Figma,
+  AlignLeft,
 } from '@/lib/icons';
 import { tokens } from '@/lib/design-tokens';
 import { playClick, playTick } from '@/utils/audio';
@@ -38,24 +40,24 @@ interface Feature {
 
 const STUDENT_FEATURES: Feature[] = [
   {
-    title: "Career Roadmap",
-    description: "Navigate your path from student to senior engineer with a visual, AI-driven roadmap based on industry demand.",
-    icon: Target,
-    badge: "Navigation",
+    title: "Free AI Detector",
+    description: "Paste text, drop a GitHub repo, or share a Figma link. Get an AI probability score with a full signal breakdown — instantly, for free.",
+    icon: ShieldCheck,
+    badge: "Free Tool",
     colSpan: "md:col-span-8",
     rowSpan: "md:row-span-2",
-    href: "/student/career-roadmap",
-    color: "from-accent/20 to-accent/5",
+    href: "/ai-checker",
+    color: "from-violet-500/20 to-violet-500/5",
   },
   {
-    title: "Production Tasks",
-    description: "Ship actual code to leading engineering teams. No toy projects, just real tickets.",
-    icon: Zap,
-    badge: "Experience",
+    title: "Career Roadmap",
+    description: "Navigate your path from student to senior engineer with a visual, AI-driven roadmap.",
+    icon: Target,
+    badge: "Navigation",
     colSpan: "md:col-span-4",
     rowSpan: "md:row-span-1",
-    href: "/student/tasks",
-    color: "from-accent/10 to-transparent",
+    href: "/student/career-roadmap",
+    color: "from-accent/20 to-accent/5",
   },
   {
     title: "Verified Proof",
@@ -92,7 +94,7 @@ const COMPANY_FEATURES: Feature[] = [
   },
   {
     title: "Backlog Offloading",
-    description: "Scale your output instantly by offloading non-core tickets to motivated, verified talent.",
+    description: "Scale your output instantly by offloading non-core tickets to motivated, verified students.",
     icon: Cpu,
     badge: "Efficiency",
     colSpan: "md:col-span-4",
@@ -101,14 +103,14 @@ const COMPANY_FEATURES: Feature[] = [
     color: "from-accent/10 to-transparent",
   },
   {
-    title: "Performance Metrics",
-    description: "Track candidate output, code quality, and engagement through our industrial dashboard.",
-    icon: Layers,
-    badge: "Intelligence",
+    title: "AI Code Checker",
+    description: "Every submission is automatically scanned for AI-generated content. Verify authenticity with ML-powered analysis before you hire.",
+    icon: ShieldCheck,
+    badge: "Integrity",
     colSpan: "md:col-span-4",
     rowSpan: "md:row-span-1",
-    href: "/company/dashboard",
-    color: "from-accent/15 to-transparent",
+    href: "/company/applicants",
+    color: "from-violet-500/15 to-transparent",
   },
   {
     title: "ATS Sync",
@@ -121,6 +123,159 @@ const COMPANY_FEATURES: Feature[] = [
     color: "from-accent/10 to-accent/5",
   }
 ];
+
+function AIDetectorCard({ index, isTouch }: { index: number; isTouch: boolean }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const mouseXSpring = useSpring(x);
+  const mouseYSpring = useSpring(y);
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ['7deg', '-7deg']);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ['-7deg', '7deg']);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isTouch) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    x.set((e.clientX - rect.left) / rect.width - 0.5);
+    y.set((e.clientY - rect.top) / rect.height - 0.5);
+    e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+  };
+
+  const capabilities = [
+    {
+      icon: Github,
+      title: 'Full repo scanning',
+      detail: 'Reads every code file across an entire GitHub repository — not just a single snippet.',
+    },
+    {
+      icon: Figma,
+      title: 'Figma design analysis',
+      detail: 'Extracts all text layers, component names, and style tokens from any shared Figma file.',
+    },
+    {
+      icon: AlignLeft,
+      title: 'Plain text & code',
+      detail: 'Paste any essay, code block, or mixed content and get an instant probability score.',
+    },
+  ];
+
+  const insights = [
+    'AI signal phrase detection',
+    'Sentence rhythm analysis',
+    'Code comment density check',
+    'Vocabulary diversity score',
+    'Full signal breakdown',
+  ];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ delay: index * 0.05, duration: 0.6, ease: EASE }}
+      className="relative md:col-span-8 md:row-span-2 group"
+      style={{ perspective: '1000px' }}
+    >
+      <motion.div
+        onMouseMove={handleMouseMove}
+        onMouseEnter={() => !isTouch && playTick()}
+        onMouseLeave={() => { if (!isTouch) { x.set(0); y.set(0); } }}
+        style={{
+          rotateX: isTouch ? 0 : rotateX,
+          rotateY: isTouch ? 0 : rotateY,
+          transformStyle: 'preserve-3d',
+        }}
+        className="w-full h-full p-px rounded-2xl md:rounded-3xl bg-violet-500/20 transition-colors duration-500 group-hover:bg-violet-500/40 overflow-hidden relative"
+      >
+        {!isTouch && (
+          <div
+            className="pointer-events-none absolute inset-0 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+            style={{ background: `radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(155, 77, 255, 0.15), transparent 40%)` }}
+          />
+        )}
+
+        <div className="relative z-20 h-full w-full bg-marketing-bg rounded-[15px] md:rounded-[39px] p-5 md:p-8 flex flex-col gap-6 overflow-hidden">
+          {/* Large background icon */}
+          <div className="absolute -right-8 -bottom-8 opacity-[0.04] group-hover:opacity-[0.07] transition-opacity duration-500 pointer-events-none">
+            <ShieldCheck size={280} />
+          </div>
+
+          {/* Header */}
+          <div className="relative z-10 space-y-3">
+            <div className="flex items-start justify-between gap-4">
+              <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-gradient-to-br from-violet-500/20 to-violet-500/5 border border-violet-500/20 flex items-center justify-center text-violet-400 group-hover:scale-110 transition-transform duration-500 shadow-xl shrink-0">
+                <ShieldCheck size={20} className="md:w-6 md:h-6" aria-hidden="true" />
+              </div>
+              <span className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-zinc-500 group-hover:text-violet-400 transition-colors pt-1">
+                Free Tool
+              </span>
+            </div>
+
+            <div>
+              <h3 className="text-xl md:text-3xl font-black font-display text-white tracking-tight leading-tight mb-2">
+                Free AI Detector
+              </h3>
+              <p className="text-zinc-400 text-xs md:text-sm leading-relaxed max-w-lg">
+                Drop a GitHub link and we scan every file in the repo. Share a Figma URL and we extract your design content. Paste any text and get an instant AI probability score — with a full signal breakdown and actionable recommendations.
+              </p>
+            </div>
+          </div>
+
+          {/* Capabilities */}
+          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {capabilities.map(({ icon: Icon, title, detail }) => (
+              <div
+                key={title}
+                className="flex flex-col gap-2 p-3 md:p-4 rounded-xl bg-white/[0.03] border border-white/[0.06] group-hover:border-violet-500/20 transition-colors duration-500"
+              >
+                <div className="flex items-center gap-2">
+                  <Icon size={13} className="text-violet-400 shrink-0" aria-hidden="true" />
+                  <span className="text-[10px] md:text-xs font-black text-white">{title}</span>
+                </div>
+                <p className="text-[10px] md:text-[11px] text-zinc-500 leading-relaxed">{detail}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Insight tags + CTA */}
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-4 border-t border-white/[0.05]">
+            <div className="space-y-2">
+              <span className="text-[9px] font-black uppercase tracking-[0.3em] text-zinc-600">
+                Insights included
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {insights.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[9px] font-bold text-zinc-400"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Bouncing CTA */}
+            <Link
+              href="/ai-checker"
+              onClick={() => playClick()}
+              aria-label="Try the AI Detector"
+              className="inline-flex shrink-0"
+            >
+              <motion.span
+                animate={{ y: [0, -5, 0] }}
+                transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-violet-500 text-white text-[10px] font-black uppercase tracking-[0.3em] shadow-lg shadow-violet-500/30 hover:bg-violet-400 hover:shadow-violet-400/40 transition-colors"
+              >
+                Try it free <ArrowRight size={12} aria-hidden="true" />
+              </motion.span>
+            </Link>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
 
 function BentoCard({ feature, index, isTouch }: { feature: Feature, index: number, isTouch: boolean }) {
   const x = useMotionValue(0);
@@ -334,9 +489,13 @@ export default function EcosystemGrid() {
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 md:auto-rows-[240px]">
           <AnimatePresence mode="popLayout">
-            {features.map((feature, i) => (
-              <BentoCard key={activeTab + feature.title} feature={feature} index={i} isTouch={isTouch} />
-            ))}
+            {features.map((feature, i) =>
+              activeTab === 'student' && feature.title === 'Free AI Detector' ? (
+                <AIDetectorCard key={activeTab + feature.title} index={i} isTouch={isTouch} />
+              ) : (
+                <BentoCard key={activeTab + feature.title} feature={feature} index={i} isTouch={isTouch} />
+              )
+            )}
           </AnimatePresence>
         </div>
       </div>

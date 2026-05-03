@@ -217,3 +217,57 @@ export async function apiUpdateApplicationStatus(applicationId: string, status: 
   }
   return res.json();
 }
+
+export async function apiUpdateSubmissionStatus(applicationId: string, status: 'Approved' | 'Rejected', feedback?: string) {
+  const res = await fetch(getUrl(`tasks/applications/${applicationId}/submission-status`), {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify({ status, feedback }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to update submission status: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function apiSubmitTask(taskId: string, submissionUrl: string, submissionNotes?: string) {
+  const res = await fetch(getUrl(`tasks/${taskId}/submit`), {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ 
+      submissionUrl, 
+      submissionNotes: submissionNotes || '' 
+    }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to submit task: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function apiSubmitWork(applicationId: string, data: { submissionUrl?: string; submissionNotes?: string }) {
+  const res = await fetch(getUrl(`tasks/applications/${applicationId}/submit`), {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Failed to submit work: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function apiCheckAI(applicationId: string): Promise<{ aiPercentage: number; label: 'Low' | 'Medium' | 'High'; method: 'ml' | 'statistical'; checkedAt: string }> {
+  const res = await fetch(getUrl(`tasks/applications/${applicationId}/ai-check`), {
+    method: "POST",
+    headers: authHeaders(),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `AI check failed: ${res.status}`);
+  }
+  return res.json();
+}

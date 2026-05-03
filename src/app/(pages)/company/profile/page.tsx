@@ -426,11 +426,11 @@ export default function CompanyProfile() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Date</label>
-                    <input type="date" value={eventForm.date} onChange={e => setEventForm({ ...eventForm, date: e.target.value })} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary css-color-scheme-dark" />
+                    <input type="date" value={eventForm.date} onChange={e => setEventForm({ ...eventForm, date: e.target.value })} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary [color-scheme:dark]" />
                   </div>
                   <div>
                     <label className="text-[12px] font-bold text-foreground/60 uppercase tracking-wider mb-2 block">Time</label>
-                    <input type="time" value={eventForm.time} onChange={e => setEventForm({ ...eventForm, time: e.target.value })} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary css-color-scheme-dark" />
+                    <input type="time" value={eventForm.time} onChange={e => setEventForm({ ...eventForm, time: e.target.value })} className="w-full bg-muted/20 border border-border rounded-xl px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary [color-scheme:dark]" />
                   </div>
                 </div>
                 <div>
@@ -586,9 +586,6 @@ export default function CompanyProfile() {
 
       </AnimatePresence>
 
-      <style>{`
-        .css-color-scheme-dark { color-scheme: dark; }
-      `}</style>
 
       {/* Main Page Background */}
       <div className="min-h-screen text-foreground font-sans pb-20 pt-32 px-6 selection:bg-primary/30">
@@ -897,7 +894,7 @@ export default function CompanyProfile() {
                       <div className="bg-muted/30 border border-border rounded-2xl p-6 relative overflow-hidden group cursor-default">
                         <div className="absolute -inset-2 bg-primary/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                         <Quote className="absolute top-4 right-4 text-foreground/5 group-hover:text-primary/50 transition-colors duration-500" size={64} />
-                        <p className="text-[15px] text-foreground/80 leading-relaxed font-medium mb-5 italic relative z-10">
+                        <p className="text-[15px] text-foreground/80 leading-relaxed font-medium mb-5 relative z-10">
                           "The culture of continuous learning here is unmatched. I'm encouraged every single day to push boundaries, learn new technologies, and contribute to products that affect billions of lives."
                         </p>
                         <div className="flex items-center gap-3 relative z-10">
@@ -1162,7 +1159,7 @@ function AnimatedCounter({ from, to }: { from: number; to: number }) {
 
 function ModalWrapper({ children, onClose, title, icon }: { children: React.ReactNode, onClose: () => void, title: string, icon: React.ReactNode }) {
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#000000]/80 backdrop-blur-sm p-4">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[9999] flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
       <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} transition={{ type: "spring", damping: 25, stiffness: 300 }} className="relative w-full max-w-xl overflow-hidden rounded-3xl bg-card border border-border shadow-2xl flex flex-col">
         <div className="flex items-center justify-between border-b border-border bg-muted/30 px-6 py-6">
           <div className="flex items-center gap-3">

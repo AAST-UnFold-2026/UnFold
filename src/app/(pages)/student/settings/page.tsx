@@ -168,7 +168,7 @@ export default function SettingsPage() {
             <button
               key={tab}
               onClick={() => { setActiveTab(tab); playTick(); }}
-              className={`relative px-6 py-2.5 text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-normal rounded-xl ${
+              className={`relative px-6 py-2.5 text-[10px] font-black uppercase tracking-[0.3em] transition-all duration-normal rounded-xl ${
                 activeTab === tab ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -205,7 +205,7 @@ export default function SettingsPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">First Name</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">First Name</label>
                       <input
                         type="text"
                         name="firstName"
@@ -215,7 +215,7 @@ export default function SettingsPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Last Name</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Last Name</label>
                       <input
                         type="text"
                         name="lastName"
@@ -227,7 +227,7 @@ export default function SettingsPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Professional Title</label>
+                    <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Professional Title</label>
                     <input
                       type="text"
                       name="title"
@@ -239,7 +239,7 @@ export default function SettingsPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Biography</label>
+                    <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Biography</label>
                     <textarea
                       name="bio"
                       value={formData.bio}
@@ -262,7 +262,7 @@ export default function SettingsPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Phone Number</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Phone Number</label>
                       <input
                         type="text"
                         name="phone"
@@ -375,7 +375,7 @@ export default function SettingsPage() {
 
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Current Password</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Current Password</label>
                       <input
                         type="password"
                         name="currentPassword"
@@ -387,7 +387,7 @@ export default function SettingsPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">New Password</label>
+                        <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">New Password</label>
                         <input
                           type="password"
                           name="newPassword"
@@ -397,7 +397,7 @@ export default function SettingsPage() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">Confirm New Password</label>
+                        <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 ml-1">Confirm New Password</label>
                         <input
                           type="password"
                           name="confirmPassword"

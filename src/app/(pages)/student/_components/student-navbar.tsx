@@ -60,7 +60,7 @@ export default function AppNavbar() {
     return () => {
       cancelled = true;
     };
-  }, [session?.user]);
+  }, [session?.user?.email]);
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -428,7 +428,7 @@ export default function AppNavbar() {
                         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-background border border-border shadow-elevated text-muted-foreground group-hover:text-foreground transition-colors">
                           <FolderKanban size={14} />
                         </div>
-                        <span className="text-sm font-semibold text-foreground">My Portfolio</span>
+                        <span className="text-sm font-semibold text-foreground">My Projects</span>
                         <ArrowRight size={14} className="ml-auto opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-muted-foreground" />
                       </Link>
                     </DropdownMenuItem>

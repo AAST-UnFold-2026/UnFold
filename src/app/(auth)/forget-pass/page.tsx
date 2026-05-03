@@ -24,7 +24,7 @@ export default function ForgetPasswordPage() {
 
     // Simulate API call
     setTimeout(() => {
-      toast.success("Security link dispatched to your inbox.");
+      toast.success("We’ve sent a recovery link to your email.");
       setIsSubmitting(false);
       router.push("/login");
     }, 1500);
@@ -110,7 +110,7 @@ export default function ForgetPasswordPage() {
                   <Loader2 size={20} className="animate-spin" />
                 ) : (
                   <>
-                    Initialize Recovery
+                    Reset Password
                     <Send size={18} />
                   </>
                 )}

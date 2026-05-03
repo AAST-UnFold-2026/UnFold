@@ -99,7 +99,7 @@ export default function CompanyFooter() {
           <div className="flex items-center gap-2 text-[13px] text-muted-foreground font-medium">
             <span>© 2026 UnFold for Business.</span>
             <span className="hidden md:inline opacity-30 px-2">|</span>
-            <span className="hidden md:inline">For Talent Solutions.</span>
+            <span className="hidden md:inline">For Student Solutions.</span>
           </div>
 
           <div className="flex items-center gap-6 text-muted-foreground">
