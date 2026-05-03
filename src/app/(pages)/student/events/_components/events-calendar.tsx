@@ -2,6 +2,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, ChevronDown, Calendar as CalIcon, Briefcase, Clock, MapPin, FileCheck, AlertCircle, Sparkles, Users, Plus, Trash2, CheckCircle2, X } from '@/lib/icons';
+import { apiGetEvents } from "@/services/content.services";
 import { cn } from "@/lib/utils";
 
 type EventType = "job_fair" | "deadline" | "interview" | "workshop" | "application";
@@ -22,25 +23,6 @@ const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const dim = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
 const fdow = (y: number, m: number) => new Date(y, m, 1).getDay();
 const same = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-
-function seed(): CalEvent[] {
-  const n = new Date(), y = n.getFullYear(), m = n.getMonth(), d = n.getDate(), td = new Date(y, m, d);
-  const r: Omit<CalEvent, "id" | "status">[] = [
-    { title: "AAST Career Fair 2026", subtitle: "Arab Academy", date: new Date(y, m, d + 2), time: "09:00 AM", type: "job_fair", location: "Main Campus" },
-    { title: "UI Redesign — Final", subtitle: "Vodafone Egypt", date: new Date(y, m, d + 4), time: "11:59 PM", type: "deadline" },
-    { title: "Frontend Interview", subtitle: "Instabug", date: new Date(y, m, d + 5), time: "02:00 PM", type: "interview", location: "Google Meet" },
-    { title: "Tech Talent Summit", subtitle: "Startups Assoc.", date: new Date(y, m, d + 7), time: "10:00 AM", type: "job_fair", location: "Nile University" },
-    { title: "React Workshop", subtitle: "GDG Cairo", date: new Date(y, m, d + 9), time: "06:00 PM", type: "workshop", location: "Zoom" },
-    { title: "Application Review", subtitle: "Bosta", date: new Date(y, m, d + 1), time: "10:00 AM", type: "application" },
-    { title: "Portfolio Deadline", subtitle: "UnFold Sprint", date: new Date(y, m, d), time: "06:00 PM", type: "deadline" },
-    { title: "Mock Interview", subtitle: "Career Services", date: new Date(y, m, d), time: "03:00 PM", type: "interview", location: "Room 204" },
-    { title: "Hackathon Kickoff", subtitle: "MLH × AAST", date: new Date(y, m, d + 12), time: "08:00 AM", type: "workshop", location: "Innovation Hub" },
-    { title: "App Submitted", subtitle: "Swvl — Design", date: new Date(y, m, d - 2), time: "09:30 AM", type: "application" },
-    { title: "Dashboard Milestone", subtitle: "Banque Misr", date: new Date(y, m, d + 14), time: "11:59 PM", type: "deadline" },
-    { title: "Career Mixer", subtitle: "Flat6Labs", date: new Date(y, m, d + 18), time: "05:00 PM", type: "job_fair", location: "Greek Campus" },
-  ];
-  return r.map((e, i) => { let s: EventStatus = "upcoming"; if (same(e.date, td)) s = "today"; else if (e.date < td) s = "past"; return { ...e, id: `e${i}`, status: s }; });
-}
 
 /* ── Popover ─────────────────────────────────────────────────────────────── */
 function Popover({ open, onClose, children, align = "left" }: { open: boolean; onClose: () => void; children: React.ReactNode; align?: "left" | "right" }) {
@@ -135,7 +117,8 @@ function Card({ ev, i, onComplete, onDelete }: { ev: CalEvent; i: number; onComp
 /* ── Main ────────────────────────────────────────────────────────────────── */
 export default function EventsCalendar() {
   const now = new Date();
-  const [events, setEvents] = useState<CalEvent[]>(seed);
+  const [events, setEvents] = useState<CalEvent[]>([]);
+  const [loading, setLoading] = useState(true);
   const [cM, setCM] = useState(now.getMonth());
   const [cY, setCY] = useState(now.getFullYear());
   const [sel, setSel] = useState<number | null>(null);
@@ -143,6 +126,45 @@ export default function EventsCalendar() {
   const [showYr, setShowYr] = useState(false);
   const [modal, setModal] = useState(false);
   const td = now;
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const data = await apiGetEvents();
+        const mapped = data.map((e: any) => {
+          const date = new Date(e.date);
+          const today = new Date();
+          let status: EventStatus = "upcoming";
+          if (same(date, today)) status = "today";
+          else if (date < today) status = "past";
+
+          let type: EventType = "workshop";
+          const titleLower = e.title.toLowerCase();
+          if (titleLower.includes("fair")) type = "job_fair";
+          else if (titleLower.includes("deadline") || titleLower.includes("final")) type = "deadline";
+          else if (titleLower.includes("interview")) type = "interview";
+          else if (titleLower.includes("app")) type = "application";
+
+          return {
+            id: e._id,
+            title: e.title,
+            subtitle: e.companyId?.firstName || "Partner",
+            date,
+            time: e.time || "09:00 AM",
+            type,
+            location: e.location,
+            status
+          };
+        });
+        setEvents(mapped);
+      } catch (err) {
+        console.error("Failed to fetch events:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvents();
+  }, []);
 
   const addEvent = useCallback((e: Omit<CalEvent, "id" | "status">) => {
     const id = `e${Date.now()}`; const today = new Date(); let s: EventStatus = "upcoming"; if (same(e.date, today)) s = "today"; else if (e.date < today) s = "past";

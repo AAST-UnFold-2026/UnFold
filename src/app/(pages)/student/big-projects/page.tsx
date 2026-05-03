@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import {
   Rocket, Lock, CheckCircle2, Target, Users, Code2, Briefcase,
@@ -12,6 +13,7 @@ import {
   apiGetPhase2Status, apiGetBigProjects, apiApplyToBigProject,
   type BigProject, type Phase2Status
 } from '@/services/bigproject.services';
+import AgileBoard from './_components/AgileBoard';
 
 const ROLE_ICONS: Record<string, any> = {
   frontend: Code2, backend: Shield, devops: Zap, fullstack: Star,
@@ -145,6 +147,17 @@ export default function EnterpriseProjectsPage() {
         <h1 className="text-3xl font-black text-foreground tracking-tight">Enterprise Projects</h1>
         <p className="text-sm text-muted-foreground mt-1">Apply for collaborative projects and work with a team.</p>
       </motion.div>
+
+      {/* Agile Board for Active Project */}
+      {projects.find(p => p.teamMembers.some(m => m.userId?._id === (session?.user as any)?.id)) && (
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Trophy className="h-5 w-5 text-primary" />
+            <h2 className="text-xl font-black text-foreground tracking-tight">Your Active Project Board</h2>
+          </div>
+          <AgileBoard bigProjectId={projects.find(p => p.teamMembers.some(m => m.userId?._id === (session?.user as any)?.id))?._id || ''} />
+        </section>
+      )}
 
       {/* Project Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -320,6 +333,24 @@ export default function EnterpriseProjectsPage() {
               <p className="text-sm text-muted-foreground mb-6">{selectedProject.description}</p>
 
               <div className="space-y-6">
+                {/* Partner Company Card */}
+                <div className="p-5 rounded-2xl border border-border/40 bg-muted/5 flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-black text-lg">
+                      {selectedProject.companyId?.firstName?.[0]}
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Partner Company</p>
+                      <h4 className="font-bold text-foreground">{selectedProject.companyId?.firstName} {selectedProject.companyId?.lastName}</h4>
+                    </div>
+                  </div>
+                  <Link 
+                    href={`/student/company/${selectedProject.companyId?._id}`}
+                    className="h-10 px-4 rounded-xl bg-card border border-border/40 flex items-center justify-center text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary hover:border-primary/40 transition-all"
+                  >
+                    View Profile
+                  </Link>
+                </div>
 
                 {/* Project Matrix */}
                 <div className="grid grid-cols-2 gap-4">

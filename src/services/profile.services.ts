@@ -466,3 +466,11 @@ export async function updatePassword(data: { currentPassword: string; newPasswor
   }
   return res.json();
 }
+
+/* ── Badges ── */
+
+export async function getBadges() {
+  const res = await fetch(getUrl("profile/badges"), { headers: authHeaders() });
+  if (!res.ok) throw new Error(`GET /profile/badges failed: ${res.status}`);
+  return res.json() as Promise<{ success: boolean; badges: any[] }>;
+}

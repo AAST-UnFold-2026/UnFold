@@ -67,56 +67,6 @@ const LEVEL_CFG = {
   Hard: { color: 'text-error', bg: 'bg-error/10', border: 'border-error/20', label: 'Hard' },
 };
 
-// ─── Demo data ────────────────────────────────────────────────────────────────
-
-const DEMO: Task[] = [
-  {
-    id: '1', title: 'Operation Coordinator', company: 'TechCorp', companyInitials: 'TC',
-    companyGradient: '#842DFF', accentColor: '#842DFF', accentSoft: '#842DFF',
-    accentBorder: '#842DFF', accentGlow: '#842DFF',
-    location: 'Cairo, Egypt', category: 'Management', level: 'Medium',
-    postedTime: '7 hours ago', applicants: 280, deadline: '1 Week',
-    description: 'Create a modern landing page design for our new SaaS product. Should include hero section, features, pricing, and footer. Strong portfolio required.',
-    skills: ['Design', 'Figma', 'React', 'Tailwind']
-  },
-  {
-    id: '2', title: 'Senior Full-Stack Engineer', company: 'NovaTech', companyInitials: 'NT',
-    companyGradient: '#0EA5E9', accentColor: '#0EA5E9', accentSoft: '#0EA5E9',
-    accentBorder: '#0EA5E9', accentGlow: '#0EA5E9',
-    location: 'Remote', category: 'Engineering', level: 'Hard',
-    postedTime: '2 hours ago', applicants: 143, deadline: '2 Weeks',
-    description: 'Build and maintain high-performance web apps using React and Node.js. Lead architecture decisions and mentor junior developers on the team.',
-    skills: ['React', 'Node.js', 'TypeScript', 'AWS']
-  },
-  {
-    id: '3', title: 'UI/UX Product Designer', company: 'PixelStudio', companyInitials: 'PS',
-    companyGradient: '#10B981', accentColor: '#10B981', accentSoft: '#10B981',
-    accentBorder: '#10B981', accentGlow: '#10B981',
-    location: 'Dubai, UAE', category: 'Design', level: 'Easy',
-    postedTime: '1 day ago', applicants: 97, deadline: '3 Days',
-    description: 'Shape the visual identity and user experience of a next-gen fintech product. Own the entire design process from research to final handoff.',
-    skills: ['Figma', 'Design Systems', 'Prototyping', 'WCAG']
-  },
-  {
-    id: '4', title: 'Data Scientist & ML Engineer', company: 'AILabs', companyInitials: 'AI',
-    companyGradient: '#F43F5E', accentColor: '#F43F5E', accentSoft: '#F43F5E',
-    accentBorder: '#F43F5E', accentGlow: '#F43F5E',
-    location: 'Riyadh, KSA', category: 'Data Science', level: 'Hard',
-    postedTime: '5 hours ago', applicants: 64, deadline: '1 Week',
-    description: 'Design and deploy machine learning models that power personalised recommendations, fraud detection, and real-time analytics at scale.',
-    skills: ['Python', 'TensorFlow', 'SQL', 'MLflow']
-  },
-  {
-    id: '5', title: 'Growth Marketing Specialist', company: 'ScaleUp', companyInitials: 'SU',
-    companyGradient: '#F59E0B', accentColor: '#F59E0B', accentSoft: '#F59E0B',
-    accentBorder: '#F59E0B', accentGlow: '#F59E0B',
-    location: 'Remote', category: 'Marketing', level: 'Medium',
-    postedTime: '3 days ago', applicants: 211, deadline: '2 Weeks',
-    description: 'Drive user acquisition and retention through data-driven campaigns across paid, organic, and referral channels for a fast-growing SaaS startup.',
-    skills: ['SEO', 'Paid Ads', 'Analytics', 'Copywriting']
-  },
-];
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function deriveLevel(pts?: number): Task['level'] {

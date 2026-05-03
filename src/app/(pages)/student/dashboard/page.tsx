@@ -15,6 +15,9 @@ import TaskList from '../_components/task-list';
 import CompletedProjects from '../_components/completed-projects';
 import Phase2Card from '../_components/phase2-card';
 import MissionControlWorkspace from '../_components/mission-control-workspace';
+import SocialFeed from '../_components/social-feed';
+import { Users, Award } from 'lucide-react';
+import { getBadges } from '@/services/profile.services';
 
 function DashboardSkeleton() {
   return (
@@ -68,6 +71,7 @@ function DashboardSkeleton() {
 export default function StudentDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [me, setMe] = useState<LeaderboardMe | null>(null);
+  const [badges, setBadges] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const { data: session } = useSession();
 
@@ -79,6 +83,10 @@ export default function StudentDashboard() {
 
     getLeaderboard(1)
       .then((res) => setMe(res.me))
+      .catch(() => { });
+
+    getBadges()
+      .then(res => setBadges(res.badges || []))
       .catch(() => { });
   }, []);
 
@@ -129,6 +137,29 @@ export default function StudentDashboard() {
           </div>
           <div className="lg:col-span-1 flex flex-col gap-4">
             <RankContextCard me={me} />
+            
+            {/* Badges Preview */}
+            {badges.length > 0 && (
+              <div className="p-6 rounded-3xl border border-border bg-card shadow-elevated">
+                <div className="flex items-center gap-2 mb-4">
+                  <Award size={16} className="text-primary" />
+                  <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">Recent Achievements</h3>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {badges.slice(0, 3).map((badge, idx) => (
+                    <div key={idx} className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20" title={badge.name}>
+                       <Award size={20} />
+                    </div>
+                  ))}
+                  {badges.length > 3 && (
+                    <div className="h-10 w-10 rounded-xl bg-muted/20 text-muted-foreground flex items-center justify-center text-[10px] font-black">
+                      +{badges.length - 3}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             <Phase2Card />
           </div>
         </div>
@@ -159,6 +190,28 @@ export default function StudentDashboard() {
           Workspace        </p>
         <MissionControlWorkspace />
       </section>
+
+      {/* SOCIAL FEED SECTION */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-4">
+          <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">
+            Professional Feed
+          </p>
+          <SocialFeed />
+        </div>
+        <div className="space-y-4">
+          <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">
+            Recommended Connections
+          </p>
+          {/* Connection suggestions could go here */}
+          <div className="p-6 rounded-3xl border border-dashed border-border/40 bg-card/20 flex flex-col items-center justify-center text-center gap-3">
+             <div className="h-12 w-12 rounded-full bg-primary/5 flex items-center justify-center text-primary/40">
+               <Users size={24} />
+             </div>
+             <p className="text-xs font-bold text-muted-foreground/40 italic">Syncing more connections...</p>
+          </div>
+        </div>
+      </div>
 
       {/* PROJECTS SECTION */}
       <CompletedProjects projects={data?.projects} />

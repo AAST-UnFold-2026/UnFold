@@ -32,7 +32,7 @@ export default function LeaderboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getLeaderboard(50)
+    getLeaderboard(10)
       .then(setData)
       .catch(() => {})
       .finally(() => setLoading(false));

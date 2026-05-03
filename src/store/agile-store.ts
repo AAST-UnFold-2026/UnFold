@@ -448,7 +448,8 @@ export const useAgileStore = create<AgileStore>()(
           epicsRes.json()
         ]);
 
-        const mappedTasks: Issue[] = (backendTasks || []).map((t: any) => ({
+        const tasksList = Array.isArray(backendTasks) ? backendTasks : (backendTasks?.tasks || []);
+        const mappedTasks: Issue[] = tasksList.map((t: any) => ({
           id: t._id,
           key: t.key,
           projectId: t.projectId,

@@ -52,6 +52,7 @@ import {
   getMilitary as apiGetMilitary, updateMilitary as apiUpdateMilitary,
   getRank as apiGetRank, incrementRank as apiIncrementRank, resetRank as apiResetRank,
   getProjects as apiGetProjects, updateProjects as apiUpdateProjects,
+  getBadges,
   resolveAvatarUrl,
 } from "@/services/profile.services";
 import Cropper from 'react-easy-crop';
@@ -59,6 +60,7 @@ import getCroppedImg from '@/lib/crop-image';
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { MagnetButton } from '../_components/magnet-button';
+import BadgesSection from './_components/BadgesSection';
 
 const graduatePerson = "/assets/graduatePerson.jpg";
 
@@ -287,6 +289,8 @@ export default function ProfilePage() {
 
   /* Rank state */
   const [completedTasks, setCompletedTasks] = useState(0);
+  const [badges, setBadges] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const [editableContact, setEditableContact] = useState({
     username: "mounir@gmail.com",
@@ -308,7 +312,7 @@ export default function ProfilePage() {
     let cancelled = false;
     async function fetchAll() {
       try {
-        const [profileRes, skillsRes, eduRes, expRes, certsRes, volRes, langRes, milRes, rankRes] = await Promise.allSettled([
+        const [profileRes, skillsRes, eduRes, expRes, certsRes, volRes, langRes, milRes, rankRes, badgeRes] = await Promise.allSettled([
           getProfile(),
           apiGetSkills(),
           apiGetEducation(),
@@ -318,6 +322,7 @@ export default function ProfilePage() {
           apiGetLanguages(),
           apiGetMilitary(),
           apiGetRank(),
+          getBadges(),
         ]);
         if (cancelled) return;
 
@@ -391,6 +396,10 @@ export default function ProfilePage() {
 
         if (rankRes.status === "fulfilled" && rankRes.value) {
           setCompletedTasks(rankRes.value.completedTasks ?? 0);
+        }
+
+        if (badgeRes.status === "fulfilled" && badgeRes.value?.badges) {
+          setBadges(badgeRes.value.badges);
         }
       } catch (error) {
         console.error('❌ Error loading profile data:', error);
@@ -1227,6 +1236,11 @@ export default function ProfilePage() {
             )}
           </div>
         </section>
+      </div>
+
+      {/* ── Badges Section ── */}
+      <div className="mx-auto max-w-7xl px-6 py-8">
+        <BadgesSection badges={badges} />
       </div>
 
       {/* ── Body (sidebar + main) ── */}
