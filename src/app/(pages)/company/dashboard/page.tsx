@@ -313,7 +313,7 @@ export default function CompanyDashboard() {
       const cid = session?.user?.companyId || session?.user?.id;
       if (!cid) return;
       const data = await apiGetTasks({ companyId: cid });
-      setTasks(data);
+      setTasks(data.tasks || []);
     } catch (error) {
       console.error("Failed to fetch tasks", error);
     } finally {

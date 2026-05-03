@@ -48,7 +48,7 @@ export default function CompanyTasksPage() {
         careerField: careerFilter,
         sort: sortBy
       });
-      setTasks(data);
+      setTasks(data.tasks || []);
     } catch (error) {
       console.error("Failed to fetch tasks", error);
     } finally {
