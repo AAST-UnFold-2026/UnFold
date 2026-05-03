@@ -44,7 +44,7 @@ export default function StrategicSummaryPanel({ sprintId }: StrategicSummaryPane
           <div>
             <h3 className="text-[13px] font-black text-foreground">Active Sprint Analytics</h3>
             <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-              Live Mission Control Data
+              Live Project Dashboard Data
             </p>
           </div>
         </div>
@@ -61,8 +61,8 @@ export default function StrategicSummaryPanel({ sprintId }: StrategicSummaryPane
               className={cn(
                 "flex items-center gap-2 px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all",
                 activeTab === tab.id 
-                  ? "bg-primary text-white shadow-md shadow-primary/20" 
-                  : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                  ? "bg-primary text-foreground shadow-md shadow-primary/20" 
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/10"
               )}
             >
               <tab.icon size={12} />
@@ -138,19 +138,19 @@ function SummaryCard({ icon, label, value, status, color, progress }: any) {
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-      className="p-6 rounded-3xl bg-white/[0.03] border border-white/5 shadow-lg relative overflow-hidden group hover:bg-white/[0.05] transition-all">
+      className="p-6 rounded-3xl bg-muted/10 border border-border/30 shadow-lg relative overflow-hidden group hover:bg-muted/10 transition-all">
       <div className="absolute -top-12 -right-12 p-3 opacity-[0.03] group-hover:opacity-[0.08] transition-opacity rotate-12 scale-150">
         {React.cloneElement(icon, { size: 120 })}
       </div>
       <div className="flex items-start justify-between mb-6 relative z-10">
         <div className="flex items-center gap-4">
-          <div className={`w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 ${textColor}`}>
+          <div className={`w-12 h-12 rounded-2xl bg-muted/10 flex items-center justify-center border border-border/50 ${textColor}`}>
             {icon}
           </div>
           <div>
             <p className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-1">{label}</p>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-white tracking-tighter">{value}</span>
+              <span className="text-2xl font-black text-foreground tracking-tighter">{value}</span>
               <div className="flex items-center gap-1">
                 <span className={`text-[9px] font-black uppercase tracking-widest ${textColor}`}>{status}</span>
               </div>
@@ -161,9 +161,9 @@ function SummaryCard({ icon, label, value, status, color, progress }: any) {
       <div className="space-y-2 relative z-10">
         <div className="flex justify-between text-[8px] font-black text-muted-foreground uppercase tracking-widest">
           <span>Metric Progress</span>
-          <span className="text-white">{Math.round(progress)}%</span>
+          <span className="text-foreground">{Math.round(progress)}%</span>
         </div>
-        <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden relative border border-white/5">
+        <div className="h-1.5 w-full bg-muted/10 rounded-full overflow-hidden relative border border-border/30">
           <motion.div initial={{ width: 0 }} animate={{ width: `${Math.min(100, Math.max(0, progress))}%` }} transition={{ duration: 1.5, ease: "easeOut" }}
             className={`h-full ${barColor} ${glowColor} shadow-[0_0_15px_rgba(124,34,255,0.3)] relative`}>
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />

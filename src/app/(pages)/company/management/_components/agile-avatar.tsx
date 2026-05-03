@@ -71,7 +71,7 @@ export default function AgileAvatar({ user, size = "md", className }: AgileAvata
       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
       
       {/* Tooltip */}
-      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-900 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity指标 z-50 whitespace-nowrap font-bold">
+      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-muted/20 text-foreground text-[10px] rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity指标 z-50 whitespace-nowrap font-bold">
         {user.fullName || user.name || "User"}
       </div>
     </div>

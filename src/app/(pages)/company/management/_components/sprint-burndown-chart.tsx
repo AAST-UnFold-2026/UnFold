@@ -176,32 +176,32 @@ export default function SprintBurndownChart({ data }: SprintBurndownChartProps) 
             initial={{ opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            className="absolute z-50 pointer-events-none p-3 rounded-xl bg-[#0D0A1A]/90 backdrop-blur-md border border-white/10 shadow-2xl shadow-black/50 min-w-[140px]"
+            className="absolute z-50 pointer-events-none p-3 rounded-xl bg-background/90 backdrop-blur-md border border-border/50 shadow-2xl shadow-foreground/10 min-w-[140px]"
             style={{
               left: `max(10px, min(calc(100% - 150px), ${hoveredPoint.cx + 15}px))`,
               top: `max(10px, ${Math.min(hoveredPoint.cyActual, hoveredPoint.cyIdeal) - 60}px)`,
             }}
           >
-            <div className="flex items-center justify-between mb-2 pb-2 border-b border-white/5">
-              <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">Day {hoveredPoint.day}</span>
-              <span className="text-[10px] font-black text-white/80">{hoveredPoint.date}</span>
+            <div className="flex items-center justify-between mb-2 pb-2 border-b border-border/30">
+              <span className="text-[10px] font-black text-muted-foreground/70 uppercase tracking-widest">Day {hoveredPoint.day}</span>
+              <span className="text-[10px] font-black text-foreground/80">{hoveredPoint.date}</span>
             </div>
             <div className="space-y-1.5">
               {!hoveredPoint.isFuture && (
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-1.5">
                     <div className="w-2 h-2 rounded-full bg-primary" />
-                    <span className="text-[11px] font-bold text-white">Actual</span>
+                    <span className="text-[11px] font-bold text-foreground">Actual</span>
                   </div>
-                  <span className="text-[12px] font-black text-white">{hoveredPoint.actualRemaining} <span className="text-[9px] text-white/40">SP</span></span>
+                  <span className="text-[12px] font-black text-foreground">{hoveredPoint.actualRemaining} <span className="text-[9px] text-muted-foreground/70">SP</span></span>
                 </div>
               )}
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-1.5">
                   <div className="w-2 h-2 rounded-full bg-amber-500" />
-                  <span className="text-[11px] font-bold text-white/60">Ideal</span>
+                  <span className="text-[11px] font-bold text-muted-foreground">Ideal</span>
                 </div>
-                <span className="text-[12px] font-black text-white/60">{hoveredPoint.idealRemaining} <span className="text-[9px] text-white/30">SP</span></span>
+                <span className="text-[12px] font-black text-muted-foreground">{hoveredPoint.idealRemaining} <span className="text-[9px] text-muted-foreground/50">SP</span></span>
               </div>
             </div>
           </motion.div>

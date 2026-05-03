@@ -76,8 +76,8 @@ export default function CreateUserStoryModal() {
 
   if (!isCreateUserStoryModalOpen) return null;
 
-  const inputCls = "w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-white/30 outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/30 transition-all";
-  const labelCls = "text-[10px] font-black text-white/40 uppercase tracking-[0.2em] mb-1.5 block";
+  const inputCls = "w-full bg-muted/10 border border-border/50 rounded-xl px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/30 transition-all";
+  const labelCls = "text-[10px] font-black text-muted-foreground/70 uppercase tracking-[0.2em] mb-1.5 block";
 
   return (
     <AnimatePresence>
@@ -86,19 +86,19 @@ export default function CreateUserStoryModal() {
           className="absolute inset-0 bg-black/70 backdrop-blur-md" onClick={closeCreateUserStory} />
         <motion.div initial={{ opacity: 0, scale: 0.92, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.92, y: 20 }} transition={{ type: "spring", damping: 28, stiffness: 300 }}
-          className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-3xl bg-[#0D0A1A] border border-white/10 shadow-2xl shadow-black/60 flex flex-col">
+          className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-3xl bg-background border border-border/50 shadow-2xl shadow-foreground/10 flex flex-col">
 
           {/* Glow */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-32 bg-primary/20 blur-3xl rounded-full pointer-events-none" />
 
           {/* Header */}
-          <div className="relative px-8 pt-8 pb-6 border-b border-white/5">
+          <div className="relative px-8 pt-8 pb-6 border-b border-border/30">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-lg font-black text-white tracking-tight">Create User Story</h2>
-                <p className="text-[11px] text-white/40 font-medium mt-0.5">Step {step + 1} of {STEPS.length} — {STEPS[step].label}</p>
+                <h2 className="text-lg font-black text-foreground tracking-tight">Create User Story</h2>
+                <p className="text-[11px] text-muted-foreground/70 font-medium mt-0.5">Step {step + 1} of {STEPS.length} — {STEPS[step].label}</p>
               </div>
-              <button onClick={closeCreateUserStory} className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/40 hover:text-white transition-all">
+              <button onClick={closeCreateUserStory} className="w-9 h-9 rounded-xl bg-muted/10 hover:bg-muted/30 flex items-center justify-center text-muted-foreground/70 hover:text-foreground transition-all">
                 <X size={16} />
               </button>
             </div>
@@ -108,10 +108,10 @@ export default function CreateUserStoryModal() {
                 const Icon = s.icon;
                 return (
                   <div key={i} className="flex-1 flex flex-col items-center gap-1.5">
-                    <div className={cn("w-full h-1 rounded-full transition-all duration-500", i <= step ? "bg-primary" : "bg-white/10")} />
+                    <div className={cn("w-full h-1 rounded-full transition-all duration-500", i <= step ? "bg-primary" : "bg-muted/30")} />
                     <div className="flex items-center gap-1">
-                      <Icon size={10} className={cn("transition-colors", i <= step ? "text-primary" : "text-white/20")} />
-                      <span className={cn("text-[9px] font-black uppercase tracking-widest transition-colors", i <= step ? "text-primary" : "text-white/20")}>{s.label}</span>
+                      <Icon size={10} className={cn("transition-colors", i <= step ? "text-primary" : "text-muted-foreground/40")} />
+                      <span className={cn("text-[9px] font-black uppercase tracking-widest transition-colors", i <= step ? "text-primary" : "text-muted-foreground/40")}>{s.label}</span>
                     </div>
                   </div>
                 );
@@ -136,7 +136,7 @@ export default function CreateUserStoryModal() {
                         <label className={labelCls}>Type</label>
                         <div className="flex flex-wrap gap-2">
                           {TYPES.map(t => (
-                            <button key={t} onClick={() => update("type", t)} className={cn("px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider border transition-all", form.type === t ? "border-transparent text-white" : "border-white/10 text-white/40 hover:border-white/20")} style={form.type === t ? { backgroundColor: TYPE_COLORS[t] + "33", borderColor: TYPE_COLORS[t] + "60", color: TYPE_COLORS[t] } : {}}>
+                            <button key={t} onClick={() => update("type", t)} className={cn("px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider border transition-all", form.type === t ? "border-transparent text-foreground" : "border-border/50 text-muted-foreground/70 hover:border-border/80")} style={form.type === t ? { backgroundColor: TYPE_COLORS[t] + "33", borderColor: TYPE_COLORS[t] + "60", color: TYPE_COLORS[t] } : {}}>
                               {t}
                             </button>
                           ))}
@@ -154,10 +154,10 @@ export default function CreateUserStoryModal() {
                       <div className="grid grid-cols-2 gap-2">
                         {MOSCOW_OPTIONS.map(m => (
                           <button key={m.value} onClick={() => update("moscowPriority", m.value)}
-                            className={cn("p-3 rounded-xl border text-left transition-all", form.moscowPriority === m.value ? "border-transparent" : "border-white/10 hover:border-white/20")}
+                            className={cn("p-3 rounded-xl border text-left transition-all", form.moscowPriority === m.value ? "border-transparent" : "border-border/50 hover:border-border/80")}
                             style={form.moscowPriority === m.value ? { backgroundColor: m.color + "22", borderColor: m.color + "60" } : {}}>
                             <div className="text-[11px] font-black" style={{ color: m.color }}>{m.label}</div>
-                            <div className="text-[10px] text-white/40">{m.desc}</div>
+                            <div className="text-[10px] text-muted-foreground/70">{m.desc}</div>
                           </button>
                         ))}
                       </div>
@@ -179,23 +179,23 @@ export default function CreateUserStoryModal() {
                 {/* Step 1 — Acceptance Criteria */}
                 {step === 1 && (
                   <div className="space-y-4">
-                    <p className="text-[11px] text-white/40 font-medium">Define acceptance criteria using the Given / When / Then format.</p>
+                    <p className="text-[11px] text-muted-foreground/70 font-medium">Define acceptance criteria using the Given / When / Then format.</p>
                     {form.acceptanceCriteria.map((ac, idx) => (
-                      <div key={ac.id} className="p-4 rounded-2xl border border-white/10 bg-white/[0.02] space-y-3">
+                      <div key={ac.id} className="p-4 rounded-2xl border border-border/50 bg-muted/10 space-y-3">
                         <div className="flex items-center justify-between mb-1">
                           <span className="text-[10px] font-black text-primary uppercase tracking-widest">Criterion #{idx + 1}</span>
                           <div className="flex items-center gap-2">
-                            <button onClick={() => updateAC(ac.id, "isDone", !ac.isDone)} className={cn("text-[10px] font-black flex items-center gap-1 px-2 py-1 rounded-lg transition-all", ac.isDone ? "bg-emerald-500/20 text-emerald-400" : "bg-white/5 text-white/30 hover:text-white/60")}>
+                            <button onClick={() => updateAC(ac.id, "isDone", !ac.isDone)} className={cn("text-[10px] font-black flex items-center gap-1 px-2 py-1 rounded-lg transition-all", ac.isDone ? "bg-emerald-500/20 text-emerald-400" : "bg-muted/10 text-muted-foreground/50 hover:text-muted-foreground")}>
                               {ac.isDone ? <CheckCircle2 size={12} /> : <Circle size={12} />} {ac.isDone ? "Done" : "Mark Done"}
                             </button>
                             {form.acceptanceCriteria.length > 1 && (
-                              <button onClick={() => removeAC(ac.id)} className="text-white/20 hover:text-red-400 transition-colors"><Trash2 size={14} /></button>
+                              <button onClick={() => removeAC(ac.id)} className="text-muted-foreground/40 hover:text-red-400 transition-colors"><Trash2 size={14} /></button>
                             )}
                           </div>
                         </div>
                         {[["given", "Given — the initial context or precondition"], ["when", "When — the action or event that occurs"], ["then", "Then — the expected outcome or result"]].map(([field, ph]) => (
                           <div key={field} className="flex gap-2 items-start">
-                            <span className="text-[9px] font-black text-white/20 uppercase tracking-widest w-12 pt-3 shrink-0">{field}</span>
+                            <span className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-widest w-12 pt-3 shrink-0">{field}</span>
                             <textarea className={cn(inputCls, "resize-none h-16 flex-1 text-[12px]")} placeholder={ph} value={ac[field as keyof AcceptanceCriterion] as string}
                               onChange={e => updateAC(ac.id, field as keyof AcceptanceCriterion, e.target.value)} />
                           </div>
@@ -216,11 +216,11 @@ export default function CreateUserStoryModal() {
                       <div className="flex gap-2 flex-wrap">
                         {FIBONACCI.map(fp => (
                           <button key={fp} onClick={() => update("storyPoints", fp)}
-                            className={cn("w-12 h-12 rounded-xl font-black text-sm border transition-all", form.storyPoints === fp ? "bg-primary border-primary text-white shadow-lg shadow-primary/30" : "bg-white/5 border-white/10 text-white/50 hover:border-primary/40 hover:text-white")}>
+                            className={cn("w-12 h-12 rounded-xl font-black text-sm border transition-all", form.storyPoints === fp ? "bg-primary border-primary text-foreground shadow-lg shadow-primary/30" : "bg-muted/10 border-border/50 text-foreground/50 hover:border-primary/40 hover:text-foreground")}>
                             {fp}
                           </button>
                         ))}
-                        <button onClick={() => update("storyPoints", 0)} className={cn("w-12 h-12 rounded-xl font-black text-[10px] border transition-all", form.storyPoints === 0 ? "bg-white/20 border-white/40 text-white" : "bg-white/5 border-white/10 text-white/30 hover:border-white/20")}>
+                        <button onClick={() => update("storyPoints", 0)} className={cn("w-12 h-12 rounded-xl font-black text-[10px] border transition-all", form.storyPoints === 0 ? "bg-muted/50 border-white/40 text-foreground" : "bg-muted/10 border-border/50 text-muted-foreground/50 hover:border-border/80")}>
                           ?
                         </button>
                       </div>
@@ -263,14 +263,14 @@ export default function CreateUserStoryModal() {
                             {form.storyPoints > 0 && <span className="px-2 py-0.5 bg-primary/20 text-primary rounded-md text-[10px] font-black">{form.storyPoints} SP</span>}
                             {(() => { const m = MOSCOW_OPTIONS.find(m => m.value === form.moscowPriority); return m ? <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase" style={{ backgroundColor: m.color + "22", color: m.color }}>{m.label}</span> : null; })()}
                           </div>
-                          <h3 className="text-white font-black">{form.title || "Untitled Story"}</h3>
+                          <h3 className="text-foreground font-black">{form.title || "Untitled Story"}</h3>
                         </div>
                       </div>
-                      {form.description && <p className="text-[12px] text-white/60 mb-3">{form.description}</p>}
+                      {form.description && <p className="text-[12px] text-muted-foreground mb-3">{form.description}</p>}
                       <div className="grid grid-cols-3 gap-2 text-[10px]">
-                        <div className="bg-white/5 rounded-lg p-2"><span className="text-white/30 block">Epic</span><span className="text-white font-bold">{epics.find(e => e.id === form.epicId)?.title || "None"}</span></div>
-                        <div className="bg-white/5 rounded-lg p-2"><span className="text-white/30 block">Sprint</span><span className="text-white font-bold">{sprints.find(s => s.id === form.sprintId)?.name || "Backlog"}</span></div>
-                        <div className="bg-white/5 rounded-lg p-2"><span className="text-white/30 block">Assignee</span><span className="text-white font-bold">{users.find(u => u.id === form.assigneeId)?.name || "Unassigned"}</span></div>
+                        <div className="bg-muted/10 rounded-lg p-2"><span className="text-muted-foreground/50 block">Epic</span><span className="text-foreground font-bold">{epics.find(e => e.id === form.epicId)?.title || "None"}</span></div>
+                        <div className="bg-muted/10 rounded-lg p-2"><span className="text-muted-foreground/50 block">Sprint</span><span className="text-foreground font-bold">{sprints.find(s => s.id === form.sprintId)?.name || "Backlog"}</span></div>
+                        <div className="bg-muted/10 rounded-lg p-2"><span className="text-muted-foreground/50 block">Assignee</span><span className="text-foreground font-bold">{users.find(u => u.id === form.assigneeId)?.name || "Unassigned"}</span></div>
                       </div>
                     </div>
                     {form.acceptanceCriteria.filter(ac => ac.given || ac.when || ac.then).length > 0 && (
@@ -278,8 +278,8 @@ export default function CreateUserStoryModal() {
                         <label className={labelCls}>Acceptance Criteria ({form.acceptanceCriteria.filter(ac => ac.given || ac.when || ac.then).length})</label>
                         <div className="space-y-2">
                           {form.acceptanceCriteria.filter(ac => ac.given || ac.when || ac.then).map((ac, i) => (
-                            <div key={ac.id} className="p-3 rounded-xl bg-white/5 border border-white/10 text-[11px] text-white/60">
-                              <span className="text-white/30 font-bold">#{i + 1} </span>
+                            <div key={ac.id} className="p-3 rounded-xl bg-muted/10 border border-border/50 text-[11px] text-muted-foreground">
+                              <span className="text-muted-foreground/50 font-bold">#{i + 1} </span>
                               {ac.given && <span><span className="text-primary/60">Given</span> {ac.given} </span>}
                               {ac.when && <span><span className="text-amber-500/60">When</span> {ac.when} </span>}
                               {ac.then && <span><span className="text-emerald-500/60">Then</span> {ac.then}</span>}
@@ -295,21 +295,21 @@ export default function CreateUserStoryModal() {
           </div>
 
           {/* Footer */}
-          <div className="px-8 py-5 border-t border-white/5 flex items-center justify-between">
+          <div className="px-8 py-5 border-t border-border/30 flex items-center justify-between">
             <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}
-              className={cn("flex items-center gap-2 text-[11px] font-black uppercase tracking-widest px-4 py-2.5 rounded-xl transition-all", step === 0 ? "opacity-0 pointer-events-none" : "bg-white/5 hover:bg-white/10 text-white/60 hover:text-white")}>
+              className={cn("flex items-center gap-2 text-[11px] font-black uppercase tracking-widest px-4 py-2.5 rounded-xl transition-all", step === 0 ? "opacity-0 pointer-events-none" : "bg-muted/10 hover:bg-muted/30 text-muted-foreground hover:text-foreground")}>
               <ChevronLeft size={14} /> Back
             </button>
             <div className="flex gap-2">
-              <button onClick={closeCreateUserStory} className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/40 hover:text-white text-[11px] font-black uppercase tracking-widest transition-all">Cancel</button>
+              <button onClick={closeCreateUserStory} className="px-4 py-2.5 rounded-xl bg-muted/10 hover:bg-muted/30 text-muted-foreground/70 hover:text-foreground text-[11px] font-black uppercase tracking-widest transition-all">Cancel</button>
               {step < 3 ? (
                 <button onClick={() => setStep(s => s + 1)} disabled={step === 0 && !form.title.trim()}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-[11px] font-black uppercase tracking-widest transition-all shadow-lg shadow-primary/30 disabled:opacity-40 disabled:cursor-not-allowed">
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-foreground text-[11px] font-black uppercase tracking-widest transition-all shadow-lg shadow-primary/30 disabled:opacity-40 disabled:cursor-not-allowed">
                   Next <ChevronRight size={14} />
                 </button>
               ) : (
                 <button onClick={handleSubmit} disabled={!form.title.trim()}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-[11px] font-black uppercase tracking-widest transition-all shadow-lg shadow-primary/30 disabled:opacity-40">
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-foreground text-[11px] font-black uppercase tracking-widest transition-all shadow-lg shadow-primary/30 disabled:opacity-40">
                   <Sparkles size={14} /> Create Story
                 </button>
               )}

@@ -79,7 +79,7 @@ export default function StudentDashboard() {
 
     getLeaderboard(1)
       .then((res) => setMe(res.me))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   if (loading) {
@@ -153,15 +153,14 @@ export default function StudentDashboard() {
         </div>
       </section>
 
-      {/* MISSION CONTROL WORKSPACE (Unlocked Phase 2) */}
+      {/*  WORKSPACE (Unlocked Phase 2) */}
       <section className="space-y-4">
         <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">
-          Mission Control Workspace
-        </p>
+          Workspace        </p>
         <MissionControlWorkspace />
       </section>
 
-      {/* WORK SECTION */}
+      {/* PROJECTS SECTION */}
       <CompletedProjects projects={data?.projects} />
     </motion.div>
   );

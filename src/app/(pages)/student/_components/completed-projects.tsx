@@ -74,7 +74,7 @@ export default function CompletedProjects({ projects = [] }: Props) {
       <header className="mb-4 flex items-end justify-between gap-4">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">
-            Work
+            Projects
           </p>
           <h3 className="mt-1 text-base font-bold tracking-tight text-foreground">
             {sectionTitle}

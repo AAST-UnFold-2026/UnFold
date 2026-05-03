@@ -121,13 +121,13 @@ export default function AgileManagementPage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#06030F]">
+      <div className="flex h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-6">
           <div className="relative">
             <Loader2 className="w-12 h-12 text-primary animate-spin" />
             <div className="absolute inset-0 bg-primary/20 blur-xl animate-pulse" />
           </div>
-          <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em] animate-pulse">Initialising Atlas Mesh...</p>
+          <p className="text-[10px] font-black text-muted-foreground/50 uppercase tracking-[0.5em] animate-pulse">Loading Workspace...</p>
         </div>
       </div>
     );
@@ -168,13 +168,13 @@ export default function AgileManagementPage() {
                     <motion.div
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      className="w-[320px] p-6 rounded-[24px] bg-white/[0.03] backdrop-blur-3xl shadow-2xl border border-white/5"
+                      className="w-[320px] p-6 rounded-[24px] bg-muted/10 backdrop-blur-3xl shadow-2xl border border-border"
                     >
                       <input
                         autoFocus
                         type="text"
                         placeholder="Status title..."
-                        className="w-full bg-white/5 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-primary/40 transition-all mb-4 text-white"
+                        className="w-full bg-muted/30 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-primary/40 transition-all mb-4 text-foreground"
                         value={newStatusTitle}
                         onChange={(e) => setNewStatusTitle(e.target.value)}
                         onKeyDown={(e) => {
@@ -192,7 +192,7 @@ export default function AgileManagementPage() {
                         <Button
                           variant="ghost"
                           onClick={() => setIsAddingStatus(false)}
-                          className="bg-white/5 font-black text-[10px] uppercase tracking-widest rounded-xl h-10 text-white hover:bg-white/10"
+                          className="bg-muted font-black text-[10px] uppercase tracking-widest rounded-xl h-10 text-foreground hover:bg-muted/80"
                         >
                           Cancel
                         </Button>
@@ -202,7 +202,7 @@ export default function AgileManagementPage() {
                     <Button
                       onClick={() => setIsAddingStatus(true)}
                       variant="ghost"
-                      className="min-w-[320px] h-24 rounded-[24px] bg-white/[0.02] hover:bg-white/[0.04] text-muted-foreground/40 font-black text-[11px] uppercase tracking-[0.2em] transition-all group border border-dashed border-white/5"
+                      className="min-w-[320px] h-24 rounded-[24px] bg-muted/10 hover:bg-muted/20 text-muted-foreground font-black text-[11px] uppercase tracking-[0.2em] transition-all group border border-dashed border-border/50"
                     >
                       <Plus size={18} className="mr-3 group-hover:rotate-90 transition-transform" />
                       Add Status
@@ -236,8 +236,8 @@ export default function AgileManagementPage() {
           <div className="h-full overflow-y-auto custom-scrollbar p-6">
             <div className="max-w-6xl mx-auto space-y-6">
               <div className="flex flex-col gap-1 mb-8">
-                <h2 className="text-2xl font-black text-white tracking-tight uppercase">Project Analytics</h2>
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Live Mission Control Telemetry</p>
+                <h2 className="text-2xl font-black text-foreground tracking-tight uppercase">Project Analytics</h2>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Live Project Telemetry</p>
               </div>
               <StrategicSummaryPanel sprintId={activeSprintId} />
               {/* Could add velocity dashboard here too if needed */}
@@ -255,7 +255,7 @@ export default function AgileManagementPage() {
       default:
         return (
           <div className="h-full flex flex-col items-center justify-center space-y-4">
-            <div className="w-20 h-20 rounded-3xl bg-white/5 flex items-center justify-center text-muted-foreground/30 border border-white/10 shadow-2xl">
+            <div className="w-20 h-20 rounded-3xl bg-muted/20 flex items-center justify-center text-muted-foreground border border-border shadow-2xl">
               <Settings size={40} className="animate-spin-slow" />
             </div>
             <p className="text-muted-foreground italic font-medium uppercase tracking-[0.4em] text-[10px]">
@@ -268,7 +268,7 @@ export default function AgileManagementPage() {
 
   return (
     <ProtectedRoute requiredRoles={["company", "company_member"]}>
-      <div className="flex h-screen bg-[#06030F] overflow-hidden animate-in fade-in duration-1000 relative">
+      <div className="flex h-screen bg-background overflow-hidden animate-in fade-in duration-1000 relative">
 
         {/* Cinematic Texture Overlays */}
         <div className="fixed inset-0 pointer-events-none z-[100] opacity-[0.035] mix-blend-overlay grain-overlay" />

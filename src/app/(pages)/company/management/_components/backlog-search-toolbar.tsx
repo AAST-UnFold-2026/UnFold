@@ -26,10 +26,10 @@ const MOSCOW: { value: MoSCoWPriority; label: string; color: string }[] = [
 
 function Pill({ label, color, onRemove }: { label: string; color?: string; onRemove: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black bg-white/10 border border-white/20 text-white/80">
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black bg-muted/30 border border-border/80 text-foreground/80">
       {color && <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />}
       {label}
-      <button onClick={onRemove} className="text-white/40 hover:text-white/80 transition-colors"><X size={10} /></button>
+      <button onClick={onRemove} className="text-muted-foreground/70 hover:text-foreground/80 transition-colors"><X size={10} /></button>
     </span>
   );
 }
@@ -78,7 +78,7 @@ export default function BacklogSearchToolbar() {
             showFilters || hasFilters ? "bg-primary/10 border-primary/40 text-primary" : "bg-card/40 border-border/50 text-muted-foreground hover:text-foreground hover:border-border")}>
           <Filter size={13} />
           Filters
-          {hasFilters && <span className="w-4 h-4 rounded-full bg-primary text-white text-[9px] flex items-center justify-center">!</span>}
+          {hasFilters && <span className="w-4 h-4 rounded-full bg-primary text-foreground text-[9px] flex items-center justify-center">!</span>}
           <ChevronDown size={12} className={cn("transition-transform", showFilters && "rotate-180")} />
         </button>
         {hasFilters && (
@@ -99,7 +99,7 @@ export default function BacklogSearchToolbar() {
                 {TYPES.map(t => (
                   <label key={t.value} className="flex items-center gap-2 cursor-pointer group">
                     <input type="checkbox" className="sr-only" checked={backlogFilter.types.includes(t.value)} onChange={() => toggleType(t.value)} />
-                    <div className={cn("w-4 h-4 rounded border flex items-center justify-center transition-all", backlogFilter.types.includes(t.value) ? "border-transparent" : "border-white/20 bg-white/5")} style={backlogFilter.types.includes(t.value) ? { backgroundColor: t.color } : {}}>
+                    <div className={cn("w-4 h-4 rounded border flex items-center justify-center transition-all", backlogFilter.types.includes(t.value) ? "border-transparent" : "border-border/80 bg-muted/10")} style={backlogFilter.types.includes(t.value) ? { backgroundColor: t.color } : {}}>
                       {backlogFilter.types.includes(t.value) && <svg width="8" height="6" viewBox="0 0 8 6"><path d="M1 3l2 2 4-4" stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round" /></svg>}
                     </div>
                     <span className="text-[11px] font-bold text-foreground/70 group-hover:text-foreground transition-colors">{t.label}</span>
@@ -116,7 +116,7 @@ export default function BacklogSearchToolbar() {
                 {PRIORITIES.map(p => (
                   <label key={p.value} className="flex items-center gap-2 cursor-pointer group">
                     <input type="checkbox" className="sr-only" checked={backlogFilter.priorities.includes(p.value)} onChange={() => togglePriority(p.value)} />
-                    <div className={cn("w-4 h-4 rounded border flex items-center justify-center transition-all shrink-0", backlogFilter.priorities.includes(p.value) ? "bg-primary border-primary" : "border-white/20 bg-white/5")}>
+                    <div className={cn("w-4 h-4 rounded border flex items-center justify-center transition-all shrink-0", backlogFilter.priorities.includes(p.value) ? "bg-primary border-primary" : "border-border/80 bg-muted/10")}>
                       {backlogFilter.priorities.includes(p.value) && <svg width="8" height="6" viewBox="0 0 8 6"><path d="M1 3l2 2 4-4" stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round" /></svg>}
                     </div>
                     <span className="text-[11px] font-bold text-foreground/70 group-hover:text-foreground">{p.label}</span>
@@ -132,7 +132,7 @@ export default function BacklogSearchToolbar() {
                 {MOSCOW.map(m => (
                   <label key={m.value} className="flex items-center gap-2 cursor-pointer group">
                     <input type="checkbox" className="sr-only" checked={(backlogFilter.moscowPriorities ?? []).includes(m.value)} onChange={() => toggleMoscow(m.value)} />
-                    <div className={cn("w-4 h-4 rounded border flex items-center justify-center transition-all shrink-0", (backlogFilter.moscowPriorities ?? []).includes(m.value) ? "border-transparent" : "border-white/20 bg-white/5")} style={(backlogFilter.moscowPriorities ?? []).includes(m.value) ? { backgroundColor: m.color } : {}}>
+                    <div className={cn("w-4 h-4 rounded border flex items-center justify-center transition-all shrink-0", (backlogFilter.moscowPriorities ?? []).includes(m.value) ? "border-transparent" : "border-border/80 bg-muted/10")} style={(backlogFilter.moscowPriorities ?? []).includes(m.value) ? { backgroundColor: m.color } : {}}>
                       {(backlogFilter.moscowPriorities ?? []).includes(m.value) && <svg width="8" height="6" viewBox="0 0 8 6"><path d="M1 3l2 2 4-4" stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round" /></svg>}
                     </div>
                     <span className="text-[11px] font-bold" style={{ color: m.color }}>{m.label}</span>
@@ -149,7 +149,7 @@ export default function BacklogSearchToolbar() {
               <div className="flex flex-wrap gap-2">
                 {epics.map(e => (
                   <button key={e.id} onClick={() => toggleEpic(e.id)}
-                    className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[10px] font-black transition-all", backlogFilter.epicIds.includes(e.id) ? "border-transparent text-white" : "border-white/10 text-muted-foreground hover:border-white/20 bg-white/[0.02]")}
+                    className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[10px] font-black transition-all", backlogFilter.epicIds.includes(e.id) ? "border-transparent text-foreground" : "border-border/50 text-muted-foreground hover:border-border/80 bg-muted/10")}
                     style={backlogFilter.epicIds.includes(e.id) ? { backgroundColor: e.color + "33", borderColor: e.color + "60", color: e.color } : {}}>
                     <span className="w-2 h-2 rounded-full" style={{ backgroundColor: e.color }} />
                     {e.title}

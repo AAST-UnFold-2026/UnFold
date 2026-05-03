@@ -56,7 +56,7 @@ const PRIORITY_META: Record<string, any> = {
 };
 
 const STATUS_META: Record<string, any> = {
-  todo: { label: "To Do", bgColor: "bg-slate-100 dark:bg-slate-800", textColor: "text-slate-600 dark:text-slate-400" },
+  todo: { label: "To Do", bgColor: "bg-slate-100 dark:bg-muted/40", textColor: "text-slate-600 dark:text-muted-foreground" },
   in_progress: { label: "In Progress", bgColor: "bg-blue-100 dark:bg-blue-900/30", textColor: "text-blue-600 dark:text-blue-400" },
   review: { label: "Review", bgColor: "bg-purple-100 dark:bg-purple-900/30", textColor: "text-purple-600 dark:text-purple-400" },
   in_review: { label: "Review", bgColor: "bg-purple-100 dark:bg-purple-900/30", textColor: "text-purple-600 dark:text-purple-400" },
@@ -130,7 +130,7 @@ export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalP
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-border bg-muted/20">
           <div className="flex items-center gap-3">
-            <div className={cn("p-1.5 rounded-md text-white shadow-sm", typeInfo.bgColor)}>
+            <div className={cn("p-1.5 rounded-md text-foreground shadow-sm", typeInfo.bgColor)}>
               <typeInfo.icon size={12} strokeWidth={3} />
             </div>
             <span className="text-[12px] text-muted-foreground font-black uppercase tracking-widest">

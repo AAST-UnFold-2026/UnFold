@@ -98,7 +98,7 @@ export default function ProjectSidebar() {
           )}
         >
           <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg shadow-primary/20 shrink-0"
+            className="w-10 h-10 rounded-xl flex items-center justify-center text-foreground shadow-lg shadow-primary/20 shrink-0"
             style={{ backgroundColor: project?.avatarColor || '#0052CC' }}
           >
             <Database size={20} />
@@ -135,7 +135,7 @@ export default function ProjectSidebar() {
                       project?.id === p.id && "bg-primary/5"
                     )}
                   >
-                    <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-[12px] font-black" style={{ backgroundColor: p.avatarColor }}>
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center text-foreground text-[12px] font-black" style={{ backgroundColor: p.avatarColor }}>
                       {p.key[0]}
                     </div>
                     <div className="flex-1 text-left">

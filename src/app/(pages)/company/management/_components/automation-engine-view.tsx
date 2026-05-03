@@ -33,7 +33,7 @@ export default function AutomationEngineView() {
         <div className="relative z-10 flex items-center justify-between">
           <div className="space-y-4 max-w-xl">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/30">
+              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-foreground shadow-lg shadow-primary/30">
                 <Cpu size={20} />
               </div>
               <h2 className="text-3xl font-black text-foreground tracking-tight">Automation Engine</h2>

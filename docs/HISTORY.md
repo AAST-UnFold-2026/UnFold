@@ -131,3 +131,13 @@ Focus shifts from public marketing and entry points to the core authenticated ex
 - **Why inline auth gate on `/ai-checker` instead of ProtectedRoute?** The page is intentionally world-readable — the locked UI is a conversion surface, not a security boundary. The backend endpoint `POST /api/ai/check` enforces real auth.
 - **Why a custom `AICheckerTopbar` instead of reusing `student-navbar`?** The page is cross-role (students, companies, admins, and guests all land here). Mounting a role-specific navbar with role-gated links would be misleading and add unnecessary complexity.
 
+
+### May 3, 2026 - UX Vocabulary & Theme Switching Standardization
+- **Vocabulary Purge:** Replaced lingering jargon ("Mission Control", "Enterprise Projects", "Big Projects") with natural language ("Project Dashboard", "Projects") across the Agile Management Portal and Applicant lists.
+- **Theme Support & Aesthetic Fixes:** Audited the entire `company/management` agile board module to remove hardcoded hex values (`#0D0A1A`, `#06030F`), strict dark-mode-only text/background overlays (`text-white/40`, `bg-white/5`), and hardcoded Tailwind slate colors, replacing them with dynamic design tokens (`bg-background`, `bg-muted/10`, `text-muted-foreground/70`) to natively support Light/Dark theme switching.
+- **Navigation Consolidation:** Refactored the `CompanyNavbar` to use clean dropdown menus, grouping "Applicants" and "Find Talent" under a single **Talent** pill, and grouping "Post Projects" and "Post Task" under a single **Create** pill to minimize cognitive load and reinforce the Hyper-SaaS aesthetic.
+
+### May 3, 2026 - HyperSaaS Navigation Physics & Synchronization
+- **Navigation Physics Refactor:** Completely removed static CSS hover transitions across `student-navbar.tsx` and `company-navbar.tsx` in favor of dynamic `framer-motion` layout animations. Implemented a zero-bounce spring for the active background pill and a custom `easeInOut` cubic bezier curve (`[0.4, 0, 0.2, 1]`) to eliminate jarring snap-backs on hover out.
+- **Component Standardization:** Abstracted navigation logic into reusable `NavPill` and `NavPillButton` (wrapped in `React.forwardRef` to support Radix UI Dropdown triggers) to ensure consistent animation state across the platform.
+- **Dropdown Aesthetic Sync:** Synchronized the company navbar dropdowns ("Talent", "Create") with the student navbar ("Browse Tasks"). All platform dropdowns now feature identical `w-[360px]` floating glassmorphic layouts, dynamic header sections with the `CornerDownRight` icon, and perfectly matched active-state logic.

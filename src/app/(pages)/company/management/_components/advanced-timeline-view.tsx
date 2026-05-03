@@ -123,23 +123,23 @@ export default function AdvancedTimelineView() {
       <div className="flex-1 flex flex-col z-10 overflow-hidden">
         
         {/* Workspace Top Toolbar */}
-        <div className="flex items-center justify-between px-8 py-6 border-b border-white/5 bg-white/[0.01] shrink-0">
+        <div className="flex items-center justify-between px-8 py-6 border-b border-border/30 bg-muted/10 shrink-0">
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-              <span className="text-[10px] font-black text-white uppercase tracking-[0.2em]">Live Orchestration</span>
+              <span className="text-[10px] font-black text-foreground uppercase tracking-[0.2em]">Live Orchestration</span>
             </div>
-            <div className="h-4 w-px bg-white/10" />
+            <div className="h-4 w-px bg-muted/30" />
             <div className="flex items-center gap-4">
               <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Time Vector:</span>
-              <div className="flex bg-white/5 p-1 rounded-xl border border-white/10">
+              <div className="flex bg-muted/10 p-1 rounded-xl border border-border/50">
                 {(['week', 'month', 'quarter'] as ZoomLevel[]).map((level) => (
                   <button 
                     key={level}
                     onClick={() => setZoomLevel(level)}
                     className={cn(
                       "px-5 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all",
-                      zoomLevel === level ? "bg-primary shadow-xl text-white scale-105" : "text-muted-foreground hover:text-white"
+                      zoomLevel === level ? "bg-primary shadow-xl text-foreground scale-105" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     {level}
@@ -150,14 +150,14 @@ export default function AdvancedTimelineView() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Button variant="ghost" className="h-10 rounded-xl border border-white/5 hover:bg-white/5 text-[9px] font-black uppercase tracking-widest gap-2">
+            <Button variant="ghost" className="h-10 rounded-xl border border-border/30 hover:bg-muted/10 text-[9px] font-black uppercase tracking-widest gap-2">
               <LayoutGrid size={14} /> Grid
             </Button>
-            <Button variant="ghost" className="h-10 rounded-xl border border-white/5 hover:bg-white/5 text-[9px] font-black uppercase tracking-widest gap-2">
+            <Button variant="ghost" className="h-10 rounded-xl border border-border/30 hover:bg-muted/10 text-[9px] font-black uppercase tracking-widest gap-2">
               <List size={14} /> List
             </Button>
-            <div className="h-6 w-px bg-white/10 mx-1" />
-            <Button className="h-10 px-6 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 font-black text-[10px] uppercase tracking-widest shadow-2xl">
+            <div className="h-6 w-px bg-muted/30 mx-1" />
+            <Button className="h-10 px-6 rounded-xl bg-muted/10 border border-border/50 hover:bg-muted/30 font-black text-[10px] uppercase tracking-widest shadow-2xl">
               <Plus size={16} className="mr-2" /> Unit
             </Button>
           </div>
@@ -230,14 +230,14 @@ export default function AdvancedTimelineView() {
                         key={sprint.id}
                         className={cn(
                           "absolute h-9 rounded-2xl flex flex-col items-center justify-center px-6 border shadow-2xl transition-all hover:scale-[1.02] cursor-help overflow-hidden group/sprint",
-                          sprint.status === 'active' ? "bg-primary text-white border-primary/20 shadow-primary/30 z-10" : "bg-card/50 text-muted-foreground border-border/40 backdrop-blur-md"
+                          sprint.status === 'active' ? "bg-primary text-foreground border-primary/20 shadow-primary/30 z-10" : "bg-card/50 text-muted-foreground border-border/40 backdrop-blur-md"
                         )}
                         style={{
                           left: `${getPosition(sprint.startDate!)}%`,
                           width: `${getWidth(sprint.startDate!, sprint.endDate!)}%`
                         }}
                       >
-                        {sprint.status === 'active' && <div className="absolute inset-0 bg-white/10 animate-pulse pointer-events-none" />}
+                        {sprint.status === 'active' && <div className="absolute inset-0 bg-muted/30 animate-pulse pointer-events-none" />}
                         <span className="text-[10px] font-black uppercase tracking-widest relative z-10">{sprint.name}</span>
                         {sprint.status === 'active' && <span className="text-[7px] font-black uppercase tracking-[0.2em] opacity-60 relative z-10">Live Execution</span>}
                       </div>
@@ -259,7 +259,7 @@ export default function AdvancedTimelineView() {
                   className="absolute top-0 bottom-0 w-[2px] bg-primary/40 z-40 pointer-events-none shadow-[0_0_15px_rgba(124,34,255,0.5)]"
                   style={{ left: `calc(${sidebarWidth}px + ${getPosition(new Date().toISOString())}%)` }}
                 >
-                  <div className="sticky top-12 left-0 px-3 py-1 bg-primary text-white text-[9px] font-black uppercase rounded-lg shadow-2xl shadow-primary/40 border border-white/20">Now</div>
+                  <div className="sticky top-12 left-0 px-3 py-1 bg-primary text-foreground text-[9px] font-black uppercase rounded-lg shadow-2xl shadow-primary/40 border border-border/80">Now</div>
                 </div>
 
                 {/* Dependency Connector Layer (SVG) */}
@@ -357,7 +357,7 @@ export default function AdvancedTimelineView() {
                               <motion.div
                                 initial={{ scaleX: 0, opacity: 0 }}
                                 animate={{ scaleX: 1, opacity: 1 }}
-                                className="relative flex-1 h-9 rounded-2xl flex items-center px-4 cursor-pointer hover:scale-[1.03] active:scale-[0.98] transition-all shadow-2xl border border-white/20 overflow-hidden group/epic"
+                                className="relative flex-1 h-9 rounded-2xl flex items-center px-4 cursor-pointer hover:scale-[1.03] active:scale-[0.98] transition-all shadow-2xl border border-border/80 overflow-hidden group/epic"
                                 style={{ 
                                   backgroundColor: epic.color,
                                   boxShadow: isHovered ? `0 12px 30px ${epic.color}40, inset 0 2px 4px rgba(255,255,255,0.3)` : `0 4px 12px rgba(0,0,0,0.1)`
@@ -371,13 +371,13 @@ export default function AdvancedTimelineView() {
                                 
                                 <div className="flex items-center justify-between w-full relative z-10">
                                   <div className="flex items-center gap-2">
-                                    <span className="text-[10px] font-black text-white drop-shadow-md">{mark.progress}%</span>
+                                    <span className="text-[10px] font-black text-foreground drop-shadow-md">{mark.progress}%</span>
                                     {mark.progress > 80 && <Zap size={10} className="text-amber-300 fill-amber-300" />}
                                   </div>
                                   <div className="flex items-center gap-2 opacity-0 group-hover/epic:opacity-100 transition-all translate-x-4 group-hover/epic:translate-x-0">
                                     <div className="w-1.5 h-1.5 rounded-full bg-white/80 animate-pulse" />
-                                    <div className="h-4 w-px bg-white/20" />
-                                    <MoreHorizontal size={14} className="text-white" />
+                                    <div className="h-4 w-px bg-muted/50" />
+                                    <MoreHorizontal size={14} className="text-foreground" />
                                   </div>
                                 </div>
                               </motion.div>
@@ -389,7 +389,7 @@ export default function AdvancedTimelineView() {
                                     initial={{ opacity: 0, scale: 0.9, y: 10 }}
                                     animate={{ opacity: 1, scale: 1, y: 0 }}
                                     exit={{ opacity: 0, scale: 0.9, y: 10 }}
-                                    className="absolute top-full mt-4 left-0 w-72 p-6 bg-card/95 backdrop-blur-3xl border border-white/10 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] rounded-[28px] z-[100]"
+                                    className="absolute top-full mt-4 left-0 w-72 p-6 bg-card/95 backdrop-blur-3xl border border-border/50 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] rounded-[28px] z-[100]"
                                   >
                                     <div className="flex justify-between items-center mb-4">
                                       <div className="flex items-center gap-2">
@@ -461,7 +461,7 @@ export default function AdvancedTimelineView() {
                   <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-muted to-muted-foreground/20 text-muted-foreground font-black text-[10px]">U{i}</div>
                 </div>
               ))}
-              <div className="w-10 h-10 rounded-2xl border-4 border-card bg-primary text-white flex items-center justify-center shadow-xl ring-1 ring-primary/20 font-black text-[10px]">+12</div>
+              <div className="w-10 h-10 rounded-2xl border-4 border-card bg-primary text-foreground flex items-center justify-center shadow-xl ring-1 ring-primary/20 font-black text-[10px]">+12</div>
             </div>
             <div className="h-10 w-px bg-border/40 mx-2" />
             <Button variant="outline" className="h-12 px-8 rounded-2xl border-border/40 bg-card font-black text-[10px] uppercase tracking-[0.3em] gap-3 hover:bg-muted transition-all shadow-xl">

@@ -316,7 +316,7 @@ export default function CreateIssueModal() {
                           onClick={() => toggleSelection(c.name, selectedComponents, setSelectedComponents)}
                           className={cn(
                             "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest border-2 transition-all shadow-sm",
-                            selectedComponents.includes(c.name) ? "bg-primary text-white border-primary" : "bg-muted/10 border-border/50 text-muted-foreground hover:border-primary/40"
+                            selectedComponents.includes(c.name) ? "bg-primary text-foreground border-primary" : "bg-muted/10 border-border/50 text-muted-foreground hover:border-primary/40"
                           )}
                         >
                           {c.name}
@@ -334,7 +334,7 @@ export default function CreateIssueModal() {
                           onClick={() => toggleSelection(v.name, selectedVersions, setSelectedVersions)}
                           className={cn(
                             "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest border-2 transition-all shadow-sm",
-                            selectedVersions.includes(v.name) ? "bg-emerald-500 text-white border-emerald-500" : "bg-muted/10 border-border/50 text-muted-foreground hover:border-primary/40"
+                            selectedVersions.includes(v.name) ? "bg-emerald-500 text-foreground border-emerald-500" : "bg-muted/10 border-border/50 text-muted-foreground hover:border-primary/40"
                           )}
                         >
                           {v.name}

@@ -37,7 +37,7 @@ const DIFFICULTY_MAP: Record<string, { label: string; color: string }> = {
   expert: { label: 'Expert', color: 'text-red-400' },
 };
 
-export default function BigProjectsPage() {
+export default function EnterpriseProjectsPage() {
   const { data: session } = useSession();
   const [phase2, setPhase2] = useState<Phase2Status | null>(null);
   const [projects, setProjects] = useState<BigProject[]>([]);
@@ -101,7 +101,7 @@ export default function BigProjectsPage() {
           <div>
             <h1 className="text-3xl font-black text-foreground tracking-tight mb-2">Phase 2: Big Projects</h1>
             <p className="text-muted-foreground max-w-md mx-auto">
-              Complete <span className="text-primary font-bold">{phase2.threshold}</span> microtasks to unlock access to enterprise-grade collaborative projects.
+              Complete <span className="text-primary font-bold">{phase2.threshold}</span> microtasks to unlock access to collaborative projects.
             </p>
           </div>
 
@@ -142,8 +142,8 @@ export default function BigProjectsPage() {
             <CheckCircle2 size={12} /> Phase 2 Unlocked
           </div>
         </div>
-        <h1 className="text-3xl font-black text-foreground tracking-tight">Big Projects</h1>
-        <p className="text-sm text-muted-foreground mt-1">Apply for enterprise-grade collaborative projects and work with a team.</p>
+        <h1 className="text-3xl font-black text-foreground tracking-tight">Enterprise Projects</h1>
+        <p className="text-sm text-muted-foreground mt-1">Apply for collaborative projects and work with a team.</p>
       </motion.div>
 
       {/* Project Grid */}
@@ -320,8 +320,8 @@ export default function BigProjectsPage() {
               <p className="text-sm text-muted-foreground mb-6">{selectedProject.description}</p>
 
               <div className="space-y-6">
-                
-                {/* Enterprise Project Matrix */}
+
+                {/* Project Matrix */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-4 rounded-xl bg-primary/10 border border-primary/20 flex flex-col items-center justify-center text-center">
                     <Trophy size={24} className="text-primary mb-2" />
@@ -331,7 +331,7 @@ export default function BigProjectsPage() {
                   {selectedProject.certificateReward && (
                     <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col items-center justify-center text-center">
                       <Shield size={24} className="text-emerald-400 mb-2" />
-                      <span className="text-sm font-black text-white">Enterprise Cert</span>
+                      <span className="text-sm font-black text-white">Project Cert</span>
                       <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mt-1">Blockchain Verified</span>
                     </div>
                   )}
@@ -381,13 +381,13 @@ export default function BigProjectsPage() {
                           </div>
                           <span className="text-xs font-bold text-primary px-2 py-1 bg-primary/10 rounded-lg">{slot.count} needed</span>
                         </div>
-                        
+
                         {slot.responsibilities && (
                           <p className="text-xs text-muted-foreground leading-relaxed">
                             {slot.responsibilities}
                           </p>
                         )}
-                        
+
                         {slot.tasks && slot.tasks.length > 0 && (
                           <div className="mt-2 pt-2 border-t border-white/5">
                             <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest block mb-1">Key Tasks</span>

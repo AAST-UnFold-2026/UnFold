@@ -78,6 +78,11 @@ surface-floating:#17102B
 surface-sunken:  #040210
 ```
 
+### Theme Support Strictness
+**CRITICAL:** Under no circumstances should hardcoded hex colors (`#0D0A1A`, `#06030F`) or static dark-mode overrides (`text-white`, `bg-white/5`, `bg-slate-900`) be used in application components. Doing so breaks Light/Dark mode theme switching. 
+- **Use Semantic Tokens:** Always use `bg-background`, `bg-muted/10`, `text-foreground`, `text-muted-foreground`, etc.
+- **Opacity Modifiers:** Use Tailwind's fractional opacity syntax on semantic tokens (e.g., `bg-primary/10`, `text-muted-foreground/50`) instead of transparent white/black.
+
 ### Accent (canonical)
 
 The product has **one** accent color. There is no secondary accent. There is no cyan. There is no teal.
@@ -517,7 +522,9 @@ dramatic:  1200ms
 default:   [0.16, 1, 0.3, 1]   ← ALL primary animations use this
 enter:     [0.0, 0.0, 0.2, 1]
 exit:      [0.4, 0.0, 1, 1]
+navExpand: [0.4, 0.0, 0.2, 1]  ← HyperSaaS symmetrical easeInOut for expanding/collapsing pills (0.4s)
 spring:    { type: 'spring', stiffness: 500, damping: 35 }
+navSpring: { type: 'spring', bounce: 0.15, duration: 0.5 } ← Zero-bounce layout spring for nav active states
 dramatic:  [0.22, 1, 0.36, 1]
 linear:    linear
 ```
@@ -1092,6 +1099,7 @@ Keep headings simple (e.g., "Questions", "Details") and helper text highly pract
 | Context | Rule | Example |
 |---------|------|---------|
 | CTAs | Verb-first, present tense, specific | "Start building" ✓ / "Get started" ✗ |
+| Navigation | Combine related links into Dropdowns (e.g., Talent, Create) to minimize horizontal sprawl | "Talent ▾" (Applicants, Find Talent) |
 | Labels | Title case for navigation; sentence case for everything else | "Browse Tasks" / "Full name" |
 | Placeholders | Examples, not instructions | `you@company.com` ✓ / `Enter your email` ✗ |
 | Error messages | Human, non-technical, actionable | "That email is already in use — try signing in instead" |
@@ -1111,8 +1119,9 @@ To maintain a consistent and professional tone, UnFold uses a strict vocabulary 
 | **Hiring Entity** | **Company** | Partner, Client, Enterprise, Brand, Business | Unifies the B2B side under one professional term. |
 | **Primary User** | **Student** | Talent, Candidate, Applicant, User | Maintains focus on the core audience. |
 | **Value Unit** | **Task** | Mission, Project, Challenge, Assignment | Simplifies the primary platform action. |
+| **Long-Term Unit** | **Project** | Big Project, Enterprise Project, Mega Task | Simplifies terminology for long-term collaboration. |
 | **Engagement** | **Application** | Submission, Proposal, Protocol | Standardizes the entry process. |
-| **User Space** | **Dashboard** | Portal, HQ, Command Center, Nexus | Uses familiar, low-friction terminology. |
+| **User Space** | **Dashboard** | Portal, HQ, Command Center, Nexus, Mission Control | Uses familiar, low-friction terminology over sci-fi jargon. |
 | **Task Payment** | **Pay** | Compensation, Remuneration, Stipend, Salary | Plain English. "Compensation" is HR jargon. "What does it pay?" is how humans ask this. |
 
 #### Usage Rules

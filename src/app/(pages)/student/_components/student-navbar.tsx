@@ -31,13 +31,113 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { getDashboardRoute, getProfileRoute, getSettingsRoute, getProjectsRoute } from "@/lib/routes";
 import { getProfile, resolveAvatarUrl } from "@/services/profile.services";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { Sparkles, ArrowRight, CheckCircle2, CornerDownRight } from '@/lib/icons';
 import { playTick, playClick } from "@/utils/audio";
+
+const NavPill = ({ href, label, icon: Icon, isActive }: { href: string, label: string, icon: any, isActive: boolean }) => {
+  const [isHovered, setIsHovered] = useState(false);
+  const isExpanded = isActive || isHovered;
+
+  return (
+    <Link
+      href={href}
+      onMouseEnter={() => { playTick(); setIsHovered(true); }}
+      onMouseLeave={() => setIsHovered(false)}
+      className="relative h-[36px] rounded-full flex items-center justify-center outline-none focus-visible:ring-2 active:scale-95 group"
+    >
+      <motion.div
+        initial={false}
+        animate={{ paddingLeft: isExpanded ? 16 : 14, paddingRight: isExpanded ? 16 : 14 }}
+        transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+        className="h-full flex items-center justify-center relative rounded-full"
+      >
+        {isActive && (
+          <motion.div
+            layoutId="nav-pill"
+            className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated"
+            transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
+          />
+        )}
+        <div className="relative z-10 flex items-center">
+          <Icon size={17} strokeWidth={2.5} className={cn("transition-colors shrink-0", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+          <motion.div
+            initial={false}
+            animate={{
+              width: isExpanded ? "auto" : 0,
+              opacity: isExpanded ? 1 : 0,
+              marginLeft: isExpanded ? 6 : 0
+            }}
+            transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+            className="overflow-hidden whitespace-nowrap flex items-center hidden sm:flex"
+          >
+            <span className={cn("text-[13px] font-semibold", isActive ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")}>
+              {label}
+            </span>
+          </motion.div>
+        </div>
+      </motion.div>
+    </Link>
+  );
+};
+
+const NavPillButton = React.forwardRef<HTMLButtonElement, { label: string, icon: any, isActive: boolean, isOpen?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>>(
+  ({ label, icon: Icon, isActive, isOpen, onMouseEnter, onMouseLeave, ...props }, ref) => {
+    const [isHovered, setIsHovered] = useState(false);
+    const isExpanded = isActive || isHovered || isOpen;
+
+    return (
+      <button
+        ref={ref}
+        type="button"
+        onMouseEnter={(e) => { playTick(); setIsHovered(true); onMouseEnter?.(e); }}
+        onMouseLeave={(e) => { setIsHovered(false); onMouseLeave?.(e); }}
+        className="relative h-[36px] rounded-full flex items-center justify-center outline-none focus-visible:ring-2 active:scale-95 group"
+        {...props}
+      >
+        <motion.div
+          initial={false}
+          animate={{ paddingLeft: isExpanded ? 16 : 14, paddingRight: isExpanded ? 16 : 14 }}
+          transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+          className="h-full flex items-center justify-center relative rounded-full"
+        >
+          {isActive && (
+            <motion.div
+              layoutId="nav-pill"
+              className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated"
+              transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
+            />
+          )}
+          <div className="relative z-10 flex items-center">
+            <Icon size={17} strokeWidth={2.5} className={cn("transition-colors shrink-0", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+            <motion.div
+              initial={false}
+              animate={{
+                width: isExpanded ? "auto" : 0,
+                opacity: isExpanded ? 1 : 0,
+                marginLeft: isExpanded ? 6 : 0
+              }}
+              transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+              className="overflow-hidden whitespace-nowrap flex items-center hidden sm:flex"
+            >
+              <div className="flex items-center gap-1.5">
+                <span className={cn("text-[13px] font-semibold", isActive ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")}>
+                  {label}
+                </span>
+                <span className={cn("h-3 w-[1.5px] rounded-full opacity-30", isActive ? "bg-primary" : "bg-muted-foreground")} />
+                <ChevronDown size={14} strokeWidth={3} className={cn("transition-transform", isOpen ? "rotate-180" : "", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+              </div>
+            </motion.div>
+          </div>
+        </motion.div>
+      </button>
+    );
+  });
+NavPillButton.displayName = "NavPillButton";
 
 export default function AppNavbar() {
   const { data: session } = useSession();
@@ -82,8 +182,8 @@ export default function AppNavbar() {
   const profileRoute = getProfileRoute(role);
   const settingsRoute = getSettingsRoute(role);
   const tasksRoute = role === "student" ? "/student/tasks" : "/tasks";
-  const recommendedTasksRoute = role === "student" ? "/student/recommended-tasks" : "/recommended-tasks";
   const appliedTasksRoute = role === "student" ? "/student/applied-tasks" : "/applied-tasks";
+  const recommendedTasksRoute = role === "student" ? "/student/recommended-tasks" : "/recommended-tasks";
   const roadmapRoute = role === "student" ? "/student/career-roadmap" : "/roadmap";
   const eventsRoute = role === "student" ? "/student/events" : "/events";
   const leaderboardRoute = role === "student" ? "/student/leaderboard" : "/leaderboard";
@@ -93,11 +193,8 @@ export default function AppNavbar() {
   const links = [
     { href: dashboardRoute, label: "Dashboard", icon: Home },
     { href: tasksRoute, label: "Tasks", icon: ListTodo },
-    { href: projectsRoute, label: "Portfolio", icon: FolderKanban },
     { href: roadmapRoute, label: "Roadmap", icon: Route },
     { href: leaderboardRoute, label: "Leaderboard", icon: Trophy },
-    { href: messagesRoute, label: "Messages", icon: MessageCircle },
-    { href: bigProjectsRoute, label: "Projects", icon: Rocket },
   ];
   const taskMenuItems = [
     {
@@ -117,6 +214,12 @@ export default function AppNavbar() {
       label: "Applied Tasks",
       sub: "Track active applications",
       icon: CheckCircle2,
+    },
+    {
+      href: bigProjectsRoute,
+      label: "Collaborative Projects",
+      sub: "Join long-term team projects",
+      icon: Rocket,
     },
   ];
   const userName = session?.user?.name ?? "User";
@@ -140,6 +243,8 @@ export default function AppNavbar() {
     "/student/tasks-details",
     "/student/applied-tasks",
     "/student/recommended-tasks",
+    "/student/big-projects",
+
   ].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
   const isDashboardActive = pathname === dashboardRoute || pathname?.startsWith(`${dashboardRoute}/`);
   const isRoadmapActive = pathname === roadmapRoute || pathname?.startsWith(`${roadmapRoute}/`);
@@ -147,7 +252,7 @@ export default function AppNavbar() {
   const isLeaderboardActive = pathname === leaderboardRoute || pathname?.startsWith(`${leaderboardRoute}/`);
   const isProjectsActive = pathname === projectsRoute || pathname?.startsWith(`${projectsRoute}/`);
   const isMessagesActive = pathname === messagesRoute || pathname?.startsWith(`${messagesRoute}/`);
-  const isBigProjectsActive = pathname === bigProjectsRoute || pathname?.startsWith(`${bigProjectsRoute}/`);
+  const isEnterpriseProjectsActive = pathname === bigProjectsRoute || pathname?.startsWith(`${bigProjectsRoute}/`);
 
   return (
     <header className={cn(
@@ -178,35 +283,11 @@ export default function AppNavbar() {
           </Link>
 
           <nav className="hidden md:flex items-center p-[5px] rounded-full border border-border bg-background shadow-elevated absolute left-1/2 -translate-x-1/2 gap-1 backdrop-blur-2xl">
-            <Link
-              href={dashboardRoute}
-              onMouseEnter={() => playTick()}
-              className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
-              title="Dashboard"
-            >
-              {isDashboardActive && <motion.div layoutId="nav-pill" className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
-              <span className="relative z-10 flex items-center justify-center w-full h-full">
-                <Home size={17} strokeWidth={2.5} className={cn("transition-colors", isDashboardActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-              </span>
-            </Link>
+            <NavPill href={dashboardRoute} label="Dashboard" icon={Home} isActive={isDashboardActive} />
 
             <DropdownMenu onOpenChange={(open) => open && playClick()}>
               <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  onMouseEnter={() => playTick()}
-                  className="relative w-[90px] h-[36px] rounded-full flex items-center justify-center gap-1.5 px-3 transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.03] active:scale-95 group"
-                  title="Tasks"
-                >
-                  {isTasksActive && <motion.div layoutId="nav-pill" className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
-                  <div className="relative z-10 flex items-center justify-center gap-1.5 w-full h-full">
-                    <span className="flex items-center justify-center">
-                      <ListTodo size={17} strokeWidth={2.5} className={cn("transition-colors", isTasksActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-                    </span>
-                    <span className={cn("h-3 w-[1.5px] rounded-full opacity-30", isTasksActive ? "bg-primary" : "bg-muted-foreground")} />
-                    <ChevronDown size={14} strokeWidth={3} className={cn("transition-transform data-[state=open]:rotate-180", isTasksActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-                  </div>
-                </button>
+                <NavPillButton label="Browse" icon={ListTodo} isActive={isTasksActive} />
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="center"
@@ -273,78 +354,9 @@ export default function AppNavbar() {
             </DropdownMenu>
 
 
-            <Link
-              href={leaderboardRoute}
-              onMouseEnter={() => playTick()}
-              className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
-              title="Leaderboard"
-            >
-              {isLeaderboardActive && <motion.div layoutId="nav-pill" className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
-              <span className="relative z-10 flex items-center justify-center w-full h-full">
-                <Trophy size={17} strokeWidth={2.5} className={cn("transition-colors", isLeaderboardActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-              </span>
-            </Link>
-            
-            
-            <Link
-              href={projectsRoute}
-              onMouseEnter={() => playTick()}
-              className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
-              title="Portfolio"
-            >
-              {isProjectsActive && <motion.div layoutId="nav-pill" className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
-              <span className="relative z-10 flex items-center justify-center w-full h-full">
-                <FolderKanban size={17} strokeWidth={2.5} className={cn("transition-colors", isProjectsActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-              </span>
-            </Link>
-
-            <Link
-              href={roadmapRoute}
-              onMouseEnter={() => playTick()}
-              className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
-              title="Roadmap"
-            >
-              {isRoadmapActive && <motion.div layoutId="nav-pill" className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
-              <span className="relative z-10 flex items-center justify-center w-full h-full">
-                <Route size={17} strokeWidth={2.5} className={cn("transition-colors", isRoadmapActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-              </span>
-            </Link>
-
-            <Link
-              href={eventsRoute}
-              onMouseEnter={() => playTick()}
-              className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
-              title="Events"
-            >
-              {isEventsActive && <motion.div layoutId="nav-pill" className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
-              <span className="relative z-10 flex items-center justify-center w-full h-full">
-                <Calendar size={17} strokeWidth={2.5} className={cn("transition-colors", isEventsActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-              </span>
-            </Link>
-
-            <Link
-              href={messagesRoute}
-              onMouseEnter={() => playTick()}
-              className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
-              title="Messages"
-            >
-              {isMessagesActive && <motion.div layoutId="nav-pill" className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
-              <span className="relative z-10 flex items-center justify-center w-full h-full">
-                <MessageCircle size={17} strokeWidth={2.5} className={cn("transition-colors", isMessagesActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-              </span>
-            </Link>
-
-            <Link
-              href={bigProjectsRoute}
-              onMouseEnter={() => playTick()}
-              className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
-              title="Big Projects"
-            >
-              {isBigProjectsActive && <motion.div layoutId="nav-pill" className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
-              <span className="relative z-10 flex items-center justify-center w-full h-full">
-                <Rocket size={17} strokeWidth={2.5} className={cn("transition-colors", isBigProjectsActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-              </span>
-            </Link>
+            <NavPill href={leaderboardRoute} label="Leaderboard" icon={Trophy} isActive={isLeaderboardActive} />
+            <NavPill href={roadmapRoute} label="Roadmap" icon={Route} isActive={isRoadmapActive} />
+            <NavPill href={eventsRoute} label="Events" icon={Calendar} isActive={isEventsActive} />
 
           </nav>
 
@@ -429,6 +441,16 @@ export default function AppNavbar() {
                           <FolderKanban size={14} />
                         </div>
                         <span className="text-sm font-semibold text-foreground">My Projects</span>
+                        <ArrowRight size={14} className="ml-auto opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-muted-foreground" />
+                      </Link>
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem asChild className="rounded-xl focus:bg-muted/60 focus:text-foreground cursor-pointer transition-all duration-normal p-0">
+                      <Link href={messagesRoute} className="flex items-center w-full px-2.5 py-2.5 gap-3 group">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-background border border-border shadow-elevated text-muted-foreground group-hover:text-foreground transition-colors">
+                          <MessageCircle size={14} />
+                        </div>
+                        <span className="text-sm font-semibold text-foreground">Messages</span>
                         <ArrowRight size={14} className="ml-auto opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-muted-foreground" />
                       </Link>
                     </DropdownMenuItem>

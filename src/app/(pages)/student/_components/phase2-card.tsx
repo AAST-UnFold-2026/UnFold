@@ -66,7 +66,7 @@ export default function Phase2Card() {
             href="/student/big-projects"
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-lg shadow-primary/20 hover:bg-primary/90 transition-colors"
           >
-            <Rocket size={14} /> Explore Big Projects
+            <Rocket size={14} /> Explore Enterprise Projects
           </Link>
         </div>
       )}

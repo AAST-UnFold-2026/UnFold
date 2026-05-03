@@ -54,7 +54,7 @@ export default function BacklogRow({ issue, onClick }: BacklogRowProps) {
     >
       <GripVertical size={14} className="text-muted-foreground/30 cursor-grab opacity-0 group-hover/row:opacity-100 transition-opacity" />
       
-      <div className={cn("p-1 rounded-[2px] text-white shrink-0", typeInfo.bgColor)}>
+      <div className={cn("p-1 rounded-[2px] text-foreground shrink-0", typeInfo.bgColor)}>
         <typeInfo.icon size={10} strokeWidth={3} />
       </div>
       

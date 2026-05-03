@@ -10,8 +10,7 @@ import {
   Wrench, X, CheckCircle2, Sparkles, ChevronDown, Mail, Phone,
   Linkedin, ArrowLeft, UserPlus, Trash2, Globe, ChevronUp, Zap, Radio, Target,
   Search, Activity, History, ArrowRight, ShieldCheck, GraduationCap, Award,
-  PencilLine, ExternalLink, FolderKanban
-  PencilLine, ExternalLink, ClipboardList
+  PencilLine, ExternalLink, FolderKanban, ClipboardList
 } from '@/lib/icons';
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle, CardDescription } from "@/components/ui/card";
@@ -754,7 +753,7 @@ export default function CompanyDashboard() {
 function NavButton({ icon, label, isActive, onClick, suffix }: any) {
   return (
     <button
-      onClick={() => { onClick(); playClick(); }}
+      onClick={() => { onClick?.(); playClick(); }}
       onMouseEnter={() => playTick()}
       className={cn(
         "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-bold text-[14px]",
@@ -773,7 +772,7 @@ function NavButton({ icon, label, isActive, onClick, suffix }: any) {
 function SubNavButton({ icon, label, count, isActive, onClick }: any) {
   return (
     <button
-      onClick={() => { onClick(); playClick(); }}
+      onClick={() => { onClick?.(); playClick(); }}
       onMouseEnter={() => playTick()}
       className={cn(
         "w-full flex items-center gap-3 px-4 py-2 rounded-xl text-muted-foreground transition-all duration-200 group",

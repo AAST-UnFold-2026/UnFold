@@ -38,7 +38,7 @@ export default function BoardColumn({
       layout
       className={cn(
         "flex flex-col w-80 min-h-[500px] rounded-[32px] transition-all duration-700 relative group/col overflow-hidden",
-        "bg-[#06030F]/40 backdrop-blur-3xl border border-white/[0.04]",
+        "bg-background/40 backdrop-blur-3xl border border-white/[0.04]",
         isOver && "bg-[#0A071A]/60 border-primary/20 shadow-[0_0_40px_rgba(var(--primary),0.05)]",
         orchestrationMode === 'signals' && "border-emerald-500/20 shadow-[0_0_40px_rgba(16,185,129,0.05)]"
       )}
@@ -61,11 +61,11 @@ export default function BoardColumn({
 
       <div className="p-5 flex items-center justify-between relative z-10">
         <div className="flex items-center gap-3">
-          <h2 className="text-[10px] font-black text-white/40 uppercase tracking-[0.2em]">
+          <h2 className="text-[10px] font-black text-muted-foreground/70 uppercase tracking-[0.2em]">
             {column.title}
           </h2>
           <div className="flex items-center gap-1.5">
-            <span className="px-2 py-0.5 rounded-full bg-white/[0.03] border border-white/[0.05] text-[10px] font-black text-white/20" title="Issue count">
+            <span className="px-2 py-0.5 rounded-full bg-muted/10 border border-white/[0.05] text-[10px] font-black text-muted-foreground/40" title="Issue count">
               {issues.length}
             </span>
             {issues.reduce((acc, issue) => acc + (issue.storyPoints || 0), 0) > 0 && (
@@ -75,7 +75,7 @@ export default function BoardColumn({
             )}
           </div>
         </div>
-        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-white/20 hover:text-white/60">
+        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground/40 hover:text-muted-foreground">
           <MoreHorizontal size={14} />
         </Button>
       </div>
@@ -98,10 +98,10 @@ export default function BoardColumn({
               onClick={() => onCreateIssue?.(column.status)}
               className="group/btn flex items-center gap-3 w-full p-4 rounded-[20px] border border-dashed border-white/[0.04] hover:border-primary/40 hover:bg-primary/[0.02] transition-all duration-300"
             >
-              <div className="w-6 h-6 rounded-lg bg-white/[0.03] flex items-center justify-center text-white/10 group-hover/btn:text-primary group-hover/btn:bg-primary/10 transition-all">
+              <div className="w-6 h-6 rounded-lg bg-muted/10 flex items-center justify-center text-muted-foreground/30 group-hover/btn:text-primary group-hover/btn:bg-primary/10 transition-all">
                 <Plus size={14} />
               </div>
-              <span className="text-[11px] font-black text-white/10 uppercase tracking-widest group-hover/btn:text-white/40 transition-all">
+              <span className="text-[11px] font-black text-muted-foreground/30 uppercase tracking-widest group-hover/btn:text-muted-foreground/70 transition-all">
                 Create Mission
               </span>
             </button>

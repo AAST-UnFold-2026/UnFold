@@ -25,8 +25,8 @@ export default function CreateEpicModal() {
 
   if (!isCreateEpicModalOpen) return null;
 
-  const inputCls = "w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-white/30 outline-none focus:border-primary/60 transition-all";
-  const labelCls = "text-[10px] font-black text-white/40 uppercase tracking-[0.2em] mb-1.5 block";
+  const inputCls = "w-full bg-muted/10 border border-border/50 rounded-xl px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-primary/60 transition-all";
+  const labelCls = "text-[10px] font-black text-muted-foreground/70 uppercase tracking-[0.2em] mb-1.5 block";
 
   return (
     <AnimatePresence>
@@ -35,21 +35,21 @@ export default function CreateEpicModal() {
           className="absolute inset-0 bg-black/70 backdrop-blur-md" onClick={closeCreateEpic} />
         <motion.div initial={{ opacity: 0, scale: 0.92, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.92, y: 20 }} transition={{ type: "spring", damping: 28, stiffness: 300 }}
-          className="relative w-full max-w-md overflow-hidden rounded-3xl bg-[#0D0A1A] border border-white/10 shadow-2xl">
+          className="relative w-full max-w-md overflow-hidden rounded-3xl bg-background border border-border/50 shadow-2xl">
 
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-20 blur-3xl pointer-events-none" style={{ backgroundColor: color + "40" }} />
 
-          <div className="relative px-7 pt-7 pb-5 border-b border-white/5 flex items-center justify-between">
+          <div className="relative px-7 pt-7 pb-5 border-b border-border/30 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: color + "33" }}>
                 <Palette size={16} style={{ color }} />
               </div>
               <div>
-                <h2 className="text-base font-black text-white">Create Epic</h2>
-                <p className="text-[10px] text-white/40">Group stories into a theme</p>
+                <h2 className="text-base font-black text-foreground">Create Epic</h2>
+                <p className="text-[10px] text-muted-foreground/70">Group stories into a theme</p>
               </div>
             </div>
-            <button onClick={closeCreateEpic} className="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/40 hover:text-white transition-all">
+            <button onClick={closeCreateEpic} className="w-8 h-8 rounded-xl bg-muted/10 hover:bg-muted/30 flex items-center justify-center text-muted-foreground/70 hover:text-foreground transition-all">
               <X size={14} />
             </button>
           </div>
@@ -80,16 +80,16 @@ export default function CreateEpicModal() {
             {title && (
               <div className="p-3 rounded-xl border flex items-center gap-3" style={{ borderColor: color + "40", backgroundColor: color + "10" }}>
                 <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: color }} />
-                <span className="text-sm font-black text-white">{title}</span>
-                <span className="text-[10px] text-white/40 ml-auto font-bold uppercase">Preview</span>
+                <span className="text-sm font-black text-foreground">{title}</span>
+                <span className="text-[10px] text-muted-foreground/70 ml-auto font-bold uppercase">Preview</span>
               </div>
             )}
           </div>
 
-          <div className="px-7 py-5 border-t border-white/5 flex gap-3 justify-end">
-            <button onClick={closeCreateEpic} className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/40 hover:text-white text-[11px] font-black uppercase tracking-widest transition-all">Cancel</button>
+          <div className="px-7 py-5 border-t border-border/30 flex gap-3 justify-end">
+            <button onClick={closeCreateEpic} className="px-4 py-2 rounded-xl bg-muted/10 hover:bg-muted/30 text-muted-foreground/70 hover:text-foreground text-[11px] font-black uppercase tracking-widest transition-all">Cancel</button>
             <button onClick={handleSubmit} disabled={!title.trim()}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl text-white text-[11px] font-black uppercase tracking-widest transition-all shadow-lg disabled:opacity-40"
+              className="flex items-center gap-2 px-5 py-2 rounded-xl text-foreground text-[11px] font-black uppercase tracking-widest transition-all shadow-lg disabled:opacity-40"
               style={{ backgroundColor: color, boxShadow: `0 8px 24px ${color}40` }}>
               <Plus size={14} /> Create Epic
             </button>

@@ -111,10 +111,10 @@ export default function IssueCard({ issue, isOverlay, onClick }: IssueCardProps)
       <div className="relative z-10">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className={cn("p-1.5 rounded-lg text-white shadow-lg", typeInfo.bgColor)}>
+            <div className={cn("p-1.5 rounded-lg text-foreground shadow-lg", typeInfo.bgColor)}>
               <typeInfo.icon size={11} strokeWidth={3} />
             </div>
-            <span className="text-[10px] text-white/40 font-mono font-black uppercase tracking-[0.2em]">
+            <span className="text-[10px] text-muted-foreground/70 font-mono font-black uppercase tracking-[0.2em]">
               {issue.key || `UN-${issue.id.slice(-4).toUpperCase()}`}
             </span>
           </div>
@@ -127,7 +127,7 @@ export default function IssueCard({ issue, isOverlay, onClick }: IssueCardProps)
               </div>
             )}
             {issue.storyPoints && (
-              <div className="px-2 py-1 rounded-md bg-white/[0.03] border border-white/5 text-[9px] font-black text-primary font-mono shadow-inner">
+              <div className="px-2 py-1 rounded-md bg-muted/10 border border-border/30 text-[9px] font-black text-primary font-mono shadow-inner">
                 {issue.storyPoints} SP
               </div>
             )}
@@ -136,7 +136,7 @@ export default function IssueCard({ issue, isOverlay, onClick }: IssueCardProps)
 
         {/* Epic Tag */}
         {epic && (
-          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/[0.03] border border-white/5 mb-2">
+          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/10 border border-border/30 mb-2">
             <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: epic.color }} />
             <span className="text-[8px] font-black uppercase tracking-widest" style={{ color: epic.color }}>
               {epic.title}
@@ -144,7 +144,7 @@ export default function IssueCard({ issue, isOverlay, onClick }: IssueCardProps)
           </div>
         )}
 
-        <h3 className="text-[14px] font-bold text-white/90 leading-snug mb-3 line-clamp-2 group-hover:text-primary transition-colors duration-300">
+        <h3 className="text-[14px] font-bold text-foreground/90 leading-snug mb-3 line-clamp-2 group-hover:text-primary transition-colors duration-300">
           {issue.title}
         </h3>
 
@@ -159,7 +159,7 @@ export default function IssueCard({ issue, isOverlay, onClick }: IssueCardProps)
             </span>
           )}
           {issue.labels && issue.labels.slice(0, 2).map((label: string) => (
-            <span key={label} className="px-2 py-0.5 rounded-full bg-white/[0.03] border border-white/[0.05] text-[8px] font-black text-white/40 uppercase tracking-widest">
+            <span key={label} className="px-2 py-0.5 rounded-full bg-muted/10 border border-white/[0.05] text-[8px] font-black text-muted-foreground/70 uppercase tracking-widest">
               {label}
             </span>
           ))}
@@ -172,7 +172,7 @@ export default function IssueCard({ issue, isOverlay, onClick }: IssueCardProps)
           <div className="flex -space-x-2">
             <AgileAvatar user={issue.assignee} size="xs" className="ring-2 ring-[#0F0A1E]" />
             {issue.commentCount > 0 && (
-              <div className="w-5 h-5 rounded-full bg-white/[0.05] flex items-center justify-center text-[8px] font-black text-white/40 border-2 border-[#0F0A1E] backdrop-blur-md">
+              <div className="w-5 h-5 rounded-full bg-muted/10 flex items-center justify-center text-[8px] font-black text-muted-foreground/70 border-2 border-[#0F0A1E] backdrop-blur-md">
                 +{issue.commentCount}
               </div>
             )}
@@ -180,13 +180,13 @@ export default function IssueCard({ issue, isOverlay, onClick }: IssueCardProps)
 
           <div className="flex items-center gap-3">
             {issue.attachmentCount > 0 && (
-              <div className="flex items-center gap-1 text-white/20 text-[10px] font-bold">
+              <div className="flex items-center gap-1 text-muted-foreground/40 text-[10px] font-bold">
                 <Paperclip size={10} />
                 {issue.attachmentCount}
               </div>
             )}
             <div className={cn(
-              "p-1.5 rounded-lg bg-white/[0.03] text-muted-foreground/60 shadow-inner",
+              "p-1.5 rounded-lg bg-muted/10 text-muted-foreground/60 shadow-inner",
               prioInfo.color
             )} title={prioInfo.label}>
               <prioInfo.icon size={13} strokeWidth={2.5} />

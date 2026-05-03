@@ -20,7 +20,7 @@ function SprintSPBar({ done, total }: { done: number; total: number }) {
   const over = done > total;
   return (
     <div className="flex items-center gap-2 text-[10px]">
-      <div className="w-20 h-1.5 bg-white/10 rounded-full overflow-hidden">
+      <div className="w-20 h-1.5 bg-muted/30 rounded-full overflow-hidden">
         <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: over ? "#EF4444" : "#10B981" }} />
       </div>
       <span className={cn("font-black", over ? "text-red-400" : "text-muted-foreground")}>
@@ -105,7 +105,7 @@ export default function AdvancedBacklogView() {
                       <span>{epic.progress}%</span>
                       <span className={cn("px-1.5 py-0.5 rounded text-[8px] uppercase tracking-wider",
                         epic.status === "done" ? "bg-emerald-500/20 text-emerald-400" :
-                        epic.status === "in_progress" ? "bg-primary/20 text-primary" : "bg-white/10 text-white/40")}>
+                        epic.status === "in_progress" ? "bg-primary/20 text-primary" : "bg-muted/30 text-muted-foreground/70")}>
                         {epic.status.replace("_", " ")}
                       </span>
                     </div>
@@ -238,7 +238,7 @@ export default function AdvancedBacklogView() {
                       {sprint.status === "active" && (
                         <>
                           <Button onClick={() => setShowAnalytics(prev => prev !== sprint.id ? sprint.id : null)}
-                            variant={showAnalytics === sprint.id ? "default" : "outline"} className={cn("h-8 px-4 rounded-xl font-black text-[10px] uppercase tracking-widest border-primary/30", showAnalytics === sprint.id ? "bg-primary text-white" : "text-primary bg-primary/5 hover:bg-primary/10")}>
+                            variant={showAnalytics === sprint.id ? "default" : "outline"} className={cn("h-8 px-4 rounded-xl font-black text-[10px] uppercase tracking-widest border-primary/30", showAnalytics === sprint.id ? "bg-primary text-foreground" : "text-primary bg-primary/5 hover:bg-primary/10")}>
                             <BarChart3 size={12} className="mr-1.5" /> Analytics
                           </Button>
                           <Button onClick={() => openCreateUserStory(sprint.id)}

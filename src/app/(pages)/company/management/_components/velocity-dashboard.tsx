@@ -11,8 +11,8 @@ function MiniBar({ value, max, planned, label }: { value: number; max: number; p
   const plannedPct = max > 0 ? (planned / max) * 100 : 0;
   return (
     <div className="flex flex-col items-center gap-1.5">
-      <div className="text-[10px] font-black text-white/80">{value}<span className="text-white/30">/{planned}</span></div>
-      <div className="w-10 bg-white/10 rounded-t-lg overflow-hidden relative" style={{ height: 60 }}>
+      <div className="text-[10px] font-black text-foreground/80">{value}<span className="text-muted-foreground/50">/{planned}</span></div>
+      <div className="w-10 bg-muted/30 rounded-t-lg overflow-hidden relative" style={{ height: 60 }}>
         {/* planned line */}
         <div className="absolute left-0 right-0 border-t border-dashed border-amber-500/40" style={{ bottom: `${plannedPct}%` }} />
         <motion.div initial={{ height: 0 }} animate={{ height: `${pct}%` }}
@@ -20,7 +20,7 @@ function MiniBar({ value, max, planned, label }: { value: number; max: number; p
           className="absolute bottom-0 left-0 right-0 bg-primary rounded-t-md"
           style={{ opacity: pct < plannedPct * 0.7 ? 0.5 : 1 }} />
       </div>
-      <div className="text-[9px] text-white/30 font-bold text-center leading-tight max-w-[48px] truncate">{label}</div>
+      <div className="text-[9px] text-muted-foreground/50 font-bold text-center leading-tight max-w-[48px] truncate">{label}</div>
     </div>
   );
 }
@@ -79,13 +79,13 @@ export default function VelocityDashboard({ stats }: { stats: VelocityStats }) {
               <p className="text-[9px] text-primary/60 font-black uppercase tracking-widest">Avg Velocity</p>
               <p className="text-xl font-black text-primary">{stats.average} <span className="text-[10px] text-primary/60">SP</span></p>
             </div>
-            <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+            <div className="p-3 rounded-xl bg-muted/10 border border-border/50">
               <p className="text-[9px] text-muted-foreground font-black uppercase tracking-widest">Std Dev</p>
               <p className="text-xl font-black text-foreground">{stats.stdDeviation}</p>
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+          <div className="p-3 rounded-xl bg-muted/10 border border-border/50">
             <p className="text-[9px] text-muted-foreground font-black uppercase tracking-widest mb-1">Trend</p>
             <div className="flex items-center gap-2">
               <TrendIcon size={16} style={{ color: trendColor }} />
