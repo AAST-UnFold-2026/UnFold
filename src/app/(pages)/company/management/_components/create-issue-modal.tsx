@@ -70,6 +70,7 @@ export default function CreateIssueModal() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    console.log("CreateIssueModal: isCreateIssueModalOpen =", isCreateIssueModalOpen);
     if (isCreateIssueModalOpen) {
       setProjectId(currentProjectId);
     }

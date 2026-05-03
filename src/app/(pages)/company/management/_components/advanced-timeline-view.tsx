@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useRef } from "react";
+import React, { useMemo, useState, useRef, useEffect } from "react";
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -18,12 +18,17 @@ import {
   Minimize2,
   Settings2,
   Filter,
-  Download
+  Download,
+  Activity,
+  Rocket,
+  LayoutGrid,
+  List
 } from "@/lib/icons";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAgileStore } from "@/store/agile-store";
 import { Button } from "@/components/ui/button";
+import StrategicSummaryPanel from "./strategic-summary-panel";
 
 type ZoomLevel = 'week' | 'month' | 'quarter';
 
@@ -41,6 +46,7 @@ export default function AdvancedTimelineView() {
   const [hoveredEpic, setHoveredEpic] = useState<string | null>(null);
   
   const scrollRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // Timeline configuration based on zoom
   const { startDate, endDate, unitWidth } = useMemo(() => {
@@ -84,280 +90,383 @@ export default function AdvancedTimelineView() {
     setExpandedRows(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
   };
 
+  // Dependency calculation for SVG lines
+  const dependencyLines = useMemo(() => {
+    const lines: any[] = [];
+    timelineMarks.forEach(mark => {
+      if (mark.dependencies) {
+        mark.dependencies.forEach(depEpicId => {
+          const targetEpic = epics.find(e => e.id === mark.epicId);
+          const sourceEpic = epics.find(e => e.id === depEpicId);
+          const sourceMark = timelineMarks.find(m => m.epicId === depEpicId);
+          
+          if (targetEpic && sourceEpic && sourceMark) {
+            const sourceIndex = epics.indexOf(sourceEpic);
+            const targetIndex = epics.indexOf(targetEpic);
+            
+            const startX = getPosition(sourceMark.endDate);
+            const startY = sourceIndex * (isCompact ? 48 : 64) + (isCompact ? 24 : 32) + 48 + 40; // adjusting for header/sprints
+            const endX = getPosition(mark.startDate);
+            const endY = targetIndex * (isCompact ? 48 : 64) + (isCompact ? 24 : 32) + 48 + 40;
+
+            lines.push({ startX, startY, endX, endY, color: sourceEpic.color });
+          }
+        });
+      }
+    });
+    return lines;
+  }, [epics, timelineMarks, isCompact, zoomLevel]);
+
   return (
-    <div className="h-full flex flex-col bg-[#fdfdfd] dark:bg-[#09090b] border border-border/60 rounded-[40px] overflow-hidden shadow-2xl animate-in fade-in duration-700">
+    <div className="h-full flex flex-col bg-transparent overflow-hidden relative">
       
-      {/* Control Bar (High-Density) */}
-      <div className="px-8 py-4 border-b border-border/40 flex items-center justify-between bg-muted/5 shrink-0">
-        <div className="flex items-center gap-6">
-          <div className="flex flex-col">
-            <h2 className="text-lg font-black text-foreground tracking-tighter flex items-center gap-2">
-              Strategic Roadmap <span className="text-[10px] text-primary opacity-60 uppercase font-black tracking-widest">v4.2</span>
-            </h2>
-          </div>
-          
-          <div className="h-6 w-px bg-border/40" />
-          
-          {/* Zoom Controls */}
-          <div className="flex bg-muted/20 rounded-xl p-1 border border-border/50">
-            {(['week', 'month', 'quarter'] as ZoomLevel[]).map((level) => (
-              <Button 
-                key={level}
-                variant="ghost" 
-                size="sm" 
-                onClick={() => setZoomLevel(level)}
-                className={cn(
-                  "h-8 rounded-lg font-black text-[9px] uppercase tracking-widest px-4 transition-all",
-                  zoomLevel === level ? "bg-background shadow-md text-primary" : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {level[0]}
-              </Button>
-            ))}
-          </div>
-
-          {/* Density Toggle */}
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            onClick={() => setIsCompact(!isCompact)}
-            className="h-8 rounded-xl border border-border/40 text-[9px] font-black uppercase tracking-widest gap-2 bg-muted/10"
-          >
-            {isCompact ? <Maximize2 size={12} /> : <Minimize2 size={12} />}
-            {isCompact ? 'Comfort' : 'Compact'}
-          </Button>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input 
-              type="text" 
-              placeholder="Filter missions..." 
-              className="h-9 w-40 pl-9 pr-4 bg-muted/20 border border-border/50 rounded-xl text-[11px] font-bold outline-none focus:border-primary transition-all shadow-inner"
-            />
-          </div>
-          <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-border/50"><Filter size={14} /></Button>
-          <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl border-border/50"><Settings2 size={14} /></Button>
-          <Button className="h-9 px-6 rounded-xl bg-primary font-black text-[10px] uppercase tracking-[0.2em] shadow-lg shadow-primary/20">
-            <Plus size={16} className="mr-2" strokeWidth={3} /> Epic
-          </Button>
-        </div>
-      </div>
-
-      {/* Main Workspace */}
-      <div className="flex-1 overflow-hidden flex flex-col relative">
+      <div className="flex-1 flex flex-col z-10 overflow-hidden">
         
-        {/* Header Row (Sticky Top) */}
-        <div className="flex sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b-2 border-border/60">
-          <div 
-            style={{ width: sidebarWidth }}
-            className="sticky left-0 z-50 bg-background border-r-2 border-border/60 flex items-center px-6 shrink-0 h-12"
-          >
-            <div className="flex-1 grid grid-cols-[1fr_80px_80px_50px] gap-4">
-              <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em]">Task Name</span>
-              <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em] text-center">Start</span>
-              <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em] text-center">Deadline</span>
-              <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em] text-center">Assign</span>
+        {/* Workspace Top Toolbar */}
+        <div className="flex items-center justify-between px-8 py-6 border-b border-white/5 bg-white/[0.01] shrink-0">
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+              <span className="text-[10px] font-black text-white uppercase tracking-[0.2em]">Live Orchestration</span>
+            </div>
+            <div className="h-4 w-px bg-white/10" />
+            <div className="flex items-center gap-4">
+              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Time Vector:</span>
+              <div className="flex bg-white/5 p-1 rounded-xl border border-white/10">
+                {(['week', 'month', 'quarter'] as ZoomLevel[]).map((level) => (
+                  <button 
+                    key={level}
+                    onClick={() => setZoomLevel(level)}
+                    className={cn(
+                      "px-5 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all",
+                      zoomLevel === level ? "bg-primary shadow-xl text-white scale-105" : "text-muted-foreground hover:text-white"
+                    )}
+                  >
+                    {level}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-          <div className="flex-1 flex overflow-hidden h-12">
-            {months.map((m, i) => (
-              <div 
-                key={i} 
-                className="flex-1 border-r border-border/10 flex flex-col items-center justify-center shrink-0"
-                style={{ minWidth: unitWidth }}
-              >
-                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em]">{m.label}</span>
-                <span className="text-[8px] font-bold text-muted-foreground/20">{m.year}</span>
-              </div>
-            ))}
+
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" className="h-10 rounded-xl border border-white/5 hover:bg-white/5 text-[9px] font-black uppercase tracking-widest gap-2">
+              <LayoutGrid size={14} /> Grid
+            </Button>
+            <Button variant="ghost" className="h-10 rounded-xl border border-white/5 hover:bg-white/5 text-[9px] font-black uppercase tracking-widest gap-2">
+              <List size={14} /> List
+            </Button>
+            <div className="h-6 w-px bg-white/10 mx-1" />
+            <Button className="h-10 px-6 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 font-black text-[10px] uppercase tracking-widest shadow-2xl">
+              <Plus size={16} className="mr-2" /> Unit
+            </Button>
           </div>
         </div>
 
-        {/* Scrollable Area */}
-        <div ref={scrollRef} className="flex-1 overflow-auto custom-scrollbar relative">
-          {/* Dynamic Container Width based on zoom */}
-          <div style={{ width: sidebarWidth + (months.length * unitWidth) }} className="flex flex-col min-h-full">
+        {/* Global Orchestration Workspace */}
+        <div className="flex-1 overflow-hidden flex flex-col relative">
             
-            {/* Sprints Band */}
-            <div className="h-10 flex border-b border-border/40 bg-primary/5 sticky top-12 z-30">
+            {/* Header Row (Sticky) */}
+            <div className="flex sticky top-0 z-50 bg-card/80 backdrop-blur-2xl border-b border-border/40">
               <div 
                 style={{ width: sidebarWidth }}
-                className="sticky left-0 z-40 bg-primary/5 backdrop-blur-md border-r-2 border-border/60 flex items-center px-6 shrink-0"
+                className="sticky left-0 z-50 bg-muted/20 backdrop-blur-3xl border-r border-border/40 flex items-center px-8 shrink-0 h-16"
               >
-                <span className="text-[9px] font-black text-primary uppercase tracking-[0.3em] flex items-center gap-2">
-                  <Target size={12} /> Sprints
-                </span>
+                <div className="flex-1 grid grid-cols-[1fr_80px_80px_60px] gap-6 items-center">
+                  <div className="flex items-center gap-2">
+                    <div className="w-6 h-6 rounded-lg bg-primary/10 flex items-center justify-center text-primary border border-primary/20">
+                      <Target size={12} />
+                    </div>
+                    <span className="text-[11px] font-black text-foreground uppercase tracking-wider">Orchestration Unit</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <Calendar size={12} className="text-muted-foreground/60" />
+                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Inception</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <Clock size={12} className="text-muted-foreground/60" />
+                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Target</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <Users size={12} className="text-muted-foreground/60" />
+                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Units</span>
+                  </div>
+                </div>
               </div>
-              <div className="flex-1 relative flex items-center">
-                {sprints.filter(s => s.startDate).map(sprint => (
+              <div className="flex-1 flex overflow-hidden h-16">
+                {months.map((m, i) => (
                   <div 
-                    key={sprint.id}
-                    className={cn(
-                      "absolute h-6 rounded-lg flex items-center justify-center px-3 border shadow-sm transition-all hover:brightness-110",
-                      sprint.status === 'active' ? "bg-primary text-white border-primary/20" : "bg-muted text-muted-foreground border-border/40"
-                    )}
-                    style={{
-                      left: `${getPosition(sprint.startDate!)}%`,
-                      width: `${getWidth(sprint.startDate!, sprint.endDate!)}%`
-                    }}
+                    key={i} 
+                    className="flex-1 border-r border-border/10 flex flex-col items-center justify-center shrink-0 group hover:bg-primary/[0.02] transition-colors"
+                    style={{ minWidth: unitWidth }}
                   >
-                    <span className="text-[8px] font-black uppercase tracking-tighter truncate">{sprint.name}</span>
+                    <span className="text-[11px] font-black text-foreground/80 uppercase tracking-widest group-hover:text-primary transition-colors">{m.label}</span>
+                    <span className="text-[8px] font-bold text-muted-foreground/30">{m.year}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Grid Overlay */}
-            <div className="absolute inset-0 pointer-events-none z-0" style={{ marginLeft: sidebarWidth }}>
-              <div className="flex h-full">
-                {months.map((_, i) => (
-                  <div key={i} className="flex-1 border-r border-border/10 h-full" style={{ minWidth: unitWidth }} />
-                ))}
-              </div>
-            </div>
-
-            {/* Today Line */}
-            <div 
-              className="absolute top-0 bottom-0 w-px bg-rose-500 z-40 pointer-events-none opacity-50"
-              style={{ left: `calc(${sidebarWidth}px + ${getPosition(new Date().toISOString())}%)` }}
-            >
-              <div className="sticky top-24 left-0 px-2 py-0.5 bg-rose-500 text-white text-[8px] font-black uppercase rounded shadow-lg">Today</div>
-            </div>
-
-            {/* Rows */}
-            <div className="relative z-10">
-              {epics.map((epic) => {
-                const mark = timelineMarks.find(m => m.epicId === epic.id);
-                const isExpanded = expandedRows.includes(epic.id);
-                const isHovered = hoveredEpic === epic.id;
+            {/* Scrollable Timeline Canvas */}
+            <div ref={scrollRef} className="flex-1 overflow-auto custom-scrollbar relative bg-[#fafafa]/50 dark:bg-black/20">
+              <div style={{ width: sidebarWidth + (months.length * unitWidth) }} className="flex flex-col min-h-full relative">
                 
-                return (
+                {/* Sprints Visual Layer */}
+                <div className="h-14 flex border-b border-border/20 bg-muted/5 sticky top-0 z-30">
                   <div 
-                    key={epic.id} 
-                    className="flex border-b border-border/10 group hover:bg-muted/5 transition-colors"
-                    onMouseEnter={() => setHoveredEpic(epic.id)}
-                    onMouseLeave={() => setHoveredEpic(null)}
+                    style={{ width: sidebarWidth }}
+                    className="sticky left-0 z-40 bg-muted/10 backdrop-blur-3xl border-r border-border/40 flex items-center px-8 shrink-0"
                   >
-                    {/* Table Data (Sticky) */}
-                    <div 
-                      style={{ width: sidebarWidth }}
-                      className="sticky left-0 z-40 bg-card border-r-2 border-border/60 shrink-0"
-                    >
-                      <div className={cn("flex items-center px-6 transition-all", isCompact ? "h-12" : "h-16")}>
-                        <div className="flex-1 grid grid-cols-[1fr_80px_80px_50px] gap-4 items-center">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <button onClick={() => toggleRow(epic.id)} className="text-muted-foreground hover:text-primary transition-colors">
-                              <ChevronDown size={14} className={cn("transition-transform", !isExpanded && "-rotate-90")} />
-                            </button>
-                            <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: epic.color }} />
-                            <div className="min-w-0">
-                              <p className="text-[12px] font-black text-foreground truncate tracking-tight">{epic.title}</p>
-                              <p className="text-[8px] font-bold text-muted-foreground/60 uppercase tracking-widest">{epic.key}</p>
-                            </div>
-                          </div>
-                          <span className="text-[10px] font-bold text-muted-foreground/80 text-center">{mark ? new Date(mark.startDate).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' }) : '-'}</span>
-                          <span className="text-[10px] font-bold text-muted-foreground/80 text-center">{mark ? new Date(mark.endDate).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' }) : '-'}</span>
-                          <div className="flex justify-center">
-                            <div className="w-7 h-7 rounded-full bg-muted/20 flex items-center justify-center overflow-hidden border border-border/40 text-muted-foreground">
-                              <Users size={12} />
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl bg-primary/20 flex items-center justify-center text-primary border border-primary/30 animate-pulse">
+                        <Zap size={14} className="fill-primary" />
+                      </div>
+                      <span className="text-[11px] font-black text-primary uppercase tracking-[0.2em]">Delivery Cadence</span>
+                    </div>
+                  </div>
+                  <div className="flex-1 relative flex items-center">
+                    {sprints.map(sprint => (
+                      <div 
+                        key={sprint.id}
+                        className={cn(
+                          "absolute h-9 rounded-2xl flex flex-col items-center justify-center px-6 border shadow-2xl transition-all hover:scale-[1.02] cursor-help overflow-hidden group/sprint",
+                          sprint.status === 'active' ? "bg-primary text-white border-primary/20 shadow-primary/30 z-10" : "bg-card/50 text-muted-foreground border-border/40 backdrop-blur-md"
+                        )}
+                        style={{
+                          left: `${getPosition(sprint.startDate!)}%`,
+                          width: `${getWidth(sprint.startDate!, sprint.endDate!)}%`
+                        }}
+                      >
+                        {sprint.status === 'active' && <div className="absolute inset-0 bg-white/10 animate-pulse pointer-events-none" />}
+                        <span className="text-[10px] font-black uppercase tracking-widest relative z-10">{sprint.name}</span>
+                        {sprint.status === 'active' && <span className="text-[7px] font-black uppercase tracking-[0.2em] opacity-60 relative z-10">Live Execution</span>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Vertical Grid Lines Overlay */}
+                <div className="absolute inset-0 pointer-events-none z-0" style={{ marginLeft: sidebarWidth }}>
+                  <div className="flex h-full">
+                    {months.map((_, i) => (
+                      <div key={i} className="flex-1 border-r border-border/[0.05] h-full" style={{ minWidth: unitWidth }} />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Today Projection Line */}
+                <div 
+                  className="absolute top-0 bottom-0 w-[2px] bg-primary/40 z-40 pointer-events-none shadow-[0_0_15px_rgba(124,34,255,0.5)]"
+                  style={{ left: `calc(${sidebarWidth}px + ${getPosition(new Date().toISOString())}%)` }}
+                >
+                  <div className="sticky top-12 left-0 px-3 py-1 bg-primary text-white text-[9px] font-black uppercase rounded-lg shadow-2xl shadow-primary/40 border border-white/20">Now</div>
+                </div>
+
+                {/* Dependency Connector Layer (SVG) */}
+                <svg className="absolute inset-0 pointer-events-none z-20" style={{ width: '100%', height: '100%' }}>
+                  <defs>
+                    <linearGradient id="dep-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="currentColor" stopOpacity="0.2" />
+                      <stop offset="100%" stopColor="currentColor" stopOpacity="0.8" />
+                    </linearGradient>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                      <polygon points="0 0, 10 3.5, 0 7" fill="currentColor" />
+                    </marker>
+                  </defs>
+                  {dependencyLines.map((line, i) => {
+                    const startX = (line.startX / 100) * (months.length * unitWidth) + sidebarWidth;
+                    const endX = (line.endX / 100) * (months.length * unitWidth) + sidebarWidth;
+                    const cp1X = startX + (endX - startX) / 2;
+                    const cp2X = startX + (endX - startX) / 2;
+                    
+                    return (
+                      <motion.path
+                        key={i}
+                        d={`M ${startX} ${line.startY} C ${cp1X} ${line.startY}, ${cp2X} ${line.endY}, ${endX} ${line.endY}`}
+                        fill="none"
+                        stroke={line.color}
+                        strokeWidth="2"
+                        strokeDasharray="4 4"
+                        initial={{ pathLength: 0, opacity: 0 }}
+                        animate={{ pathLength: 1, opacity: 0.3 }}
+                        transition={{ duration: 2, delay: i * 0.2 }}
+                        className="transition-all hover:opacity-100 hover:stroke-[3px]"
+                        markerEnd="url(#arrowhead)"
+                      />
+                    );
+                  })}
+                </svg>
+
+                {/* Orchestration Units (Rows) */}
+                <div className="relative z-10">
+                  {epics.map((epic, index) => {
+                    const mark = timelineMarks.find(m => m.epicId === epic.id);
+                    const isExpanded = expandedRows.includes(epic.id);
+                    const isHovered = hoveredEpic === epic.id;
+                    
+                    return (
+                      <div 
+                        key={epic.id} 
+                        className="flex border-b border-border/5 group hover:bg-primary/[0.01] transition-all duration-300"
+                        onMouseEnter={() => setHoveredEpic(epic.id)}
+                        onMouseLeave={() => setHoveredEpic(null)}
+                      >
+                        {/* High-Density Task Metadata (Sticky) */}
+                        <div 
+                          style={{ width: sidebarWidth }}
+                          className="sticky left-0 z-40 bg-card/60 backdrop-blur-3xl border-r border-border/40 shrink-0 shadow-2xl"
+                        >
+                          <div className={cn("flex items-center px-8 transition-all", isCompact ? "h-12" : "h-16")}>
+                            <div className="flex-1 grid grid-cols-[1fr_80px_80px_60px] gap-6 items-center">
+                              <div className="flex items-center gap-4 min-w-0">
+                                <button onClick={() => toggleRow(epic.id)} className="w-6 h-6 rounded-lg bg-muted/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all">
+                                  <ChevronDown size={14} className={cn("transition-transform duration-500", !isExpanded && "-rotate-90")} />
+                                </button>
+                                <div className="w-3 h-3 rounded-full shrink-0 shadow-lg" style={{ backgroundColor: epic.color, boxShadow: `0 0 10px ${epic.color}60` }} />
+                                <div className="min-w-0">
+                                  <p className="text-[13px] font-black text-foreground truncate tracking-tight group-hover:text-primary transition-colors">{epic.title}</p>
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-[8px] font-black text-muted-foreground/60 uppercase tracking-widest">{epic.key}</span>
+                                    <div className="h-1 w-1 rounded-full bg-border" />
+                                    <span className="text-[8px] font-bold text-emerald-500 uppercase tracking-widest">{epic.status}</span>
+                                  </div>
+                                </div>
+                              </div>
+                              <span className="text-[11px] font-bold text-muted-foreground/80 text-center">{mark ? new Date(mark.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '-'}</span>
+                              <span className="text-[11px] font-bold text-muted-foreground/80 text-center">{mark ? new Date(mark.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '-'}</span>
+                              <div className="flex justify-center">
+                                <div className="flex -space-x-2">
+                                  {[1,2].map(i => (
+                                    <div key={i} className="w-7 h-7 rounded-full border-2 border-card bg-muted/40 flex items-center justify-center overflow-hidden">
+                                      <Users size={12} className="text-muted-foreground" />
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    </div>
 
-                    {/* Timeline Data */}
-                    <div className={cn("flex-1 relative flex items-center px-1 transition-all", isCompact ? "h-12" : "h-16")}>
-                      {mark && (
-                        <div 
-                          className="absolute flex items-center group/bar" 
-                          style={{ left: `${getPosition(mark.startDate)}%`, width: `${getWidth(mark.startDate, mark.endDate)}%` }}
-                        >
-                          <motion.div
-                            className="relative flex-1 h-7 rounded-xl flex items-center px-3 cursor-pointer hover:scale-[1.02] transition-transform shadow-lg border border-white/10 overflow-hidden"
-                            style={{ backgroundColor: epic.color }}
-                          >
-                            <div className="absolute inset-0 bg-black/15" style={{ width: `${100 - mark.progress}%`, left: `${mark.progress}%` }} />
-                            <div className="flex items-center justify-between w-full relative z-10">
-                              <span className="text-[9px] font-black text-white drop-shadow-md truncate pr-2">{mark.progress}%</span>
-                              <div className="flex items-center gap-1 opacity-40 group-hover/bar:opacity-100 transition-opacity">
-                                <div className="w-1.5 h-1.5 rounded-full bg-white/40" />
-                                <div className="w-1.5 h-1.5 rounded-full bg-white/40" />
-                              </div>
-                            </div>
-                          </motion.div>
-
-                          {/* Hover Details Card (Mini) */}
-                          <AnimatePresence>
-                            {isHovered && (
+                        {/* Visual Gantt Projection */}
+                        <div className={cn("flex-1 relative flex items-center px-4 transition-all", isCompact ? "h-12" : "h-16")}>
+                          {mark && (
+                            <div 
+                              className="absolute flex items-center group/bar z-10" 
+                              style={{ left: `${getPosition(mark.startDate)}%`, width: `${getWidth(mark.startDate, mark.endDate)}%` }}
+                            >
                               <motion.div
-                                initial={{ opacity: 0, scale: 0.95 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                className="absolute top-full mt-2 left-0 w-64 p-4 bg-card border border-border/60 shadow-2xl rounded-2xl z-[100] backdrop-blur-xl"
+                                initial={{ scaleX: 0, opacity: 0 }}
+                                animate={{ scaleX: 1, opacity: 1 }}
+                                className="relative flex-1 h-9 rounded-2xl flex items-center px-4 cursor-pointer hover:scale-[1.03] active:scale-[0.98] transition-all shadow-2xl border border-white/20 overflow-hidden group/epic"
+                                style={{ 
+                                  backgroundColor: epic.color,
+                                  boxShadow: isHovered ? `0 12px 30px ${epic.color}40, inset 0 2px 4px rgba(255,255,255,0.3)` : `0 4px 12px rgba(0,0,0,0.1)`
+                                }}
                               >
-                                <div className="flex justify-between items-center mb-2">
-                                  <span className="text-[8px] font-black text-primary uppercase">{epic.key}</span>
-                                  <Flag size={10} className="text-rose-500" />
-                                </div>
-                                <h4 className="text-[11px] font-black text-foreground mb-1">{epic.title}</h4>
-                                <div className="grid grid-cols-2 gap-2 mt-3">
-                                  <div className="p-2 bg-muted/20 rounded-lg text-center">
-                                    <p className="text-[7px] text-muted-foreground uppercase mb-0.5">Status</p>
-                                    <p className="text-[9px] font-black text-emerald-500 uppercase">On Track</p>
+                                {/* Progress Filling Overlay */}
+                                <div className="absolute inset-0 bg-black/20" style={{ width: `${100 - mark.progress}%`, left: `${mark.progress}%` }} />
+                                
+                                {/* Inner Glass Sheen */}
+                                <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent pointer-events-none" />
+                                
+                                <div className="flex items-center justify-between w-full relative z-10">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-[10px] font-black text-white drop-shadow-md">{mark.progress}%</span>
+                                    {mark.progress > 80 && <Zap size={10} className="text-amber-300 fill-amber-300" />}
                                   </div>
-                                  <div className="p-2 bg-muted/20 rounded-lg text-center">
-                                    <p className="text-[7px] text-muted-foreground uppercase mb-0.5">Health</p>
-                                    <p className="text-[9px] font-black text-primary uppercase">Stable</p>
+                                  <div className="flex items-center gap-2 opacity-0 group-hover/epic:opacity-100 transition-all translate-x-4 group-hover/epic:translate-x-0">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-white/80 animate-pulse" />
+                                    <div className="h-4 w-px bg-white/20" />
+                                    <MoreHorizontal size={14} className="text-white" />
                                   </div>
                                 </div>
                               </motion.div>
-                            )}
-                          </AnimatePresence>
+
+                              {/* Cinematic Hover Oracle (Card) */}
+                              <AnimatePresence>
+                                {isHovered && (
+                                  <motion.div
+                                    initial={{ opacity: 0, scale: 0.9, y: 10 }}
+                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                    exit={{ opacity: 0, scale: 0.9, y: 10 }}
+                                    className="absolute top-full mt-4 left-0 w-72 p-6 bg-card/95 backdrop-blur-3xl border border-white/10 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] rounded-[28px] z-[100]"
+                                  >
+                                    <div className="flex justify-between items-center mb-4">
+                                      <div className="flex items-center gap-2">
+                                        <div className="w-8 h-8 rounded-xl bg-primary/20 flex items-center justify-center text-primary border border-primary/20">
+                                          <Rocket size={14} />
+                                        </div>
+                                        <span className="text-[10px] font-black text-primary uppercase tracking-widest">{epic.key}</span>
+                                      </div>
+                                      <div className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 text-[8px] font-black uppercase border border-emerald-500/20">Active Unit</div>
+                                    </div>
+                                    <h4 className="text-base font-black text-foreground mb-2 tracking-tight leading-tight">{epic.title}</h4>
+                                    <p className="text-xs text-muted-foreground leading-relaxed mb-4 line-clamp-2">{epic.description}</p>
+                                    
+                                    <div className="space-y-3 pt-4 border-t border-border/40">
+                                      <div className="flex justify-between items-center text-[9px] uppercase font-black tracking-widest text-muted-foreground">
+                                        <span>Unit Health</span>
+                                        <span className="text-emerald-500">Stable</span>
+                                      </div>
+                                      <div className="h-1.5 w-full bg-muted/40 rounded-full overflow-hidden">
+                                        <div className="h-full bg-emerald-500 w-[88%] shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+                                      </div>
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-2 gap-3 mt-6">
+                                      <Button variant="outline" className="h-9 rounded-xl border-border/40 text-[9px] font-black uppercase tracking-widest">Details</Button>
+                                      <Button className="h-9 rounded-xl bg-primary text-[9px] font-black uppercase tracking-widest">Orchestrate</Button>
+                                    </div>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Dynamic Status Footer */}
-      <div className="px-8 py-4 bg-card border-t border-border/40 flex items-center justify-between backdrop-blur-xl shrink-0">
-        <div className="flex gap-8">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 text-primary">
-              <Zap size={16} strokeWidth={3} />
+        {/* Global Orchestration Footer */}
+        <div className="mt-8 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-12">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-muted/20 flex items-center justify-center border border-border/40 text-muted-foreground">
+                <Target size={20} />
+              </div>
+              <div>
+                <p className="text-sm font-black text-foreground uppercase tracking-tight">{epics.length} Active Epics</p>
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">Global Orchestration</p>
+              </div>
             </div>
-            <div>
-              <p className="text-[12px] font-black text-foreground uppercase tracking-tight">{epics.length} Vectors</p>
-              <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Active Orchestration</p>
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 text-emerald-500">
+                <Activity size={20} />
+              </div>
+              <div>
+                <p className="text-sm font-black text-foreground uppercase tracking-tight">On Track</p>
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">Deployment Integrity</p>
+              </div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 text-emerald-500">
-              <Clock size={16} strokeWidth={3} />
-            </div>
-            <div>
-              <p className="text-[12px] font-black text-foreground uppercase tracking-tight">Q4 Target</p>
-              <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Timeline Alignment</p>
-            </div>
-          </div>
-        </div>
 
-        <div className="flex items-center gap-4">
-          <Button variant="outline" className="rounded-xl h-10 px-6 border-border/60 font-black text-[9px] uppercase tracking-widest gap-2 bg-background hover:bg-muted transition-all">
-            <Download size={14} /> Export Plan
-          </Button>
-          <div className="h-6 w-px bg-border/40 mx-2" />
-          <div className="flex -space-x-2">
-            {[1,2,3,4].map(i => (
-              <div key={i} className="w-8 h-8 rounded-full border-2 border-background bg-muted/40 shadow-sm" />
-            ))}
+          <div className="flex items-center gap-6">
+            <div className="flex -space-x-3">
+              {[1,2,3,4,5].map(i => (
+                <div key={i} className="w-10 h-10 rounded-2xl border-4 border-card bg-muted/40 shadow-xl overflow-hidden ring-1 ring-border/20">
+                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-muted to-muted-foreground/20 text-muted-foreground font-black text-[10px]">U{i}</div>
+                </div>
+              ))}
+              <div className="w-10 h-10 rounded-2xl border-4 border-card bg-primary text-white flex items-center justify-center shadow-xl ring-1 ring-primary/20 font-black text-[10px]">+12</div>
+            </div>
+            <div className="h-10 w-px bg-border/40 mx-2" />
+            <Button variant="outline" className="h-12 px-8 rounded-2xl border-border/40 bg-card font-black text-[10px] uppercase tracking-[0.3em] gap-3 hover:bg-muted transition-all shadow-xl">
+              <Download size={16} /> Export Strategy
+            </Button>
           </div>
         </div>
       </div>

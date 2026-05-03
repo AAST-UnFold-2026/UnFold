@@ -20,6 +20,8 @@ import {
   Calendar,
   Trophy,
   FolderKanban,
+  MessageCircle,
+  Rocket,
 } from '@/lib/icons';
 import {
   DropdownMenu,
@@ -86,12 +88,16 @@ export default function AppNavbar() {
   const eventsRoute = role === "student" ? "/student/events" : "/events";
   const leaderboardRoute = role === "student" ? "/student/leaderboard" : "/leaderboard";
   const projectsRoute = getProjectsRoute(role);
+  const messagesRoute = role === "student" ? "/student/messages" : "/messages";
+  const bigProjectsRoute = role === "student" ? "/student/big-projects" : "/big-projects";
   const links = [
     { href: dashboardRoute, label: "Dashboard", icon: Home },
     { href: tasksRoute, label: "Tasks", icon: ListTodo },
     { href: projectsRoute, label: "Portfolio", icon: FolderKanban },
     { href: roadmapRoute, label: "Roadmap", icon: Route },
     { href: leaderboardRoute, label: "Leaderboard", icon: Trophy },
+    { href: messagesRoute, label: "Messages", icon: MessageCircle },
+    { href: bigProjectsRoute, label: "Projects", icon: Rocket },
   ];
   const taskMenuItems = [
     {
@@ -140,6 +146,8 @@ export default function AppNavbar() {
   const isEventsActive = pathname === eventsRoute || pathname?.startsWith(`${eventsRoute}/`);
   const isLeaderboardActive = pathname === leaderboardRoute || pathname?.startsWith(`${leaderboardRoute}/`);
   const isProjectsActive = pathname === projectsRoute || pathname?.startsWith(`${projectsRoute}/`);
+  const isMessagesActive = pathname === messagesRoute || pathname?.startsWith(`${messagesRoute}/`);
+  const isBigProjectsActive = pathname === bigProjectsRoute || pathname?.startsWith(`${bigProjectsRoute}/`);
 
   return (
     <header className={cn(
@@ -314,6 +322,29 @@ export default function AppNavbar() {
               </span>
             </Link>
 
+            <Link
+              href={messagesRoute}
+              onMouseEnter={() => playTick()}
+              className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
+              title="Messages"
+            >
+              {isMessagesActive && <motion.div layoutId="nav-pill" className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
+              <span className="relative z-10 flex items-center justify-center w-full h-full">
+                <MessageCircle size={17} strokeWidth={2.5} className={cn("transition-colors", isMessagesActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+              </span>
+            </Link>
+
+            <Link
+              href={bigProjectsRoute}
+              onMouseEnter={() => playTick()}
+              className="relative w-[44px] h-[36px] rounded-full flex items-center justify-center transition-all duration-200 outline-none focus-visible:ring-2 hover:scale-[1.05] active:scale-95 group"
+              title="Big Projects"
+            >
+              {isBigProjectsActive && <motion.div layoutId="nav-pill" className="absolute inset-0 rounded-full z-0 bg-background border border-border shadow-elevated" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
+              <span className="relative z-10 flex items-center justify-center w-full h-full">
+                <Rocket size={17} strokeWidth={2.5} className={cn("transition-colors", isBigProjectsActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+              </span>
+            </Link>
 
           </nav>
 

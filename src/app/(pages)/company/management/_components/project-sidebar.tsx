@@ -1,14 +1,14 @@
 "use client";
 
 import React from "react";
-import { 
-  LayoutDashboard, 
-  Columns, 
-  Layers, 
-  Code2, 
-  BarChart3, 
-  Settings, 
-  ChevronLeft, 
+import {
+  LayoutDashboard,
+  Columns,
+  Layers,
+  Code2,
+  BarChart3,
+  Settings,
+  ChevronLeft,
   ChevronRight,
   Database,
   ShieldCheck,
@@ -37,8 +37,8 @@ function SidebarItem({ icon: Icon, label, active, onClick, collapsed }: SidebarI
       onClick={onClick}
       className={cn(
         "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all group relative",
-        active 
-          ? "bg-primary/10 text-primary shadow-[inset_0_0_0_1px_rgba(var(--primary-rgb),0.2)]" 
+        active
+          ? "bg-primary/10 text-primary shadow-[inset_0_0_0_1px_rgba(var(--primary-rgb),0.2)]"
           : "text-muted-foreground hover:bg-muted hover:text-foreground"
       )}
     >
@@ -49,7 +49,7 @@ function SidebarItem({ icon: Icon, label, active, onClick, collapsed }: SidebarI
         </span>
       )}
       {active && (
-        <motion.div 
+        <motion.div
           layoutId="sidebar-active"
           className="absolute left-0 w-1 h-6 bg-primary rounded-r-full"
         />
@@ -59,10 +59,10 @@ function SidebarItem({ icon: Icon, label, active, onClick, collapsed }: SidebarI
 }
 
 export default function ProjectSidebar() {
-  const { 
-    activeTab, 
-    setActiveTab, 
-    isSidebarCollapsed, 
+  const {
+    activeTab,
+    setActiveTab,
+    isSidebarCollapsed,
     toggleSidebar,
     currentProject,
     projects,
@@ -75,7 +75,7 @@ export default function ProjectSidebar() {
 
   const menuItems = [
     { id: 'summary', label: 'Summary', icon: LayoutDashboard },
-    { id: 'board', label: 'Kanban Board', icon: Columns },
+    { id: 'board', label: 'Mission Board', icon: Columns },
     { id: 'backlog', label: 'Backlog', icon: Layers },
     { id: 'timeline', label: 'Roadmap', icon: Calendar },
     { id: 'code', label: 'Code', icon: Code2 },
@@ -86,18 +86,18 @@ export default function ProjectSidebar() {
   return (
     <motion.aside
       animate={{ width: isSidebarCollapsed ? 80 : 260 }}
-      className="h-full border-r border-border bg-card/30 backdrop-blur-xl flex flex-col relative z-40 group/sidebar shadow-2xl"
+      className="h-full bg-card/30 backdrop-blur-xl flex flex-col relative z-40 group/sidebar shadow-2xl"
     >
       {/* Project Header / Switcher */}
-      <div className="p-4 border-b border-border/50 relative">
-        <button 
+      <div className="p-4 relative">
+        <button
           onClick={() => setIsProjectSelectorOpen(!isProjectSelectorOpen)}
           className={cn(
             "w-full flex items-center gap-3 p-2 rounded-xl transition-all hover:bg-muted/50",
             isSidebarCollapsed && "justify-center"
           )}
         >
-          <div 
+          <div
             className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg shadow-primary/20 shrink-0"
             style={{ backgroundColor: project?.avatarColor || '#0052CC' }}
           >
@@ -105,8 +105,8 @@ export default function ProjectSidebar() {
           </div>
           {!isSidebarCollapsed && (
             <div className="min-w-0 flex-1 text-left">
-              <h3 className="text-[14px] font-black text-foreground truncate uppercase tracking-widest">{project?.name || "Project"}</h3>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest opacity-60">Software Project</p>
+              <h3 className="text-[14px] font-black text-foreground truncate uppercase tracking-widest">{project?.name || "Atlas Platform"}</h3>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest opacity-60">Atlas Platform Mesh</p>
             </div>
           )}
           {!isSidebarCollapsed && <ChevronRight size={14} className={cn("text-muted-foreground transition-transform", isProjectSelectorOpen && "rotate-90")} />}
@@ -119,7 +119,7 @@ export default function ProjectSidebar() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
-              className="absolute left-4 right-4 top-full mt-2 bg-card border border-border shadow-overlay rounded-2xl p-2 z-50"
+              className="absolute left-4 right-4 top-full mt-2 bg-card shadow-overlay rounded-2xl p-2 z-50"
             >
               <p className="px-3 py-2 text-[10px] font-black text-muted-foreground/40 uppercase tracking-widest">Recent Projects</p>
               <div className="space-y-1 max-h-60 overflow-y-auto custom-scrollbar">
@@ -147,7 +147,7 @@ export default function ProjectSidebar() {
                 ))}
               </div>
               <div className="h-px bg-border/50 my-2" />
-              <button 
+              <button
                 onClick={() => {
                   toggleCreateProjectModal(true);
                   setIsProjectSelectorOpen(false);
@@ -190,21 +190,21 @@ export default function ProjectSidebar() {
             icon={ShieldCheck}
             label="Compliance"
             active={false}
-            onClick={() => {}}
+            onClick={() => { }}
             collapsed={isSidebarCollapsed}
           />
           <SidebarItem
             icon={Zap}
             label="Deployments"
             active={false}
-            onClick={() => {}}
+            onClick={() => { }}
             collapsed={isSidebarCollapsed}
           />
         </div>
       </div>
 
       {/* Footer / Settings */}
-      <div className="p-3 border-t border-border/50">
+      <div className="p-3">
         <SidebarItem
           icon={Settings}
           label="Project Settings"
@@ -217,7 +217,7 @@ export default function ProjectSidebar() {
       {/* Collapse Toggle */}
       <button
         onClick={toggleSidebar}
-        className="absolute -right-3 top-20 w-6 h-6 bg-background border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-all shadow-sm z-50 opacity-0 group-hover/sidebar:opacity-100"
+        className="absolute -right-3 top-20 w-6 h-6 bg-background rounded-full flex items-center justify-center text-muted-foreground hover:text-primary transition-all shadow-sm z-50 opacity-0 group-hover/sidebar:opacity-100"
       >
         {isSidebarCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
       </button>

@@ -13,6 +13,8 @@ import TaskPerformanceChart from '../_components/task-performance-chart';
 import TaskOverviewDonut from '../_components/task-overview-donut';
 import TaskList from '../_components/task-list';
 import CompletedProjects from '../_components/completed-projects';
+import Phase2Card from '../_components/phase2-card';
+import MissionControlWorkspace from '../_components/mission-control-workspace';
 
 function DashboardSkeleton() {
   return (
@@ -125,8 +127,9 @@ export default function StudentDashboard() {
               sprintProgress={progress}
             />
           </div>
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 flex flex-col gap-4">
             <RankContextCard me={me} />
+            <Phase2Card />
           </div>
         </div>
       </section>
@@ -148,6 +151,14 @@ export default function StudentDashboard() {
             <TaskList />
           </div>
         </div>
+      </section>
+
+      {/* MISSION CONTROL WORKSPACE (Unlocked Phase 2) */}
+      <section className="space-y-4">
+        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">
+          Mission Control Workspace
+        </p>
+        <MissionControlWorkspace />
       </section>
 
       {/* WORK SECTION */}

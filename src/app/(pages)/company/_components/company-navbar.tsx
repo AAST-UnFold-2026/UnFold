@@ -18,6 +18,7 @@ import {
   Users,
   Search,
   FolderKanban,
+  MessageCircle,
 } from '@/lib/icons';
 import {
   DropdownMenu,
@@ -83,7 +84,9 @@ export default function CompanyNavbar() {
   const postTaskRoute = "/company/post-task";
   const allLinks = [
     { href: dashboardRoute, label: "Dashboard", icon: Home, show: true },
+    { href: "/company/messages", label: "Messages", icon: MessageCircle, show: true },
     { href: "/company/applicants", label: "Applicants", icon: Users, show: canManageApplicants },
+    { href: "/company/big-projects/create", label: "Big Projects", icon: PlusCircle, show: isRootAdmin || ['product_manager', 'engineering_manager', 'technical_lead', 'mentor'].includes(companyRole || '') },
     { href: "/company/management", label: "Agile Board", icon: FolderKanban, show: isRootAdmin || ['product_manager', 'engineering_manager'].includes(companyRole || '') },
     { href: postTaskRoute, label: "Post Task", icon: PlusCircle, show: canManageTasks },
     { href: "/company/find-talent", label: "Find Talent", icon: Search, show: canFindTalent },

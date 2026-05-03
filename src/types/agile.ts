@@ -1,10 +1,29 @@
 export type IssueType = 'story' | 'task' | 'bug' | 'epic' | 'subtask';
-export type IssueStatus = 'todo' | 'in_progress' | 'in_review' | 'done';
+export type IssueStatus = 'todo' | 'in_progress' | 'in_review' | 'done' | (string & {});
 export type IssuePriority = 'lowest' | 'low' | 'medium' | 'high' | 'highest' | 'critical';
+export type MoSCoWPriority = 'must' | 'should' | 'could' | 'wont';
+
+export interface AcceptanceCriterion {
+  id: string;
+  given: string;
+  when: string;
+  then: string;
+  isDone: boolean;
+}
+
+export interface VelocityStats {
+  sprints: Array<{ name: string; completed: number; planned: number }>;
+  average: number;
+  isStabilised: boolean;
+  stdDeviation: number;
+  recommendedRange: [number, number];
+  trend: 'up' | 'down' | 'stable';
+}
 
 export interface User {
   id: string;
   name: string;
+  fullName?: string;
   email: string;
   avatarUrl?: string;
   avatarColor?: string;
@@ -71,6 +90,9 @@ export interface Sprint {
   issueIds: string[];
   velocity?: number;
   createdAt: string;
+  durationDays: number;
+  plannedSP?: number;
+  completedSP?: number;
 }
 
 export interface Issue {
@@ -99,6 +121,8 @@ export interface Issue {
   fixVersions: string[];
   components: string[];
   dueDate?: string;
+  acceptanceCriteria?: AcceptanceCriterion[];
+  moscowPriority?: MoSCoWPriority;
 }
 
 export interface AutomationRule {
@@ -127,6 +151,7 @@ export interface TimelineMark {
   startDate: string;
   endDate: string;
   progress: number;
+  dependencies?: string[];
 }
 
 export interface ActivitySignal {
@@ -187,6 +212,7 @@ export interface IssueFilter {
   searchText: string;
   onlyMyIssues: boolean;
   onlyUnassigned: boolean;
+  moscowPriorities?: MoSCoWPriority[];
 }
 
 export interface BoardColumn {
@@ -195,4 +221,34 @@ export interface BoardColumn {
   status: IssueStatus;
   color: string;
   issueIds: string[];
+}
+
+export interface Notification {
+  id: string;
+  userId: string;
+  title: string;
+  message: string;
+  type: 'info' | 'success' | 'warning' | 'error';
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface SprintChartDataPoint {
+  day: number;
+  date: string;
+  idealRemaining: number;
+  actualRemaining: number;
+  totalScope: number;
+  completedSP: number;
+  isFuture: boolean;
+}
+
+export interface SprintChartData {
+  sprintId: string;
+  totalPlannedSP: number;
+  totalCompletedSP: number;
+  daysTotal: number;
+  daysElapsed: number;
+  completionPercentage: number;
+  dataPoints: SprintChartDataPoint[];
 }

@@ -5,8 +5,11 @@ import Image from "next/image";
 
 interface AgileAvatarProps {
   user?: {
-    _id: string;
-    fullName: string;
+    _id?: string;
+    id?: string;
+    fullName?: string;
+    name?: string;
+    firstName?: string;
     avatarUrl?: string;
   } | null;
   size?: "xs" | "sm" | "md" | "lg";
@@ -35,7 +38,7 @@ export default function AgileAvatar({ user, size = "md", className }: AgileAvata
     );
   }
 
-  const nameToUse = user.fullName || user.firstName || user.name || "User";
+  const nameToUse = (user.fullName || user.firstName || user.name || "User") as string;
   const initials = nameToUse
     .split(" ")
     .map(n => n[0])
@@ -46,7 +49,7 @@ export default function AgileAvatar({ user, size = "md", className }: AgileAvata
   return (
     <div 
       className={cn(
-        "relative flex items-center justify-center rounded-full overflow-hidden border-2 border-background shadow-sm group cursor-pointer",
+        "relative flex items-center justify-center rounded-full overflow-hidden shadow-sm group cursor-pointer ring-1 ring-white/5",
         sizeMap[size],
         className
       )}
@@ -69,7 +72,7 @@ export default function AgileAvatar({ user, size = "md", className }: AgileAvata
       
       {/* Tooltip */}
       <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-900 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity指标 z-50 whitespace-nowrap font-bold">
-        {user.fullName}
+        {user.fullName || user.name || "User"}
       </div>
     </div>
   );

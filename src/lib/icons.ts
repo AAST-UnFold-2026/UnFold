@@ -132,6 +132,7 @@ export {
   MapPin,
   Megaphone,
   MessageSquare,
+  MessageCircle,
   Monitor,
   Palette,
   Phone,
