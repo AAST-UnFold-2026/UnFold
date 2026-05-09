@@ -22,6 +22,7 @@ import {
   FolderKanban,
   MessageCircle,
   Rocket,
+  Flame,
 } from '@/lib/icons';
 import {
   DropdownMenu,
@@ -36,7 +37,7 @@ import { cn } from "@/lib/utils";
 import { getDashboardRoute, getProfileRoute, getSettingsRoute, getProjectsRoute } from "@/lib/routes";
 import { getProfile, resolveAvatarUrl } from "@/services/profile.services";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
-import { Sparkles, ArrowRight, CheckCircle2, CornerDownRight } from '@/lib/icons';
+import { Sparkles, ArrowRight, CheckCircle2 } from '@/lib/icons';
 import { playTick, playClick } from "@/utils/audio";
 
 const NavPill = ({ href, label, icon: Icon, isActive }: { href: string, label: string, icon: any, isActive: boolean }) => {
@@ -182,6 +183,7 @@ export default function AppNavbar() {
   const profileRoute = getProfileRoute(role);
   const settingsRoute = getSettingsRoute(role);
   const tasksRoute = role === "student" ? "/student/tasks" : "/tasks";
+  const swipeTasksRoute = role === "student" ? "/student/tasks/swipe" : "/tasks/swipe";
   const appliedTasksRoute = role === "student" ? "/student/applied-tasks" : "/applied-tasks";
   const recommendedTasksRoute = role === "student" ? "/student/recommended-tasks" : "/recommended-tasks";
   const roadmapRoute = role === "student" ? "/student/career-roadmap" : "/roadmap";
@@ -297,17 +299,41 @@ export default function AppNavbar() {
                   background: "color-mix(in srgb, var(--surface-floating) 96%, transparent)",
                 }}
               >
-                <div className="rounded-xl border border-border bg-linear-to-b from-white/5 to-transparent p-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Browse Tasks</p>
-                      <h3 className="mt-2 text-base font-bold tracking-tight text-foreground">Explore tasks with a focused flow</h3>
+                <Link
+                  href={swipeTasksRoute}
+                  onMouseEnter={() => playTick()}
+                  className="group relative block overflow-hidden rounded-xl border border-primary/30 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent p-4 transition-all duration-300 hover:border-primary/60 hover:from-primary/25"
+                >
+                  <div
+                    className="pointer-events-none absolute -inset-px rounded-xl opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-60"
+                    style={{ background: "radial-gradient(120% 120% at 0% 0%, var(--primary), transparent 60%)" }}
+                  />
+                  <div className="relative flex items-start justify-between gap-4">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.3em] text-primary">
+                          New
+                        </span>
+                        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/70">
+                          Discover Mode
+                        </p>
+                      </div>
+                      <h3 className="mt-2 text-base font-bold tracking-tight text-foreground">
+                        Swipe to discover tasks
+                      </h3>
+                      <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+                        One card at a time — swipe right to apply, left to skip.
+                      </p>
                     </div>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background/50 text-primary shadow-elevated">
-                      <CornerDownRight size={16} />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-background/60 text-primary shadow-elevated transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-6deg]">
+                      <Flame size={16} />
                     </div>
                   </div>
-                </div>
+                  <div className="relative mt-3 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.25em] text-primary/80 transition-colors group-hover:text-primary">
+                    <span>Try it now</span>
+                    <ArrowRight size={11} className="transition-transform group-hover:translate-x-1" />
+                  </div>
+                </Link>
 
                 <DropdownMenuGroup className="mt-2">
                   {taskMenuItems.map(({ href, label, sub, icon: Icon }) => {

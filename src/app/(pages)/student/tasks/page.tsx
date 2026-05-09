@@ -15,6 +15,7 @@ import { resolveAvatarUrl } from '@/services/profile.services';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { ApplicationModal } from '../_components/application-modal';
 import { MagnetButton } from '../_components/magnet-button';
+import { SwipeViewCta } from './_components/swipe-view-cta';
 import { cn } from "@/lib/utils";
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -895,6 +896,8 @@ export default function AllTasksPage() {
           customFields={selectedTask.customFields}
         />
       )}
+
+      <SwipeViewCta />
     </div>
   );
 }
