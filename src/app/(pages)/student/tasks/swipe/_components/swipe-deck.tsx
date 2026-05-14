@@ -156,19 +156,22 @@ export function SwipeDeck() {
     }
   }
 
-  // Fetch once on mount. Snapshot dismissedIds so the deck doesn't re-shuffle
-  // every time we dismiss a card.
+  // Fetch once on mount. Snapshot dismissedIds after hydration so we honor
+  // localStorage-backed dismissals, but still avoid re-shuffling every time
+  // we dismiss a card.
   const initialFetchRef = React.useRef(false);
   const initialDismissedRef = React.useRef<string[] | null>(null);
-  if (initialDismissedRef.current === null) {
-    initialDismissedRef.current = dismissedIds;
-  }
   useEffect(() => {
-    if (!initialFetchRef.current && hydrated) {
-      initialFetchRef.current = true;
-      fetchInitial(initialDismissedRef.current ?? []);
+    if (hydrated && initialDismissedRef.current === null) {
+      initialDismissedRef.current = dismissedIds;
     }
-  }, [hydrated]);
+  }, [hydrated, dismissedIds]);
+  useEffect(() => {
+    if (!initialFetchRef.current && hydrated && initialDismissedRef.current !== null) {
+      initialFetchRef.current = true;
+      fetchInitial(initialDismissedRef.current);
+    }
+  }, [hydrated, dismissedIds]);
 
   const tasks = state.kind === "ready" ? state.tasks : [];
   const stack = tasks.slice(cursor, cursor + VISIBLE);
