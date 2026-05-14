@@ -59,39 +59,41 @@ export function SwipeViewCta() {
             animate={{ opacity: [0.85, 1, 0.85] }}
             transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
           >
-            <Link
-              href="/student/tasks/swipe"
-              className="group relative flex items-center gap-3 overflow-hidden rounded-full border border-primary/30 bg-card/90 py-2 pl-2 pr-5 shadow-[0_20px_50px_-15px_var(--primary)] backdrop-blur-2xl transition-all duration-300 hover:scale-[1.04] hover:border-primary/60"
-            >
-              <div className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-primary/15 blur-2xl" />
+            <div className="relative">
+              <Link
+                href="/student/tasks/swipe"
+                className="group relative flex items-center gap-3 overflow-hidden rounded-full border border-primary/30 bg-card/90 py-2 pl-2 pr-12 shadow-[0_20px_50px_-15px_var(--primary)] backdrop-blur-2xl transition-all duration-300 hover:scale-[1.04] hover:border-primary/60"
+              >
+                <div className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-primary/15 blur-2xl" />
 
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-primary transition group-hover:bg-primary/25">
-                <Flame size={15} />
-              </span>
-
-              <div className="flex flex-col">
-                <span className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/70">
-                  New
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-primary transition group-hover:bg-primary/25">
+                  <Flame size={15} />
                 </span>
-                <span className="-mt-0.5 text-[12px] font-black uppercase tracking-[0.18em] text-foreground">
-                  Try Swipe View
-                </span>
-              </div>
 
-              <ArrowRight
-                size={14}
-                className="text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-foreground"
-              />
+                <div className="flex flex-col">
+                  <span className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/70">
+                    New
+                  </span>
+                  <span className="-mt-0.5 text-[12px] font-black uppercase tracking-[0.18em] text-foreground">
+                    Try Swipe View
+                  </span>
+                </div>
+
+                <ArrowRight
+                  size={14}
+                  className="text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-foreground"
+                />
+              </Link>
 
               <button
                 type="button"
                 aria-label="Dismiss swipe view tip"
                 onClick={handleDismiss}
-                className="ml-1 flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground/60 transition hover:bg-muted hover:text-foreground"
+                className="absolute right-3 top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground/60 transition hover:bg-muted hover:text-foreground"
               >
                 <XIcon size={12} />
               </button>
-            </Link>
+            </div>
           </motion.div>
         </motion.div>
       )}
