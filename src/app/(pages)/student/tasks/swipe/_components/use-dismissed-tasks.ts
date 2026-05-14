@@ -66,6 +66,11 @@ function writeStored(ids: string[]) {
 export function useDismissedTasks() {
   const dismissedIds = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const historyRef = useRef<Action[]>([]);
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   const dismiss = useCallback((id: string) => {
     const current = readStored();
@@ -101,7 +106,5 @@ export function useDismissedTasks() {
     [dismissedIds]
   );
 
-  // hydrated is implicitly true after first client render (useSyncExternalStore
-  // returns the server snapshot during SSR and switches to the real one).
-  return { dismissedIds, isDismissed, dismiss, recordApply, undo, reset, hydrated: true };
+  return { dismissedIds, isDismissed, dismiss, recordApply, undo, reset, hydrated };
 }
