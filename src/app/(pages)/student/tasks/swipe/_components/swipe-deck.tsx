@@ -198,28 +198,45 @@ export function SwipeDeck() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, remainingCount, loadingMore]);
 
+  const undoActionHistoryRef = React.useRef<Array<"dismiss" | "apply">>([]);
+
   function handleSwipe(direction: "left" | "right") {
     if (!top) return;
     if (direction === "right") {
       setPendingApply(top);
     } else {
       dismiss(top.id);
+      undoActionHistoryRef.current.push("dismiss");
       setCursor((c) => c + 1);
     }
   }
 
   function handleUndo() {
-    const last = undo();
-    if (!last) {
+    const lastAction = undoActionHistoryRef.current.pop();
+    if (!lastAction) {
       toast.message("Nothing to undo");
       return;
     }
-    setCursor((c) => Math.max(0, c - 1));
+
+    const last = undo();
+    if (!last) {
+      undoActionHistoryRef.current.push(lastAction);
+      toast.message("Nothing to undo");
+      return;
+    }
+
+    if (lastAction === "dismiss") {
+      setCursor((c) => Math.max(0, c - 1));
+      return;
+    }
+
+    toast.message("Applied tasks can't be returned to the deck");
   }
 
   function handleApplySuccess() {
     if (!pendingApply) return;
     recordApply(pendingApply.id);
+    undoActionHistoryRef.current.push("apply");
     setPendingApply(null);
     setCursor((c) => c + 1);
   }
