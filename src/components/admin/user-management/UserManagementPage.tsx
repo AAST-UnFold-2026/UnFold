@@ -101,6 +101,16 @@ export default function UserManagementPage({ initialTab = "students" }: UserMana
   /* Filters */
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const query = params.get("search");
+      if (query) {
+        setFilters((prev) => ({ ...prev, search: query }));
+      }
+    }
+  }, []);
+
   /* Pagination */
   const [page, setPage] = useState(1);
 

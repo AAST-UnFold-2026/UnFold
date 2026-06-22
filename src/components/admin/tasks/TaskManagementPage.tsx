@@ -42,6 +42,20 @@ export function TaskManagementPage() {
   const [skillFilter, setSkillFilter] = React.useState('');
   const [difficultyFilter, setDifficultyFilter] = React.useState('');
 
+  React.useEffect(() => {
+    if (typeof window !== "undefined" && tasks.length > 0) {
+      const params = new URLSearchParams(window.location.search);
+      const query = params.get("search");
+      if (query) {
+        setSearchQuery(query);
+        const matchedTask = tasks.find(t => t.title.toLowerCase().includes(query.toLowerCase()));
+        if (matchedTask) {
+          setActiveTab(matchedTask.status);
+        }
+      }
+    }
+  }, [tasks]);
+
   // Modals state
   const [selectedTask, setSelectedTask] = React.useState<Task | null>(null);
   const [detailsModalOpen, setDetailsModalOpen] = React.useState(false);

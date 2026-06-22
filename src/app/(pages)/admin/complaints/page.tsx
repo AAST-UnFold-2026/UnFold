@@ -81,6 +81,16 @@ export default function AdminReportsPage() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const query = params.get("search");
+      if (query) {
+        setSearchQuery(query);
+      }
+    }
+  }, []);
+
   const loadReports = async () => {
     setIsLoading(true);
     const data = await getReports({

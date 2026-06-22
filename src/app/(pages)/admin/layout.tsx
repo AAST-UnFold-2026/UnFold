@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useSession, signOut } from "next-auth/react";
 import { logoutUser } from "@/services/auth.services";
+import { AdminSearch } from "@/components/admin/AdminSearch";
 
 /* ── Nav items ── */
 const NAV = [
@@ -195,6 +196,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { data: session } = useSession();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const handleSignOut = async () => {
     await logoutUser();
@@ -308,10 +310,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </button>
 
             {/* Search */}
-            <div className="flex-1 max-w-sm hidden md:flex items-center gap-2 bg-surface-sunken rounded-xl px-3 py-2 text-sm text-muted-foreground/60">
+            <button
+              onClick={() => setSearchOpen(true)}
+              className="flex-1 max-w-sm hidden md:flex items-center gap-2 bg-surface-sunken rounded-xl px-3 py-2 text-sm text-muted-foreground/60 cursor-pointer hover:bg-surface-sunken/80 transition-all outline-none border-none"
+            >
               <SearchIcon size={14} />
-              <span className="font-medium">Search anything…</span>
-            </div>
+              <span className="font-medium text-left">Search anything…</span>
+              <kbd className="ml-auto hidden sm:flex items-center gap-0.5 px-1.5 py-0.5 rounded border bg-background text-[9px] text-muted-foreground font-mono">
+                <span>⌘</span>
+                <span>K</span>
+              </kbd>
+            </button>
 
             <div className="ml-auto flex items-center gap-3">
               <div className="hidden sm:block">
@@ -390,6 +399,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </main>
         </div>
       </div>
+      <AdminSearch isOpen={searchOpen} setIsOpen={setSearchOpen} />
     </ProtectedRoute>
   );
 }
