@@ -200,3 +200,39 @@ export function getStoredUser() {
   // User data should come from NextAuth session, not localStorage.
   return null;
 }
+
+export async function forgotPassword(email: string) {
+  try {
+    const response = await fetch(getAuthApiUrl("auth/forgot-password"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    const data = await response.json();
+    return {
+      success: response.ok,
+      message: data.message || "Something went wrong.",
+    };
+  } catch (error) {
+    console.error("Forgot password error:", error);
+    return { success: false, message: "Request failed. Please try again." };
+  }
+}
+
+export async function resetPassword(token: string, password: string, passwordConfirm: string) {
+  try {
+    const response = await fetch(getAuthApiUrl(`auth/reset-password/${token}`), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password, passwordConfirm }),
+    });
+    const data = await response.json();
+    return {
+      success: response.ok,
+      message: data.message || "Something went wrong.",
+    };
+  } catch (error) {
+    console.error("Reset password error:", error);
+    return { success: false, message: "Request failed. Please try again." };
+  }
+}

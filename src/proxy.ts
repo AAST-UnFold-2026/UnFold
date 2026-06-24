@@ -13,6 +13,7 @@ export async function proxy(req: NextRequest) {
     path.startsWith("/login") || 
     path.startsWith("/register") || 
     path.startsWith("/forget-pass") ||
+    path.startsWith("/reset-password") ||
     path.startsWith("/about") || 
     path.startsWith("/contact") ||
     path.startsWith("/ai-checker") || // Auth gated inline — LoginGate handles locked state
@@ -29,7 +30,7 @@ export async function proxy(req: NextRequest) {
   }
 
   // Redirect logged-in users away from auth pages
-  const authPages = ["/login", "/register", "/forget-pass"];
+  const authPages = ["/login", "/register", "/forget-pass", "/reset-password"];
   if (authPages.includes(path)) {
     return NextResponse.redirect(new URL(getDashboardRoute(token.role as string), req.url));
   }
