@@ -71,14 +71,17 @@ const authOptions: NextAuthOptions = {
               return user;
             } catch (error) {
               console.error("Token decode error:", error);
-              return null;
+              throw new Error("Authentication failed. Please try again.");
             }
           }
 
-          return null;
+          // Surface the backend's specific error message to the client
+          throw new Error(response.message || "Invalid credentials.");
         } catch (error) {
-          console.error("NextAuth authorize error:", error);
-          return null;
+          if (error instanceof Error) {
+            throw error; // re-throw so NextAuth forwards message to client
+          }
+          throw new Error("An unexpected error occurred.");
         }
       },
     }),

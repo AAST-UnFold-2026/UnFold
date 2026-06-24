@@ -20,8 +20,8 @@ import { setTokenCookie } from "@/lib/cookie-token";
 import { playClick } from "@/utils/audio";
 
 const loginSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  email: z.string().min(1, "Email is required").email("Invalid email address"),
+  password: z.string().min(1, "Password is required"),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -60,6 +60,7 @@ export default function LoginPage() {
   const {
     control,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -89,7 +90,17 @@ export default function LoginPage() {
         router.push(getDashboardRoute(session?.user?.role));
       }
     } else {
-      toast.error(result?.error || "Invalid credentials.");
+      const errorMsg = result?.error || "Invalid credentials.";
+      const lower = errorMsg.toLowerCase();
+      // Show inline field errors for specific server messages
+      if (lower.includes("email") && lower.includes("exist")) {
+        setError("email", { type: "server", message: errorMsg });
+      } else if (lower.includes("incorrect") || lower.includes("password")) {
+        setError("password", { type: "server", message: errorMsg });
+      } else {
+        // Fallback: show as toast
+        toast.error(errorMsg);
+      }
     }
   };
 
