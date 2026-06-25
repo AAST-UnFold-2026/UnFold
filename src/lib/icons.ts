@@ -49,6 +49,7 @@ export {
   AlertTriangle,
   BadgeCheck,
   Info,
+  HelpCircle,
   Loader2,
   LogOut,
   OctagonX,
