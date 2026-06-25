@@ -775,9 +775,6 @@ function PostTaskContent() {
                                         className="w-full bg-card border border-border/30 rounded-2xl p-5 text-[10px] font-black uppercase tracking-[0.2em] text-foreground outline-none appearance-none cursor-pointer"
                                       >
                                         <option value="text">Short answer</option>
-                                        <option value="textarea">Long answer</option>
-                                        <option value="link">Link</option>
-                                        <option value="file">File upload</option>
                                       </select>
                                     </div>
                                   </div>
