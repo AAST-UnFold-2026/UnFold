@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSession } from 'next-auth/react';
 import {
-  Search, Send, Phone, Video, MoreVertical, Users, Plus,
+  Search, Send, MoreVertical, Users, Plus,
   Hash, MessageCircle, ChevronLeft, Smile, Paperclip, Mic,
   Check, CheckCheck, Circle
 } from 'lucide-react';
@@ -15,7 +15,6 @@ import {
   type Conversation, type Message as MessageType
 } from '@/services/messaging.services';
 import UserPickerModal from '../_components/user-picker-modal';
-import VideoCallOverlay from '../../_components/video-call-overlay';
 
 export default function MessagesPage() {
   const { data: session } = useSession();
@@ -29,17 +28,6 @@ export default function MessagesPage() {
   const [typingUsers, setTypingUsers] = useState<Record<string, string>>({});
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
   const [showUserPicker, setShowUserPicker] = useState(false);
-  const [activeCall, setActiveCall] = useState<{
-    isOpen: boolean;
-    type: 'audio' | 'video';
-    isIncoming: boolean;
-    remoteUser: { id: string; name: string };
-  }>({
-    isOpen: false,
-    type: 'video',
-    isIncoming: false,
-    remoteUser: { id: '', name: '' }
-  });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -85,15 +73,6 @@ export default function MessagesPage() {
 
     socket.on('user_online', ({ userId }: any) => setOnlineUsers(prev => new Set(prev).add(userId)));
     socket.on('user_offline', ({ userId }: any) => setOnlineUsers(prev => { const next = new Set(prev); next.delete(userId); return next; }));
-
-    socket.on('incoming_call', ({ conversationId, callType, caller }: any) => {
-      setActiveCall({
-        isOpen: true,
-        type: callType,
-        isIncoming: true,
-        remoteUser: { id: caller.id, name: caller.name }
-      });
-    });
 
     return () => {
       socket.off('new_message');
@@ -342,24 +321,6 @@ export default function MessagesPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <button 
-                  onClick={() => {
-                    const other = getOtherParticipant(activeConv);
-                    setActiveCall({ isOpen: true, type: 'audio', isIncoming: false, remoteUser: { id: other._id, name: `${other.firstName} ${other.lastName}` } });
-                  }}
-                  className="w-9 h-9 rounded-xl hover:bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <Phone size={18} />
-                </button>
-                <button 
-                   onClick={() => {
-                    const other = getOtherParticipant(activeConv);
-                    setActiveCall({ isOpen: true, type: 'video', isIncoming: false, remoteUser: { id: other._id, name: `${other.firstName} ${other.lastName}` } });
-                  }}
-                  className="w-9 h-9 rounded-xl hover:bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <Video size={18} />
-                </button>
                 <button className="w-9 h-9 rounded-xl hover:bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
                   <MoreVertical size={18} />
                 </button>
@@ -460,17 +421,6 @@ export default function MessagesPage() {
         }}
       />
 
-      {activeCall.isOpen && (
-        <VideoCallOverlay 
-          isOpen={activeCall.isOpen}
-          onClose={() => setActiveCall(prev => ({ ...prev, isOpen: false }))}
-          callType={activeCall.type}
-          conversationId={activeConv?._id || ''}
-          remoteUserId={activeCall.remoteUser.id}
-          remoteUserName={activeCall.remoteUser.name}
-          isIncoming={activeCall.isIncoming}
-        />
-      )}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import {
   Search, SlidersHorizontal, MapPin, Users, Clock, Calendar,
   ChevronDown, PanelLeftClose, PanelLeftOpen, ArrowUpRight,
   Sparkles, Briefcase, TrendingUp, Star, X, Zap,
-  CheckCircle, Bookmark, BookmarkCheck, LayoutGrid, List, Filter,
+  CheckCircle, LayoutGrid, List, Filter,
   Share2, MoreVertical, Heart, AlertCircle, Loader2,
   Trophy, Target, Gauge, Cpu, Radio
 } from '@/lib/icons';
@@ -195,7 +195,6 @@ function FS({ label, expanded, onToggle, children }: {
 
 function TaskCard({ task, index, view, onApply }: { task: Task; index: number; view: 'list' | 'grid'; onApply: (task: Task) => void }) {
   const [applied, setApplied] = useState(false);
-  const [saved, setSaved] = useState(false);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -364,18 +363,6 @@ function TaskCard({ task, index, view, onApply }: { task: Task; index: number; v
               {!applied && (
                 <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000" />
               )}
-            </button>
-
-            <button
-              onClick={() => setSaved(!saved)}
-              className={cn(
-                "w-16 h-16 rounded-[24px] border transition-all flex items-center justify-center group/save",
-                saved
-                  ? "bg-warning/10 border-warning/40 text-warning shadow-[0_0_20px_var(--warning)]"
-                  : "bg-muted border-border/80 text-foreground/30 hover:border-border hover:text-foreground"
-              )}
-            >
-              {saved ? <BookmarkCheck size={24} /> : <Bookmark size={24} className="group-hover/save:scale-110 transition-transform" />}
             </button>
           </div>
 

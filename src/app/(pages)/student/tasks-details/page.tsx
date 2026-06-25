@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   MapPin, Users, Calendar,
   Briefcase, Star, Clock,
-  Bookmark, BookmarkCheck,
   ArrowLeft, Send, Loader2,
   ChevronRight,
   TrendingUp,
@@ -102,7 +101,6 @@ function TaskDetailsContent() {
   const [loading, setLoading] = useState(true);
   const [isAboutFlipped, setIsAboutFlipped] = useState(false);
   const [applied, setApplied] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const searchParams = useSearchParams();
@@ -187,19 +185,7 @@ function TaskDetailsContent() {
               {lvl.label}
             </Badge>
           </div>
-          <div className="flex gap-3">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setSaved(!saved)}
-              className={cn(
-                "w-12 h-12 rounded-xl transition-all duration-300 active:scale-95",
-                saved ? "bg-primary/10 border-primary/40 text-primary" : "bg-muted/20 border-border/40 text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {saved ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}
-            </Button>
-          </div>
+          {/* Bookmark button removed */}
         </div>
 
         <h1 className="text-4xl md:text-5xl font-display font-black text-foreground tracking-tight leading-[0.95] mb-8 relative z-10">
