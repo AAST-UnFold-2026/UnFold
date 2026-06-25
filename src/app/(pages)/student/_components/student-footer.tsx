@@ -1,11 +1,16 @@
 "use client";
 
+import React, { useState } from "react";
 import Link from "next/link";
 import { Facebook, Instagram, Youtube, ArrowRight } from '@/lib/icons';
 import { UnfoldLogo } from "@/components/unfold-logo";
 import { motion } from "framer-motion";
+import { subscribeNewsletter } from "@/services/auth.services";
 
 export default function StudentFooter() {
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const studentLinks = [
     { label: "Dashboard", href: "/student/dashboard" },
     { label: "Career Roadmap", href: "/student/career-roadmap" },
@@ -13,7 +18,19 @@ export default function StudentFooter() {
     { label: "Create CV", href: "/student/profile/ats" },
   ];
 
-
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+    setIsSubmitting(true);
+    const result = await subscribeNewsletter(email);
+    setIsSubmitting(false);
+    if (result.success) {
+      setEmail("");
+      alert("Thanks for subscribing! Check your email for confirmation.");
+    } else {
+      alert(result.message || "Failed to subscribe. Please try again.");
+    }
+  };
 
   return (
     <footer className="w-full border-t border-border bg-background pt-16 pb-8 transition-colors duration-normal">
@@ -43,21 +60,26 @@ export default function StudentFooter() {
             </p>
 
             <div className="w-full max-w-[280px]">
-              <div className="relative flex items-center w-full h-10 rounded-xl border border-border bg-muted/20 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10 transition-all overflow-hidden group">
+              <form onSubmit={handleSubscribe} className="relative flex items-center w-full h-10 rounded-xl border border-border bg-muted/20 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10 transition-all overflow-hidden group">
                 <input
                   type="email"
-                  placeholder="Subscribe to updates"
+                  placeholder={isSubmitting ? "Subscribing..." : "Subscribe to updates"}
+                  value={email}
+                  disabled={isSubmitting}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="h-full w-full bg-transparent px-4 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
                 />
                 <button
-                  type="button"
+                  type="submit"
+                  disabled={isSubmitting}
                   className="absolute right-1 flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <ArrowRight size={14} />
                 </button>
-              </div>
+              </form>
             </div>
           </div>
+
 
           <div className="flex flex-col gap-4">
             <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Students</h3>
@@ -76,12 +98,12 @@ export default function StudentFooter() {
             <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">Resources</h3>
             <ul className="flex flex-col gap-2.5">
               <li>
-                <Link href="/" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                <Link href="/stay-tuned" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
                   Help Center
                 </Link>
               </li>
               <li>
-                <Link href="/" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                <Link href="/stay-tuned" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
                   Student Blog
                 </Link>
               </li>

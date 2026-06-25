@@ -110,6 +110,7 @@ export {
   Code,
   Code2,
   Compass,
+  Construction,
   Database,
   Dna,
   FileCheck,

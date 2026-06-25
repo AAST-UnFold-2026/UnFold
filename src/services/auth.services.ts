@@ -236,3 +236,21 @@ export async function resetPassword(token: string, password: string, passwordCon
     return { success: false, message: "Request failed. Please try again." };
   }
 }
+
+export async function subscribeNewsletter(email: string) {
+  try {
+    const response = await fetch(getAuthApiUrl("auth/subscribe-newsletter"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    const data = await response.json();
+    return {
+      success: response.ok,
+      message: data.message || "Something went wrong.",
+    };
+  } catch (error) {
+    console.error("Subscribe newsletter error:", error);
+    return { success: false, message: "Request failed. Please try again." };
+  }
+}

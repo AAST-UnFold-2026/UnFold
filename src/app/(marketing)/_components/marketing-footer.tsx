@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Instagram, Youtube, Facebook, Send, ArrowRight } from '@/lib/icons';
 import Link from 'next/link';
 import { UnfoldLogo } from '@/components/unfold-logo';
+import { subscribeNewsletter } from '@/services/auth.services';
 
 // ─── Constants & Data ────────────────────────────────────────────────────────
 const FOOTER_LINKS = [
@@ -32,18 +33,18 @@ const FOOTER_LINKS = [
   {
     title: 'Resources',
     links: [
-      { label: 'Blog', href: '/' },
-      { label: 'Help Center', href: '/' },
-      { label: 'Mentors', href: '/' },
-      { label: 'Success Stories', href: '/' },
+      { label: 'Blog', href: '/stay-tuned' },
+      { label: 'Help Center', href: '/stay-tuned' },
+      { label: 'Mentors', href: '/stay-tuned' },
+      { label: 'Success Stories', href: '/stay-tuned' },
     ],
   },
   {
     title: 'Company',
     links: [
       { label: 'About Us', href: '/about' },
-      { label: 'Careers', href: '/' },
-      { label: "Companies", href: '/' },
+      { label: 'Careers', href: '/stay-tuned' },
+      { label: "Companies", href: '/stay-tuned' },
       { label: 'Contact', href: '/contact' },
     ],
   },
@@ -61,17 +62,20 @@ export default function MarketingFooter() {
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
     setIsSubmitting(true);
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
+    const result = await subscribeNewsletter(email);
+    setIsSubmitting(false);
+    if (result.success) {
       setEmail('');
-      alert('Thanks for subscribing!');
-    }, 1000);
+      alert("Thanks for subscribing! Check your email for confirmation.");
+    } else {
+      alert(result.message || "Failed to subscribe. Please try again.");
+    }
   };
+
 
   return (
     <footer className="relative w-full border-t border-white/5 pt-16 pb-8 bg-marketing-bg overflow-hidden">

@@ -146,11 +146,10 @@ const sections: SectionSummary[] = [
     storageKey: "profile.military",
     icon: <Sword className="h-5 w-5" />,
     hint: "Document your military experience and rank.",
-    optional: true,
   },
 ];
 
-const profileTabs = ["Resume", "Career", "Rank", "More"] as const;
+const profileTabs = ["Resume", "Rank", "More"] as const;
 
 const defaultSkills = [
   "React.js", "Next.js", "CSS", "Tailwind", "Problem Solving", "Version Control", "Rest APIs",
@@ -249,7 +248,7 @@ export default function ProfilePage() {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [itemCounts, setItemCounts] = useState<Record<string, number>>({});
-  const [activeTab, setActiveTab] = useState<(typeof profileTabs)[number]>("Career");
+  const [activeTab, setActiveTab] = useState<(typeof profileTabs)[number]>("Resume");
   const [isEditing, setIsEditing] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -418,8 +417,11 @@ export default function ProfilePage() {
       experience: experience.length,
       education: education.length,
       certifications: certifications.length,
+      volunteering: volunteering.length,
+      languages: languages.length,
+      military: military ? 1 : 0,
     }));
-  }, [experience, education, certifications]);
+  }, [experience, education, certifications, volunteering, languages, military]);
 
   const completedSections = useMemo(
     () => sections.filter((s) => !s.optional && (itemCounts[s.id] ?? 0) > 0).length,
@@ -742,7 +744,7 @@ export default function ProfilePage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-cursor flex items-start justify-center bg-slate-900/40 backdrop-blur-md p-4 pt-20"
+            className="fixed inset-0 z-[9999] flex items-start justify-center bg-slate-900/40 backdrop-blur-md p-4 pt-20"
           >
             <motion.div
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
@@ -1295,7 +1297,7 @@ export default function ProfilePage() {
                 {sections.map((section) => {
                   const count = itemCounts[section.id] ?? 0;
                   const filled = count > 0;
-                  const hasModal = ["experience", "education", "certifications", "languages", "military"].includes(section.id);
+                  const hasModal = ["experience", "education", "certifications", "languages", "military", "volunteering"].includes(section.id);
                   const inner = (
                     <>
                       <div
@@ -1324,7 +1326,7 @@ export default function ProfilePage() {
                     <button
                       key={section.id}
                       type="button"
-                      onClick={() => openModal(section.id as "experience" | "education" | "certifications")}
+                      onClick={() => openModal(section.id as any)}
                       className="group flex w-full items-center gap-4 px-6 py-4 text-left transition-all duration-normal hover:bg-secondary/50"
                     >
                       {inner}
@@ -1350,7 +1352,6 @@ export default function ProfilePage() {
               {profileTabs.map((tab) => {
                 const tabIcons: Record<string, React.ReactNode> = {
                   Resume: <FileText className="h-4 w-4" />,
-                  Career: <Briefcase className="h-4 w-4" />,
                   Rank: <Trophy className="h-4 w-4" />,
                   More: <Sparkles className="h-4 w-4" />,
                 };
@@ -1504,15 +1505,17 @@ export default function ProfilePage() {
                             "relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border-2 transition-all duration-normal",
                             unlocked ? "bg-primary border-primary text-white" : "bg-card border-border text-muted-foreground/40"
                           )}>
-                            {unlocked ? <Check className="h-6 w-6" /> : <Lock className="h-5 w-5" />}
+                            <span className="scale-[0.80]">{tier.icon}</span>
                           </div>
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3">
-                              <h3 className="font-bold text-foreground">{tier.name}</h3>
-                              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">{tier.tasksRequired} Tasks</span>
+                          <div>
+                            <h3 className="font-bold text-foreground">{tier.name}</h3>
+                            <p className="text-xs text-muted-foreground/60 mt-0.5">{tier.tasksRequired} Tasks Required</p>
+                          </div>
+                          {isCurrent && (
+                            <div className="absolute right-4 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+                              Active
                             </div>
-                            <p className="text-sm text-muted-foreground mt-1">{tier.description}</p>
-                          </div>
+                          )}
                         </div>
                       );
                     })}
@@ -1535,8 +1538,8 @@ export default function ProfilePage() {
               </>
             )}
 
-            {/* ═══ DEFAULT CONTENT (Resume/Career/More tabs) ═══ */}
-            {activeTab !== "Rank" && (
+            {/* ═══ RESUME CONTENT (Resume tab) ═══ */}
+            {activeTab === "Resume" && (
               <div className="profile-tab-in space-y-6">
 
                 {/* ── Experience card ── */}
@@ -1641,13 +1644,13 @@ export default function ProfilePage() {
                             <div className="flex flex-col gap-1.5">
                               <p className="text-lg font-black leading-tight text-foreground tracking-tight">{entry.school}</p>
                               <p className="text-sm font-bold text-primary">
-                                {entry.degree}{entry.fieldOfStudy ? `, ${entry.fieldOfStudy}` : ""}
+                                {entry.degree}{entry.fieldOfStudy ? ` in ${entry.fieldOfStudy}` : ""}
                               </p>
                               <p className="text-[14px] font-medium leading-4.5 text-muted-foreground">
-                                {entry.startYear}{entry.startYear && entry.endYear ? " – " : ""}{entry.endYear || ""}
+                                {entry.startMonth && entry.startYear ? `${entry.startMonth.slice(0, 3)} ${entry.startYear}` : entry.startYear ? entry.startYear : ""}{entry.startYear && entry.endYear ? " – " : ""}{entry.endMonth && entry.endYear ? `${entry.endMonth.slice(0, 3)} ${entry.endYear}` : entry.endYear ? entry.endYear : "Present"}
                               </p>
                               {entry.grade && <p className="text-[13px] font-medium text-muted-foreground">Grade: {entry.grade}</p>}
-                              {entry.activities && <p className="mt-1 text-[14px] leading-[160%] text-muted-foreground">{entry.activities}</p>}
+                              {entry.activities && <p className="text-[13px] font-medium text-muted-foreground">Activities: {entry.activities}</p>}
                               {entry.description && <p className="mt-1 text-[14px] leading-[160%] text-muted-foreground">{entry.description}</p>}
                               {(entry.skills ?? []).length > 0 && (
                                 <div className="mt-4 flex flex-wrap gap-2">
@@ -1662,7 +1665,7 @@ export default function ProfilePage() {
                   </div>
                 </section>
 
-                {/* ── Licenses & Certifications card ── */}
+                {/* ── Certifications card ── */}
                 <section id="certifications" className="relative overflow-hidden rounded-xl border border-border bg-card px-8 py-7 shadow-raised transition-all duration-normal hover:shadow-floating">
                   <div className="relative flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -1689,14 +1692,14 @@ export default function ProfilePage() {
                             <div className="flex flex-col gap-1.5">
                               <p className="text-lg font-black leading-tight text-foreground tracking-tight">{entry.name}</p>
                               <p className="text-sm font-bold text-primary">{entry.organization}</p>
-                              <p className="text-[13px] font-medium leading-4.5 text-muted-foreground/60">
-                                {entry.issueMonth && entry.issueYear ? `Issued ${entry.issueMonth.slice(0, 3)} ${entry.issueYear}` : ""}
-                                {entry.expirationYear ? ` · Expires ${entry.expirationMonth ? entry.expirationMonth.slice(0, 3) + " " : ""}${entry.expirationYear}` : ""}
+                              <p className="text-[14px] font-medium leading-4.5 text-muted-foreground">
+                                Issued: {entry.issueMonth && entry.issueYear ? `${entry.issueMonth.slice(0, 3)} ${entry.issueYear}` : entry.issueYear ? entry.issueYear : ""}{entry.expirationYear ? ` · Expires: ${entry.expirationMonth ? `${entry.expirationMonth.slice(0, 3)} ` : ""}${entry.expirationYear}` : " · No Expiration Date"}
                               </p>
-                              {entry.credentialId && <p className="text-[12px] font-medium text-muted-foreground/40">Credential ID {entry.credentialId}</p>}
+                              {entry.credentialId && <p className="text-[13px] font-medium text-muted-foreground">Credential ID: {entry.credentialId}</p>}
                               {entry.credentialUrl && (
-                                <a href={entry.credentialUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-black uppercase tracking-[0.2em] text-primary transition-all duration-normal hover:translate-x-1">
-                                  <Link2 className="h-3.5 w-3.5" /> View Credential
+                                <a href={entry.credentialUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
+                                  Show credential
+                                  <ExternalLink className="h-3.5 w-3.5" />
                                 </a>
                               )}
                               {(entry.skills ?? []).length > 0 && (
@@ -1829,18 +1832,43 @@ export default function ProfilePage() {
                           : `You're ${completion}% done. Complete ${requiredSectionsCount - completedSections} more section${requiredSectionsCount - completedSections > 1 ? "s" : ""} to stand out.`}
                       </p>
                     </div>
-                    {completion < 100 && (
-                      <Link
-                        href={sections.find((s) => (itemCounts[s.id] ?? 0) === 0)?.href ?? "/student/profile"}
-                        className="h-14 px-10 rounded-full bg-white text-primary flex items-center gap-3 shadow-lg shadow-white/10 hover:scale-[1.02] active:scale-[0.98] transition-all"
-                      >
-                        <span className="font-black uppercase tracking-[0.4em] text-[12px]">Continue</span>
-                        <ChevronRight className="h-4 w-4" />
-                      </Link>
-                    )}
                   </div>
                 </div>
               </div>
+            )}
+
+            {/* ═══ MORE TAB (Stay Tuned) ═══ */}
+            {activeTab === "More" && (
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                className="relative overflow-hidden rounded-3xl border border-border bg-card p-12 text-center shadow-floating"
+              >
+                {/* Decorative glow */}
+                <div className="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-primary/10 blur-[100px] pointer-events-none" />
+                <div className="absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-accent/5 blur-[80px] pointer-events-none" />
+
+                <div className="relative flex flex-col items-center max-w-lg mx-auto">
+                  <div className="w-20 h-20 rounded-3xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-8 relative">
+                    <Sparkles className="w-10 h-10 text-primary animate-pulse" />
+                    <div className="absolute -right-1 -top-1 w-3 h-3 bg-accent rounded-full animate-ping" />
+                  </div>
+
+                  <h2 className="font-display text-2xl font-black text-foreground uppercase tracking-[0.2em] mb-4">Stay Tuned</h2>
+                  <p className="text-muted-foreground font-medium leading-relaxed mb-8">
+                    We're building exciting new tools to supercharge your portfolio. Next-gen AI mentoring, direct job matching, and peer comparisons are coming soon.
+                  </p>
+
+                  <div className="flex flex-wrap justify-center gap-4">
+                    {["AI Portfolio Review", "Smart Match", "Peer Analysis"].map((badge) => (
+                      <span key={badge} className="rounded-full bg-secondary border border-border px-4 py-2 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/80">
+                        {badge}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
             )}
           </main>
         </div>

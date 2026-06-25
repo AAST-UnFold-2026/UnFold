@@ -16,6 +16,7 @@ export async function proxy(req: NextRequest) {
     path.startsWith("/reset-password") ||
     path.startsWith("/about") || 
     path.startsWith("/contact") ||
+    path.startsWith("/stay-tuned") ||
     path.startsWith("/ai-checker") || // Auth gated inline — LoginGate handles locked state
     path.startsWith("/api") || 
     path.startsWith("/_next") ||
