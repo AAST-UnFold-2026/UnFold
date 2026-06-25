@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSession } from 'next-auth/react';
 import {
-  Search, Send, MoreVertical, Users, Plus,
+  Search, Send, Phone, Video, MoreVertical, Users, Plus,
   Hash, MessageCircle, ChevronLeft, Smile, Paperclip, Mic,
   Check, CheckCheck, Circle
 } from 'lucide-react';
@@ -15,6 +15,7 @@ import {
   type Conversation, type Message as MessageType
 } from '@/services/messaging.services';
 import UserPickerModal from '../_components/user-picker-modal';
+import VideoCallOverlay from '../../_components/video-call-overlay';
 
 export default function MessagesPage() {
   const { data: session } = useSession();
@@ -28,6 +29,19 @@ export default function MessagesPage() {
   const [typingUsers, setTypingUsers] = useState<Record<string, string>>({});
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
   const [showUserPicker, setShowUserPicker] = useState(false);
+  const [activeCall, setActiveCall] = useState<{
+    isOpen: boolean;
+    type: 'audio' | 'video';
+    isIncoming: boolean;
+    remoteUser: { id: string; name: string };
+    conversationId: string;
+  }>({
+    isOpen: false,
+    type: 'video',
+    isIncoming: false,
+    remoteUser: { id: '', name: '' },
+    conversationId: '',
+  });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -74,12 +88,24 @@ export default function MessagesPage() {
     socket.on('user_online', ({ userId }: any) => setOnlineUsers(prev => new Set(prev).add(userId)));
     socket.on('user_offline', ({ userId }: any) => setOnlineUsers(prev => { const next = new Set(prev); next.delete(userId); return next; }));
 
+    // ── Call signaling ──────────────────────────────────────────────────────
+    socket.on('incoming_call', ({ conversationId, callType, caller }: any) => {
+      setActiveCall({
+        isOpen: true,
+        type: callType,
+        isIncoming: true,
+        remoteUser: { id: caller.id, name: caller.name },
+        conversationId,
+      });
+    });
+
     return () => {
       socket.off('new_message');
       socket.off('user_typing');
       socket.off('user_stop_typing');
       socket.off('user_online');
       socket.off('user_offline');
+      socket.off('incoming_call');
     };
   }, [currentUserId, activeConv]);
 
@@ -321,6 +347,44 @@ export default function MessagesPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
+                {/* Audio call – only for direct conversations */}
+                {activeConv.type === 'direct' && (
+                  <button
+                    title="Audio call"
+                    onClick={() => {
+                      const other = getOtherParticipant(activeConv);
+                      setActiveCall({
+                        isOpen: true,
+                        type: 'audio',
+                        isIncoming: false,
+                        remoteUser: { id: other._id, name: `${other.firstName} ${other.lastName}` },
+                        conversationId: activeConv._id,
+                      });
+                    }}
+                    className="w-9 h-9 rounded-xl hover:bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <Phone size={18} />
+                  </button>
+                )}
+                {/* Video call – only for direct conversations */}
+                {activeConv.type === 'direct' && (
+                  <button
+                    title="Video call"
+                    onClick={() => {
+                      const other = getOtherParticipant(activeConv);
+                      setActiveCall({
+                        isOpen: true,
+                        type: 'video',
+                        isIncoming: false,
+                        remoteUser: { id: other._id, name: `${other.firstName} ${other.lastName}` },
+                        conversationId: activeConv._id,
+                      });
+                    }}
+                    className="w-9 h-9 rounded-xl hover:bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <Video size={18} />
+                  </button>
+                )}
                 <button className="w-9 h-9 rounded-xl hover:bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
                   <MoreVertical size={18} />
                 </button>
@@ -420,6 +484,21 @@ export default function MessagesPage() {
           setActiveConv(conv);
         }}
       />
+
+      {/* ─── Call Overlay ─── Rendered globally so it works even if no conversation is open */}
+      {activeCall.isOpen && (
+        <VideoCallOverlay
+          isOpen={activeCall.isOpen}
+          onClose={() =>
+            setActiveCall(prev => ({ ...prev, isOpen: false, remoteUser: { id: '', name: '' }, conversationId: '' }))
+          }
+          callType={activeCall.type}
+          conversationId={activeCall.conversationId}
+          remoteUserId={activeCall.remoteUser.id}
+          remoteUserName={activeCall.remoteUser.name}
+          isIncoming={activeCall.isIncoming}
+        />
+      )}
 
     </div>
   );
