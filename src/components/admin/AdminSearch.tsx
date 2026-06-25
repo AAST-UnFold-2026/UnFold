@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Loader2, CornerDownLeft, Command } from "lucide-react";
+import { LayoutDashboard, User, Building2, ClipboardList, HeartHandshake, CheckCircle2, TrendingUp, HelpCircle, Award, Edit2, Shield, AlertTriangle, Map, Settings } from "@/lib/icons";
 import { fetchUsers } from "@/services/admin-users.services";
 import { apiGetAdminTasks } from "@/services/task.services";
 import { getReports } from "@/services/admin-reports.services";
@@ -14,7 +15,7 @@ interface SearchResultItem {
   title: string;
   subtitle: string;
   category: "Pages" | "Users" | "Tasks" | "Complaints";
-  icon: string;
+  icon: React.ReactNode;
   href: string;
 }
 
@@ -24,20 +25,20 @@ interface AdminSearchProps {
 }
 
 const NAV_ITEMS = [
-  { label: "Dashboard", href: "/admin/dashboard", icon: "📊" },
-  { label: "Students Management", href: "/admin/users/students", icon: "👤" },
-  { label: "Companies Management", href: "/admin/users/companies", icon: "🏢" },
-  { label: "Task Management", href: "/admin/tasks", icon: "📋" },
-  { label: "Matching Applications", href: "/admin/matching/applications", icon: "🤝" },
-  { label: "Accepted Matching", href: "/admin/matching/accepted", icon: "✅" },
-  { label: "Completion Rate", href: "/admin/matching/rate", icon: "📈" },
-  { label: "Helpdesk", href: "/admin/helpdesk", icon: "❓" },
-  { label: "Badge System", href: "/admin/badges", icon: "🏅" },
-  { label: "Content Management", href: "/admin/content", icon: "✏️" },
-  { label: "Verification", href: "/admin/verification", icon: "🛡️" },
-  { label: "Complaints / Reports", href: "/admin/complaints", icon: "⚠️" },
-  { label: "Roadmaps", href: "/admin/roadmaps", icon: "🗺️" },
-  { label: "Account Settings", href: "/admin/settings", icon: "⚙️" },
+  { label: "Dashboard", href: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
+  { label: "Students Management", href: "/admin/users/students", icon: <User size={18} /> },
+  { label: "Companies Management", href: "/admin/users/companies", icon: <Building2 size={18} /> },
+  { label: "Task Management", href: "/admin/tasks", icon: <ClipboardList size={18} /> },
+  { label: "Matching Applications", href: "/admin/matching/applications", icon: <HeartHandshake size={18} /> },
+  { label: "Accepted Matching", href: "/admin/matching/accepted", icon: <CheckCircle2 size={18} /> },
+  { label: "Completion Rate", href: "/admin/matching/rate", icon: <TrendingUp size={18} /> },
+  { label: "Helpdesk", href: "/admin/helpdesk", icon: <HelpCircle size={18} /> },
+  { label: "Badge System", href: "/admin/badges", icon: <Award size={18} /> },
+  { label: "Content Management", href: "/admin/content", icon: <Edit2 size={18} /> },
+  { label: "Verification", href: "/admin/verification", icon: <Shield size={18} /> },
+  { label: "Complaints / Reports", href: "/admin/complaints", icon: <AlertTriangle size={18} /> },
+  { label: "Roadmaps", href: "/admin/roadmaps", icon: <Map size={18} /> },
+  { label: "Account Settings", href: "/admin/settings", icon: <Settings size={18} /> },
 ];
 
 export function AdminSearch({ isOpen, setIsOpen }: AdminSearchProps) {
@@ -137,7 +138,7 @@ export function AdminSearch({ isOpen, setIsOpen }: AdminSearchProps) {
         title: user.name,
         subtitle: `${user.type === "student" ? "Student" : "Company"} • ${user.email}`,
         category: "Users" as const,
-        icon: user.type === "student" ? "👤" : "🏢",
+        icon: user.type === "student" ? <User size={18} /> : <Building2 size={18} />,
         href: `/admin/users/${user.type === "student" ? "students" : "companies"}?search=${encodeURIComponent(user.name)}`,
       }));
 
@@ -154,7 +155,7 @@ export function AdminSearch({ isOpen, setIsOpen }: AdminSearchProps) {
         title: task.title,
         subtitle: `Task posted by ${task.companyId?.firstName || "Unknown company"}`,
         category: "Tasks" as const,
-        icon: "📋",
+        icon: <ClipboardList size={18} />,
         href: `/admin/tasks?search=${encodeURIComponent(task.title)}`,
       }));
 
@@ -173,7 +174,7 @@ export function AdminSearch({ isOpen, setIsOpen }: AdminSearchProps) {
         title: `${report.id}: ${report.category}`,
         subtitle: `${report.reporter?.name || "User"} reported ${report.reported?.name || "User"}`,
         category: "Complaints" as const,
-        icon: "⚠️",
+        icon: <AlertTriangle size={18} />,
         href: `/admin/complaints?search=${encodeURIComponent(report.id)}`,
       }));
 
@@ -322,7 +323,9 @@ export function AdminSearch({ isOpen, setIsOpen }: AdminSearchProps) {
                             }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <span className="text-lg shrink-0">{item.icon}</span>
+                              <span className={`shrink-0 flex items-center justify-center w-6 h-6 rounded-md ${isSelected ? "text-white" : "text-muted-foreground"}`}>
+                                {item.icon}
+                              </span>
                               <div className="min-w-0">
                                 <p className={`text-[13px] font-bold truncate leading-tight ${isSelected ? "text-white" : "text-foreground"}`}>
                                   {item.title}

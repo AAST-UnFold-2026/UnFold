@@ -17,7 +17,6 @@ import {
   MessageSquare,
   Map,
   ChevronDown,
-  Bell,
   Search,
   Settings,
   LogOut,
@@ -316,20 +315,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             >
               <SearchIcon size={14} />
               <span className="font-medium text-left">Search anything…</span>
-              <kbd className="ml-auto hidden sm:flex items-center gap-0.5 px-1.5 py-0.5 rounded border bg-background text-[9px] text-muted-foreground font-mono">
-                <span>⌘</span>
-                <span>K</span>
-              </kbd>
             </button>
 
             <div className="ml-auto flex items-center gap-3">
               <div className="hidden sm:block">
                 <ThemeToggle />
               </div>
-              <button className="relative w-9 h-9 rounded-xl bg-surface-sunken flex items-center justify-center text-muted-foreground hover:bg-border transition-colors">
-                <Bell size={16} />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary" />
-              </button>
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

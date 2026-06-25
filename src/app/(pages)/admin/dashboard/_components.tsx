@@ -4,7 +4,7 @@ import { tokens } from "@/lib/design-tokens";
 import { Card } from "@/components/ui/card";
 
 /* ── TYPES ── */
-export type StatCardProps = { icon: string; value: string; label: string; sub?: string; trend?: string; trendUp?: boolean; action?: string };
+export type StatCardProps = { icon: React.ReactNode; value: string; label: string; sub?: string; trend?: string; trendUp?: boolean; action?: string };
 export type ApprovalRow = { initials: string; color: string; name: string; type: string; typeColor: string; email: string; submitted: string; status: string; statusColor: string; };
 
 /* ── STATIC DATA (no backend source yet) ── */

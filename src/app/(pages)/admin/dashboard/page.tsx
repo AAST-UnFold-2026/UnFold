@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ChevronDown, CheckCircle2, XCircle, Plus, Edit2, HelpCircle } from "lucide-react";
+import { ChevronDown, CheckCircle2, XCircle, Plus, Edit2, HelpCircle, GraduationCap, Building2, ClipboardList, Target, Download, Clock, Award, Trophy, Rocket, Lightbulb, HeartHandshake, Star, PlusCircle, Heart, BarChart2, Monitor, Settings, AlertTriangle } from "@/lib/icons";
 import { StatCard, BarChart, DonutChart, ANALYTICS_ROWS } from "./_components";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -39,10 +39,10 @@ export default function AdminDashboard() {
 
   // Derived stats arrays
   const STATS = [
-    { icon: "👨‍🎓", value: data.stats.totalStudents.toString(), label: "Total Students", sub: "Active today: ", action: data.stats.activeToday.toString(), trend: "+12%", trendUp: true },
-    { icon: "🏢", value: data.stats.totalCompanies.toString(), label: "Total Companies", sub: "Pending verifications: ", action: data.stats.pendingApprovals.toString(), trend: "+4%", trendUp: true },
-    { icon: "📝", value: data.stats.totalTasks.toString(), label: "Active Tasks", sub: "Across all fields", trend: "-2%", trendUp: false },
-    { icon: "🎯", value: data.stats.totalApplications.toString(), label: "Applications", sub: "Avg completion rate: ", action: "94%", trend: "+18%", trendUp: true },
+    { icon: <GraduationCap size={24} />, value: data.stats.totalStudents.toString(), label: "Total Students", sub: "Active today: ", action: data.stats.activeToday.toString(), trend: "+12%", trendUp: true },
+    { icon: <Building2 size={24} />, value: data.stats.totalCompanies.toString(), label: "Total Companies", sub: "Pending verifications: ", action: data.stats.pendingApprovals.toString(), trend: "+4%", trendUp: true },
+    { icon: <ClipboardList size={24} />, value: data.stats.totalTasks.toString(), label: "Active Tasks", sub: "Across all fields", trend: "-2%", trendUp: false },
+    { icon: <Target size={24} />, value: data.stats.totalApplications.toString(), label: "Applications", sub: "Avg completion rate: ", action: "94%", trend: "+18%", trendUp: true },
   ];
 
   const totalMatching = data.stats.acceptedApplications + data.stats.rejectedApplications + data.stats.pendingApplications || 1;
@@ -77,8 +77,8 @@ export default function AdminDashboard() {
             <p className="text-[10px] font-black text-muted-foreground mt-1 uppercase tracking-[0.4em]">Welcome back, Admin — here&apos;s what&apos;s happening today</p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
-            <Button variant="outline" size="sm" className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 border-border bg-transparent hover:bg-surface-raised">
-              📤 Export Report
+            <Button variant="outline" size="sm" className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 border-border bg-transparent hover:bg-surface-raised flex items-center">
+              <Download size={14} className="mr-1.5" /> Export Report
             </Button>
             <Link href="/admin/tasks">
               <Button size="sm" className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 bg-primary shadow-shadow-primary hover:scale-[1.02] active:scale-[0.98]">
@@ -118,7 +118,7 @@ export default function AdminDashboard() {
                 <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                 <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">System Status: Optimal</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-display font-black mb-2 tracking-tight text-foreground">Welcome Back, Admin! 👋</h2>
+              <h2 className="text-3xl md:text-4xl font-display font-black mb-2 tracking-tight text-foreground">Welcome Back, Admin!</h2>
               <p className="text-muted-foreground text-sm mb-6 max-w-xl font-medium leading-relaxed">
                 You have <span className="text-foreground font-black">{data.stats.pendingApprovals} pending approvals</span> and{" "}
                 <span className="text-foreground font-black">3 new complaints</span> awaiting your review.
@@ -209,7 +209,7 @@ export default function AdminDashboard() {
         {/* ── PENDING APPROVALS ── */}
         <Card className="p-6 border-border shadow-sm bg-card">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">🕐 Pending User Approvals</h2>
+            <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground flex items-center gap-1.5"><Clock size={12} /> Pending User Approvals</h2>
             <div className="flex items-center gap-3">
               <button className="text-[10px] font-black text-muted-foreground bg-surface-sunken px-3 py-1.5 rounded-lg flex items-center gap-1 hover:bg-border transition-colors uppercase tracking-[0.4em]">All Users <ChevronDown size={10} /></button>
               <button className="text-[10px] text-primary font-black uppercase tracking-[0.4em] hover:underline">View All →</button>
@@ -269,7 +269,7 @@ export default function AdminDashboard() {
           {/* Task Queue */}
           <Card className="p-6 border-border shadow-sm bg-card">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">📋 Recent Tasks</h2>
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground flex items-center gap-1.5"><ClipboardList size={12} /> Recent Tasks</h2>
               <Link href="/admin/tasks">
                 <button className="text-[10px] font-black text-muted-foreground bg-surface-sunken px-3 py-1.5 rounded-lg uppercase tracking-[0.4em] hover:bg-border transition-colors">All</button>
               </Link>
@@ -294,17 +294,17 @@ export default function AdminDashboard() {
           {/* Badge System */}
           <Card className="p-6 border-border shadow-sm bg-card">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">🏅 Badge System</h2>
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground flex items-center gap-1.5"><Award size={12} /> Badge System</h2>
               <button className="text-[10px] font-black text-primary uppercase tracking-[0.4em] px-3 py-1.5 bg-primary/5 rounded-lg hover:bg-primary/10 transition-all">Manage</button>
             </div>
             <div className="grid grid-cols-3 gap-3 mb-6">
               {[
-                { e: "🏆", l: "Top Performer", n: "528 awarded" },
-                { e: "🚀", l: "Fast Finisher", n: "47 awarded" },
-                { e: "💡", l: "Innovator", n: "35 awarded" },
-                { e: "🤝", l: "Team Player", n: "33 awarded" },
-                { e: "⭐", l: "Star Intern", n: "41 awarded" },
-                { e: "🆕", l: "New Badge", n: "7 days left", isNew: true }
+                { e: <Trophy size={24} />, l: "Top Performer", n: "528 awarded" },
+                { e: <Rocket size={24} />, l: "Fast Finisher", n: "47 awarded" },
+                { e: <Lightbulb size={24} />, l: "Innovator", n: "35 awarded" },
+                { e: <HeartHandshake size={24} />, l: "Team Player", n: "33 awarded" },
+                { e: <Star size={24} />, l: "Star Intern", n: "41 awarded" },
+                { e: <PlusCircle size={24} />, l: "New Badge", n: "7 days left", isNew: true }
               ].map((b, i) => (
                 <div key={i} className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl text-center transition-all hover:scale-105 ${b.isNew ? "border-2 border-dashed border-primary/30 bg-primary/5" : "bg-surface-sunken border border-transparent hover:border-border"}`}>
                   <span className="text-2xl">{b.e}</span>
@@ -325,7 +325,7 @@ export default function AdminDashboard() {
           {/* Matching Overview */}
           <Card className="p-6 border-border shadow-sm bg-card">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">💛 Matching Overview</h2>
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground flex items-center gap-1.5"><Heart size={12} className="text-primary" /> Matching Overview</h2>
               <button className="text-[10px] text-primary font-black uppercase tracking-[0.4em] hover:underline">Details →</button>
             </div>
             <div className="space-y-4">
@@ -357,7 +357,7 @@ export default function AdminDashboard() {
           {/* Platform Analytics */}
           <Card className="p-6 border-border shadow-sm bg-card">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">📊 Platform Analytics</h2>
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground flex items-center gap-1.5"><BarChart2 size={12} /> Platform Analytics</h2>
               <button className="text-[10px] font-black text-muted-foreground bg-surface-sunken px-3 py-1.5 rounded-lg flex items-center gap-1 uppercase tracking-[0.4em]">This Month <ChevronDown size={10} /></button>
             </div>
             <div className="grid grid-cols-3 gap-4 mb-8">
@@ -408,14 +408,14 @@ export default function AdminDashboard() {
           {/* Content Management */}
           <Card className="p-6 border-border shadow-sm bg-card">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">✏️ Content Management</h2>
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground flex items-center gap-1.5"><Edit2 size={12} /> Content Management</h2>
               <button className="text-[10px] text-primary font-black uppercase tracking-[0.4em] hover:underline">Edit →</button>
             </div>
             <div className="space-y-3">
               {[
-                { title: "Career Roadmap — Frontend", sub: "Last updated 2 days ago", icon: "🖥️" },
-                { title: "Career Roadmap — Backend", sub: "Last updated 4 days ago", icon: "⚙️" },
-                { title: "Career Page Hero Content", sub: "Last updated 1 week ago", icon: "🌟" }
+                { title: "Career Roadmap — Frontend", sub: "Last updated 2 days ago", icon: <Monitor size={20} /> },
+                { title: "Career Roadmap — Backend", sub: "Last updated 4 days ago", icon: <Settings size={20} /> },
+                { title: "Career Page Hero Content", sub: "Last updated 1 week ago", icon: <Star size={20} /> }
               ].map((c, i) => (
                 <div key={i} className="flex items-center gap-4 p-3 rounded-2xl hover:bg-surface-sunken transition-all group border border-transparent hover:border-border">
                   <span className="text-xl">{c.icon}</span>
@@ -435,7 +435,7 @@ export default function AdminDashboard() {
           {/* Complaints */}
           <Card className="p-6 border-border shadow-sm bg-card">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground">⚠️ Complaints</h2>
+              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground flex items-center gap-1.5"><AlertTriangle size={12} /> Complaints</h2>
               <Badge variant="destructive" className="text-[9px] font-black uppercase tracking-[0.4em] rounded-full bg-red-500/10 text-red-500 border-red-500/20">3 New</Badge>
             </div>
             <div className="space-y-4">
