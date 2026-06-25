@@ -4,7 +4,11 @@ const nextConfig: NextConfig = {
   // ── Dev Performance ────────────────────────────────────────────────────────
   // Tell Next.js to use Turbopack (Rust-based bundler) for `next dev`.
   // This gives ~10x faster cold starts and near-instant HMR.
-  turbopack: {},
+  turbopack: {
+    // Ensure Turbopack resolves the correct project root when multiple
+    // lockfiles exist on the machine (silences the inferred-root panic).
+    root: '.',
+  },
 
   // Tree-shake these large packages at import time so only used modules
   // are compiled — avoids re-scanning the full package on every page.
