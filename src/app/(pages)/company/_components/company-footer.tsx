@@ -1,11 +1,16 @@
 "use client";
 
+import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { UnfoldLogo } from "@/components/unfold-logo";
 import { Facebook, Instagram, Youtube, ArrowRight } from '@/lib/icons';
+import { subscribeNewsletter } from "@/services/auth.services";
 
 export default function CompanyFooter() {
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const companyLinks = [
     { label: "Company Dashboard", href: "/company/dashboard" },
     { label: "Post a Task", href: "/company/post-task" },
@@ -14,10 +19,24 @@ export default function CompanyFooter() {
   ];
 
   const resourceLinks = [
-    { label: "Help Center", href: "/" }, // Placeholder
-    { label: "Best Practices", href: "/" }, // Placeholder
-    { label: "Recruitment Guide", href: "/" }, // Placeholder
+    { label: "Help Center", href: "/stay-tuned" },
+    { label: "Best Practices", href: "/stay-tuned" },
+    { label: "Recruitment Guide", href: "/stay-tuned" },
   ];
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+    setIsSubmitting(true);
+    const result = await subscribeNewsletter(email);
+    setIsSubmitting(false);
+    if (result.success) {
+      setEmail("");
+      alert("Thanks for subscribing! Check your email for confirmation.");
+    } else {
+      alert(result.message || "Failed to subscribe. Please try again.");
+    }
+  };
 
   return (
     <footer className="w-full border-t border-border bg-background pt-24 pb-12 transition-colors duration-500">
@@ -50,21 +69,25 @@ export default function CompanyFooter() {
 
             <div className="w-full max-w-[320px]">
               <label className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60 mb-3 block">Stay Updated</label>
-              <div className="relative flex items-center w-full h-12 rounded-xl border border-border bg-muted/20 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all overflow-hidden group">
+              <form onSubmit={handleSubscribe} className="relative flex items-center w-full h-12 rounded-xl border border-border bg-muted/20 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all overflow-hidden group">
                 <input
                   suppressHydrationWarning
                   type="email"
-                  placeholder="Enter business email"
+                  placeholder={isSubmitting ? "Subscribing..." : "Enter business email"}
+                  value={email}
+                  disabled={isSubmitting}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="h-full w-full bg-transparent px-4 text-[14px] text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
                 />
                 <button
                   suppressHydrationWarning
-                  type="button"
+                  type="submit"
+                  disabled={isSubmitting}
                   className="absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground hover:brightness-110 transition-all active:scale-95"
                 >
                   <ArrowRight size={16} strokeWidth={2.5} />
                 </button>
-              </div>
+              </form>
             </div>
           </div>
 
