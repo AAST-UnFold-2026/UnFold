@@ -1,5 +1,5 @@
 import React from 'react';
-import { MoreVertical, Eye, Check, X, Edit, Trash2 } from 'lucide-react';
+import { MoreVertical, Eye, Check, X, Edit, Trash2, Wrench } from 'lucide-react';
 import { Task, TaskStatus } from './types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -44,7 +44,7 @@ export function TaskRow({ task, onView, onEdit, onApprove, onReject, onDelete }:
       <td className="py-4 pr-4 min-w-[200px]">
         <div className="flex items-start gap-3">
           <div className="mt-1 bg-surface-sunken w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border border-border text-lg">
-            🔧
+            <Wrench size={16} className="text-muted-foreground" />
           </div>
           <div>
             <p className="text-[13px] font-bold text-foreground line-clamp-1">{task.title}</p>

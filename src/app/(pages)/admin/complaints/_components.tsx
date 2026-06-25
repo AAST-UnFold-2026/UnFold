@@ -25,6 +25,13 @@ import {
   FileText,
   Link2,
   Image as ImageIcon,
+  ClipboardList,
+  Paperclip,
+  Ban,
+  RefreshCcw,
+  Circle,
+  Check,
+  X,
 } from "lucide-react";
 
 /* ── TYPES ── */
@@ -579,7 +586,7 @@ export function ReportDetailPanel({
         {/* Users Involved */}
         <div className="p-5 border-b border-border">
           <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mb-3 flex items-center gap-1.5">
-            👤 Users Involved
+            <User size={12} aria-hidden="true" /> Users Involved
           </h4>
           <div className="grid grid-cols-2 gap-3">
             {[
@@ -624,7 +631,7 @@ export function ReportDetailPanel({
         {report.relatedTask && (
           <div className="p-5 border-b border-border">
             <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mb-3 flex items-center gap-1.5">
-              📋 Related Task
+              <ClipboardList size={12} aria-hidden="true" /> Related Task
             </h4>
             <div className="p-3 rounded-xl bg-surface-sunken border border-border">
               <p className="text-[12px] font-bold text-foreground">
@@ -639,7 +646,7 @@ export function ReportDetailPanel({
                   {report.relatedTask.company}
                 </span>
                 <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em] flex items-center gap-1">
-                  👤 Mentor: {report.relatedTask.mentor}
+                  <User size={10} aria-hidden="true" /> Mentor: {report.relatedTask.mentor}
                 </span>
               </div>
             </div>
@@ -650,7 +657,7 @@ export function ReportDetailPanel({
         {report.conversation.length > 0 && (
           <div className="p-5 border-b border-border">
             <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mb-3 flex items-center gap-1.5">
-              💬 Conversation Timeline
+              <MessageSquare size={12} aria-hidden="true" /> Conversation Timeline
             </h4>
             <div className="space-y-3">
               {report.conversation.map((msg, i) => (
@@ -701,7 +708,7 @@ export function ReportDetailPanel({
         {report.evidence.length > 0 && (
           <div className="p-5 border-b border-border">
             <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mb-3 flex items-center gap-1.5">
-              📎 Evidence
+              <Paperclip size={12} aria-hidden="true" /> Evidence
             </h4>
             <div className="grid grid-cols-3 gap-2">
               {report.evidence.map((e, i) => (
@@ -735,22 +742,22 @@ export function ReportDetailPanel({
           </h4>
           <div className="grid grid-cols-2 gap-2 mb-4">
             {[
-              { label: "Warn User", icon: "⚠️", variant: "warning" as const },
+              { label: "Warn User", icon: <AlertTriangle size={14} />, variant: "warning" as const },
               {
                 label: "Suspend User",
-                icon: "🚫",
+                icon: <Ban size={14} />,
                 variant: "warning" as const,
               },
-              { label: "Ban User", icon: "🔴", variant: "danger" as const },
+              { label: "Ban User", icon: <Circle size={14} />, variant: "danger" as const },
               {
                 label: "Reassign Task",
-                icon: "🔄",
+                icon: <RefreshCcw size={14} />,
                 variant: "warning" as const,
               },
-              { label: "Reject Report", icon: "✕", variant: "neutral" as const },
+              { label: "Reject Report", icon: <X size={14} />, variant: "neutral" as const },
               {
                 label: "Mark Resolved",
-                icon: "✓",
+                icon: <Check size={14} />,
                 variant: "success" as const,
               },
             ].map((action, i) => {

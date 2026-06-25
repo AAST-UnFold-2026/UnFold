@@ -278,13 +278,8 @@ export function AdminSearch({ isOpen, setIsOpen }: AdminSearchProps) {
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
               />
-              {loading ? (
+              {loading && (
                 <Loader2 className="w-4 h-4 text-primary animate-spin" />
-              ) : (
-                <kbd className="hidden sm:flex items-center gap-0.5 px-2 py-0.5 rounded border bg-background text-[10px] text-muted-foreground font-mono">
-                  <Command className="w-3 h-3" />
-                  <span>K</span>
-                </kbd>
               )}
             </div>
 

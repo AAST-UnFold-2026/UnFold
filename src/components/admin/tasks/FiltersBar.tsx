@@ -53,7 +53,7 @@ export function FiltersBar({
           onChange={(e) => setCompanyFilter(e.target.value)}
           className="h-11 px-3 rounded-xl border border-border bg-surface-sunken text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 appearance-none min-w-[140px]"
         >
-          <option value="">🏢 All Companies</option>
+          <option value="">All Companies</option>
           {companies.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
 
@@ -62,7 +62,7 @@ export function FiltersBar({
           onChange={(e) => setSkillFilter(e.target.value)}
           className="h-11 px-3 rounded-xl border border-border bg-surface-sunken text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 appearance-none min-w-[120px]"
         >
-          <option value="">⚙️ All Skills</option>
+          <option value="">All Skills</option>
           {skills.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
 
@@ -71,7 +71,7 @@ export function FiltersBar({
           onChange={(e) => setDifficultyFilter(e.target.value)}
           className="h-11 px-3 rounded-xl border border-border bg-surface-sunken text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 appearance-none min-w-[120px]"
         >
-          <option value="">📊 All Levels</option>
+          <option value="">All Levels</option>
           <option value="Low">Low</option>
           <option value="Medium">Medium</option>
           <option value="High">High</option>

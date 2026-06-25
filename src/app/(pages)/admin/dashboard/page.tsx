@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ChevronDown, CheckCircle2, XCircle, Plus, Edit2, HelpCircle, GraduationCap, Building2, ClipboardList, Target, Download, Clock, Award, Trophy, Rocket, Lightbulb, HeartHandshake, Star, PlusCircle, Heart, BarChart2, Monitor, Settings, AlertTriangle } from "@/lib/icons";
+import { ChevronDown, CheckCircle2, XCircle, GraduationCap, Building2, ClipboardList, Target, Clock, HeartHandshake, Heart, BarChart2, AlertTriangle } from "@/lib/icons";
 import { StatCard, BarChart, DonutChart, ANALYTICS_ROWS } from "./_components";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -10,12 +10,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { tokens } from "@/lib/design-tokens";
 import { getAdminDashboardData, AdminDashboardData } from "@/services/admin-dashboard.services";
+import { getAdminProfile } from "@/services/admin-settings.services";
 
 /* ─── Page ─── */
 export default function AdminDashboard() {
   const [animated, setAnimated] = useState(false);
   const [data, setData] = useState<AdminDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [adminName, setAdminName] = useState("Admin");
 
   useEffect(() => {
     const t = setTimeout(() => setAnimated(true), 350);
@@ -27,6 +29,15 @@ export default function AdminDashboard() {
       setData(res);
       setLoading(false);
     });
+  }, []);
+
+  useEffect(() => {
+    getAdminProfile()
+      .then(({ profile }) => {
+        const name = [profile.firstName, profile.lastName].filter(Boolean).join(" ").trim();
+        if (name) setAdminName(name);
+      })
+      .catch(() => {/* keep default */});
   }, []);
 
   if (loading || !data) {
@@ -72,17 +83,15 @@ export default function AdminDashboard() {
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-2xl font-display font-black text-foreground flex items-center gap-2 tracking-tight">
-              Admin Dashboard <HelpCircle size={18} className="text-muted-foreground/40" />
+              Admin Dashboard
             </h1>
-            <p className="text-[10px] font-black text-muted-foreground mt-1 uppercase tracking-[0.4em]">Welcome back, Admin — here&apos;s what&apos;s happening today</p>
+            <p className="text-[10px] font-black text-muted-foreground mt-1 uppercase tracking-[0.4em]">Welcome back, {adminName} — here&apos;s what&apos;s happening today</p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
-            <Button variant="outline" size="sm" className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 border-border bg-transparent hover:bg-surface-raised flex items-center">
-              <Download size={14} className="mr-1.5" /> Export Report
-            </Button>
+
             <Link href="/admin/tasks">
               <Button size="sm" className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 bg-primary shadow-shadow-primary hover:scale-[1.02] active:scale-[0.98]">
-                <Plus size={14} className="mr-1" /> Add New Task
+                <ClipboardList size={14} className="mr-1.5" /> Manage Tasks
               </Button>
             </Link>
           </div>
@@ -118,7 +127,7 @@ export default function AdminDashboard() {
                 <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                 <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/60">System Status: Optimal</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-display font-black mb-2 tracking-tight text-foreground">Welcome Back, Admin!</h2>
+              <h2 className="text-3xl md:text-4xl font-display font-black mb-2 tracking-tight text-foreground">Welcome Back, {adminName}!</h2>
               <p className="text-muted-foreground text-sm mb-6 max-w-xl font-medium leading-relaxed">
                 You have <span className="text-foreground font-black">{data.stats.pendingApprovals} pending approvals</span> and{" "}
                 <span className="text-foreground font-black">3 new complaints</span> awaiting your review.
@@ -263,8 +272,8 @@ export default function AdminDashboard() {
           </div>
         </Card>
 
-        {/* ── BOTTOM ROW 1: Task Queue + Badge System + Matching ── */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {/* ── BOTTOM ROW 1: Task Queue + Matching ── */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
 
           {/* Task Queue */}
           <Card className="p-6 border-border shadow-sm bg-card">
@@ -291,36 +300,7 @@ export default function AdminDashboard() {
             </div>
           </Card>
 
-          {/* Badge System */}
-          <Card className="p-6 border-border shadow-sm bg-card">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground flex items-center gap-1.5"><Award size={12} /> Badge System</h2>
-              <button className="text-[10px] font-black text-primary uppercase tracking-[0.4em] px-3 py-1.5 bg-primary/5 rounded-lg hover:bg-primary/10 transition-all">Manage</button>
-            </div>
-            <div className="grid grid-cols-3 gap-3 mb-6">
-              {[
-                { e: <Trophy size={24} />, l: "Top Performer", n: "528 awarded" },
-                { e: <Rocket size={24} />, l: "Fast Finisher", n: "47 awarded" },
-                { e: <Lightbulb size={24} />, l: "Innovator", n: "35 awarded" },
-                { e: <HeartHandshake size={24} />, l: "Team Player", n: "33 awarded" },
-                { e: <Star size={24} />, l: "Star Intern", n: "41 awarded" },
-                { e: <PlusCircle size={24} />, l: "New Badge", n: "7 days left", isNew: true }
-              ].map((b, i) => (
-                <div key={i} className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl text-center transition-all hover:scale-105 ${b.isNew ? "border-2 border-dashed border-primary/30 bg-primary/5" : "bg-surface-sunken border border-transparent hover:border-border"}`}>
-                  <span className="text-2xl">{b.e}</span>
-                  <p className="text-[9px] font-black text-foreground leading-tight uppercase tracking-[0.4em]">{b.l}</p>
-                  <p className="text-[8px] font-black text-muted-foreground/60 uppercase tracking-widest">{b.n}</p>
-                </div>
-              ))}
-            </div>
-            <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-[0.4em]">
-              <span className="text-muted-foreground">Auto-assign accuracy</span>
-              <span className="text-primary">92%</span>
-            </div>
-            <div className="h-1.5 bg-surface-sunken rounded-full mt-2.5 overflow-hidden">
-              <div className="h-full bg-primary rounded-full transition-all duration- industrial" style={{ width: animated ? "92%" : "0%" }} />
-            </div>
-          </Card>
+
 
           {/* Matching Overview */}
           <Card className="p-6 border-border shadow-sm bg-card">
@@ -351,8 +331,8 @@ export default function AdminDashboard() {
 
 
 
-        {/* ── BOTTOM ROW 2: Analytics + Content + Complaints ── */}
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px_320px] gap-6">
+        {/* ── BOTTOM ROW 2: Analytics + Complaints ── */}
+        <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-6">
 
           {/* Platform Analytics */}
           <Card className="p-6 border-border shadow-sm bg-card">
@@ -405,32 +385,7 @@ export default function AdminDashboard() {
             </table>
           </Card>
 
-          {/* Content Management */}
-          <Card className="p-6 border-border shadow-sm bg-card">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground flex items-center gap-1.5"><Edit2 size={12} /> Content Management</h2>
-              <button className="text-[10px] text-primary font-black uppercase tracking-[0.4em] hover:underline">Edit →</button>
-            </div>
-            <div className="space-y-3">
-              {[
-                { title: "Career Roadmap — Frontend", sub: "Last updated 2 days ago", icon: <Monitor size={20} /> },
-                { title: "Career Roadmap — Backend", sub: "Last updated 4 days ago", icon: <Settings size={20} /> },
-                { title: "Career Page Hero Content", sub: "Last updated 1 week ago", icon: <Star size={20} /> }
-              ].map((c, i) => (
-                <div key={i} className="flex items-center gap-4 p-3 rounded-2xl hover:bg-surface-sunken transition-all group border border-transparent hover:border-border">
-                  <span className="text-xl">{c.icon}</span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-bold text-foreground truncate">{c.title}</p>
-                    <p className="text-[10px] font-black text-muted-foreground mt-0.5 uppercase tracking-[0.4em]">{c.sub}</p>
-                  </div>
-                  <button className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground/30 hover:text-primary"><Edit2 size={12} /></button>
-                </div>
-              ))}
-            </div>
-            <Button variant="outline" className="mt-4 w-full py-2.5 rounded-xl border-dashed border-primary/30 text-[10px] text-primary font-black uppercase tracking-[0.4em] hover:bg-primary/5 hover:border-primary/50 transition-all">
-              + Add New Content
-            </Button>
-          </Card>
+
 
           {/* Complaints */}
           <Card className="p-6 border-border shadow-sm bg-card">

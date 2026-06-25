@@ -11,18 +11,15 @@ import {
   Users,
   CheckSquare,
   Shuffle,
-  HelpCircle,
   Award,
-  FileText,
   MessageSquare,
-  Map,
   ChevronDown,
-  Search,
   Settings,
   LogOut,
   Menu,
   X,
   Shield,
+  Lock,
   Search as SearchIcon,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/common/theme-toggle";
@@ -46,6 +43,12 @@ const NAV = [
     href: "/admin/dashboard",
   },
   {
+    label: "Task Management",
+    icon: CheckSquare,
+    href: "/admin/tasks",
+    badge: 3,
+  },
+  {
     label: "User Management",
     icon: Users,
     href: "/admin/users",
@@ -54,37 +57,6 @@ const NAV = [
       { label: "Companies",    href: "/admin/users/companies" },
       { label: "View Profile", href: "/admin/users/profile" },
     ],
-  },
-  {
-    label: "Task Management",
-    icon: CheckSquare,
-    href: "/admin/tasks",
-    badge: 3,
-  },
-  {
-    label: "Matching",
-    icon: Shuffle,
-    href: "/admin/matching",
-    children: [
-      { label: "Applications",    href: "/admin/matching/applications" },
-      { label: "Accepted",        href: "/admin/matching/accepted" },
-      { label: "Completion Rate", href: "/admin/matching/rate" },
-    ],
-  },
-  {
-    label: "Helpdesk",
-    icon: HelpCircle,
-    href: "/admin/helpdesk",
-  },
-  {
-    label: "Badge System",
-    icon: Award,
-    href: "/admin/badges",
-  },
-  {
-    label: "Content Mgmt",
-    icon: FileText,
-    href: "/admin/content",
   },
   {
     label: "Verification",
@@ -99,9 +71,16 @@ const NAV = [
     badge: 2,
   },
   {
-    label: "Roadmaps",
-    icon: Map,
-    href: "/admin/roadmaps",
+    label: "Matching",
+    icon: Shuffle,
+    href: "/admin/coming-soon/matching",
+    comingSoon: true,
+  },
+  {
+    label: "Badge System",
+    icon: Award,
+    href: "/admin/coming-soon/badge-system",
+    comingSoon: true,
   },
 ];
 
@@ -115,9 +94,47 @@ function NavItem({
 }) {
   const pathname = usePathname();
   const isActive =
-    pathname === item.href || pathname.startsWith(item.href + "/");
+    !item.comingSoon &&
+    (pathname === item.href || pathname.startsWith(item.href + "/"));
   const [open, setOpen] = useState(isActive);
   const Icon = item.icon;
+
+  /* ── Coming-soon items: non-clickable with lock overlay ── */
+  if (item.comingSoon) {
+    return (
+      <motion.div
+        whileHover={{ x: collapsed ? 0 : 2 }}
+        className={cn(
+          "group relative flex items-center overflow-hidden rounded-xl border border-sidebar-border/30 bg-sidebar-accent/10 transition-all duration-300 hover:border-sidebar-accent/40 hover:bg-sidebar-accent/20 cursor-default",
+          collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5"
+        )}
+      >
+        {/* Lock overlay on hover */}
+        <div className="absolute inset-0 z-10 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+          <div className="flex items-center gap-1.5 rounded-lg bg-sidebar-accent/80 backdrop-blur-sm px-2 py-1">
+            <Lock size={10} className="text-sidebar-foreground/50" />
+            {!collapsed && (
+              <span className="text-[9px] font-black uppercase tracking-[0.25em] text-sidebar-foreground/50">
+                Soon
+              </span>
+            )}
+          </div>
+        </div>
+
+        <Icon size={16} className="shrink-0 text-sidebar-foreground/30 transition-colors group-hover:text-sidebar-foreground/20" />
+        {!collapsed && (
+          <>
+            <span className="flex-1 text-[13px] font-medium text-sidebar-foreground/30 transition-opacity group-hover:opacity-40">
+              {item.label}
+            </span>
+            <span className="text-[8px] font-black uppercase tracking-[0.2em] text-sidebar-foreground/20 bg-sidebar-accent/30 rounded-md px-1.5 py-0.5 border border-sidebar-border/20">
+              Soon
+            </span>
+          </>
+        )}
+      </motion.div>
+    );
+  }
 
   return (
     <div>
@@ -227,29 +244,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           )}
         >
           {/* Logo */}
-          <div className={cn("flex items-center gap-3 px-4 py-5 border-b border-white/5", collapsed && "justify-center px-2")}>
-            <UnfoldLogo 
-              size={16} 
-              text={collapsed ? "" : "UNFOLD"} 
-              className="text-sidebar-foreground"
+          <Link
+            href="/admin/dashboard"
+            className={cn(
+              "group flex items-center gap-3 px-4 py-5 border-b border-white/5 transition-all duration-300 relative overflow-hidden",
+              collapsed && "justify-center px-2"
+            )}
+          >
+            {/* Premium hover glow */}
+            <span className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-r from-primary/8 via-transparent to-transparent" />
+            <UnfoldLogo
+              size={16}
+              text={collapsed ? "" : "UNFOLD"}
+              className="text-sidebar-foreground transition-opacity duration-200 group-hover:opacity-90"
               markWrapper={(mark) => (
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-white/10 ring-1 ring-white/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:bg-primary/15 group-hover:ring-primary/25">
                   {mark}
                 </div>
               )}
             />
-            {!collapsed && (
-              <div className="ml-1">
-                <p className="text-sidebar-foreground font-display font-black text-xs tracking-[0.2em] uppercase leading-none">ADMIN</p>
-                <p className="text-sidebar-foreground/40 font-body text-[10px] mt-1 uppercase tracking-wider">Control Panel</p>
-              </div>
-            )}
-          </div>
+          </Link>
 
           {/* Nav */}
           <nav className="flex-1 px-2 py-4 space-y-0.5">
             {NAV.map((item) => (
-              <NavItem key={item.href} item={item} collapsed={collapsed} />
+              <NavItem key={item.label} item={item} collapsed={collapsed} />
             ))}
           </nav>
 
@@ -278,18 +297,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 transition={{ type: "spring", damping: 20 }}
                 className="admin-sidebar admin-scroll fixed left-0 top-0 h-full w-[220px] flex flex-col z-50 overflow-y-auto lg:hidden"
               >
-                <div className="flex items-center gap-2.5 px-4 py-5 border-b border-white/10">
+                <Link href="/admin/dashboard" className="flex items-center gap-2.5 px-4 py-5 border-b border-white/10 hover:bg-white/5 transition-colors">
                   <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-                  <Shield size={16} className="text-sidebar-foreground" />
+                    <Shield size={16} className="text-sidebar-foreground" />
                   </div>
                   <div>
-                    <p className="text-sidebar-foreground font-bold text-sm leading-none">ADMIN</p>
-                    <p className="text-sidebar-foreground/50 text-[10px] mt-0.5">Control Panel</p>
+                    <p className="text-sidebar-foreground font-bold text-sm leading-none">UNFOLD</p>
                   </div>
-                </div>
+                </Link>
                 <nav className="flex-1 px-2 py-4 space-y-0.5">
                   {NAV.map((item) => (
-                    <NavItem key={item.href} item={item} collapsed={false} />
+                    <NavItem key={item.label} item={item} collapsed={false} />
                   ))}
                 </nav>
               </motion.aside>
