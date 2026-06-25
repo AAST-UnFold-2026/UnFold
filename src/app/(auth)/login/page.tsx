@@ -159,15 +159,17 @@ export default function LoginPage() {
             <h2 className="text-5xl font-black text-white tracking-tighter mb-4 leading-none font-display">
               Welcome <span className="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-violet-600">Back.</span>
             </h2>
-            <p className="text-zinc-400 font-medium text-lg leading-relaxed">
-              Login to your account to continue.
+            <p className="text-zinc-400 font-medium text-lg leading-relaxed transition-colors">
+              {activeRole === 'student' 
+                ? 'Login to your student account to continue.' 
+                : 'Access your company workspace to continue.'}
             </p>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <Field>
-              <FieldLabel className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1">
-                Email Address
+              <FieldLabel className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1 transition-all duration-300">
+                {activeRole === 'student' ? 'Student Email' : 'Work Email'}
               </FieldLabel>
               <Controller
                 name="email"
@@ -176,8 +178,8 @@ export default function LoginPage() {
                   <Input
                     {...field}
                     type="email"
-                    placeholder="name@example.com"
-                    className="h-14 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl focus-visible:ring-violet-500/50 focus-visible:border-violet-500/50 transition-all font-medium"
+                    placeholder={activeRole === 'student' ? "name@university.edu" : "name@company.com"}
+                    className="h-14 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl focus-visible:ring-violet-500/50 focus-visible:border-violet-500/50 transition-all duration-300 font-medium"
                   />
                 )}
               />
