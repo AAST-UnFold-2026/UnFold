@@ -55,7 +55,6 @@ const NAV = [
     children: [
       { label: "Students",     href: "/admin/users/students" },
       { label: "Companies",    href: "/admin/users/companies" },
-      { label: "View Profile", href: "/admin/users/profile" },
     ],
   },
   {
