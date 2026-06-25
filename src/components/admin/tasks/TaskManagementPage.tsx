@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { HelpCircle, Plus, Upload } from 'lucide-react';
+import { Download, CheckCircle2, Hourglass, Circle, CheckSquare, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { Task, TaskStatus } from './types';
@@ -14,6 +14,7 @@ import { EditTaskModal } from './EditTaskModal';
 import { ConfirmModal } from './ConfirmModal';
 import { apiGetAdminTasks, apiUpdateTaskStatusAdmin, apiDeleteTask, apiUpdateTask } from '@/services/task.services';
 import { toast } from 'sonner';
+import { exportToPdf } from '@/lib/exportPdf';
 
 const statusMap: Record<string, TaskStatus> = {
   pending: 'Pending',
@@ -188,52 +189,54 @@ export function TaskManagementPage() {
       {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap mb-8">
         <div>
-          <h1 className="text-2xl font-display font-black text-foreground flex items-center gap-2 tracking-tight">
-            Task Management <span className="text-green-500">✅</span>
+          <h1 className="text-2xl font-display font-black text-foreground tracking-tight">
+            Task Management
           </h1>
           <p className="text-[10px] font-black text-muted-foreground mt-1 uppercase tracking-[0.4em]">Review, approve and manage tasks posted by companies</p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <Button variant="outline" size="sm" className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 border-border bg-transparent hover:bg-surface-raised">
-            <Upload size={14} className="mr-1" /> Export
-          </Button>
-          <Button size="sm" className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 bg-primary shadow-shadow-primary hover:scale-[1.02] active:scale-[0.98]">
-            <Plus size={14} className="mr-1" /> Add Task
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => exportToPdf('task-management-table', 'tasks-export.pdf')}
+            className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 border-border bg-transparent hover:bg-surface-raised flex items-center"
+          >
+            <Download size={14} className="mr-1" /> Export
           </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="p-6 rounded-3xl border border-border bg-card shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-yellow-500/10 flex items-center justify-center text-2xl">⏳</div>
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-yellow-500/10 flex items-center justify-center text-yellow-600"><Hourglass size={22} /></div>
           <div>
             <p className="text-2xl font-display font-black">{counts['Pending'] || 0}</p>
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-0.5">Pending Review</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mt-0.5">Pending Review</p>
             <span className="inline-block px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-600 text-[9px] font-bold mt-1">Needs action</span>
           </div>
         </div>
-        <div className="p-6 rounded-3xl border border-border bg-card shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center text-2xl">🟢</div>
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center text-green-600"><Circle size={22} className="fill-green-500" /></div>
           <div>
             <p className="text-2xl font-display font-black">{counts['Active'] || 0}</p>
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-0.5">Active Tasks</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mt-0.5">Active Tasks</p>
             <span className="inline-block px-2 py-0.5 rounded bg-green-500/20 text-green-600 text-[9px] font-bold mt-1">↑ 2 this week</span>
           </div>
         </div>
-        <div className="p-6 rounded-3xl border border-border bg-card shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-2xl">☑️</div>
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-600"><CheckSquare size={22} /></div>
           <div>
             <p className="text-2xl font-display font-black">{counts['Completed'] || 0}</p>
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-0.5">Completed</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mt-0.5">Completed</p>
             <span className="inline-block px-2 py-0.5 rounded bg-green-500/20 text-green-600 text-[9px] font-bold mt-1">↑ 8% this month</span>
           </div>
         </div>
-        <div className="p-6 rounded-3xl border border-border bg-card shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center text-2xl">❌</div>
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center text-red-500"><XCircle size={22} /></div>
           <div>
             <p className="text-2xl font-display font-black">{counts['Rejected'] || 0}</p>
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-0.5">Rejected</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mt-0.5">Rejected</p>
             <span className="inline-block px-2 py-0.5 rounded bg-red-500/20 text-red-500 text-[9px] font-bold mt-1">2 this week</span>
           </div>
         </div>
@@ -269,14 +272,16 @@ export function TaskManagementPage() {
           key={activeTab}
           transition={{ duration: 0.3 }}
         >
-          <TasksTable 
-            tasks={filteredTasks}
+          <div id="task-management-table">
+            <TasksTable 
+              tasks={filteredTasks}
             onView={(task) => { setSelectedTask(task); setDetailsModalOpen(true); }}
             onEdit={(task) => { setSelectedTask(task); setEditModalOpen(true); }}
             onApprove={(task) => { handleApprove(task); }} // Direct approve, or use confirm modal if desired
             onReject={(task) => { setConfirmAction({ type: 'reject', task }); setConfirmModalOpen(true); }}
             onDelete={(task) => { setConfirmAction({ type: 'delete', task }); setConfirmModalOpen(true); }}
-          />
+            />
+          </div>
         </motion.div>
       )}
 

@@ -43,6 +43,7 @@ import {
   updateVerificationStatus,
   type VerificationStats,
 } from "@/services/admin-verification.services";
+import { exportToPdf } from '@/lib/exportPdf';
 
 const ITEMS_PER_PAGE = 6;
 
@@ -138,7 +139,7 @@ export default function CompanyVerificationPage() {
             <h1 className="text-2xl font-display font-black text-foreground tracking-tight">
               Company <span className="text-primary">Verification</span>
             </h1>
-            <p className="text-[12px] font-medium text-muted-foreground mt-1">
+            <p className="text-[10px] font-black text-muted-foreground mt-1 uppercase tracking-[0.4em]">
               Review and approve companies before they can post tasks
             </p>
           </div>
@@ -146,15 +147,10 @@ export default function CompanyVerificationPage() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 border-border text-foreground hover:bg-surface-sunken"
+              onClick={() => exportToPdf('verification-table', 'verification-export.pdf')}
+              className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 border-border bg-transparent hover:bg-surface-raised flex items-center"
             >
-              <Download size={14} className="mr-1.5" aria-hidden="true" /> Export
-            </Button>
-            <Button
-              size="sm"
-              className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 bg-primary shadow-shadow-primary hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <Plus size={14} className="mr-1.5" aria-hidden="true" /> Add Company
+              <Download size={14} className="mr-1" aria-hidden="true" /> Export
             </Button>
           </div>
         </div>
@@ -283,7 +279,7 @@ export default function CompanyVerificationPage() {
       </div>
 
       {/* ── MAIN CONTENT ── */}
-      <Card className="p-0 border-border shadow-sm bg-card overflow-hidden">
+      <Card id="verification-table" className="p-0 border-border shadow-sm bg-card overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <h2 className="text-[12px] font-bold text-foreground">
             Company Applications

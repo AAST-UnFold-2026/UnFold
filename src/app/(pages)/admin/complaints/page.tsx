@@ -13,6 +13,7 @@ import {
   Search,
   ChevronDown,
   Loader2,
+  ClipboardList,
 } from "lucide-react";
 import { tokens } from "@/lib/design-tokens";
 import { Card } from "@/components/ui/card";
@@ -20,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Breadcrumb from "@/components/navigation/breadcrumb";
 import { getReports, getReportStats, updateReportStatus, type ReportStats } from "@/services/admin-reports.services";
+import { exportToPdf } from '@/lib/exportPdf';
 import {
   STATUS_CONFIG,
   PRIORITY_CONFIG,
@@ -153,23 +155,27 @@ export default function AdminReportsPage() {
           ]}
         />
         <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-display font-black text-foreground tracking-tight">
-              Reports &{" "}
-              <span className="text-primary">Complaints</span>
-            </h1>
-            {!isStatsLoading && stats && (
-              <Badge className="text-[9px] font-black uppercase tracking-[0.4em] rounded-full bg-primary/10 text-primary border-primary/20">
-                {stats.openReports} Open
-              </Badge>
-            )}
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl font-display font-black text-foreground tracking-tight">
+                Reports &{" "}
+                <span className="text-primary">Complaints</span>
+              </h1>
+              {!isStatsLoading && stats && (
+                <Badge className="text-[9px] font-black uppercase tracking-[0.4em] rounded-full bg-primary/10 text-primary border-primary/20">
+                  {stats.openReports} Open
+                </Badge>
+              )}
+            </div>
+            <p className="text-[10px] font-black text-muted-foreground mt-1 uppercase tracking-[0.4em]">Review and manage reports submitted by students and companies</p>
           </div>
           <Button
+            variant="outline"
             size="sm"
-            className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 bg-primary shadow-shadow-primary hover:scale-[1.02] active:scale-[0.98]"
+            onClick={() => exportToPdf('complaints-table', 'complaints-export.pdf')}
+            className="rounded-xl font-black uppercase tracking-[0.4em] text-[10px] h-11 border-border bg-transparent hover:bg-surface-raised flex items-center"
           >
             <Download size={14} className="mr-1" aria-hidden="true" /> Export
-            Reports
           </Button>
         </div>
       </div>
@@ -280,11 +286,11 @@ export default function AdminReportsPage() {
 
       {/* ── Main Content: Table + Detail Panel ── */}
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_380px] gap-6">
-        {/* Table */}
-        <Card className="p-0 border-border shadow-sm bg-card overflow-hidden relative min-h-[400px]">
+        {/* ── Main Layout: Table / Grid ── */}
+        <Card id="complaints-table" className="p-0 border-border shadow-sm bg-card overflow-hidden relative min-h-[400px]">
           <div className="flex items-center justify-between px-6 py-4 border-b border-border">
             <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground flex items-center gap-2">
-              📋 All Reports
+              <ClipboardList size={14} aria-hidden="true" /> All Reports
             </h2>
             <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">
               Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}-

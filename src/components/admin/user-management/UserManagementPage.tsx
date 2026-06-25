@@ -20,6 +20,7 @@ import Pagination from "./Pagination";
 import { UserStatus } from "./StatusBadge";
 import { User, Student, Company } from "./data";
 import { fetchUsers, updateUserStatus, bulkUpdateUserStatus } from "@/services/admin-users.services";
+import { exportToPdf } from '@/lib/exportPdf';
 
 /* ── Constants ── */
 const ITEMS_PER_PAGE = 7;
@@ -56,10 +57,10 @@ function StatCard({ icon: Icon, value, label, color, bg }: StatCardProps) {
         <Icon size={18} style={{ color }} />
       </div>
       <div>
-        <p className="text-xl font-bold text-foreground font-mono">
+        <p className="text-xl font-display font-black text-foreground">
           {value}
         </p>
-        <p className="text-[11px] text-muted-foreground font-medium">{label}</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mt-0.5">{label}</p>
       </div>
     </motion.div>
   );
@@ -260,21 +261,23 @@ export default function UserManagementPage({ initialTab = "students" }: UserMana
           className="flex items-start justify-between gap-4 flex-wrap"
         >
           <div>
-            <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
-              <Users size={20} className="text-primary" />
+            <h1 className="text-2xl font-display font-black text-foreground tracking-tight">
               User Management
             </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Manage students and companies ·{" "}
-              <span className="text-warning font-semibold">
+            <p className="text-[10px] font-black text-muted-foreground mt-1 uppercase tracking-[0.4em]">
+              Manage students and companies ·{" "}
+              <span className="text-amber-500">
                 {stats.pending} pending
               </span>{" "}
               approvals
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <button className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-border text-sm font-medium text-foreground hover:bg-muted transition-colors">
-              <Download size={13} /> Export
+            <button 
+              onClick={() => exportToPdf('user-management-table', 'users-export.pdf')}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-border font-black uppercase tracking-[0.4em] text-[10px] h-11 text-foreground hover:bg-surface-raised transition-colors"
+            >
+              <Download size={14} className="mr-1" /> Export
             </button>
           </div>
         </motion.div>
@@ -322,6 +325,7 @@ export default function UserManagementPage({ initialTab = "students" }: UserMana
           />
         </div>
 
+        <div id="user-management-table">
         {/* ── TABLE HEADER ── */}
         <div className="flex items-center justify-between">
           <p className="text-[13px] font-bold text-foreground">
@@ -345,6 +349,7 @@ export default function UserManagementPage({ initialTab = "students" }: UserMana
           onBulkReject={handleBulkReject}
           onBulkSuspend={handleBulkSuspend}
         />
+        </div>
 
         {/* ── PAGINATION ── */}
         <Pagination
