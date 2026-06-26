@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { ProtectedRoute } from "@/components/layout/protected-route";
 import {
   Building2, Users, Briefcase, Plus, LayoutDashboard, BarChart3,
@@ -17,6 +17,7 @@ import { Card, CardTitle, CardDescription } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Odometer from "@/components/common/odometer";
 import { 
@@ -149,7 +150,8 @@ const isCompanyEmail = (email: string) => {
 };
 
 export default function CompanyDashboard() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const pathname = usePathname();
   const [activeTab, setActiveTab] = useState("dashboard");
   const [tasks, setTasks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -166,6 +168,8 @@ export default function CompanyDashboard() {
   const userEmail = session?.user?.email;
   const myRoleId = userRole === 'company_member' ? companyRole : null;
   const currentRole = COMPANY_ROLES.find(r => r.id === (myRoleId || 'ceo'));
+  const isMentor = companyRole === 'mentor';
+  const mentorHubRef = useRef<HTMLElement | null>(null);
 
   // RBAC Access Flags
   const isRootAdmin = userRole === 'company';
@@ -185,6 +189,13 @@ export default function CompanyDashboard() {
   // ── Applicant Pipeline Snapshot ─────────────────────────────────────────
   const [applicants, setApplicants] = useState<any[]>([]);
   const [loadingApps, setLoadingApps] = useState(false);
+
+  const pendingReviews = applicants.filter((applicant) => applicant.status === 'pending').length;
+  const mentorMetrics = [
+    { label: 'Active Mentees', value: teamMembers.length, icon: <Users className="text-primary" /> },
+    { label: 'Pending Reviews', value: pendingReviews, icon: <Clock className="text-warning" /> },
+    { label: 'Open Tasks', value: tasks.length, icon: <Target className="text-success" /> },
+  ];
 
   // ── Task Management State ───────────────────────────────────────────────
   // Note: Detailed task management has been moved to /company/tasks
@@ -477,6 +488,21 @@ export default function CompanyDashboard() {
                 )}
                 {canManageTasks && (
                   <>
+                    <Link href="/company/management">
+                      <SubNavButton
+                        icon={<FolderKanban size={16} />}
+                        label="Agile Board"
+                        isActive={pathname === '/company/management'}
+                      />
+                    </Link>
+                    {isMentor && (
+                      <SubNavButton
+                        icon={<BookOpen size={16} />}
+                        label="Mentor Hub"
+                        isActive={false}
+                        onClick={() => mentorHubRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                      />
+                    )}
                     <Link href="/company/tasks">
                       <SubNavButton isActive={false} icon={<Briefcase size={16} />} label="Tasks" count={tasks.length} />
                     </Link>
@@ -553,7 +579,11 @@ export default function CompanyDashboard() {
                       Welcome Back, <span className="text-primary">{session?.user?.firstName || "Disha"}</span>
                     </h1>
                     <p className="mt-2 text-sm font-medium text-muted-foreground max-w-xl leading-relaxed">
-                      Your student hiring pipeline is operating at <span className="text-foreground font-bold">90% efficiency</span>. New candidate surges detected in the technical segment.
+                      {isMentor ? (
+                        <>Your mentorship workspace is live, with review queues, team conversations, and student progress ready for action.</>
+                      ) : (
+                        <>Your student hiring pipeline is operating at <span className="text-foreground font-bold">90% efficiency</span>. New candidate surges detected in the technical segment.</>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -561,13 +591,13 @@ export default function CompanyDashboard() {
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="hidden xl:flex items-center gap-6 px-6 py-3 rounded-2xl bg-muted/20 border border-border/40 mr-2">
                     <div className="text-center">
-                      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] mb-0.5">Pipeline</p>
-                      <p className="text-lg font-display font-black text-foreground">12.5% <span className="text-[10px] text-success">↑</span></p>
+                      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] mb-0.5">{isMentor ? 'Mentor flow' : 'Pipeline'}</p>
+                      <p className="text-lg font-display font-black text-foreground">{isMentor ? '93.0%' : '12.5%'} <span className="text-[10px] text-success">↑</span></p>
                     </div>
                     <div className="h-8 w-px bg-border/40" />
                     <div className="text-center">
-                      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] mb-0.5">Active Tasks</p>
-                      <p className="text-lg font-display font-black text-foreground">{tasks.length}</p>
+                      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] mb-0.5">{isMentor ? 'Active Students' : 'Active Tasks'}</p>
+                      <p className="text-lg font-display font-black text-foreground">{isMentor ? teamMembers.length : tasks.length}</p>
                     </div>
                   </div>
 
@@ -595,25 +625,109 @@ export default function CompanyDashboard() {
               </div>
             </motion.div>
 
+            {isMentor && (
+              <motion.section
+                ref={mentorHubRef}
+                id="mentor-hub"
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+                className="relative overflow-hidden rounded-3xl border border-emerald-500/20 bg-linear-to-br from-emerald-500/10 via-card/40 to-card/20 p-8 shadow-2xl backdrop-blur-xl"
+              >
+                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_35%)]" />
+                <div className="relative z-10 flex flex-col gap-6">
+                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div className="space-y-2 max-w-2xl">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.4em] text-emerald-500">
+                        Mentor only workspace
+                      </div>
+                      <h2 className="text-2xl md:text-3xl font-display font-black tracking-tight text-foreground uppercase">
+                        Mentor Command Center
+                      </h2>
+                      <p className="text-sm font-medium text-muted-foreground leading-relaxed max-w-2xl">
+                        Everything a mentor needs is consolidated here: student guidance, review throughput, and direct access to the shared conversation space without exposing a separate product surface.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-3">
+                      <Link href="/company/messages">
+                        <Button className="h-12 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-black px-5 shadow-lg shadow-emerald-500/20">
+                          <MessageSquare size={16} className="mr-2" />
+                          Open Mentor Chat
+                        </Button>
+                      </Link>
+                      <Link href="/company/management">
+                        <Button variant="outline" className="h-12 rounded-xl border-border/40 px-5 font-bold shadow-sm">
+                          <FolderKanban size={16} className="mr-2" />
+                          Review Board
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {mentorMetrics.map((metric) => (
+                      <div key={metric.label} className="rounded-2xl border border-border/50 bg-background/70 p-5 backdrop-blur-sm">
+                        <div className="mb-4 flex items-center justify-between">
+                          <div className="w-10 h-10 rounded-xl bg-muted/20 flex items-center justify-center border border-border/40">
+                            {metric.icon}
+                          </div>
+                          <ArrowRight size={16} className="text-muted-foreground/40" />
+                        </div>
+                        <p className="text-3xl font-display font-black tracking-tight text-foreground">
+                          <Odometer value={metric.value} />
+                        </p>
+                        <p className="mt-1 text-[10px] font-black uppercase tracking-[0.35em] text-muted-foreground/60">
+                          {metric.label}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </motion.section>
+            )}
+
             {/* Quick Metrics Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <MetricCard
-                label="Tasks Completed"
-                value={20}
-                total={25}
-                progress={80}
-                icon={<Briefcase className="text-primary" />}
-              />
-              <MetricCard
-                label="Pending Review"
-                value={12}
-                icon={<Clock className="text-warning" />}
-              />
-              <MetricCard
-                label="Badges Awarded"
-                value={156}
-                icon={<Star className="text-success" />}
-              />
+              {isMentor ? (
+                <>
+                  <MetricCard
+                    label="Mentor Sessions"
+                    value={teamMembers.length}
+                    icon={<Users className="text-primary" />}
+                  />
+                  <MetricCard
+                    label="Reviews Awaiting"
+                    value={pendingReviews}
+                    icon={<Clock className="text-warning" />}
+                  />
+                  <MetricCard
+                    label="Guidance Threads"
+                    value={tasks.length}
+                    icon={<MessageSquare className="text-success" />}
+                  />
+                </>
+              ) : (
+                <>
+                  <MetricCard
+                    label="Tasks Completed"
+                    value={20}
+                    total={25}
+                    progress={80}
+                    icon={<Briefcase className="text-primary" />}
+                  />
+                  <MetricCard
+                    label="Pending Review"
+                    value={12}
+                    icon={<Clock className="text-warning" />}
+                  />
+                  <MetricCard
+                    label="Badges Awarded"
+                    value={156}
+                    icon={<Star className="text-success" />}
+                  />
+                </>
+              )}
             </div>
 
             {/* Main Analytics Chart Section */}

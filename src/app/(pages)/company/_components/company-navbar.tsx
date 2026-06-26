@@ -384,7 +384,7 @@ export default function CompanyNavbar() {
                   </div>
                   <div className="flex flex-col min-w-0">
                     <p className="text-[14px] font-bold text-foreground truncate">{userName}</p>
-                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mt-0.5">Recruiter</p>
+                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mt-0.5">{companyRole ? companyRole.replace(/_/g, ' ') : 'Company Member'}</p>
                   </div>
                 </div>
 
