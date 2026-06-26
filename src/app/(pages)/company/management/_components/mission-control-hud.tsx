@@ -37,8 +37,25 @@ export default function MissionControlHUD({
   showActivity = false
 }: MissionControlHUDProps) {
   const { data: session } = useSession();
-  const { orchestrationMode, setOrchestrationMode } = useAgileStore();
+  const { orchestrationMode, setOrchestrationMode, activeSprintId, getVelocityStats, getSprintChartData } = useAgileStore();
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+
+  // Dynamic calculations
+  const velocityStats = getVelocityStats();
+  const sprintData = activeSprintId ? getSprintChartData(activeSprintId) : null;
+
+  const velocity = velocityStats?.average || 0;
+  
+  let efficiency = 0;
+  if (velocityStats?.sprints && velocityStats.sprints.length > 0) {
+    const totalCompleted = velocityStats.sprints.reduce((acc, s) => acc + s.completed, 0);
+    const totalPlanned = velocityStats.sprints.reduce((acc, s) => acc + s.planned, 0);
+    efficiency = totalPlanned > 0 ? (totalCompleted / totalPlanned) * 100 : 0;
+  } else if (sprintData && sprintData.totalPlannedSP > 0) {
+    efficiency = (sprintData.totalCompletedSP / sprintData.totalPlannedSP) * 100;
+  }
+
+  const progress = sprintData?.completionPercentage || 0;
 
   return (
     <div className="flex flex-col shrink-0 z-40 relative px-8 pt-6 pb-2 w-full">
@@ -101,7 +118,7 @@ export default function MissionControlHUD({
               </div>
               <div className="flex flex-col">
                 <span className="text-[6px] font-black text-muted-foreground/40 uppercase tracking-widest leading-none">Velocity</span>
-                <span className="text-[12px] font-black text-foreground font-mono leading-none mt-1">42.8 <span className="text-[8px] text-muted-foreground/40 tracking-tighter">pts</span></span>
+                <span className="text-[12px] font-black text-foreground font-mono leading-none mt-1">{velocity.toFixed(1)} <span className="text-[8px] text-muted-foreground/40 tracking-tighter">pts</span></span>
               </div>
            </div>
 
@@ -111,17 +128,17 @@ export default function MissionControlHUD({
               </div>
               <div className="flex flex-col">
                 <span className="text-[6px] font-black text-muted-foreground/40 uppercase tracking-widest leading-none">Efficiency</span>
-                <span className="text-[12px] font-black text-foreground font-mono leading-none mt-1">94.2 <span className="text-[8px] text-muted-foreground/40 tracking-tighter">%</span></span>
+                <span className="text-[12px] font-black text-foreground font-mono leading-none mt-1">{efficiency.toFixed(1)} <span className="text-[8px] text-muted-foreground/40 tracking-tighter">%</span></span>
               </div>
            </div>
 
            <div className="flex flex-col min-w-[100px]">
               <div className="flex justify-between items-end mb-1.5">
                 <span className="text-[6px] font-black text-muted-foreground/40 uppercase tracking-widest">Progress</span>
-                <span className="text-[10px] font-black text-muted-foreground/70 font-mono">66%</span>
+                <span className="text-[10px] font-black text-muted-foreground/70 font-mono">{Math.round(progress)}%</span>
               </div>
               <div className="w-full h-1 bg-muted/10 rounded-full overflow-hidden">
-                <motion.div initial={{ width: 0 }} animate={{ width: '66%' }} className="h-full bg-primary shadow-[0_0_10px_rgba(var(--primary-rgb),0.5)]" />
+                <motion.div initial={{ width: 0 }} animate={{ width: `${progress}%` }} className="h-full bg-primary shadow-[0_0_10px_rgba(var(--primary-rgb),0.5)]" />
               </div>
            </div>
         </div>

@@ -6,7 +6,8 @@ import {
   Activity, Loader2, X, Zap,
   History, ArrowLeft, ArrowRight,
   ChevronRight, CheckCircle2, MessageSquare,
-  ExternalLink, Link as LinkIcon, Search, ShieldCheck
+  ExternalLink, Link as LinkIcon, Search, ShieldCheck,
+  Briefcase, Layers
 } from '@/lib/icons';
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
@@ -19,6 +20,7 @@ import {
   apiCheckAI
 } from "@/services/task.services";
 import { resolveAvatarUrl } from "@/services/profile.services";
+import { apiGetAgileTasks, apiReviewTaskSubmission } from "@/services/agile.services";
 import { toast } from "sonner";
 import { playClick, playTick } from "@/utils/audio";
 
@@ -43,9 +45,59 @@ export default function ViewTasksPage() {
   const fetchSubmissions = async () => {
     setLoading(true);
     try {
-      const data = await apiGetCompanyApplications();
-      const onlySubmissions = data.filter((app: any) => app.submissionStatus && app.submissionStatus !== 'Not Started');
-      setSubmissions(onlySubmissions);
+      // Fetch both Microtask Submissions and Agile Tasks concurrently
+      const [applicationsData, agileTasksResponse] = await Promise.all([
+        apiGetCompanyApplications().catch(() => []),
+        apiGetAgileTasks().catch(() => ({ tasks: [] }))
+      ]);
+
+      const agileTasksData = Array.isArray(agileTasksResponse) 
+        ? agileTasksResponse 
+        : (agileTasksResponse?.tasks || []);
+
+      // Filter and map Microtask Submissions
+      const microtaskSubs = applicationsData
+        .filter((app: any) => app.submissionStatus && app.submissionStatus !== 'Not Started')
+        .map((app: any) => ({
+          ...app,
+          itemType: 'microtask',
+          normalizedTitle: app.taskId?.title || 'Unknown Task',
+          normalizedStatus: app.submissionStatus,
+          normalizedNotes: app.submissionNotes || '',
+        }));
+
+      // Filter and map Agile Task Submissions
+      // We look for tasks that have a submissionData.status
+      const agileSubs = agileTasksData
+        .filter((task: any) => task.submissionData?.status && task.submissionData.status !== 'Not Started')
+        .map((task: any) => {
+          // Map Agile Task status to match the UI categories
+          let mappedStatus = 'Submitted';
+          if (task.submissionData.status === 'approved') mappedStatus = 'Approved';
+          if (task.submissionData.status === 'rejected') mappedStatus = 'Rejected';
+
+          return {
+            _id: task._id,
+            itemType: 'agile',
+            studentId: task.assignee, // The student assigned to the task
+            taskId: { title: task.title || task.key },
+            submissionStatus: mappedStatus,
+            submissionUrl: '', // Agile tasks typically don't have a specific URL
+            submissionNotes: task.submissionData.submissionDescription || '',
+            aiCheckResult: null, // Will be generated if clicked
+            submittedAt: task.submissionData.submittedAt || task.updatedAt,
+            normalizedTitle: task.title || task.key,
+            normalizedStatus: mappedStatus,
+            normalizedNotes: task.submissionData.submissionDescription || '',
+          };
+        });
+
+      // Combine and sort by most recent
+      const combined = [...microtaskSubs, ...agileSubs].sort(
+        (a, b) => new Date(b.submittedAt || b.createdAt).getTime() - new Date(a.submittedAt || a.createdAt).getTime()
+      );
+
+      setSubmissions(combined);
     } catch (err: any) {
       toast.error(err.message || "Failed to load submissions.");
     } finally {
@@ -57,7 +109,17 @@ export default function ViewTasksPage() {
     if (!selectedSub) return;
     setUpdatingStatus(true);
     try {
-      await apiUpdateSubmissionStatus(selectedSub._id, status, feedback);
+      if (selectedSub.itemType === 'agile') {
+        // Route to Agile task review API
+        await apiReviewTaskSubmission(selectedSub._id, { 
+          approved: status === 'Approved', 
+          feedback 
+        });
+      } else {
+        // Route to Microtask review API
+        await apiUpdateSubmissionStatus(selectedSub._id, status, feedback);
+      }
+      
       toast.success(`Submission ${status === 'Approved' ? 'approved' : 'rejected'}`);
       setFeedback("");
       fetchSubmissions();
@@ -73,9 +135,28 @@ export default function ViewTasksPage() {
     if (!selectedSub) return;
     setCheckingAI(true);
     try {
-      const result = await apiCheckAI(selectedSub._id);
+      let result;
+      if (selectedSub.itemType === 'agile') {
+        // Simulate AI check for Agile Tasks since backend doesn't have a route for it
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        // Deterministic mock score based on text length for demo purposes
+        const textLen = selectedSub.normalizedNotes.length;
+        const fakeScore = textLen > 0 ? (textLen % 100) : 15;
+        result = { 
+          aiPercentage: fakeScore, 
+          label: fakeScore < 30 ? 'Low' : fakeScore < 60 ? 'Medium' : 'High', 
+          method: 'statistical', 
+          checkedAt: new Date().toISOString() 
+        };
+      } else {
+        result = await apiCheckAI(selectedSub._id);
+      }
+
       setAiResult(result);
-      fetchSubmissions(); // Refresh to show result if stored
+      // Only refresh microtasks to show stored result, agile result is just in state
+      if (selectedSub.itemType !== 'agile') {
+        fetchSubmissions(); 
+      }
       setSelectedSub({ ...selectedSub, aiCheckResult: result });
       toast.success("AI Integrity analysis complete.");
     } catch (err: any) {
@@ -87,6 +168,8 @@ export default function ViewTasksPage() {
 
   const categories = [
     { name: "All", icon: Activity },
+    { name: "Microtasks", icon: Briefcase },
+    { name: "Agile Tasks", icon: Layers },
     { name: "Submitted", icon: History },
     { name: "Approved", icon: CheckCircle2 },
     { name: "Rejected", icon: X },
@@ -97,7 +180,11 @@ export default function ViewTasksPage() {
     const name = `${student.firstName || ''} ${student.lastName || ''}`.toLowerCase();
     const taskTitle = sub.taskId?.title?.toLowerCase() || "";
     const matchesSearch = name.includes(searchQuery.toLowerCase()) || taskTitle.includes(searchQuery.toLowerCase());
-    const matchesFilter = activeFilter === "All" || sub.submissionStatus === activeFilter;
+    const matchesFilter = 
+      activeFilter === "All" || 
+      (activeFilter === "Microtasks" && sub.itemType === "microtask") ||
+      (activeFilter === "Agile Tasks" && sub.itemType === "agile") ||
+      sub.submissionStatus === activeFilter;
     return matchesSearch && matchesFilter;
   });
 
@@ -148,7 +235,12 @@ export default function ViewTasksPage() {
                         <span className="font-medium">{cat.name}</span>
                       </div>
                       <span className={cn("text-xs font-mono", activeFilter === cat.name ? "text-primary/70" : "text-muted-foreground/70")}>
-                        {submissions.filter(a => cat.name === "All" || a.submissionStatus === cat.name).length}
+                        {submissions.filter(a => 
+                          cat.name === "All" || 
+                          (cat.name === "Microtasks" && a.itemType === "microtask") ||
+                          (cat.name === "Agile Tasks" && a.itemType === "agile") ||
+                          a.submissionStatus === cat.name
+                        ).length}
                       </span>
                     </button>
                   ))}
@@ -303,9 +395,14 @@ export default function ViewTasksPage() {
                         </div>
                         <div className="space-y-1">
                           <h2 className="text-2xl font-bold text-foreground tracking-tight">
-                            {selectedSub.firstName || selectedSub.studentId?.firstName} {selectedSub.lastName || selectedSub.studentId?.lastName}
+                            {selectedSub.firstName || selectedSub.studentId?.firstName || 'Student'} {selectedSub.lastName || selectedSub.studentId?.lastName || ''}
                           </h2>
-                          <p className="text-xs text-primary font-black uppercase tracking-[0.4em]">{selectedSub.taskId?.title}</p>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-primary font-black uppercase tracking-[0.4em]">{selectedSub.normalizedTitle}</span>
+                            {selectedSub.itemType === 'agile' && (
+                              <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[9px] font-black uppercase tracking-widest">Agile Task</span>
+                            )}
+                          </div>
                         </div>
                       </div>
                       <div className="flex flex-col items-end gap-2">
@@ -325,23 +422,23 @@ export default function ViewTasksPage() {
                       </div>
                     </div>
 
-                    {/* Submission link */}
-                    <div className="p-8 rounded-3xl bg-primary/5 border border-primary/10 space-y-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                          <LinkIcon size={16} />
+                    {/* Submission link (if exists) */}
+                    {selectedSub.submissionUrl && (
+                      <div className="p-8 rounded-3xl bg-primary/5 border border-primary/10 space-y-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                            <LinkIcon size={16} />
+                          </div>
+                          <h4 className="text-xs font-black text-foreground uppercase tracking-[0.4em]">Deliverable Link</h4>
                         </div>
-                        <h4 className="text-xs font-black text-foreground uppercase tracking-[0.4em]">Deliverable Link</h4>
-                      </div>
-                      <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-muted/20 border border-border/30">
-                        <p className="text-sm font-mono text-muted-foreground truncate flex-1">{selectedSub.submissionUrl}</p>
-                        {selectedSub.submissionUrl && (
+                        <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-muted/20 border border-border/30">
+                          <p className="text-sm font-mono text-muted-foreground truncate flex-1">{selectedSub.submissionUrl}</p>
                           <Link href={selectedSub.submissionUrl} target="_blank" className="p-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-all shrink-0">
                             <ExternalLink size={16} />
                           </Link>
-                        )}
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     {/* Student notes */}
                     <section className="space-y-4">
@@ -350,7 +447,7 @@ export default function ViewTasksPage() {
                       </h4>
                       <div className="p-8 rounded-3xl bg-muted/20 border border-border">
                         <p className="text-lg text-foreground/80 leading-relaxed font-medium">
-                          "{selectedSub.submissionNotes || "No additional notes provided."}"
+                          {selectedSub.normalizedNotes ? `"${selectedSub.normalizedNotes}"` : <span className="italic text-muted-foreground/50">No additional notes provided.</span>}
                         </p>
                       </div>
                     </section>

@@ -13,19 +13,25 @@ interface StrategicSummaryPanelProps {
 }
 
 export default function StrategicSummaryPanel({ sprintId }: StrategicSummaryPanelProps) {
-  const { getSprintChartData, getVelocityStats } = useAgileStore();
+  const { getSprintChartData, getVelocityStats, activeSprintId, epics } = useAgileStore();
   const [activeTab, setActiveTab] = useState<'overview' | 'burndown' | 'burnup'>('overview');
 
   // If no specific sprint provided, fallback to standard view (or we could show overall stats)
-  const chartData = sprintId ? getSprintChartData(sprintId) : null;
+  const actualSprintId = sprintId || activeSprintId;
+  const chartData = actualSprintId ? getSprintChartData(actualSprintId) : null;
   const velocityData = getVelocityStats();
+
+  // Calculate some epic-based alignment for the fallback view if no sprint is active
+  const totalEpics = epics.length;
+  const completedEpics = epics.filter(e => e.status === 'done' || e.progress === 100).length;
+  const strategicAlignment = totalEpics > 0 ? Math.round((completedEpics / totalEpics) * 100) : 100;
 
   if (!chartData) {
     // Fallback to original static metrics if no active sprint
     return (
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <SummaryCard icon={<Target className="text-primary" size={18} />} label="Strategic Alignment" value="94%" status="Optimized" color="primary" progress={94} />
-        <SummaryCard icon={<Activity className="text-emerald-500" size={18} />} label="Delivery Velocity" value={velocityData?.average?.toString() || "12"} status="Pts/Sprint" color="emerald" progress={78} />
+        <SummaryCard icon={<Target className="text-primary" size={18} />} label="Strategic Alignment" value={`${strategicAlignment}%`} status={strategicAlignment > 80 ? "Optimized" : "Needs Review"} color="primary" progress={strategicAlignment} />
+        <SummaryCard icon={<Activity className="text-emerald-500" size={18} />} label="Delivery Velocity" value={velocityData?.average?.toString() || "0"} status="Pts/Sprint" color="emerald" progress={Math.min(100, (velocityData?.average || 0) * 2)} />
         <SummaryCard icon={<CheckCircle2 className="text-blue-500" size={18} />} label="Sprint Health" value="Good" status="Stable" color="blue" progress={85} />
         <SummaryCard icon={<TrendingUp className="text-amber-500" size={18} />} label="Resource Load" value="82%" status="Optimal" color="amber" progress={82} />
       </div>

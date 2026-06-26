@@ -29,10 +29,10 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import AgileAvatar from "./agile-avatar";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useSession } from "next-auth/react";
 import { useAgileStore } from "@/store/agile-store";
+import { apiCheckAI } from "@/services/task.services";
 
 interface IssueDetailModalProps {
   issueId: string | null;
@@ -65,7 +65,7 @@ const STATUS_META: Record<string, any> = {
 
 export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalProps) {
   const { data: session } = useSession();
-  const { getIssue, updateIssueStatus, deleteIssue, updateIssue, users } = useAgileStore();
+  const { getIssue, updateIssueStatus, deleteIssue, updateIssue, users, reviewIssueSubmission } = useAgileStore();
   const [commentText, setCommentText] = useState("");
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   
@@ -77,6 +77,12 @@ export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalP
   const [descVal, setDescVal] = useState("");
   const [pointsVal, setPointsVal] = useState("");
   
+  // Review states
+  const [reviewFeedback, setReviewFeedback] = useState("");
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  const [aiChecking, setAiChecking] = useState(false);
+  const [aiResult, setAiResult] = useState<{ percentage: number; checkedAt: string } | null>(null);
+
   const issue = issueId ? getIssue(issueId) : null;
 
   useEffect(() => {
@@ -144,6 +150,34 @@ export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalP
     setIsEditingPoints(false);
   };
 
+  const runAiCheck = async () => {
+    if (!issue?.submissionData?.submissionDescription) return;
+    setAiChecking(true);
+    try {
+      const res = await apiCheckAI(issue.submissionData.submissionDescription);
+      setAiResult({ percentage: res.aiPercentage, checkedAt: res.checkedAt });
+      toast.success("AI scan complete");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to run AI check");
+    } finally {
+      setAiChecking(false);
+    }
+  };
+
+  const handleReview = async (approved: boolean) => {
+    setIsSubmittingReview(true);
+    try {
+      await reviewIssueSubmission(issue.id, { feedback: reviewFeedback, approved });
+      toast.success(approved ? "Submission approved!" : "Changes requested.");
+      setReviewFeedback("");
+      setAiResult(null);
+    } catch (err: any) {
+      toast.error(err.message || "Review failed");
+    } finally {
+      setIsSubmittingReview(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-[1000] flex items-start justify-center pt-20 px-4">
       <motion.div 
@@ -182,10 +216,21 @@ export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalP
           </div>
         </div>
 
-        {/* Content Body */}
-        <div className="flex-1 overflow-hidden flex">
+        <div className="flex-1 overflow-hidden flex flex-col">
           {/* Main Area */}
-          <div className="flex-[1.5] overflow-y-auto p-8 border-r border-border custom-scrollbar">
+          <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
+            {issue.submissionData?.status === 'submitted' && (
+              <div className="mb-8 p-5 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400">
+                  <CheckCircle2 size={24} />
+                </div>
+                <div>
+                  <h4 className="text-sm font-black text-purple-400 uppercase tracking-widest">Awaiting Review</h4>
+                  <p className="text-xs text-muted-foreground mt-1">The assignee has submitted work for this task and is waiting for your approval.</p>
+                </div>
+              </div>
+            )}
+
             {isEditingTitle ? (
               <input 
                 autoFocus
@@ -239,6 +284,91 @@ export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalP
                 )}
               </section>
 
+              {/* Review Section */}
+              {issue.submissionData?.status === 'submitted' && (
+                <section className="p-6 bg-card border border-primary/20 rounded-2xl shadow-xl shadow-primary/5 space-y-6">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
+                      <Zap size={14} /> Review Submission
+                    </h3>
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Student Notes</p>
+                    <div className="p-4 bg-muted/20 rounded-xl text-sm text-foreground/80 border border-border/40 whitespace-pre-wrap">
+                      {issue.submissionData.submissionDescription || <span className="italic text-muted-foreground/50">No notes provided.</span>}
+                    </div>
+                  </div>
+
+                  {issue.submissionData.submissionDescription && (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">AI Checker</p>
+                        {aiResult && <span className="text-[10px] text-muted-foreground">Checked at {new Date(aiResult.checkedAt).toLocaleTimeString()}</span>}
+                      </div>
+                      
+                      {!aiResult ? (
+                        <Button 
+                          onClick={runAiCheck} 
+                          disabled={aiChecking}
+                          variant="outline" 
+                          className="w-full h-12 rounded-xl border-dashed border-primary/30 text-primary hover:bg-primary/5 font-black text-xs uppercase tracking-widest"
+                        >
+                          {aiChecking ? <Loader2 size={16} className="animate-spin mr-2" /> : <Zap size={16} className="mr-2" />}
+                          Run AI Scan
+                        </Button>
+                      ) : (
+                        <div className={cn(
+                          "p-4 rounded-xl border flex items-center justify-between",
+                          aiResult.percentage > 60 ? "bg-red-500/10 border-red-500/20 text-red-400" :
+                          aiResult.percentage > 30 ? "bg-orange-500/10 border-orange-500/20 text-orange-400" :
+                          "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
+                        )}>
+                          <div>
+                            <p className="text-xs font-black uppercase tracking-widest">
+                              {aiResult.percentage}% AI Generated
+                            </p>
+                            <p className="text-[10px] opacity-80 mt-1">
+                              {aiResult.percentage > 60 ? 'High probability of AI-generated content.' : 
+                               aiResult.percentage > 30 ? 'Moderate AI signals detected.' : 
+                               'Submission appears predominantly human-written.'}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Feedback</p>
+                    <textarea 
+                      value={reviewFeedback}
+                      onChange={e => setReviewFeedback(e.target.value)}
+                      placeholder="Provide constructive feedback..."
+                      className="w-full p-4 bg-muted/10 border border-border/50 rounded-xl text-sm outline-none focus:border-primary focus:bg-background transition-all resize-none min-h-[100px]"
+                    />
+                  </div>
+
+                  <div className="flex gap-3">
+                    <Button 
+                      onClick={() => handleReview(true)}
+                      disabled={isSubmittingReview}
+                      className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-widest h-12 rounded-xl"
+                    >
+                      {isSubmittingReview ? <Loader2 className="animate-spin" size={16} /> : "Approve & Mark Done"}
+                    </Button>
+                    <Button 
+                      onClick={() => handleReview(false)}
+                      disabled={isSubmittingReview || !reviewFeedback.trim()}
+                      variant="outline"
+                      className="flex-1 border-red-500/30 text-red-400 hover:bg-red-500/10 font-black text-xs uppercase tracking-widest h-12 rounded-xl"
+                    >
+                      Request Changes
+                    </Button>
+                  </div>
+                </section>
+              )}
+
               <section>
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.2em]">Activity</h3>
@@ -289,7 +419,7 @@ export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalP
           </div>
 
           {/* Sidebar */}
-          <div className="flex-1 bg-muted/5 p-8 overflow-y-auto custom-scrollbar">
+          <div className="w-[300px] shrink-0 bg-muted/5 border-l border-border flex flex-col p-8 overflow-y-auto custom-scrollbar">
             <div className="mb-8">
               <div className="relative group">
                 <div className={cn(

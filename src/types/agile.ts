@@ -84,7 +84,7 @@ export interface Sprint {
   projectId: string;
   name: string;
   goal?: string;
-  status: 'active' | 'completed' | 'future';
+  status: 'active' | 'completed' | 'future' | 'planned';
   startDate?: string;
   endDate?: string;
   issueIds: string[];

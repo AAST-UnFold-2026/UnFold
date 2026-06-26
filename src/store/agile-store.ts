@@ -11,6 +11,7 @@ import {
   AUTOMATION_RULES, TIMELINE_MARKS, ACTIVITY_SIGNALS
 } from '@/lib/mock-data'
 import { getTokenCookie } from '@/lib/cookie-token'
+import { apiReviewTaskSubmission } from '@/services/agile.services'
 
 // ─── Default filter ───────────────────────────────────────────────────────────
 
@@ -130,6 +131,7 @@ interface AgileStore {
   // Backend Sync
   hydrateFromBackend: () => Promise<void>
   fetchProjectData: (projectId: string) => Promise<void>
+  reviewIssueSubmission: (issueId: string, data: { feedback?: string; approved: boolean }) => Promise<void>
 }
 
 // ─── Store ────────────────────────────────────────────────────────────────────
@@ -345,26 +347,36 @@ export const useAgileStore = create<AgileStore>()(
       for (let day = 0; day <= duration; day++) {
         const currentDate = new Date(start)
         currentDate.setDate(start.getDate() + day)
+        // Normalize currentDate to end of day for comparison
+        currentDate.setHours(23, 59, 59, 999)
         
         const idealRemaining = Math.max(0, totalPlannedSP - (totalPlannedSP / duration) * day)
         
         const isFuture = day > daysElapsed
         
-        if (!isFuture && day > 0) {
-           // Simulate a slight variation around the average to make it look organic
-           const dailyRandomness = (Math.random() * 0.4 + 0.8) // 0.8x to 1.2x
-           currentCompleted = Math.min(totalCompletedSP, currentCompleted + (averageDailyVelocity * dailyRandomness))
-           // On the current day, clamp exactly to reality
-           if (day === daysElapsed) currentCompleted = totalCompletedSP
+        // Dynamically calculate actual completed points up to this day based on issue `updatedAt`
+        let completedUpToDay = 0
+        sprintIssues.forEach(issue => {
+          if (issue.status === 'done') {
+            const completedDate = issue.updatedAt ? new Date(issue.updatedAt) : new Date(issue.createdAt)
+            if (completedDate.getTime() <= currentDate.getTime()) {
+              completedUpToDay += (issue.storyPoints ?? 0)
+            }
+          }
+        })
+
+        // Ensure current day perfectly matches totals if the exact timestamp is weirdly skewed
+        if (day === daysElapsed) {
+          completedUpToDay = totalCompletedSP;
         }
 
         dataPoints.push({
           day,
           date: currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
           idealRemaining: Math.round(idealRemaining),
-          actualRemaining: isFuture ? 0 : Math.max(0, Math.round(totalPlannedSP - currentCompleted)),
+          actualRemaining: isFuture ? 0 : Math.max(0, totalPlannedSP - completedUpToDay),
           totalScope: totalPlannedSP,
-          completedSP: isFuture ? 0 : Math.round(currentCompleted),
+          completedSP: isFuture ? 0 : completedUpToDay,
           isFuture
         })
       }
@@ -553,6 +565,40 @@ export const useAgileStore = create<AgileStore>()(
 
       } catch (e) {
         console.error(`Failed to fetch data for project ${projectId}`, e);
+      }
+    },
+
+    reviewIssueSubmission: async (issueId, data) => {
+      try {
+        await apiReviewTaskSubmission(issueId, data)
+        set(state => {
+          const issues = state.issues.map(i => {
+            if (i.id === issueId) {
+              const updatedIssue = { ...i, updatedAt: new Date().toISOString() }
+              if (data.approved) {
+                updatedIssue.status = 'done'
+                updatedIssue.submissionData = {
+                  ...updatedIssue.submissionData,
+                  status: 'approved',
+                  reviewFeedback: data.feedback
+                }
+              } else {
+                updatedIssue.status = 'in_progress'
+                updatedIssue.submissionData = {
+                  ...updatedIssue.submissionData,
+                  status: 'rejected',
+                  reviewFeedback: data.feedback
+                }
+              }
+              return updatedIssue
+            }
+            return i
+          })
+          return { issues }
+        })
+      } catch (error) {
+        console.error("Failed to review submission:", error)
+        throw error
       }
     },
 

@@ -140,8 +140,11 @@ export default function AgileBoard({ bigProjectId }: { bigProjectId: string }) {
     const task = tasks.find(t => t._id === taskId);
     if (!task || task.status === colId) return; // No change
 
-    // If assigned user dragging to Review, don't allow it manually? Wait, the user said they can move it to progress or done, but moving to Review should technically happen via Submit button.
-    // For now, allow drag-and-drop to work smoothly across columns.
+    if (colId === 'done' || colId === 'review') {
+      toast.info("Please select the task and click 'Submit Task' to request mentor review.");
+      return;
+    }
+
     moveTask(taskId, colId);
   };
 
@@ -233,7 +236,7 @@ export default function AgileBoard({ bigProjectId }: { bigProjectId: string }) {
                     {colTasks.map((task, idx) => {
                       const p = PRIORITY_CONFIG[task.priority] || PRIORITY_CONFIG.medium;
                       const ty = TYPE_CONFIG[task.type] || TYPE_CONFIG.task;
-                      const isMe = String(task.assignee?._id || task.assignee) === String(myUserId);
+                      const isMe = String(task.assignee?._id || task.assignee?.id || task.assignee) === String(myUserId);
                       const isMoving = movingId === task._id;
                       return (
                         <motion.div
@@ -243,11 +246,12 @@ export default function AgileBoard({ bigProjectId }: { bigProjectId: string }) {
                           animate={{ opacity: isMoving ? 0.5 : 1, y: 0 }}
                           exit={{ opacity: 0, scale: 0.95 }}
                           transition={{ delay: idx * 0.03 }}
-                          draggable
-                          onDragStart={(e: any) => handleDragStart(e, task._id)}
+                          draggable={isMe}
+                          onDragStart={(e: any) => isMe && handleDragStart(e, task._id)}
                           onClick={() => { setSelected(task); setShowSubmit(false); }}
                           className={cn(
-                            "group p-3.5 rounded-xl bg-card border cursor-grab active:cursor-grabbing transition-all duration-200 hover:shadow-lg hover:shadow-black/10 hover:-translate-y-0.5",
+                            "group p-3.5 rounded-xl bg-card border transition-all duration-200 hover:shadow-lg hover:shadow-black/10 hover:-translate-y-0.5",
+                            isMe ? "cursor-grab active:cursor-grabbing" : "cursor-pointer opacity-80",
                             selectedTask?._id === task._id
                               ? "border-primary/40 shadow-md shadow-primary/5"
                               : "border-border/40 hover:border-border/70",
@@ -308,18 +312,27 @@ export default function AgileBoard({ bigProjectId }: { bigProjectId: string }) {
           })}
         </div>
 
-        {/* Task Detail Panel */}
+        {/* Task Detail Panel Overlay */}
         <AnimatePresence>
           {selectedTask && (
-            <motion.aside
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 24 }}
-              transition={{ duration: 0.2 }}
-              className="w-[380px] shrink-0 bg-card border border-border/40 rounded-2xl flex flex-col overflow-hidden shadow-2xl shadow-black/20"
-            >
-              {/* Panel Header */}
-              <div className="flex items-center justify-between px-5 py-4 border-b border-border/30">
+            <>
+              {/* Backdrop for mobile (optional) or just fixed panel */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setSelected(null)}
+                className="fixed inset-0 z-40 bg-background/20 backdrop-blur-sm lg:hidden"
+              />
+              <motion.aside
+                initial={{ opacity: 0, x: 100 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 100 }}
+                transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                className="fixed top-24 right-4 lg:right-8 bottom-4 lg:bottom-8 w-[360px] lg:w-[400px] z-50 bg-card/95 backdrop-blur-2xl border border-border/40 rounded-3xl flex flex-col overflow-hidden shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)]"
+              >
+                {/* Panel Header */}
+                <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.05] bg-muted/10">
                 <div className="flex items-center gap-2">
                   {(() => { const ty = TYPE_CONFIG[selectedTask.type] || TYPE_CONFIG.task; return <span className={ty.color}>{ty.icon}</span>; })()}
                   <span className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">{selectedTask.key}</span>
@@ -370,23 +383,25 @@ export default function AgileBoard({ bigProjectId }: { bigProjectId: string }) {
                 )}
 
                 {/* Move Status Buttons */}
-                <div className="space-y-2">
-                  <p className="text-[9px] font-black text-muted-foreground/50 uppercase tracking-widest">Move to</p>
-                  <div className="flex flex-wrap gap-2">
-                    {COLUMNS.filter(c => c.id !== selectedTask.status).map(c => (
-                      <button
-                        key={c.id}
-                        onClick={() => moveTask(selectedTask._id, c.id)}
-                        className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[10px] font-bold transition-all hover:scale-105', c.bg, c.border, c.color)}
-                      >
-                        <ArrowRight size={11} /> {c.label}
-                      </button>
-                    ))}
+                {String(selectedTask.assignee?._id || selectedTask.assignee?.id || selectedTask.assignee) === String(myUserId) && (
+                  <div className="space-y-2">
+                    <p className="text-[9px] font-black text-muted-foreground/50 uppercase tracking-widest">Move to</p>
+                    <div className="flex flex-wrap gap-2">
+                      {COLUMNS.filter(c => c.id !== selectedTask.status && c.id !== 'done' && c.id !== 'review').map(c => (
+                        <button
+                          key={c.id}
+                          onClick={() => moveTask(selectedTask._id, c.id)}
+                          className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[10px] font-bold transition-all hover:scale-105', c.bg, c.border, c.color)}
+                        >
+                          <ArrowRight size={11} /> {c.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Submit Work */}
-                {String(selectedTask.assignee?._id || selectedTask.assignee) === String(myUserId) &&
+                {String(selectedTask.assignee?._id || selectedTask.assignee?.id || selectedTask.assignee) === String(myUserId) &&
                   selectedTask.status === 'in_progress' &&
                   selectedTask.submissionData?.status !== 'submitted' &&
                   selectedTask.submissionData?.status !== 'approved' && (
@@ -481,6 +496,7 @@ export default function AgileBoard({ bigProjectId }: { bigProjectId: string }) {
                 </div>
               </div>
             </motion.aside>
+            </>
           )}
         </AnimatePresence>
       </div>
