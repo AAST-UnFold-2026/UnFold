@@ -1,18 +1,32 @@
-// Helpers to store / read / remove the JWT token in a cookie
-// instead of localStorage. This works on both client and server
-// (via document.cookie on client, or forwarded cookie header on server).
+// Helpers to store / read / remove the JWT token via a client-accessible cookie.
+// The cookie is SET server-side (via /api/auth/token) but does not carry the
+// HttpOnly flag, allowing client-side JS to retrieve it via document.cookie.
+// This is necessary because frontend services call the backend API (on a different port/origin)
+// and must manually attach the Authorization header.
 
 const COOKIE_NAME = "auth_token";
-const MAX_AGE = 30 * 24 * 60 * 60; // 30 days (matches backend token expiry)
 
-/** Set the token cookie (client-side only). */
-export function setTokenCookie(token: string) {
-  if (typeof document === "undefined") return;
-  const secureAttr = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `${COOKIE_NAME}=${encodeURIComponent(token)}; path=/; max-age=${MAX_AGE}; SameSite=Strict${secureAttr}`;
+/**
+ * Set the token via the server-side route.
+ * Falls back to a no-op if called in a non-browser context.
+ */
+export async function setTokenCookie(token: string): Promise<void> {
+  if (typeof window === "undefined") return;
+  try {
+    await fetch("/api/auth/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    });
+  } catch (err) {
+    console.error("[auth] Failed to set token cookie:", err);
+  }
 }
 
-/** Read the token from cookies (works client-side). */
+/**
+ * Read the token from cookies (client-side).
+ * This helper retrieves the cookie via document.cookie to manually attach Authorization headers.
+ */
 export function getTokenCookie(): string | null {
   if (typeof document === "undefined") return null;
   const match = document.cookie.match(
@@ -21,8 +35,14 @@ export function getTokenCookie(): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-/** Remove the token cookie (client-side). */
-export function removeTokenCookie() {
-  if (typeof document === "undefined") return;
-  document.cookie = `${COOKIE_NAME}=; path=/; max-age=0`;
+/**
+ * Remove the token via the server-side route so the HttpOnly flag is respected.
+ */
+export async function removeTokenCookie(): Promise<void> {
+  if (typeof window === "undefined") return;
+  try {
+    await fetch("/api/auth/token", { method: "DELETE" });
+  } catch (err) {
+    console.error("[auth] Failed to remove HttpOnly token cookie:", err);
+  }
 }

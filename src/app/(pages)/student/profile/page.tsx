@@ -292,14 +292,14 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
 
   const [editableContact, setEditableContact] = useState({
-    username: "mounir@gmail.com",
+    username: session?.user?.email || "",
     title: "",
-    bio: "Full Stack Software Engineer experienced in building scalable web applications across frontend and backend with a focus on clean, efficient code.",
-    location: "Cairo",
-    phone: "01246934462",
-    email: session?.user?.email || "alimohamed2@gmail.com",
-    linkedin: "www.linkedin.com/in/ali-mohamed-1b4b50326",
-    github: "github.com/ali-mohamed",
+    bio: "",
+    location: "",
+    phone: "",
+    email: session?.user?.email || "",
+    linkedin: "",
+    github: "",
   });
   const [draftContact, setDraftContact] = useState(editableContact);
 
@@ -487,8 +487,11 @@ export default function ProfilePage() {
   function saveEditing() {
     setEditableContact({ ...draftContact });
     setIsEditing(false);
-    console.log('📤 Saving profile:', draftContact);
-    apiUpdateProfile(draftContact)
+    // Strip email & username — they are auth-critical and not updatable via PUT /profile.
+    // Sending email triggers a Mongoose unique-validator false-positive 500 error.
+    const { email: _email, username: _username, ...profilePayload } = draftContact;
+    console.log('📤 Saving profile:', profilePayload);
+    apiUpdateProfile(profilePayload)
       .then(res => {
         console.log('✅ Profile saved successfully:', res);
       })
