@@ -65,11 +65,27 @@ const STATUS_META: Record<string, any> = {
 
 export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalProps) {
   const { data: session } = useSession();
-  const { getIssue, updateIssueStatus, deleteIssue, updateIssue } = useAgileStore();
+  const { getIssue, updateIssueStatus, deleteIssue, updateIssue, users } = useAgileStore();
   const [commentText, setCommentText] = useState("");
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   
+  // Edit states
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const [isEditingDesc, setIsEditingDesc] = useState(false);
+  const [isEditingPoints, setIsEditingPoints] = useState(false);
+  const [titleVal, setTitleVal] = useState("");
+  const [descVal, setDescVal] = useState("");
+  const [pointsVal, setPointsVal] = useState("");
+  
   const issue = issueId ? getIssue(issueId) : null;
+
+  useEffect(() => {
+    if (issue) {
+      setTitleVal(issue.title || "");
+      setDescVal(issue.description || "");
+      setPointsVal(String(issue.storyPoints || ""));
+    }
+  }, [issue]);
 
   if (!issueId || !issue) return null;
 
@@ -110,6 +126,22 @@ export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalP
     deleteIssue(issue.id);
     onClose();
     toast.success("Issue deleted");
+  };
+
+  const saveTitle = () => {
+    if (titleVal.trim() && titleVal !== issue.title) updateIssue(issue.id, { title: titleVal.trim() } as any);
+    setIsEditingTitle(false);
+  };
+
+  const saveDesc = () => {
+    if (descVal !== issue.description) updateIssue(issue.id, { description: descVal.trim() } as any);
+    setIsEditingDesc(false);
+  };
+
+  const savePoints = () => {
+    const pts = parseInt(pointsVal, 10);
+    if (!isNaN(pts) && pts !== issue.storyPoints) updateIssue(issue.id, { storyPoints: pts } as any);
+    setIsEditingPoints(false);
   };
 
   return (
@@ -154,9 +186,23 @@ export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalP
         <div className="flex-1 overflow-hidden flex">
           {/* Main Area */}
           <div className="flex-[1.5] overflow-y-auto p-8 border-r border-border custom-scrollbar">
-            <h2 className="text-3xl font-black text-foreground mb-8 leading-tight tracking-tight">
-              {issue.title}
-            </h2>
+            {isEditingTitle ? (
+              <input 
+                autoFocus
+                className="w-full bg-background border border-primary/50 outline-none rounded-xl px-4 py-2 text-3xl font-black text-foreground mb-8"
+                value={titleVal}
+                onChange={e => setTitleVal(e.target.value)}
+                onBlur={saveTitle}
+                onKeyDown={e => e.key === 'Enter' && saveTitle()}
+              />
+            ) : (
+              <h2 
+                onClick={() => setIsEditingTitle(true)}
+                className="text-3xl font-black text-foreground mb-8 leading-tight tracking-tight hover:bg-muted/30 p-2 -ml-2 rounded-xl cursor-pointer transition-colors"
+              >
+                {issue.title}
+              </h2>
+            )}
 
             <div className="flex items-center gap-3 mb-10">
               <Button variant="outline" className="rounded-2xl h-10 border-border/50 bg-muted/20 hover:bg-muted/40 font-bold text-xs uppercase tracking-wider">
@@ -170,9 +216,27 @@ export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalP
             <div className="space-y-12">
               <section>
                 <h3 className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-4">Description</h3>
-                <div className="p-6 bg-muted/10 rounded-2xl border border-border/50 text-[15px] leading-relaxed text-foreground/80 min-h-[120px] hover:bg-muted/20 transition-colors">
-                  {issue.description || <span className="italic text-muted-foreground opacity-50 font-medium">Add a detailed description...</span>}
-                </div>
+                {isEditingDesc ? (
+                  <div className="space-y-2">
+                    <textarea 
+                      autoFocus
+                      className="w-full bg-background border border-primary/50 outline-none rounded-2xl p-4 text-[15px] leading-relaxed min-h-[120px] resize-none"
+                      value={descVal}
+                      onChange={e => setDescVal(e.target.value)}
+                    />
+                    <div className="flex gap-2">
+                      <Button onClick={saveDesc} className="h-8 rounded-lg px-4 text-xs font-bold">Save</Button>
+                      <Button variant="ghost" onClick={() => { setDescVal(issue.description || ""); setIsEditingDesc(false); }} className="h-8 rounded-lg px-4 text-xs font-bold">Cancel</Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div 
+                    onClick={() => setIsEditingDesc(true)}
+                    className="p-6 bg-muted/10 rounded-2xl border border-border/50 text-[15px] leading-relaxed text-foreground/80 min-h-[120px] hover:bg-muted/20 cursor-pointer transition-colors"
+                  >
+                    {issue.description || <span className="italic text-muted-foreground opacity-50 font-medium">Add a detailed description...</span>}
+                  </div>
+                )}
               </section>
 
               <section>
@@ -254,27 +318,67 @@ export default function IssueDetailModal({ issueId, onClose }: IssueDetailModalP
                 <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] mb-4">Details</h4>
                 <div className="space-y-5">
                   <DetailRow label="Assignee">
-                    <div className="flex items-center gap-3">
-                      <AgileAvatar user={issue.assignee} size="sm" />
-                      <span className="text-[13px] font-bold text-foreground">
-                        {issue.assignee?.name || issue.assignee?.fullName || "Unassigned"}
-                      </span>
+                    <div className="relative group/assignee">
+                      <div className="flex items-center gap-3 p-1.5 -ml-1.5 rounded-lg hover:bg-muted/50 cursor-pointer transition-colors">
+                        <AgileAvatar user={issue.assignee} size="sm" />
+                        <span className="text-[13px] font-bold text-foreground">
+                          {issue.assignee?.name || issue.assignee?.fullName || "Unassigned"}
+                        </span>
+                        <ChevronDown size={14} className="opacity-0 group-hover/assignee:opacity-100 transition-opacity text-muted-foreground" />
+                      </div>
+                      <div className="absolute top-full left-0 mt-1 w-48 bg-card border border-border shadow-overlay rounded-2xl p-2 hidden group-hover/assignee:block z-50 max-h-48 overflow-y-auto custom-scrollbar">
+                        <button onClick={() => updateIssue(issue.id, { assignee: undefined } as any)} className="w-full text-left px-3 py-2 rounded-xl text-[12px] font-bold hover:bg-muted transition-colors flex items-center gap-2">
+                          <AgileAvatar user={null} size="xs" /> Unassigned
+                        </button>
+                        {users.map(u => (
+                          <button key={u.id} onClick={() => updateIssue(issue.id, { assignee: u } as any)} className="w-full text-left px-3 py-2 rounded-xl text-[12px] font-bold hover:bg-muted transition-colors flex items-center gap-2">
+                            <AgileAvatar user={u} size="xs" /> {u.name || u.fullName}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </DetailRow>
 
                   <DetailRow label="Priority">
-                    <div className="flex items-center gap-3">
-                      <div className={cn(prioInfo.color)}>
-                        <prioInfo.icon size={16} strokeWidth={2.5} />
+                    <div className="relative group/prio">
+                      <div className="flex items-center gap-3 p-1.5 -ml-1.5 rounded-lg hover:bg-muted/50 cursor-pointer transition-colors">
+                        <div className={cn(prioInfo.color)}>
+                          <prioInfo.icon size={16} strokeWidth={2.5} />
+                        </div>
+                        <span className="text-[13px] font-bold text-foreground">{prioInfo.label}</span>
+                        <ChevronDown size={14} className="opacity-0 group-hover/prio:opacity-100 transition-opacity text-muted-foreground" />
                       </div>
-                      <span className="text-[13px] font-bold text-foreground">{prioInfo.label}</span>
+                      <div className="absolute top-full left-0 mt-1 w-40 bg-card border border-border shadow-overlay rounded-2xl p-2 hidden group-hover/prio:block z-50">
+                        {Object.entries(PRIORITY_META).filter(([k]) => k !== 'highest').map(([k, v]) => (
+                          <button key={k} onClick={() => updateIssue(issue.id, { priority: k } as any)} className="w-full text-left px-3 py-2 rounded-xl text-[12px] font-bold hover:bg-muted transition-colors flex items-center gap-3">
+                            <div className={cn(v.color)}><v.icon size={14} strokeWidth={2.5} /></div>
+                            {v.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </DetailRow>
 
                   <DetailRow label="Points">
-                    <div className="w-10 h-10 flex items-center justify-center bg-muted/50 border border-border/50 rounded-2xl text-[13px] font-black text-foreground">
-                      {issue.storyPoints || "-"}
-                    </div>
+                    {isEditingPoints ? (
+                      <input 
+                        autoFocus
+                        type="number"
+                        min="0"
+                        className="w-16 h-10 bg-background border border-primary/50 outline-none rounded-2xl text-[13px] font-black text-center"
+                        value={pointsVal}
+                        onChange={e => setPointsVal(e.target.value)}
+                        onBlur={savePoints}
+                        onKeyDown={e => e.key === 'Enter' && savePoints()}
+                      />
+                    ) : (
+                      <div 
+                        onClick={() => setIsEditingPoints(true)}
+                        className="w-12 h-10 flex items-center justify-center bg-muted/50 border border-border/50 rounded-2xl text-[13px] font-black text-foreground hover:border-primary/50 cursor-pointer transition-colors"
+                      >
+                        {issue.storyPoints || "-"}
+                      </div>
+                    )}
                   </DetailRow>
                 </div>
               </section>

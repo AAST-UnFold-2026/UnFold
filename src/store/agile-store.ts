@@ -3,7 +3,7 @@ import { devtools } from 'zustand/middleware'
 import type { 
   User, Issue, Sprint, Project, Epic, IssueFilter, IssueStatus, BoardColumn,
   Repository, PullRequest, Commit, Version, Component,
-  AutomationRule, TimelineMark, ActivitySignal, VelocityStats, SprintChartData
+  AutomationRule, TimelineMark, ActivitySignal, VelocityStats, SprintChartData, SprintChartDataPoint
 } from '@/types'
 import {
   PROJECTS, SPRINTS, ALL_ISSUES, EPICS, USERS, NOTIFICATIONS,
@@ -29,7 +29,7 @@ export const BOARD_COLUMNS: BoardColumn[] = [
   { id: 'col-done',        title: 'Done',        status: 'done',        color: '#36B37E', issueIds: [] },
 ]
 
-type AgileTab = 'summary' | 'board' | 'backlog' | 'code' | 'reports' | 'issues' | 'timeline' | 'automation' | 'settings';
+type AgileTab = 'summary' | 'board' | 'backlog' | 'code' | 'reports' | 'issues' | 'timeline' | 'automation' | 'settings' | 'overview' | 'team' | 'standups' | 'okrs';
 
 // ─── Store interface ──────────────────────────────────────────────────────────
 
@@ -393,18 +393,29 @@ export const useAgileStore = create<AgileStore>()(
         const backendProjects = await projRes.json()
         if (!backendProjects || !Array.isArray(backendProjects)) return;
 
+        // Collect all unique team members from project assignees
+        const allAssignees: User[] = []
+        const seenIds = new Set<string>()
+
         const mappedProjects: Project[] = backendProjects.map((p: any) => ({
           id: p._id,
           name: p.name,
           key: p.key,
           type: 'scrum',
           lead: p.lead,
-          members: (p.assignees || []).map((a: any) => ({
-            id: a._id,
-            name: `${a.firstName} ${a.lastName}`,
-            email: a.email || '',
-            avatarUrl: a.avatarUrl || a.profileImage || `https://ui-avatars.com/api/?name=${a.firstName}+${a.lastName}&background=random`
-          })),
+          members: (p.assignees || []).map((a: any) => {
+            const user: User = {
+              id: a._id,
+              name: `${a.firstName} ${a.lastName}`,
+              email: a.email || '',
+              avatarUrl: a.avatarUrl || a.profileImage || `https://ui-avatars.com/api/?name=${a.firstName}+${a.lastName}&background=random`
+            }
+            if (!seenIds.has(a._id)) {
+              seenIds.add(a._id)
+              allAssignees.push(user)
+            }
+            return user
+          }),
           issueCount: 0,
           createdAt: p.createdAt,
           updatedAt: p.updatedAt,
@@ -413,9 +424,10 @@ export const useAgileStore = create<AgileStore>()(
 
         if (mappedProjects.length === 0) return;
 
-        // Update projects list
+        // Update projects list AND users list with real team members
         set({ 
           projects: [...mappedProjects, ...PROJECTS.filter(p => !mappedProjects.find(mp => mp.id === p.id))],
+          users: allAssignees.length > 0 ? allAssignees : get().users,
         })
 
         // 2. Fetch Data for the first project automatically on first load
@@ -503,10 +515,40 @@ export const useAgileStore = create<AgileStore>()(
           status: e.status || 'todo'
         }));
 
+        // Collect unique assignees from tasks and merge into users list
+        const assigneeMap = new Map<string, User>(get().users.map(u => [u.id, u]))
+        tasksList.forEach((t: any) => {
+          if (t.assignee && t.assignee._id && !assigneeMap.has(t.assignee._id)) {
+            assigneeMap.set(t.assignee._id, {
+              id: t.assignee._id,
+              name: `${t.assignee.firstName} ${t.assignee.lastName}`,
+              email: t.assignee.email || '',
+              avatarUrl: t.assignee.avatarUrl || t.assignee.profileImage || ''
+            })
+          }
+        })
+
+        // Also pull assignees from the project itself
+        const projectRes = await fetch(`${baseUrl}/agile/projects/${projectId}`, { headers })
+        if (projectRes.ok) {
+          const projectData = await projectRes.json()
+          ;(projectData.assignees || []).forEach((a: any) => {
+            if (a._id && !assigneeMap.has(a._id)) {
+              assigneeMap.set(a._id, {
+                id: a._id,
+                name: `${a.firstName} ${a.lastName}`,
+                email: a.email || '',
+                avatarUrl: a.avatarUrl || a.profileImage || ''
+              })
+            }
+          })
+        }
+
         set(state => ({
           issues: [...mappedTasks, ...state.issues.filter(i => !mappedTasks.find(mt => mt.id === i.id))],
           sprints: [...mappedSprints, ...state.sprints.filter(s => !mappedSprints.find(ms => ms.id === s.id))],
-          epics: [...mappedEpics, ...state.epics.filter(e => !mappedEpics.find(me => me.id === e.id))]
+          epics: [...mappedEpics, ...state.epics.filter(e => !mappedEpics.find(me => me.id === e.id))],
+          users: Array.from(assigneeMap.values()),
         }));
 
       } catch (e) {

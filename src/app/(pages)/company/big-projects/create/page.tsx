@@ -96,7 +96,7 @@ export default function CreateEnterpriseProjectPage() {
     try {
       const payload = {
         ...formData,
-        status: 'recruiting', // Ensure it is immediately visible to students
+        status: 'recruiting' as const, // Ensure it is immediately visible to students
         // Filter out empty strings from arrays
         benefits: formData.benefits.filter(b => b.trim() !== ''),
         requiredRoles: formData.requiredRoles.map(r => ({

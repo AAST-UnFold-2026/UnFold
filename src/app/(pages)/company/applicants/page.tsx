@@ -86,10 +86,8 @@ export default function CompanyApplicantsPage() {
       } else {
         await apiUpdateApplicationStatus(selectedApp._id, status);
       }
-      toast.success(`Candidate ${status === 'Accepted' ? 'approved' : 'rejected'}`);
-      setSelectedApp(null); // Close the drawer on decision
-      await apiUpdateApplicationStatus(selectedApp._id, status);
-      toast.success(`Application ${status === 'Accepted' ? 'accepted' : 'rejected'}`);
+      toast.success(`Candidate ${status === 'Accepted' ? 'hired' : 'declined'} successfully!`);
+      setSelectedApp(null);
       fetchApplicants();
     } catch (err: any) {
       toast.error(err.message || "Failed to update status.");

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import {
   Plus, ChevronDown, ChevronUp, MoreHorizontal,
   Zap, Tag, ChevronLeft, Calendar, Play,
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import BacklogRow from "./backlog-row";
 import BacklogSearchToolbar from "./backlog-search-toolbar";
 import VelocityDashboard from "./velocity-dashboard";
+import StrategicSummaryPanel from "./strategic-summary-panel";
 
 function SprintSPBar({ done, total }: { done: number; total: number }) {
   if (total === 0) return null;
@@ -34,7 +35,7 @@ export default function AdvancedBacklogView() {
   const {
     backlogIssues, getEpicsForProject, getProjectVersions,
     selectIssue, currentSprints, issues,
-    startSprint, completeSprint,
+    startSprint, completeSprint, moveIssueToSprint,
     openCreateUserStory, openCreateSprint, openCreateEpic,
     getVelocityStats, currentProjectId,
   } = useAgileStore();
@@ -44,6 +45,8 @@ export default function AdvancedBacklogView() {
   const [collapsedSprints, setCollapsedSprints] = useState<Set<string>>(new Set());
   const [showVelocity, setShowVelocity] = useState(true);
   const [showAnalytics, setShowAnalytics] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null); // sprintId or 'backlog'
+  const [draggingId, setDraggingId] = useState<string | null>(null);
 
   const epics = getEpicsForProject();
   const versions = getProjectVersions();
@@ -65,6 +68,28 @@ export default function AdvancedBacklogView() {
     const total = si.reduce((s, i) => s + (i.storyPoints ?? 0), 0);
     return { done, total };
   };
+
+  const handleDrop = useCallback((e: React.DragEvent, targetSprintId: string | null) => {
+    e.preventDefault();
+    const issueId = e.dataTransfer.getData("issueId");
+    if (!issueId) return;
+    moveIssueToSprint(issueId, targetSprintId);
+    setDragOverId(null);
+    setDraggingId(null);
+  }, [moveIssueToSprint]);
+
+  const handleDragOver = useCallback((e: React.DragEvent, id: string) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    setDragOverId(id);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    // Only clear if leaving the drop zone entirely (not just moving over children)
+    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+      setDragOverId(null);
+    }
+  }, []);
 
   return (
     <div className="h-full flex gap-1 pt-4 relative bg-background/50">
@@ -223,7 +248,7 @@ export default function AdvancedBacklogView() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      {sprint.status === "future" && (
+                      {sprint.status === "planned" && (
                         <>
                           <Button onClick={() => openCreateUserStory(sprint.id)}
                             variant="ghost" className="h-8 px-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary hover:bg-primary/10">
@@ -267,16 +292,40 @@ export default function AdvancedBacklogView() {
                     {!isCollapsed && (
                       <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2 }}>
-                        <div className="p-2 space-y-0.5 bg-muted/5 min-h-[50px]">
+                        <div
+                          className={cn(
+                            "p-2 space-y-0.5 min-h-[60px] transition-colors duration-150 rounded-b-3xl",
+                            dragOverId === sprint.id
+                              ? "bg-primary/5 border-2 border-dashed border-primary/40"
+                              : "bg-muted/5"
+                          )}
+                          onDrop={e => handleDrop(e, sprint.id)}
+                          onDragOver={e => handleDragOver(e, sprint.id)}
+                          onDragLeave={handleDragLeave}
+                        >
                           {sprintIssues.length > 0 ? (
                             sprintIssues.map(issue => (
-                              <BacklogRow key={issue.id} issue={issue} onClick={() => selectIssue(issue.id)} />
+                              <BacklogRow key={issue.id} issue={issue} onClick={() => selectIssue(issue.id)} isDragging={draggingId === issue.id} />
                             ))
                           ) : (
-                            <div className="flex flex-col items-center justify-center py-6 text-muted-foreground/30 border-2 border-dashed border-border/20 rounded-2xl m-2">
+                            <div className={cn(
+                              "flex flex-col items-center justify-center py-6 rounded-2xl m-2 transition-all duration-150",
+                              dragOverId === sprint.id
+                                ? "border-2 border-dashed border-primary/50 bg-primary/5 text-primary"
+                                : "border-2 border-dashed border-border/20 text-muted-foreground/30"
+                            )}>
                               <BookOpen size={20} className="mb-2 opacity-50" />
-                              <p className="text-[10px] font-black uppercase tracking-widest">Sprint Empty</p>
-                              <p className="text-[10px] mt-0.5 font-medium">Add user stories to this sprint</p>
+                              <p className="text-[10px] font-black uppercase tracking-widest">
+                                {dragOverId === sprint.id ? "Drop to add" : "Sprint Empty"}
+                              </p>
+                              <p className="text-[10px] mt-0.5 font-medium">
+                                {dragOverId === sprint.id ? "" : "Drag stories here to plan this sprint"}
+                              </p>
+                            </div>
+                          )}
+                          {dragOverId === sprint.id && sprintIssues.length > 0 && (
+                            <div className="flex items-center justify-center gap-2 py-2 mt-1 rounded-xl border border-dashed border-primary/40 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest">
+                              Drop to add to sprint
                             </div>
                           )}
                         </div>
@@ -308,18 +357,32 @@ export default function AdvancedBacklogView() {
               </div>
             </div>
 
-            <div className="space-y-0.5 bg-card/20 rounded-3xl p-2 border border-border/30 shadow-inner">
-              {unassignedIssues.length === 0 && (
+            <div
+              className={cn(
+                "space-y-0.5 rounded-3xl p-2 border shadow-inner transition-colors duration-150",
+                dragOverId === 'backlog'
+                  ? "bg-primary/5 border-primary/30"
+                  : "bg-card/20 border-border/30"
+              )}
+              onDrop={e => handleDrop(e, null)}
+              onDragOver={e => handleDragOver(e, 'backlog')}
+              onDragLeave={handleDragLeave}
+            >
+              {unassignedIssues.length === 0 && dragOverId !== 'backlog' && (
                 <div className="flex flex-col items-center justify-center py-10 text-muted-foreground/30">
                   <BookOpen size={28} className="mb-3 opacity-40" />
                   <p className="text-[11px] font-black uppercase tracking-widest mb-1">Backlog is clear</p>
                   <p className="text-[10px] font-medium">All issues are assigned to sprints</p>
                 </div>
               )}
+              {dragOverId === 'backlog' && (
+                <div className="flex items-center justify-center gap-2 py-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest mb-1">
+                  Drop to move back to backlog
+                </div>
+              )}
               {unassignedIssues.map(issue => (
-                <BacklogRow key={issue.id} issue={issue} onClick={() => selectIssue(issue.id)} />
+                <BacklogRow key={issue.id} issue={issue} onClick={() => selectIssue(issue.id)} isDragging={draggingId === issue.id} />
               ))}
-
               <button onClick={() => openCreateUserStory()}
                 className="w-full flex items-center gap-3 p-4 rounded-2xl hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all group mt-1">
                 <div className="w-6 h-6 rounded-lg bg-muted flex items-center justify-center group-hover:bg-primary/10 transition-all">

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { getTokenCookie } from '@/lib/cookie-token';
 import {
   Zap,
   Bug,
@@ -16,17 +17,60 @@ import {
 import { playTick, playClick } from '@/utils/audio';
 import { cn } from '@/lib/utils';
 
-const workspaceLinks = [
-  { icon: Zap, label: 'Agile Sprints', detail: 'Coming Soon' },
-  { icon: Bug, label: 'Bug Tracker', detail: 'Coming Soon' },
-  { icon: MessageSquare, label: 'Mentor Chat', detail: 'Coming Soon' },
-];
+const API = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5001/api';
 
 export default function DashboardSidebar() {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [agileProjects, setAgileProjects] = useState<any[]>([]);
+  const [bigProjects, setBigProjects] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const token = getTokenCookie();
+    const headers = { Authorization: `Bearer ${token}` };
+
+    Promise.all([
+      fetch(`${API}/agile/projects`, { headers }).then(r => r.json()).catch(() => []),
+      fetch(`${API}/big-projects`, { headers }).then(r => r.json()).catch(() => []),
+    ]).then(([ap, bp]) => {
+      setAgileProjects(Array.isArray(ap) ? ap : []);
+      setBigProjects(Array.isArray(bp) ? bp : []);
+    }).finally(() => setLoading(false));
+  }, []);
 
   const isAiCheckerActive = pathname === '/ai-checker';
+
+  const hasAccess = agileProjects.length > 0;
+  const project = hasAccess ? agileProjects[0] : null;
+  const matchedBigProject = bigProjects.find(bp =>
+    project?.bigProjectId && String(bp._id) === String(project.bigProjectId)
+  );
+  const conversationId = matchedBigProject?.conversationId;
+
+  const workspaceLinks = [
+    {
+      icon: Zap,
+      label: 'Agile Sprints',
+      detail: hasAccess ? 'Active Board' : 'Locked',
+      href: hasAccess ? `/student/agile-board/${matchedBigProject?._id || project?._id}` : null,
+      locked: !hasAccess,
+    },
+    {
+      icon: Bug,
+      label: 'Bug Tracker',
+      detail: 'Coming Soon',
+      href: null,
+      locked: true,
+    },
+    {
+      icon: MessageSquare,
+      label: 'Team Chat',
+      detail: hasAccess && conversationId ? 'Active' : (hasAccess ? 'Awaiting Channel' : 'Locked'),
+      href: hasAccess && conversationId ? `/student/messages` : null,
+      locked: !(hasAccess && conversationId),
+    },
+  ];
 
   return (
     <aside
@@ -108,37 +152,53 @@ export default function DashboardSidebar() {
           </motion.div>
         </Link>
 
-        {/* ── Coming-soon workspace links ── */}
-        {workspaceLinks.map((link) => (
-          <motion.div
-            key={link.label}
-            onMouseEnter={() => playTick()}
-            whileHover={{ x: isCollapsed ? 0 : 4 }}
-            className={`group relative flex items-center overflow-hidden rounded-2xl border border-border/40 bg-card/30 p-3 transition-all duration-300 hover:border-primary/20 hover:bg-card/50 ${isCollapsed ? 'justify-center px-3 py-4' : 'gap-4'
-              }`}
-          >
-            {/* Locked Overlay */}
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/5 opacity-0 backdrop-blur-[1px] transition-opacity group-hover:opacity-100">
-              <Lock size={14} className="text-muted-foreground/40 transition-transform group-hover:scale-110" aria-hidden="true" />
-            </div>
-
-            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary/40 text-muted-foreground/40 ring-1 ring-border/50 group-hover:bg-primary/5 group-hover:text-primary/40 group-hover:ring-primary/20 transition-colors`}>
-              <link.icon size={20} strokeWidth={1.5} aria-hidden="true" />
-            </div>
-
-            {!isCollapsed && (
-              <div className="flex flex-1 flex-col transition-opacity group-hover:opacity-40">
-                <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-bold tracking-tight text-muted-foreground">{link.label}</span>
-                  <ChevronRight size={12} className="text-muted-foreground/20" />
+        {/* ── Dynamic workspace links ── */}
+        {workspaceLinks.map((link) => {
+          const Wrapper = link.href ? Link : motion.div;
+          return (
+            <Wrapper
+              key={link.label}
+              href={link.href as any}
+              onMouseEnter={() => playTick()}
+              whileHover={link.locked ? {} : { x: isCollapsed ? 0 : 4 }}
+              className={cn(
+                "group relative flex items-center overflow-hidden rounded-2xl border transition-all duration-300",
+                isCollapsed ? "justify-center px-3 py-4" : "gap-4 p-3",
+                link.locked 
+                  ? "border-border/20 bg-card/10 opacity-60" 
+                  : "border-border/40 bg-card/30 hover:border-primary/20 hover:bg-card/50 cursor-pointer"
+              )}
+            >
+              {/* Locked Overlay */}
+              {link.locked && (
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/5 backdrop-blur-[1px]">
+                  <Lock size={14} className="text-muted-foreground/40" aria-hidden="true" />
                 </div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/30">
-                  {link.detail}
-                </span>
+              )}
+
+              <div className={cn(
+                "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 transition-colors relative z-0",
+                link.locked
+                  ? "bg-secondary/20 text-muted-foreground/30 ring-border/20"
+                  : "bg-secondary/40 text-muted-foreground/60 ring-border/50 group-hover:bg-primary/5 group-hover:text-primary group-hover:ring-primary/20"
+              )}>
+                <link.icon size={20} strokeWidth={1.5} aria-hidden="true" />
               </div>
-            )}
-          </motion.div>
-        ))}
+
+              {!isCollapsed && (
+                <div className={cn("flex flex-1 flex-col transition-opacity z-0", link.locked ? "opacity-30" : "")}>
+                  <div className="flex items-center justify-between">
+                    <span className={cn("text-[13px] font-bold tracking-tight", link.locked ? "text-muted-foreground" : "text-foreground")}>{link.label}</span>
+                    <ChevronRight size={12} className={cn(link.locked ? "text-muted-foreground/10" : "text-muted-foreground/40 group-hover:text-primary/50")} />
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/40">
+                    {link.detail}
+                  </span>
+                </div>
+              )}
+            </Wrapper>
+          );
+        })}
       </nav>
 
       {/* ── Footer ── */}

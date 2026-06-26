@@ -169,3 +169,43 @@ export async function apiUpdateBigProject(projectId: string, data: Partial<BigPr
   if (!res.ok) throw new Error(`Failed to update project: ${res.status}`);
   return res.json();
 }
+
+// ─── Team Management ──────────────────────────────────────────────────────────
+
+export async function apiRemoveTeamMember(projectId: string, studentId: string): Promise<BigProject> {
+  const res = await fetch(getUrl(`big-projects/${projectId}/team-members/${studentId}`), {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(`Failed to remove team member: ${res.status}`);
+  return res.json();
+}
+
+export async function apiReassignTeamMemberRole(projectId: string, studentId: string, newRole: string): Promise<BigProject> {
+  const res = await fetch(getUrl(`big-projects/${projectId}/team-members/${studentId}/role`), {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify({ newRole }),
+  });
+  if (!res.ok) throw new Error(`Failed to reassign role: ${res.status}`);
+  return res.json();
+}
+
+// ─── Project Completion ──────────────────────────────────────────────────────
+
+export async function apiCompleteProject(projectId: string): Promise<BigProject> {
+  const res = await fetch(getUrl(`big-projects/${projectId}/complete`), {
+    method: "POST",
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(`Failed to complete project: ${res.status}`);
+  return res.json();
+}
+
+export async function apiGetTeamProgress(projectId: string) {
+  const res = await fetch(getUrl(`big-projects/${projectId}/progress`), {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error(`Failed to fetch team progress: ${res.status}`);
+  return res.json();
+}
