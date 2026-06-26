@@ -80,7 +80,7 @@ export default function LoginPage() {
       toast.success("Welcome back!");
       const session = await getSession();
       if (session?.accessToken) {
-        setTokenCookie(session.accessToken);
+        await setTokenCookie(session.accessToken);
       }
       const callbackUrl = searchParams.get("callbackUrl");
       if (callbackUrl) {

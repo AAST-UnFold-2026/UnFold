@@ -53,7 +53,7 @@ export async function signUpUser(formdata: RegisterPayload) {
     }
 
     if (typeof window !== "undefined" && data.token) {
-      setTokenCookie(data.token);
+      await setTokenCookie(data.token);
     }
 
     return {
@@ -98,7 +98,7 @@ export async function signInUser(formdata: LoginPayload) {
     const data = await response.json();
 
     if (typeof window !== "undefined" && response.ok && data.token) {
-      setTokenCookie(data.token);
+      await setTokenCookie(data.token);
     }
 
     return {
@@ -185,7 +185,7 @@ export async function logoutUser() {
     console.error("Error logging out user:", error);
   } finally {
     if (typeof window !== "undefined") {
-      removeTokenCookie();
+      await removeTokenCookie();
     }
   }
 }
