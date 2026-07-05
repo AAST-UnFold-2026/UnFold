@@ -420,6 +420,7 @@ export const useAgileStore = create<AgileStore>()(
               id: a._id,
               name: `${a.firstName} ${a.lastName}`,
               email: a.email || '',
+              role: a.role || 'member',
               avatarUrl: a.avatarUrl || a.profileImage || `https://ui-avatars.com/api/?name=${a.firstName}+${a.lastName}&background=random`
             }
             if (!seenIds.has(a._id)) {
@@ -535,6 +536,7 @@ export const useAgileStore = create<AgileStore>()(
               id: t.assignee._id,
               name: `${t.assignee.firstName} ${t.assignee.lastName}`,
               email: t.assignee.email || '',
+              role: t.assignee.role || 'member',
               avatarUrl: t.assignee.avatarUrl || t.assignee.profileImage || ''
             })
           }
@@ -550,6 +552,7 @@ export const useAgileStore = create<AgileStore>()(
                 id: a._id,
                 name: `${a.firstName} ${a.lastName}`,
                 email: a.email || '',
+                role: a.role || 'member',
                 avatarUrl: a.avatarUrl || a.profileImage || ''
               })
             }

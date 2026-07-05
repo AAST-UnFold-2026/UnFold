@@ -95,6 +95,13 @@ export interface Sprint {
   completedSP?: number;
 }
 
+export interface IssueSubmissionData {
+  status: 'submitted' | 'approved' | 'rejected' | 'reviewed' | string;
+  submissionDescription?: string;
+  reviewFeedback?: string;
+  submittedAt?: string;
+}
+
 export interface Issue {
   id: string;
   key: string;
@@ -123,6 +130,7 @@ export interface Issue {
   dueDate?: string;
   acceptanceCriteria?: AcceptanceCriterion[];
   moscowPriority?: MoSCoWPriority;
+  submissionData?: IssueSubmissionData;
 }
 
 export interface AutomationRule {

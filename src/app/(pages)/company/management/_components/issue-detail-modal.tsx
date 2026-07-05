@@ -33,6 +33,7 @@ import { toast } from "sonner";
 import { useSession } from "next-auth/react";
 import { useAgileStore } from "@/store/agile-store";
 import { apiCheckAI } from "@/services/task.services";
+import { Button } from "@/components/ui/button";
 
 interface IssueDetailModalProps {
   issueId: string | null;
