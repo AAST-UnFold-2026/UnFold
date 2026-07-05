@@ -345,7 +345,7 @@ export default function EnterpriseProjectsPage() {
                     </div>
                   </div>
                   <Link 
-                    href={`/student/company/${selectedProject.companyId?._id}`}
+                    href={`/student/profile/${selectedProject.companyId?._id}`}
                     className="h-10 px-4 rounded-xl bg-card border border-border/40 flex items-center justify-center text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary hover:border-primary/40 transition-all"
                   >
                     View Profile
@@ -441,18 +441,11 @@ export default function EnterpriseProjectsPage() {
                   {selectedProject.teamMembers.length === 0 ? (
                     <p className="text-sm text-muted-foreground/40 italic">No team members yet</p>
                   ) : (
-                    <div className="space-y-2">
-                      {selectedProject.teamMembers.map((member, i) => (
-                        <div key={i} className="flex items-center gap-3 p-2 rounded-xl bg-muted/5">
-                          <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-black">
-                            {member.userId?.firstName?.charAt(0)}
-                          </div>
-                          <div>
-                            <p className="text-sm font-bold text-foreground">{member.userId?.firstName} {member.userId?.lastName}</p>
-                            <p className="text-[10px] text-muted-foreground uppercase">{member.role}</p>
-                          </div>
-                        </div>
-                      ))}
+                    <div className="p-4 rounded-xl bg-muted/5 border border-border/20">
+                      <p className="text-sm font-bold text-foreground">
+                        {selectedProject.teamMembers.length} Student{selectedProject.teamMembers.length !== 1 ? 's' : ''} Accepted
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">Identities are hidden for privacy.</p>
                     </div>
                   )}
                 </div>
